@@ -74,16 +74,50 @@
     }
   }
 
+  /* Soft dawn light behind the hero copy: sun, apricot and blush, no hard edges. */
+  .hero-wash {
+    background:
+      radial-gradient(
+        closest-side at 30% 40%,
+        color-mix(in srgb, var(--color-sun) 70%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        closest-side at 62% 58%,
+        color-mix(in srgb, var(--color-blush) 75%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        closest-side at 42% 78%,
+        color-mix(in srgb, var(--color-apricot) 55%, transparent),
+        transparent
+      );
+    filter: blur(40px);
+  }
+
+  /* Sunrise stripe: the brand's warm colors meeting the sky. */
+  .sunrise-stripe {
+    background: linear-gradient(
+      to right,
+      var(--color-sky),
+      var(--color-blush) 30%,
+      var(--color-apricot) 55%,
+      var(--color-sun) 78%,
+      var(--color-aqua)
+    );
+  }
+
   /* ------------------------------------------------------------------------
    * Hero intro.
    * Runs only while <html data-voyage-intro="play">, set by the app-level
    * session script (see src/lib/intro-session.ts).
    *
-   *   0–850 ms     horizon draws, sun rises, rings and glint appear
-   *   750–1750 ms  the photograph opens out of the sun as a widening circle
-   *   0–1900 ms    the photograph settles from a slow zoom
-   *   0–1100 ms    headline, copy and actions rise in
-   *   1250–2100 ms inset photograph and caption arrive
+   *   0–1400 ms    horizon draws, sun rises in a dawn sky, its halo blooms
+   *   500–1800 ms  light spreads on the water, then the glitter gently shimmers
+   *   1600–2900 ms the photograph opens out of the sun as a widening circle
+   *   0–3100 ms    the photograph settles from a slow zoom
+   *   0–1100 ms    headline, copy and actions rise in (usable at once)
+   *   2600–3200 ms caption arrives
    * ---------------------------------------------------------------------- */
   .hero-intro {
     display: none;
@@ -93,6 +127,7 @@
     overflow: hidden;
   }
 
+  /* Dawn sky: sky blue overhead, warming through blush to apricot at the horizon. */
   .hero-intro__sky {
     position: absolute;
     inset: 0 0 38% 0;
@@ -100,11 +135,13 @@
     background: linear-gradient(
       to bottom,
       var(--color-sky) 0%,
-      color-mix(in srgb, var(--color-sky) 60%, var(--color-ivory)) 62%,
-      color-mix(in srgb, var(--color-sun) 45%, var(--color-ivory)) 100%
+      color-mix(in srgb, var(--color-sky) 70%, var(--color-ivory)) 34%,
+      color-mix(in srgb, var(--color-blush) 75%, var(--color-ivory)) 68%,
+      color-mix(in srgb, var(--color-apricot) 85%, var(--color-sun)) 100%
     );
   }
 
+  /* The sun, half risen, with a wide soft halo instead of hard rings. */
   .hero-intro__sun {
     position: absolute;
     left: 50%;
@@ -113,22 +150,56 @@
     aspect-ratio: 1;
     border-radius: 9999px;
     background: radial-gradient(
-      circle at 50% 45%,
-      color-mix(in srgb, var(--color-sun) 70%, var(--color-ivory)) 0%,
-      var(--color-sun) 60%
+      circle at 50% 50%,
+      color-mix(in srgb, var(--color-ivory) 70%, var(--color-sun)) 0%,
+      var(--color-sun) 58%,
+      color-mix(in srgb, var(--color-sun) 75%, var(--color-apricot)) 100%
     );
-    box-shadow: 0 0 60px 10px color-mix(in srgb, var(--color-sun) 55%, transparent);
+    box-shadow:
+      0 0 24px 6px color-mix(in srgb, var(--color-sun) 80%, transparent),
+      0 0 80px 30px color-mix(in srgb, var(--color-sun) 40%, transparent);
     transform: translate(-50%, -50%);
   }
 
-  .hero-intro__sun::before,
-  .hero-intro__sun::after {
+  /* Halo: rises with the sun (same box and motion), painted behind it. */
+  .hero-intro__halo {
+    position: absolute;
+    left: 50%;
+    top: 84%;
+    width: 22%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  .hero-intro__halo::before {
     content: "";
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    border: 1.5px solid color-mix(in srgb, var(--color-ivory) 85%, transparent);
-    opacity: 0;
+    inset: -170%;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-sun) 60%, transparent) 0%,
+      color-mix(in srgb, var(--color-apricot) 32%, transparent) 28%,
+      color-mix(in srgb, var(--color-blush) 16%, transparent) 48%,
+      transparent 70%
+    );
+  }
+
+  /* Warm haze sitting on the horizon line, shared by sky and sea. */
+  .hero-intro__haze {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 62%;
+    height: 22%;
+    transform: translateY(-50%);
+    background: radial-gradient(
+      ellipse 55% 50% at 50% 50%,
+      color-mix(in srgb, var(--color-sun) 70%, transparent) 0%,
+      color-mix(in srgb, var(--color-apricot) 40%, transparent) 40%,
+      transparent 75%
+    );
+    filter: blur(8px);
   }
 
   .hero-intro__horizon {
@@ -136,35 +207,96 @@
     left: 0;
     right: 0;
     top: 62%;
-    height: 1px;
-    background: color-mix(in srgb, var(--color-ivory) 90%, transparent);
+    height: 1.5px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in srgb, var(--color-ivory) 55%, transparent) 25%,
+      var(--color-ivory) 50%,
+      color-mix(in srgb, var(--color-ivory) 55%, transparent) 75%,
+      transparent
+    );
     transform-origin: 50% 50%;
   }
 
+  /* Sea: catches the dawn colors near the horizon, deepens toward the viewer. */
   .hero-intro__sea {
     position: absolute;
     inset: 62% 0 0 0;
     background: linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--color-aqua) 85%, var(--color-sky)),
-      color-mix(in srgb, var(--color-sky) 55%, var(--color-lagoon))
+      color-mix(in srgb, var(--color-blush) 40%, var(--color-aqua)) 0%,
+      color-mix(in srgb, var(--color-aqua) 80%, var(--color-sky)) 22%,
+      color-mix(in srgb, var(--color-sky) 60%, var(--color-lagoon)) 100%
     );
+  }
+
+  /*
+   * The sun's light on the water, in two layers:
+   *  - a wide, heavily blurred column of warm light that melts into the sea (sea::after);
+   *  - fine glitter on top: small uneven highlights, blended onto the water with
+   *    `screen` so they read as light, and dissolving toward the sides and the viewer.
+   */
+  .hero-intro__sea::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 46%;
+    height: 100%;
+    transform: translateX(-50%);
+    background:
+      radial-gradient(
+        ellipse 22% 85% at 50% 0%,
+        color-mix(in srgb, var(--color-sun) 65%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        ellipse 50% 60% at 50% 0%,
+        color-mix(in srgb, var(--color-apricot) 35%, transparent),
+        transparent
+      );
+    filter: blur(14px);
+    mix-blend-mode: screen;
+    opacity: 0;
   }
 
   .hero-intro__glint {
     position: absolute;
     left: 50%;
     top: 62%;
-    width: 18%;
-    height: 30%;
+    width: 36%;
+    height: 38%;
     transform: translateX(-50%);
-    background: repeating-linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-sun) 85%, var(--color-ivory)) 0 2px,
-      transparent 2px 9px
+    transform-origin: 50% 0;
+    --glitter: color-mix(
+      in srgb,
+      color-mix(in srgb, var(--color-ivory) 50%, var(--color-sun)) 70%,
+      transparent
     );
-    -webkit-mask-image: linear-gradient(to bottom, black, transparent);
-    mask-image: linear-gradient(to bottom, black, transparent);
+    background:
+      radial-gradient(ellipse 18% 1.8% at 50% 1.5%, var(--color-ivory), transparent),
+      radial-gradient(ellipse 8% 1.1% at 44% 5%, var(--glitter), transparent),
+      radial-gradient(ellipse 11% 1.2% at 57% 8%, var(--glitter), transparent),
+      radial-gradient(ellipse 6% 0.9% at 49% 12%, var(--color-ivory), transparent),
+      radial-gradient(ellipse 12% 1.2% at 41% 16%, var(--glitter), transparent),
+      radial-gradient(ellipse 5% 0.8% at 53% 18%, var(--glitter), transparent),
+      radial-gradient(ellipse 9% 1.1% at 60% 21%, var(--glitter), transparent),
+      radial-gradient(ellipse 16% 1.3% at 50% 26%, var(--glitter), transparent),
+      radial-gradient(ellipse 7% 1% at 37% 30%, var(--glitter), transparent),
+      radial-gradient(ellipse 12% 1.2% at 63% 35%, var(--glitter), transparent),
+      radial-gradient(ellipse 5% 0.8% at 45% 37%, var(--glitter), transparent),
+      radial-gradient(ellipse 18% 1.3% at 48% 42%, var(--glitter), transparent),
+      radial-gradient(ellipse 8% 1% at 67% 47%, var(--glitter), transparent),
+      radial-gradient(ellipse 13% 1.2% at 33% 52%, var(--glitter), transparent),
+      radial-gradient(ellipse 20% 1.3% at 56% 58%, var(--glitter), transparent),
+      radial-gradient(ellipse 9% 1% at 40% 65%, var(--glitter), transparent),
+      radial-gradient(ellipse 15% 1.2% at 63% 72%, var(--glitter), transparent),
+      radial-gradient(ellipse 22% 1.3% at 45% 80%, var(--glitter), transparent);
+    filter: blur(1.6px);
+    mix-blend-mode: screen;
+    -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, black 25%, transparent);
+    mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, black 25%, transparent);
     opacity: 0;
   }
 
@@ -173,31 +305,37 @@
   }
 
   [data-voyage-intro="play"] .hero-intro__horizon {
-    animation: intro-horizon 600ms cubic-bezier(0.65, 0, 0.35, 1) both;
+    animation: intro-horizon 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
   }
 
-  [data-voyage-intro="play"] .hero-intro__sun {
-    animation: intro-sunrise 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  [data-voyage-intro="play"] :is(.hero-intro__sun, .hero-intro__halo) {
+    animation: intro-sunrise 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  [data-voyage-intro="play"] .hero-intro__sun::before {
-    animation: intro-ring 1000ms 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  [data-voyage-intro="play"] .hero-intro__halo::before {
+    animation: intro-bloom 1700ms 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  [data-voyage-intro="play"] .hero-intro__sun::after {
-    animation: intro-ring 1000ms 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  [data-voyage-intro="play"] .hero-intro__haze {
+    animation: intro-fade 1400ms 300ms ease-out both;
+  }
+
+  [data-voyage-intro="play"] .hero-intro__sea::after {
+    animation: intro-fade 1300ms 500ms ease-out both;
   }
 
   [data-voyage-intro="play"] .hero-intro__glint {
-    animation: intro-glint 600ms 350ms ease-out both;
+    animation:
+      intro-glint 1100ms 650ms ease-out both,
+      intro-shimmer 1100ms 1750ms ease-in-out infinite alternate;
   }
 
   [data-voyage-intro="play"] .hero-iris {
-    animation: intro-iris 1000ms 750ms cubic-bezier(0.7, 0, 0.2, 1) both;
+    animation: intro-iris 1300ms 1600ms cubic-bezier(0.7, 0, 0.2, 1) both;
   }
 
   [data-voyage-intro="play"] .hero-photo {
-    animation: intro-settle 1900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: intro-settle 3100ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   [data-voyage-intro="play"] .intro-rise {
@@ -205,7 +343,7 @@
   }
 
   [data-voyage-intro="play"] .hero-caption {
-    animation: intro-fade 600ms 1500ms ease-out both;
+    animation: intro-fade 600ms 2600ms ease-out both;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -356,25 +494,37 @@
   }
 }
 
-@keyframes intro-ring {
+@keyframes intro-bloom {
   from {
-    opacity: 0.8;
-    transform: scale(1);
+    opacity: 0;
+    transform: scale(0.5);
   }
   to {
-    opacity: 0;
-    transform: scale(2.6);
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
 @keyframes intro-glint {
   from {
     opacity: 0;
-    transform: translateX(-50%) scaleX(0.3);
+    transform: translateX(-50%) scale(0.4, 0.2);
   }
   to {
-    opacity: 0.9;
-    transform: translateX(-50%) scaleX(1);
+    opacity: 0.95;
+    transform: translateX(-50%) scale(1, 1);
+  }
+}
+
+/* Gentle breathing of the reflection, like light moving on small waves. */
+@keyframes intro-shimmer {
+  from {
+    opacity: 0.95;
+    transform: translateX(-50%) scale(1, 1);
+  }
+  to {
+    opacity: 0.75;
+    transform: translateX(-50%) scale(1.06, 0.98);
   }
 }
 

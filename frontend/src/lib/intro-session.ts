@@ -24,7 +24,7 @@ export const INTRO_STORAGE_KEYS = {
 export const INTRO_ATTRIBUTE = "data-voyage-intro";
 
 /** Total length of the intro sequence, matched by globals.css. */
-export const INTRO_DURATION_MS = 2100;
+export const INTRO_DURATION_MS = 3200;
 
 export type IntroOutcome = "played" | "reduced-motion" | "skipped";
 

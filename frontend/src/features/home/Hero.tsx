@@ -14,6 +14,10 @@ const delay = (ms: number) => ({ "--intro-delay": `${ms}ms` }) as CSSProperties;
 export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="relative overflow-x-clip">
+      <div
+        aria-hidden="true"
+        className="hero-wash pointer-events-none absolute top-8 -left-24 h-[40rem] w-[48rem] max-lg:-left-56 max-lg:h-[30rem] max-lg:opacity-80"
+      />
       <Container className="grid pt-10 pb-16 sm:pt-16 lg:min-h-[max(44rem,calc(100svh-4.5rem))] lg:grid-cols-2 lg:items-center lg:py-24">
         <div className="relative z-10 lg:pr-8">
           <p
@@ -60,9 +64,11 @@ export function Hero() {
           <div className="hero-stage rounded-card bg-sky relative aspect-[4/5] overflow-hidden sm:aspect-[16/11] lg:aspect-auto lg:h-full lg:rounded-r-none">
             <div className="hero-intro" aria-hidden="true">
               <div className="hero-intro__sky">
+                <span className="hero-intro__halo" />
                 <span className="hero-intro__sun" />
               </div>
               <div className="hero-intro__sea" />
+              <span className="hero-intro__haze" />
               <span className="hero-intro__glint" />
               <span className="hero-intro__horizon" />
             </div>

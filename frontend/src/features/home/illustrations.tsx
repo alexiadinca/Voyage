@@ -339,9 +339,9 @@ export function ItineraryIllustration() {
 
 const JOURNEY = "M24 112C60 112 80 40 120 40S180 96 208 96 262 32 296 32";
 const journeyStops = [
-  { x: 24, y: 112 },
-  { x: 120, y: 40 },
-  { x: 208, y: 96 },
+  { x: 24, y: 112, fill: "fill-sage" },
+  { x: 120, y: 40, fill: "fill-blush" },
+  { x: 208, y: 96, fill: "fill-apricot" },
 ];
 
 /** A dotted route from "You" to "Your trip", with a traveler moving along it. */
@@ -374,13 +374,13 @@ export function JourneyRoute({ className }: { className?: string }) {
           strokeLinecap="round"
           fill="none"
         />
-        {journeyStops.map(({ x, y }, i) => (
+        {journeyStops.map(({ x, y, fill }, i) => (
           <circle
             key={x}
             cx={x}
             cy={y}
-            r={i === 0 ? 7 : 5}
-            className={cn("anim-pop stroke-ivory", i === 0 ? "fill-sage" : "fill-lagoon")}
+            r={i === 0 ? 7 : 6}
+            className={cn("anim-pop stroke-lagoon", fill)}
             strokeWidth="2.5"
             style={delay(150 + i * 450)}
           />
