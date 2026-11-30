@@ -2,11 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { INTRO_ATTRIBUTE, INTRO_SESSION_SCRIPT, INTRO_STORAGE_KEYS } from "./intro-session";
 
-/** Runs the exact inline script that ships in the root layout. */
-function loadPage(path: string) {
+type NavigationType = "navigate" | "reload" | "back_forward";
+
+/** Runs the exact inline script that ships in the root layout, for a full page load. */
+function loadPage(path: string, type: NavigationType = "navigate") {
   window.history.replaceState(null, "", path);
   document.documentElement.removeAttribute(INTRO_ATTRIBUTE);
   window.__voyageIntroActive = undefined;
+  vi.spyOn(performance, "getEntriesByType").mockReturnValue([
+    { type } as unknown as PerformanceEntry,
+  ]);
   new Function(INTRO_SESSION_SCRIPT)();
 }
 
@@ -29,6 +34,7 @@ describe("intro session script", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -40,19 +46,32 @@ describe("intro session script", () => {
     expect(sessionStorage.getItem(INTRO_STORAGE_KEYS.intro)).toBe("played");
   });
 
-  it("does not play again on refresh or back/forward reloads", () => {
+  it("plays again when Home is refreshed", () => {
     loadPage("/");
+    loadPage("/", "reload");
+    expect(playing()).toBe(true);
+  });
+
+  it("does not play on a back/forward load", () => {
     loadPage("/");
+    loadPage("/profile");
+    loadPage("/", "back_forward");
     expect(playing()).toBe(false);
   });
 
-  it("skips the intro for the whole session when it starts on another route", () => {
+  it("skips the intro when the session started on another route", () => {
     loadPage("/profile");
     expect(sessionStorage.getItem(INTRO_STORAGE_KEYS.entryRoute)).toBe("/profile");
     expect(sessionStorage.getItem(INTRO_STORAGE_KEYS.intro)).toBe("skipped");
 
     loadPage("/");
     expect(playing()).toBe(false);
+  });
+
+  it("still plays on a refresh of Home in a session that started elsewhere", () => {
+    loadPage("/profile");
+    loadPage("/", "reload");
+    expect(playing()).toBe(true);
   });
 
   it("shows the static final frame when reduced motion is requested", () => {
@@ -63,11 +82,10 @@ describe("intro session script", () => {
   });
 
   it("falls back to the final hero when sessionStorage is unavailable", () => {
-    const getItem = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("blocked");
     });
     expect(() => loadPage("/")).not.toThrow();
     expect(playing()).toBe(false);
-    getItem.mockRestore();
   });
 });

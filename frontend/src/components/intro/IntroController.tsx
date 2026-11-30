@@ -27,7 +27,7 @@ export function IntroController() {
     const timer = window.setTimeout(() => {
       window.__voyageIntroActive = false;
       root.removeAttribute(INTRO_ATTRIBUTE);
-    }, INTRO_DURATION_MS + 150);
+    }, INTRO_DURATION_MS + 200);
 
     return () => window.clearTimeout(timer);
   }, [pathname]);

@@ -1,15 +1,18 @@
 /**
  * App-level tracking for the Home intro animation.
  *
- * The intro plays once per tab session, and only when that session starts on Home.
- * `startIntroSession` runs as an inline <head> script on every full page load, before
- * first paint. On the first load of a tab session it records the entry route and marks
- * the intro as consumed in sessionStorage. Every later load (refresh, back/forward with
- * a reload, a session that started elsewhere) finds the entry route already set and
- * leaves the hero in its final state.
+ * `startIntroSession` runs as an inline script on every full page load, before first paint.
+ * It records the tab session's entry route in sessionStorage, then decides whether the intro
+ * plays on this load:
  *
- * Client-side navigations never run the script again; `IntroController` removes the
- * play flag as soon as the route leaves Home, so returning to Home shows the final hero.
+ * - Fresh tab session that starts on Home: plays.
+ * - Refresh of Home: plays again.
+ * - Session that started on another route, then a typed or linked full load of Home: skipped.
+ * - Back/forward that reloads the document: skipped.
+ * - Reduced motion: skipped (static final frame).
+ *
+ * Client-side navigations never run the script; `IntroController` removes the play flag as
+ * soon as the route leaves Home, so returning to Home shows the final hero.
  */
 
 export const INTRO_STORAGE_KEYS = {
@@ -20,8 +23,8 @@ export const INTRO_STORAGE_KEYS = {
 /** Attribute set on <html> while the intro plays. The CSS animation keys off it. */
 export const INTRO_ATTRIBUTE = "data-voyage-intro";
 
-/** Total length of the intro animation, matched by globals.css. */
-export const INTRO_DURATION_MS = 900;
+/** Total length of the intro sequence, matched by globals.css. */
+export const INTRO_DURATION_MS = 2100;
 
 export type IntroOutcome = "played" | "reduced-motion" | "skipped";
 
@@ -39,15 +42,24 @@ declare global {
 export function startIntroSession(entryKey: string, introKey: string, attribute: string): void {
   try {
     const storage = window.sessionStorage;
-    if (storage.getItem(entryKey) !== null) return;
-
     const path = window.location.pathname;
-    storage.setItem(entryKey, path);
+    const firstLoad = storage.getItem(entryKey) === null;
+    if (firstLoad) storage.setItem(entryKey, path);
 
     if (path !== "/") {
-      storage.setItem(introKey, "skipped");
+      if (firstLoad) storage.setItem(introKey, "skipped");
       return;
     }
+
+    const entries =
+      typeof performance.getEntriesByType === "function"
+        ? performance.getEntriesByType("navigation")
+        : [];
+    const navigationType = entries.length
+      ? (entries[0] as PerformanceNavigationTiming).type
+      : "navigate";
+    const play = navigationType === "reload" || (firstLoad && navigationType === "navigate");
+    if (!play) return;
 
     const reduceMotion =
       typeof window.matchMedia === "function" &&

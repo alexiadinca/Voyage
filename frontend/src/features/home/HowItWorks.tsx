@@ -1,91 +1,96 @@
 import { Container } from "@/components/layout/Container";
+import { cn } from "@/lib/cn";
+
+import { CheckIcon } from "./icons";
+import { ItineraryIllustration, MatchIllustration, QuizIllustration } from "./illustrations";
 
 const steps = [
   {
-    title: "Share how you like to travel",
-    body: "Nine quick questions about your interests, pace, comfort and climate build a travel profile. Every recommendation starts from it.",
-    icon: PreferencesIcon,
+    title: "Tell us how you like to travel",
+    body: "Nine quick questions cover your interests, pace, comfort, food, climate and how you feel about crowds. Your answers become a travel profile that you can update at any time.",
+    points: [
+      "Six interest scores, from culture to nightlife",
+      "Pace, comfort and climate preferences",
+      "Saved once, reused for every trip",
+    ],
+    illustration: QuizIllustration,
   },
   {
-    title: "Explore places picked for you",
-    body: "Machine learning ranks destinations and places by how well they match your profile, then pins them on an interactive map so you can see what sits close together.",
-    icon: MapIcon,
+    title: "See places chosen for you",
+    body: "A machine learning model compares your profile with every destination in the catalog and ranks them for you. Pick one, and an interactive map highlights the 15 places that suit you best.",
+    points: [
+      "Destinations ranked by how well they fit you",
+      "Restaurants, museums, parks and landmarks on one map",
+      "Add or remove places before you plan",
+    ],
+    illustration: MatchIllustration,
   },
   {
-    title: "Shape your trip day by day",
-    body: "Your chosen places become an editable daily itinerary. Reorder stops yourself, or ask the AI assistant to adjust a day.",
-    icon: CalendarIcon,
+    title: "Shape every day of the trip",
+    body: "Voyage turns your places into a day-by-day itinerary around your dates and budget. Edit it yourself, or ask the AI assistant to rebalance a day in plain words.",
+    points: [
+      "A clear plan for each day",
+      "Changes checked against your dates and budget",
+      "Save trips and come back to them later",
+    ],
+    illustration: ItineraryIllustration,
   },
 ];
 
 export function HowItWorks() {
   return (
-    <section aria-labelledby="how-it-works-title" className="border-ink/10 border-t">
-      <Container className="py-16 lg:py-24">
-        <h2
-          id="how-it-works-title"
-          className="text-ink text-[1.75rem] font-semibold tracking-tight lg:text-[2rem]"
-        >
-          How Voyage works
-        </h2>
-        <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8 lg:gap-12">
-          {steps.map(({ title, body, icon: Icon }, index) => (
-            <li key={title} className="flex flex-col">
-              <span className="bg-sky text-lagoon flex size-12 items-center justify-center rounded-full">
-                <Icon />
-              </span>
-              <p className="text-lagoon mt-5 text-sm font-semibold">Step {index + 1}</p>
-              <h3 className="text-ink mt-1 text-xl font-semibold tracking-tight">{title}</h3>
-              <p className="text-ink/80 mt-2 max-w-prose">{body}</p>
+    <section
+      id="how-it-works"
+      aria-labelledby="how-it-works-title"
+      className="border-ink/10 scroll-mt-20 border-t py-24 lg:py-36"
+    >
+      <Container>
+        <div className="reveal max-w-3xl">
+          <p className="text-lagoon text-sm font-semibold tracking-[0.14em] uppercase">
+            Three steps
+          </p>
+          <h2
+            id="how-it-works-title"
+            className="text-ink mt-4 text-[2.25rem] leading-[1.1] font-semibold tracking-tight sm:text-5xl"
+          >
+            How Voyage works
+          </h2>
+          <p className="text-ink/80 mt-5 text-lg leading-relaxed sm:text-xl">
+            From a first idea to a trip you can follow day by day. Machine learning does the
+            matching, and an AI assistant helps you fine-tune the plan.
+          </p>
+        </div>
+
+        <ol className="mt-20 space-y-24 lg:mt-28 lg:space-y-36">
+          {steps.map(({ title, body, points, illustration: Illustration }, index) => (
+            <li key={title} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+              <div className={cn("reveal", index % 2 === 1 && "lg:order-2")}>
+                <p className="text-lagoon flex items-center gap-3 text-sm font-semibold">
+                  <span className="bg-lagoon text-ivory flex size-8 items-center justify-center rounded-full text-sm">
+                    {index + 1}
+                  </span>
+                  Step {index + 1}
+                </p>
+                <h3 className="text-ink mt-5 text-[1.75rem] leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
+                  {title}
+                </h3>
+                <p className="text-ink/80 mt-4 max-w-prose text-lg leading-relaxed">{body}</p>
+                <ul className="mt-7 space-y-3">
+                  {points.map((point) => (
+                    <li key={point} className="text-ink flex gap-3">
+                      <CheckIcon className="text-lagoon mt-0.5 size-5 shrink-0" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className={cn("reveal", index % 2 === 1 && "lg:order-1")}>
+                <Illustration />
+              </div>
             </li>
           ))}
         </ol>
       </Container>
     </section>
-  );
-}
-
-function IconFrame({ children }: { children: React.ReactNode }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="size-6"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {children}
-    </svg>
-  );
-}
-
-function PreferencesIcon() {
-  return (
-    <IconFrame>
-      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
-      <circle cx="15" cy="7" r="2" />
-      <circle cx="9" cy="17" r="2" />
-    </IconFrame>
-  );
-}
-
-function MapIcon() {
-  return (
-    <IconFrame>
-      <path d="M12 21s-6-5.3-6-10.5a6 6 0 1 1 12 0C18 15.7 12 21 12 21z" />
-      <circle cx="12" cy="10.5" r="2.2" />
-    </IconFrame>
-  );
-}
-
-function CalendarIcon() {
-  return (
-    <IconFrame>
-      <rect x="4" y="5.5" width="16" height="14.5" rx="2.5" />
-      <path d="M8 3.5v4M16 3.5v4M4 10h16M8.5 14h3M8.5 17h6" />
-    </IconFrame>
   );
 }
