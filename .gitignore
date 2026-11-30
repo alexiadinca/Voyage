@@ -6,6 +6,7 @@ Voyage*
 Voyage_Frontend_Guidelines.md
 Voyage_Technical_Specification_v1.0.md
 CLAUDE.md
+.agent/
 
 # Secrets / environment files (NEVER commit)
 # Only the *.example templates are committed.
