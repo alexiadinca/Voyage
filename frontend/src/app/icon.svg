@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Voyage favicon: the logo mark on a lagoon square. Mirrors LogoMark in src/components/brand/Logo.tsx. -->
+  <rect width="64" height="64" fill="#174f59"/>
+  <g transform="translate(32 33) scale(1.82) translate(-16 -16.9)">
+    <path d="M11.5 9V6.6A2.6 2.6 0 0 1 14.1 4h3.8a2.6 2.6 0 0 1 2.6 2.6V9" fill="none" stroke="#acd9ef" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="3" y="8.5" width="26" height="21" rx="5.5" fill="#acd9ef"/>
+    <g fill="#174f59" stroke="#174f59">
+      <path d="M3.4 12.6h25.2" stroke-width="0.7" opacity="0.28" fill="none"/>
+      <rect x="6.2" y="11.4" width="2.6" height="2.4" rx="0.7" opacity="0.45" stroke="none"/>
+      <rect x="23.2" y="11.4" width="2.6" height="2.4" rx="0.7" opacity="0.45" stroke="none"/>
+      <path d="M7.5 15.4v10.8M24.5 15.4v10.8" stroke-width="1.3" stroke-linecap="round" opacity="0.2" fill="none"/>
+    </g>
+    <circle cx="16" cy="20.8" r="6.4" fill="#f6d98d"/>
+    <g fill="#caddbb">
+      <path d="M11.2 18.2l1.7-2.4 2.6-.8 1.3 1.2-.8 1.7.9 1.7-1.5 1.8-1.8-.6-1 1.1-1.6-1z"/>
+      <path d="M18.2 23.2l2.2-1.2 1.2 1.1-1.2 2-2 .6-1.1-1.3z"/>
+      <circle cx="19.7" cy="17.3" r="0.85"/>
+    </g>
+    <g stroke="#174f59" fill="none" stroke-width="0.5" opacity="0.32">
+      <ellipse cx="16" cy="20.8" rx="2.7" ry="6.4"/>
+      <path d="M9.8 22.3Q16 24.6 22.2 22.3M10.4 17.6Q16 15.8 21.6 17.6"/>
+    </g>
+    <circle cx="16" cy="20.8" r="6.4" fill="none" stroke="#174f59" stroke-width="0.6" opacity="0.4"/>
+    <path d="M7.2 23.4C9.6 27.9 21.2 23.6 24.6 16.9" fill="none" stroke="#faf5e9" stroke-width="0.85" stroke-linecap="round" stroke-dasharray="0.1 1.7"/>
+    <circle cx="24.9" cy="16.3" r="1.05" fill="#faf5e9"/>
+  </g>
+</svg>
