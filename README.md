@@ -136,7 +136,7 @@ npm run dev
 
 - App: http://localhost:3000
 
-If the homepage says **"Backend is online"**, your setup is complete. 🎉
+Your setup is complete when http://localhost:3000 shows the Voyage homepage and http://localhost:8000/api/v1/health responds.
 
 > **VS Code tip:** press `Ctrl+Shift+P`, choose **Python: Select Interpreter** and pick `.venv`. Imports will then resolve, and notebooks in `ml/notebooks/` will use the right kernel.
 
@@ -235,4 +235,5 @@ Voyage/
 | Python packages are broken or out of date | `python setup.py --recreate-venv` |
 | Port 3000 or 8000 is already in use | Stop the other process, or run `uvicorn app.main:app --reload --port 8001` / `npm run dev -- -p 3001`. If you change the backend port, update `NEXT_PUBLIC_API_BASE_URL`. |
 | Playwright tests fail on Linux | `cd frontend && sudo npx playwright install-deps chromium` |
-| Homepage says "Backend is offline" | Start the backend in a second terminal (step 5), then refresh the page. |
+| http://localhost:8000/api/v1/health does not respond | Start the backend in a second terminal with the virtual environment activated (step 5). |
+| Header always shows "Log in" and "Register" | `frontend/.env.local` still has placeholder Supabase values. Add the real URL and anon key (step 4), then restart `npm run dev`. |
