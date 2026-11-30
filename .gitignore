@@ -1,13 +1,13 @@
-# =============================================================================
 # Voyage – single .gitignore for the whole project
 # (frontend, backend, ml, data, supabase, docs, tooling)
-# =============================================================================
 
-# ---- Project documents kept out of the repository ---------------------------
+# Project documents kept out of the repository 
+Voyage*
+Voyage_Frontend_Guidelines.md
 Voyage_Technical_Specification_v1.0.md
 CLAUDE.md
 
-# ---- Secrets / environment files (NEVER commit) ------------------------------
+# Secrets / environment files (NEVER commit)
 # Only the *.example templates are committed.
 .env
 .env.*
@@ -19,7 +19,7 @@ CLAUDE.md
 credentials*.json
 service-account*.json
 
-# ---- Python (backend, ml, data scripts) --------------------------------------
+# Python (backend, ml, data scripts)
 .venv/
 venv/
 env/
@@ -39,10 +39,10 @@ coverage.xml
 htmlcov/
 *.log
 
-# ---- Jupyter notebooks (ml/notebooks) ----------------------------------------
+# Jupyter notebooks (ml/notebooks)
 .ipynb_checkpoints/
 
-# ---- Node.js / Next.js (frontend) --------------------------------------------
+# Node.js / Next.js (frontend) 
 node_modules/
 .pnp
 .pnp.*
@@ -62,13 +62,13 @@ next-env.d.ts
 .vercel
 coverage/
 
-# ---- Playwright (frontend e2e) -----------------------------------------------
+# Playwright (frontend e2e) 
 test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
 
-# ---- Machine learning / data artifacts ---------------------------------------
+# Machine learning / data artifacts 
 # Large generated files: share through storage/releases, not git.
 ml/artifacts/*
 !ml/artifacts/.gitkeep
@@ -78,14 +78,14 @@ data/**/output/
 *.joblib
 *.pkl
 
-# ---- Supabase CLI local state ------------------------------------------------
+# Supabase CLI local state 
 supabase/.branches/
 supabase/.temp/
 
-# ---- Deployment (Render / Vercel local files) --------------------------------
+# Deployment (Render / Vercel local files) 
 .render/
 
-# ---- Editors / IDEs ----------------------------------------------------------
+#  Editors / IDEs 
 .idea/
 .vscode/*
 !.vscode/extensions.json
@@ -93,10 +93,10 @@ supabase/.temp/
 *.swp
 *.swo
 
-# ---- Claude Code personal settings -------------------------------------------
+# Claude Code personal settings 
 .claude/settings.local.json
 
-# ---- Operating systems -------------------------------------------------------
+# perating systems 
 .DS_Store
 Thumbs.db
 desktop.ini
