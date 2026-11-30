@@ -112,12 +112,12 @@
    * Runs only while <html data-voyage-intro="play">, set by the app-level
    * session script (see src/lib/intro-session.ts).
    *
-   *   0–850 ms     horizon draws, sun rises in a dawn sky, its halo blooms
- *   350–1050 ms  the reflection spreads on the water, then gently shimmers
-   *   750–1750 ms  the photograph opens out of the sun as a widening circle
-   *   0–1900 ms    the photograph settles from a slow zoom
-   *   0–1100 ms    headline, copy and actions rise in
-   *   1250–2100 ms inset photograph and caption arrive
+   *   0–1400 ms    horizon draws, sun rises in a dawn sky, its halo blooms
+   *   500–1800 ms  light spreads on the water, then the glitter gently shimmers
+   *   1600–2900 ms the photograph opens out of the sun as a widening circle
+   *   0–3100 ms    the photograph settles from a slow zoom
+   *   0–1100 ms    headline, copy and actions rise in (usable at once)
+   *   2600–3200 ms caption arrives
    * ---------------------------------------------------------------------- */
   .hero-intro {
     display: none;
@@ -232,50 +232,71 @@
   }
 
   /*
-   * Sun glitter on the water: a soft column of light broken into irregular,
-   * blurred highlights that widen toward the viewer, the way a real reflection does.
+   * The sun's light on the water, in two layers:
+   *  - a wide, heavily blurred column of warm light that melts into the sea (sea::after);
+   *  - fine glitter on top: small uneven highlights, blended onto the water with
+   *    `screen` so they read as light, and dissolving toward the sides and the viewer.
    */
+  .hero-intro__sea::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 46%;
+    height: 100%;
+    transform: translateX(-50%);
+    background:
+      radial-gradient(
+        ellipse 22% 85% at 50% 0%,
+        color-mix(in srgb, var(--color-sun) 65%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        ellipse 50% 60% at 50% 0%,
+        color-mix(in srgb, var(--color-apricot) 35%, transparent),
+        transparent
+      );
+    filter: blur(14px);
+    mix-blend-mode: screen;
+    opacity: 0;
+  }
+
   .hero-intro__glint {
     position: absolute;
     left: 50%;
     top: 62%;
-    width: 34%;
+    width: 36%;
     height: 38%;
     transform: translateX(-50%);
     transform-origin: 50% 0;
-    --glitter: color-mix(in srgb, var(--color-ivory) 55%, var(--color-sun));
+    --glitter: color-mix(
+      in srgb,
+      color-mix(in srgb, var(--color-ivory) 50%, var(--color-sun)) 70%,
+      transparent
+    );
     background:
-      /* Many small, uneven highlights (left/right offsets break up any regular rhythm). */
-      radial-gradient(ellipse 16% 1.6% at 50% 1.5%, var(--color-ivory), transparent),
-      radial-gradient(ellipse 9% 1.2% at 44% 5%, var(--glitter), transparent),
-      radial-gradient(ellipse 12% 1.3% at 57% 8%, var(--glitter), transparent),
-      radial-gradient(ellipse 7% 1% at 49% 12%, var(--color-ivory), transparent),
-      radial-gradient(ellipse 14% 1.4% at 41% 16%, var(--glitter), transparent),
-      radial-gradient(ellipse 10% 1.2% at 60% 20%, var(--glitter), transparent),
-      radial-gradient(ellipse 18% 1.5% at 51% 25%, var(--glitter), transparent),
-      radial-gradient(ellipse 8% 1.1% at 36% 30%, var(--glitter), transparent),
-      radial-gradient(ellipse 13% 1.3% at 63% 34%, var(--glitter), transparent),
-      radial-gradient(ellipse 20% 1.5% at 47% 40%, var(--glitter), transparent),
-      radial-gradient(ellipse 9% 1.1% at 66% 46%, var(--glitter), transparent),
-      radial-gradient(ellipse 15% 1.4% at 34% 51%, var(--glitter), transparent),
-      radial-gradient(ellipse 22% 1.5% at 55% 57%, var(--glitter), transparent),
-      radial-gradient(ellipse 11% 1.2% at 40% 64%, var(--glitter), transparent),
-      radial-gradient(ellipse 17% 1.4% at 62% 71%, var(--glitter), transparent),
-      radial-gradient(ellipse 24% 1.5% at 46% 79%, var(--glitter), transparent),
-      /* The continuous column of light that the highlights sit on. */
-        radial-gradient(
-          ellipse 14% 90% at 50% 0%,
-          color-mix(in srgb, var(--color-sun) 70%, transparent),
-          transparent
-        ),
-      radial-gradient(
-        ellipse 38% 70% at 50% 0%,
-        color-mix(in srgb, var(--color-sun) 35%, transparent),
-        transparent
-      );
-    filter: blur(1.2px);
-    -webkit-mask-image: linear-gradient(to bottom, black 20%, transparent);
-    mask-image: linear-gradient(to bottom, black 20%, transparent);
+      radial-gradient(ellipse 18% 1.8% at 50% 1.5%, var(--color-ivory), transparent),
+      radial-gradient(ellipse 8% 1.1% at 44% 5%, var(--glitter), transparent),
+      radial-gradient(ellipse 11% 1.2% at 57% 8%, var(--glitter), transparent),
+      radial-gradient(ellipse 6% 0.9% at 49% 12%, var(--color-ivory), transparent),
+      radial-gradient(ellipse 12% 1.2% at 41% 16%, var(--glitter), transparent),
+      radial-gradient(ellipse 5% 0.8% at 53% 18%, var(--glitter), transparent),
+      radial-gradient(ellipse 9% 1.1% at 60% 21%, var(--glitter), transparent),
+      radial-gradient(ellipse 16% 1.3% at 50% 26%, var(--glitter), transparent),
+      radial-gradient(ellipse 7% 1% at 37% 30%, var(--glitter), transparent),
+      radial-gradient(ellipse 12% 1.2% at 63% 35%, var(--glitter), transparent),
+      radial-gradient(ellipse 5% 0.8% at 45% 37%, var(--glitter), transparent),
+      radial-gradient(ellipse 18% 1.3% at 48% 42%, var(--glitter), transparent),
+      radial-gradient(ellipse 8% 1% at 67% 47%, var(--glitter), transparent),
+      radial-gradient(ellipse 13% 1.2% at 33% 52%, var(--glitter), transparent),
+      radial-gradient(ellipse 20% 1.3% at 56% 58%, var(--glitter), transparent),
+      radial-gradient(ellipse 9% 1% at 40% 65%, var(--glitter), transparent),
+      radial-gradient(ellipse 15% 1.2% at 63% 72%, var(--glitter), transparent),
+      radial-gradient(ellipse 22% 1.3% at 45% 80%, var(--glitter), transparent);
+    filter: blur(1.6px);
+    mix-blend-mode: screen;
+    -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, black 25%, transparent);
+    mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, black 25%, transparent);
     opacity: 0;
   }
 
@@ -284,33 +305,37 @@
   }
 
   [data-voyage-intro="play"] .hero-intro__horizon {
-    animation: intro-horizon 600ms cubic-bezier(0.65, 0, 0.35, 1) both;
+    animation: intro-horizon 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
   }
 
   [data-voyage-intro="play"] :is(.hero-intro__sun, .hero-intro__halo) {
-    animation: intro-sunrise 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: intro-sunrise 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   [data-voyage-intro="play"] .hero-intro__halo::before {
-    animation: intro-bloom 1100ms 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: intro-bloom 1700ms 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   [data-voyage-intro="play"] .hero-intro__haze {
-    animation: intro-fade 900ms 200ms ease-out both;
+    animation: intro-fade 1400ms 300ms ease-out both;
+  }
+
+  [data-voyage-intro="play"] .hero-intro__sea::after {
+    animation: intro-fade 1300ms 500ms ease-out both;
   }
 
   [data-voyage-intro="play"] .hero-intro__glint {
     animation:
-      intro-glint 700ms 350ms ease-out both,
-      intro-shimmer 900ms 1050ms ease-in-out infinite alternate;
+      intro-glint 1100ms 650ms ease-out both,
+      intro-shimmer 1100ms 1750ms ease-in-out infinite alternate;
   }
 
   [data-voyage-intro="play"] .hero-iris {
-    animation: intro-iris 1000ms 750ms cubic-bezier(0.7, 0, 0.2, 1) both;
+    animation: intro-iris 1300ms 1600ms cubic-bezier(0.7, 0, 0.2, 1) both;
   }
 
   [data-voyage-intro="play"] .hero-photo {
-    animation: intro-settle 1900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: intro-settle 3100ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   [data-voyage-intro="play"] .intro-rise {
@@ -318,7 +343,7 @@
   }
 
   [data-voyage-intro="play"] .hero-caption {
-    animation: intro-fade 600ms 1500ms ease-out both;
+    animation: intro-fade 600ms 2600ms ease-out both;
   }
 
   @media (prefers-reduced-motion: reduce) {
