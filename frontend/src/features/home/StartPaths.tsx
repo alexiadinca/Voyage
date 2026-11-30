@@ -1,6 +1,7 @@
 import { Container } from "@/components/layout/Container";
 import { delay } from "@/components/motion/delay";
 import { InView } from "@/components/motion/InView";
+import { cn } from "@/lib/cn";
 import type { TravelFlow } from "@/lib/selected-flow";
 
 import { EntryButton } from "./EntryButton";
@@ -16,6 +17,8 @@ type Path = {
   title: string;
   steps: string[];
   icon: typeof PinIcon;
+  /** Accent for this path's card: pink for discovering, apricot for planning. */
+  tone: { icon: string; step: string; edge: string };
 };
 
 const paths: Path[] = [
@@ -30,6 +33,7 @@ const paths: Path[] = [
       "Choose one and build your itinerary",
     ],
     icon: SparkIcon,
+    tone: { icon: "bg-blush", step: "bg-blush/70", edge: "border-t-blush" },
   },
   {
     flow: "plan",
@@ -42,6 +46,7 @@ const paths: Path[] = [
       "Personalize your itinerary with the AI assistant",
     ],
     icon: PinIcon,
+    tone: { icon: "bg-apricot", step: "bg-apricot/70", edge: "border-t-apricot" },
   },
 ];
 
@@ -50,7 +55,7 @@ export function StartPaths() {
     <section
       id={GET_STARTED_ID}
       aria-labelledby="paths-title"
-      className="bg-sky/25 scroll-mt-16 pt-16 pb-24 lg:pt-20 lg:pb-32"
+      className="from-sky/30 via-blush/20 to-sun/30 scroll-mt-16 bg-linear-to-b pt-16 pb-24 lg:pt-20 lg:pb-32"
     >
       <Container>
         <div className="grid items-end gap-10 lg:grid-cols-[1fr_auto]">
@@ -77,16 +82,22 @@ export function StartPaths() {
         </div>
 
         <ul className="mt-12 grid gap-6 lg:grid-cols-2 lg:gap-8">
-          {paths.map(({ flow, question, title, steps, icon: Icon }, card) => (
+          {paths.map(({ flow, question, title, steps, icon: Icon, tone }, card) => (
             <li key={flow}>
               <InView threshold={0.2} className="h-full">
                 <div
-                  className="anim-rise rounded-card border-ink/10 bg-ivory shadow-soft flex h-full flex-col border p-6 sm:p-9"
+                  className={cn(
+                    "anim-rise rounded-card border-ink/10 bg-ivory shadow-soft flex h-full flex-col border border-t-4 p-6 sm:p-9",
+                    tone.edge,
+                  )}
                   style={delay(card * 150)}
                 >
                   <div className="flex items-center gap-4">
                     <span
-                      className="anim-pop bg-sky text-lagoon flex size-12 shrink-0 items-center justify-center rounded-full"
+                      className={cn(
+                        "anim-pop text-lagoon flex size-12 shrink-0 items-center justify-center rounded-full",
+                        tone.icon,
+                      )}
                       style={delay(250 + card * 150)}
                     >
                       <Icon className="size-6" />
@@ -107,7 +118,12 @@ export function StartPaths() {
                         className="anim-rise text-ink/85 flex gap-4"
                         style={delay(350 + card * 150 + i * 110)}
                       >
-                        <span className="bg-sky/60 text-ink flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold">
+                        <span
+                          className={cn(
+                            "text-ink flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+                            tone.step,
+                          )}
+                        >
                           {i + 1}
                         </span>
                         <span className="pt-0.5">{step}</span>

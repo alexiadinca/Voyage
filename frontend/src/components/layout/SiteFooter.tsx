@@ -27,6 +27,7 @@ const linkStyles =
 export function SiteFooter() {
   return (
     <footer className="bg-lagoon text-ivory">
+      <div aria-hidden="true" className="sunrise-stripe h-1.5" />
       <Container className="grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] lg:py-20">
         <div className="max-w-sm">
           <p className="flex items-center gap-2.5 text-xl font-semibold tracking-tight">
