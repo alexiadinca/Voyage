@@ -1,0 +1,81 @@
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.core.database import DatabaseNotConfiguredError
+from app.schemas.common import ErrorDetail, ErrorResponse
+
+_STATUS_ERROR_CODES: dict[int, str] = {
+    status.HTTP_400_BAD_REQUEST: "bad_request",
+    status.HTTP_401_UNAUTHORIZED: "unauthorized",
+    status.HTTP_403_FORBIDDEN: "forbidden",
+    status.HTTP_404_NOT_FOUND: "not_found",
+    status.HTTP_405_METHOD_NOT_ALLOWED: "method_not_allowed",
+    status.HTTP_409_CONFLICT: "conflict",
+    status.HTTP_422_UNPROCESSABLE_CONTENT: "validation_error",
+    status.HTTP_429_TOO_MANY_REQUESTS: "rate_limited",
+    status.HTTP_500_INTERNAL_SERVER_ERROR: "internal_server_error",
+    status.HTTP_503_SERVICE_UNAVAILABLE: "service_unavailable",
+}
+
+
+def _error_code_for_status(status_code: int) -> str:
+    return _STATUS_ERROR_CODES.get(status_code, "http_error")
+
+
+def register_exception_handlers(app: FastAPI) -> None:
+    """Attach consistent JSON error handlers matching ErrorResponse."""
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_exception_handler(
+        _request: Request,
+        exc: StarletteHTTPException,
+    ) -> JSONResponse:
+        message = exc.detail if isinstance(exc.detail, str) else "Request failed."
+        payload = ErrorResponse(
+            error=_error_code_for_status(exc.status_code),
+            message=message,
+        )
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=payload.model_dump(),
+            headers=exc.headers,
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_exception_handler(
+        _request: Request,
+        exc: RequestValidationError,
+    ) -> JSONResponse:
+        details = [
+            ErrorDetail(
+                field=".".join(str(part) for part in err.get("loc", ())) or None,
+                message=str(err.get("msg", "Invalid value.")),
+                type=str(err["type"]) if err.get("type") else None,
+            )
+            for err in exc.errors()
+        ]
+        payload = ErrorResponse(
+            error="validation_error",
+            message="Request validation failed.",
+            details=details,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=payload.model_dump(),
+        )
+
+    @app.exception_handler(DatabaseNotConfiguredError)
+    async def database_not_configured_handler(
+        _request: Request,
+        exc: DatabaseNotConfiguredError,
+    ) -> JSONResponse:
+        payload = ErrorResponse(
+            error="service_unavailable",
+            message=str(exc),
+        )
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content=payload.model_dump(),
+        )
