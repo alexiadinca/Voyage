@@ -11,7 +11,7 @@
 | External services | OpenStreetMap / Overpass, Open-Meteo, OpenAI |
 | Tests and quality | pytest, Vitest, React Testing Library, Playwright, Ruff, ESLint, Prettier |
 
-The full technical specification (`Voyage_Technical_Specification_v1.0.md`) is shared with the team separately and is **not** stored in the repository (it is git-ignored). Put your copy in the project root.
+The full technical specification is available in [docs/architecture/Voyage_Technical_Specification_v1.0.md](docs/architecture/Voyage_Technical_Specification_v1.0.md).
 
 ---
 

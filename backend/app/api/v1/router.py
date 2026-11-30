@@ -1,9 +1,43 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, status
+from fastapi.responses import JSONResponse
+
+from app.core.database import check_db_connection
+from app.schemas.health import DatabaseHealthResponse, HealthResponse
 
 api_router = APIRouter()
 
 
-@api_router.get("/health", tags=["system"])
-def health() -> dict[str, str]:
+@api_router.get(
+    "/health",
+    response_model=HealthResponse,
+    summary="Service liveness check",
+    tags=["system"],
+)
+def health() -> HealthResponse:
     """Liveness check used by the frontend and deployment platform."""
-    return {"status": "ok"}
+    return HealthResponse(status="ok")
+
+
+@api_router.get(
+    "/health/db",
+    response_model=DatabaseHealthResponse,
+    responses={
+        status.HTTP_503_SERVICE_UNAVAILABLE: {
+            "model": DatabaseHealthResponse,
+            "description": "Database is unconfigured or unreachable.",
+        },
+    },
+    summary="Database readiness check",
+    tags=["system"],
+)
+def health_db() -> DatabaseHealthResponse | JSONResponse:
+    """Verify live connectivity to the configured PostgreSQL database."""
+    ok, state = check_db_connection()
+    if ok:
+        return DatabaseHealthResponse(status="ok", database=state)
+
+    payload = DatabaseHealthResponse(status="degraded", database=state)
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content=payload.model_dump(),
+    )
