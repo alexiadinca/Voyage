@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const introAttribute = (page: Page) =>
   page.evaluate(() => document.documentElement.getAttribute("data-voyage-intro"));
@@ -8,13 +8,18 @@ const hero = (page: Page) =>
 
 const heroPhoto = (page: Page) => hero(page).getByRole("img", { name: /Vernazza/ });
 
+const getStarted = (page: Page) => hero(page).getByRole("link", { name: "Let’s get started" });
+
+const paths = (page: Page) =>
+  page.getByRole("region", { name: "Start from a question, or from a place" });
+
 test("landing page loads", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Voyage/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Where will your curiosity take you?",
   );
-  await expect(page.getByRole("heading", { level: 2, name: "How Voyage works" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "How Voyage works" })).toBeAttached();
 });
 
 test.describe("hero intro", () => {
@@ -25,8 +30,8 @@ test.describe("hero intro", () => {
     expect(await introAttribute(page)).toBe("play");
 
     // Usable during the animation.
-    await hero(page).getByRole("link", { name: "Start quiz" }).focus();
-    await expect(hero(page).getByRole("link", { name: "Start quiz" })).toBeFocused();
+    await getStarted(page).focus();
+    await expect(getStarted(page)).toBeFocused();
     await expect(page.getByRole("link", { name: "Voyage home" })).toBeVisible();
 
     // Cleared once the sequence ends, leaving the final hero.
@@ -73,6 +78,59 @@ test.describe("hero intro", () => {
   });
 });
 
+test.describe("getting started", () => {
+  test("Let's get started scrolls to the two entry points", async ({ page }, testInfo) => {
+    await page.goto("/");
+    await expect(getStarted(page)).toHaveAttribute("href", "#get-started");
+    await expect(hero(page).getByRole("link", { name: "Start quiz" })).toHaveCount(0);
+
+    await getStarted(page).click();
+    await expect(page).toHaveURL(/#get-started$/);
+    await expect(paths(page).getByRole("heading", { level: 2 })).toBeInViewport();
+    if (testInfo.project.name === "chromium") {
+      // On a desktop screen both entry points are visible right after the jump.
+      await expect(paths(page).getByRole("link", { name: "Start quiz" })).toBeInViewport();
+      await expect(
+        paths(page).getByRole("link", { name: "Plan your vacation now" }),
+      ).toBeInViewport();
+    }
+  });
+
+  test("the entry points lead to their flows", async ({ page }) => {
+    await page.goto("/");
+    await expect(paths(page).getByRole("link", { name: "Start quiz" })).toHaveAttribute(
+      "href",
+      "/onboarding",
+    );
+    await expect(paths(page).getByRole("link", { name: "Plan your vacation now" })).toHaveAttribute(
+      "href",
+      "/plan",
+    );
+  });
+
+  test("the entry points come after How Voyage works", async ({ page }) => {
+    await page.goto("/");
+    const tutorial = await page.locator("#how-it-works").boundingBox();
+    const quiz = await paths(page).getByRole("link", { name: "Start quiz" }).boundingBox();
+    expect(tutorial && quiz).toBeTruthy();
+    expect(quiz!.y).toBeGreaterThan(tutorial!.y + tutorial!.height - 1);
+  });
+
+  test("illustrations animate in when scrolled into view", async ({ page }) => {
+    await page.goto("/");
+    const stage = page.locator("[data-observe]").filter({ hasText: "Your destination ranking" });
+    await expect(stage).not.toHaveAttribute("data-inview");
+    await stage.scrollIntoViewIfNeeded();
+    await expect(stage).toHaveAttribute("data-inview", "");
+  });
+
+  test("with reduced motion the illustrations are static and complete", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator("[data-observe]")).toHaveCount(0);
+  });
+});
+
 test.describe("layout", () => {
   test("signed-out header links to login and register", async ({ page }) => {
     await page.goto("/");
@@ -81,19 +139,7 @@ test.describe("layout", () => {
     await expect(nav.getByRole("link", { name: "Register" })).toHaveAttribute("href", "/register");
   });
 
-  test("hero actions lead to their flows", async ({ page }) => {
-    await page.goto("/");
-    await expect(hero(page).getByRole("link", { name: "Start quiz" })).toHaveAttribute(
-      "href",
-      "/onboarding",
-    );
-    await expect(hero(page).getByRole("link", { name: "Plan your vacation now" })).toHaveAttribute(
-      "href",
-      "/plan",
-    );
-  });
-
-  test("at 360 px the copy and both actions come before the photo, with no overflow", async ({
+  test("at 360 px the intro and its action come before the photo, with no overflow", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 780 });
@@ -104,21 +150,25 @@ test.describe("layout", () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
 
-    const quiz = await hero(page).getByRole("link", { name: "Start quiz" }).boundingBox();
-    const plan = await hero(page)
-      .getByRole("link", { name: "Plan your vacation now" })
-      .boundingBox();
+    const cta = await getStarted(page).boundingBox();
     const photo = await heroPhoto(page).boundingBox();
-    expect(quiz && plan && photo).toBeTruthy();
-    expect(quiz!.y).toBeLessThan(plan!.y);
-    expect(plan!.y + plan!.height).toBeLessThanOrEqual(photo!.y);
+    expect(cta && photo).toBeTruthy();
+    expect(cta!.y + cta!.height).toBeLessThanOrEqual(photo!.y);
 
-    for (const box of [quiz!, plan!]) expect(box.height).toBeGreaterThanOrEqual(44);
+    const targets: Locator[] = [
+      getStarted(page),
+      paths(page).getByRole("link", { name: "Start quiz" }),
+      paths(page).getByRole("link", { name: "Plan your vacation now" }),
+    ];
+    for (const target of targets) {
+      const box = await target.boundingBox();
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+    }
   });
 
   test("keyboard focus is visible on the lagoon header and on ivory", async ({ page }) => {
     await page.goto("/");
-    const outline = (locator: ReturnType<Page["getByRole"]>) =>
+    const outline = (locator: Locator) =>
       locator.evaluate(
         (el) => getComputedStyle(el).outlineStyle + " " + getComputedStyle(el).outlineWidth,
       );
@@ -129,10 +179,9 @@ test.describe("layout", () => {
     await expect(logo).toBeFocused();
     expect(await outline(logo)).toMatch(/^solid [1-9]/);
 
-    const quiz = hero(page).getByRole("link", { name: "Start quiz" });
-    await quiz.focus();
+    await getStarted(page).focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
-    expect(await outline(quiz)).toMatch(/^solid [1-9]/);
+    expect(await outline(getStarted(page))).toMatch(/^solid [1-9]/);
   });
 });

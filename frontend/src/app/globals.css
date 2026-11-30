@@ -204,10 +204,6 @@
     animation: intro-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--intro-delay, 0ms) both;
   }
 
-  [data-voyage-intro="play"] .hero-inset {
-    animation: intro-inset 850ms 1250ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
   [data-voyage-intro="play"] .hero-caption {
     animation: intro-fade 600ms 1500ms ease-out both;
   }
@@ -218,29 +214,127 @@
     }
 
     [data-voyage-intro="play"]
-      :is(.hero-intro *, .hero-iris, .hero-photo, .intro-rise, .hero-inset, .hero-caption) {
+      :is(.hero-intro *, .hero-iris, .hero-photo, .intro-rise, .hero-caption) {
       animation: none;
     }
   }
 
   /* ------------------------------------------------------------------------
-   * Scroll reveals. Pure CSS, enhanced only where scroll-driven animations are
-   * supported; content is fully visible everywhere else and with reduced motion.
+   * In-view animations, started by <InView> (src/components/motion/InView.tsx).
+   * Each .anim-* element shows its final state by default, so content is complete
+   * before hydration and with reduced motion. [data-observe] hides the starting
+   * state; [data-inview] plays the animation. --d sets the start delay.
    * ---------------------------------------------------------------------- */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .reveal {
-        animation: reveal-up linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 28%;
-      }
+  .anim-pop,
+  .anim-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
 
-      .parallax {
-        animation: parallax linear both;
-        animation-timeline: view();
-        animation-range: cover;
-      }
-    }
+  .anim-drop {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .anim-grow-x {
+    transform-origin: left center;
+  }
+
+  .anim-grow-y {
+    transform-origin: center top;
+  }
+
+  .anim-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .anim-slide {
+    transform: translateX(calc(100% + 0.25rem));
+  }
+
+  .anim-pulse {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .anim-typing {
+    display: none;
+  }
+
+  .anim-travel {
+    offset-distance: 100%;
+    offset-rotate: 0deg;
+  }
+
+  [data-observe]:not([data-inview])
+    :is(.anim-rise, .anim-fade, .anim-pop, .anim-drop, .anim-grow-x, .anim-grow-y, .anim-travel) {
+    opacity: 0;
+  }
+
+  [data-observe]:not([data-inview]) .anim-draw {
+    stroke-dashoffset: 1;
+  }
+
+  [data-observe]:not([data-inview]) .anim-slide {
+    transform: translateX(0);
+  }
+
+  [data-inview] .anim-rise {
+    animation: anim-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+  }
+
+  [data-inview] .anim-fade {
+    animation: anim-fade 600ms ease-out var(--d, 0ms) both;
+  }
+
+  [data-inview] .anim-pop {
+    animation: anim-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0ms) both;
+  }
+
+  [data-inview] .anim-drop {
+    animation: anim-drop 700ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--d, 0ms) both;
+  }
+
+  [data-inview] .anim-grow-x {
+    animation: anim-grow-x 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+  }
+
+  [data-inview] .anim-grow-y {
+    animation: anim-grow-y 1300ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+  }
+
+  [data-inview] .anim-draw {
+    animation: anim-draw 1400ms cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0ms) both;
+  }
+
+  [data-inview] .anim-slide {
+    animation: anim-slide 700ms cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0ms) both;
+  }
+
+  [data-inview] .anim-pulse {
+    animation: anim-pulse 2400ms ease-out var(--d, 0ms) infinite;
+  }
+
+  [data-inview] .anim-travel {
+    animation: anim-travel 2400ms cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0ms) both;
+  }
+
+  [data-inview] .anim-typing {
+    display: flex;
+    animation: anim-typing 1500ms ease-out var(--d, 0ms) both;
+  }
+
+  [data-inview] .anim-typing > span {
+    animation: anim-dot 500ms ease-in-out infinite alternate;
+  }
+
+  [data-inview] .anim-typing > span:nth-child(2) {
+    animation-delay: 160ms;
+  }
+
+  [data-inview] .anim-typing > span:nth-child(3) {
+    animation-delay: 320ms;
   }
 }
 
@@ -313,17 +407,6 @@
   }
 }
 
-@keyframes intro-inset {
-  from {
-    opacity: 0;
-    transform: translateY(32px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes intro-fade {
   from {
     opacity: 0;
@@ -333,10 +416,10 @@
   }
 }
 
-@keyframes reveal-up {
+@keyframes anim-rise {
   from {
     opacity: 0;
-    transform: translateY(40px);
+    transform: translateY(24px);
   }
   to {
     opacity: 1;
@@ -344,11 +427,119 @@
   }
 }
 
-@keyframes parallax {
+@keyframes anim-fade {
   from {
-    transform: translateY(-7%) scale(1.14);
+    opacity: 0;
   }
   to {
-    transform: translateY(7%) scale(1.14);
+    opacity: 1;
+  }
+}
+
+@keyframes anim-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes anim-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-36px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes anim-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes anim-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes anim-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes anim-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100% + 0.25rem));
+  }
+}
+
+@keyframes anim-pulse {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+@keyframes anim-travel {
+  from {
+    opacity: 1;
+    offset-distance: 0%;
+  }
+  to {
+    opacity: 1;
+    offset-distance: 100%;
+  }
+}
+
+@keyframes anim-typing {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes anim-dot {
+  from {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(-4px);
+    opacity: 1;
   }
 }

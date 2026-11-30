@@ -2,12 +2,12 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 
 import { Container } from "@/components/layout/Container";
+import { buttonStyles } from "@/components/ui/Button";
 
-import { HeroActions } from "./HeroActions";
 import { ArrowDownIcon } from "./icons";
 // Photography from Unsplash, free to use under the Unsplash License.
 import heroPhoto from "./images/hero-vernazza.jpg";
-import insetPhoto from "./images/inset-mykonos.jpg";
+import { GET_STARTED_ID } from "./StartPaths";
 
 const delay = (ms: number) => ({ "--intro-delay": `${ms}ms` }) as CSSProperties;
 
@@ -36,19 +36,24 @@ export function Hero() {
             Discover a destination that fits you, or turn a place you already love into a day-by-day
             trip.
           </p>
-          <div className="intro-rise mt-10 max-w-[34rem]" style={delay(320)}>
-            <HeroActions />
-          </div>
-          <a
-            href="#how-it-works"
-            className="intro-rise text-ink/75 hover:text-ink focus-visible:outline-ink rounded-control group mt-14 hidden min-h-11 items-center gap-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 lg:inline-flex"
-            style={delay(440)}
+          <div
+            className="intro-rise mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6"
+            style={delay(320)}
           >
-            <span className="border-ink/20 group-hover:border-ink/40 flex size-11 items-center justify-center rounded-full border transition-colors duration-150">
-              <ArrowDownIcon className="size-4" />
-            </span>
-            See how Voyage works
-          </a>
+            <a
+              href={`#${GET_STARTED_ID}`}
+              className={buttonStyles({ size: "lg", className: "group px-8 max-sm:w-full" })}
+            >
+              Let&rsquo;s get started
+              <ArrowDownIcon className="size-4 transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none" />
+            </a>
+            <a
+              href="#how-it-works"
+              className="text-ink/80 hover:text-ink focus-visible:outline-ink rounded-control inline-flex min-h-12 items-center justify-center px-2 font-semibold underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              See how Voyage works
+            </a>
+          </div>
         </div>
 
         <figure className="relative mt-12 lg:absolute lg:inset-y-0 lg:right-0 lg:left-[calc(50%+2.5rem)] lg:mt-0 lg:pt-8 lg:pb-20">
@@ -72,16 +77,6 @@ export function Hero() {
                 className="hero-photo object-cover object-[50%_62%]"
               />
             </div>
-          </div>
-
-          <div className="hero-inset rounded-card border-ivory shadow-float absolute bottom-32 -left-14 hidden aspect-[4/5] w-[min(32%,15rem)] overflow-hidden border-[6px] lg:block">
-            <Image
-              src={insetPhoto}
-              alt="Whitewashed waterfront houses beside a calm blue sea on a sunny day"
-              fill
-              sizes="240px"
-              className="object-cover"
-            />
           </div>
 
           <figcaption className="hero-caption text-ink/70 mt-3 flex items-center gap-3 text-sm lg:absolute lg:right-12 lg:bottom-7 lg:mt-0">
