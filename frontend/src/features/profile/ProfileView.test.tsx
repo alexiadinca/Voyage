@@ -95,17 +95,18 @@ describe("ProfileView", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("redirects signed-in users with incomplete onboarding to /onboarding", async () => {
+  it("keeps the account accessible when onboarding is incomplete", async () => {
     mockApi.fetchUserProfile.mockResolvedValue(INCOMPLETE_PROFILE);
     render(<ProfileView />);
 
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/onboarding?next=%2Fprofile"));
+    expect(await screen.findByText("Locked until you take the travel quiz")).toBeInTheDocument();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it("renders signed-in account details and profile summary when completed", async () => {
     render(<ProfileView />);
 
-    expect(await screen.findByText("Ana · ana@example.com")).toBeInTheDocument();
+    expect(await screen.findByText("ana@example.com")).toBeInTheDocument();
     expect(screen.getByText("Profile saved")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to dashboard" })).toHaveAttribute(
       "href",
