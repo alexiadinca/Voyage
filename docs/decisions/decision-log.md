@@ -7,7 +7,7 @@ This log records approved architectural, product, and data baseline decisions fo
 | ID | Decision | Status | Date | Reference | Summary |
 |---|---|---|---|---|---|
 | D-01 | Final destination catalog | Confirmed | 2026-12-01 | VOY-60 (T03) | 30 confirmed destinations across 4 primary tourism categories ([final-destination-catalog.md](../architecture/final-destination-catalog.md)) |
-| D-02 | Onboarding content | Proposed | — | Spec §3.2, §23 | Nine fixed questions |
+| D-02 | Onboarding content | Confirmed | 2026-12-01 | VOY-15 (FR-06) | 30-question single-choice questionnaire (`travel_preferences_v1.json`) producing 8 independent interest scores and 6 categorical travel preferences |
 | D-03 | ML supervision | Proposed | — | Spec §5.3, §23 | Team-curated profile–destination ratings |
 | D-04 | Initial regression algorithm | Proposed | — | Spec §5.5, §23 | `RandomForestRegressor` |
 | D-05 | POI sourcing | Proposed | — | Spec §6.1, §23 | OSM/Overpass offline import |
@@ -58,3 +58,26 @@ The initial Section 4.2 proposal (24 European city-centric destinations and 6 ot
 - Define explicit geographic coverage (bounding boxes/areas), especially for islands (Santorini, Palma de Mallorca, Zakynthos) and mountain/beach resorts (Val Thorens, Cortina d'Ampezzo, Bansko, Poiana Brașov, Mamaia), prior to POI collection.
 - Account for seasonal suitability when modeling beach and winter sports destinations.
 - While the destination list is finalized, stable database IDs/slugs, coordinates, IANA time zones, six interest scores, cost references, monthly climate records, geographic boundaries, POI coverage, and ML training data remain to be implemented and validated under T03 and downstream tasks.
+
+---
+
+## D-02: Travel Preferences Onboarding Questionnaire (v1)
+
+- **Status:** Confirmed
+- **Date:** December 1, 2026
+- **Jira Reference:** VOY-15 (VOY-54, VOY-55, VOY-56 · FR-06)
+- **Supersedes:** Nine-question draft in Section 3.2 of `Voyage_Technical_Specification_v1.0.md`
+- **Canonical Definition:** `backend/app/data/questionnaires/travel_preferences_v1.json`
+
+### Decision
+
+Adopt the versioned 30-question single-choice onboarding questionnaire (`questionnaire_version = 1`) as the canonical server-side definition for collecting persistent traveler preferences:
+
+- **24 interleaved interest questions** measuring 8 independent travel interests (3 questions each): `culture`, `nature`, `adventure`, `relaxation`, `gastronomy`, `nightlife`, `beach`, and `winter_sports`.
+- **6 categorical preference questions:** `travel_pace`, `climate_preference`, `comfort_preference`, `preferred_environment`, `crowd_tolerance`, and `planning_style`.
+- **Server-side scoring:** Each interest score is the arithmetic mean of its 3 explicit option contributions (`0, 0.25, 0.50, 0.75, 1.00`), rounded `HALF_UP` to 4 decimal places in `[0, 1]` without normalizing across categories.
+- **Persistence:** Atomic PostgreSQL transaction updating `public.user_profiles` (typed ML feature columns, `profile_revision`, `completed_at`, `onboarding_completed`) and replacing raw answers in `public.profile_answers`. Client-side direct updates to computed scores are blocked via RLS.
+
+### Rationale
+
+Adding `beach` and `winter_sports` aligns traveler preference features directly with the confirmed D-01 destination catalog (which includes 6 beach/seaside destinations and 4 mountain/ski resorts). Interleaving questions and stripping scoring metadata from `GET /api/v1/profile/questionnaire` reduces response bias and produces cleaner features for future destination ranking.
