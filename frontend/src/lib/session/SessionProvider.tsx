@@ -1,7 +1,6 @@
 "use client";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useRouter } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -12,8 +11,11 @@ import {
   useState,
 } from "react";
 
+import { isProtectedPath } from "@/lib/auth/routes";
+import { loadPage } from "@/lib/navigation";
 import { clearAllOnboardingDrafts } from "@/lib/profile/draft-storage";
 import { createClient } from "@/lib/supabase/client";
+import { requestWelcomeEmail } from "@/lib/welcome-email";
 
 import {
   isSupabaseConfigured,
@@ -35,10 +37,19 @@ const SessionContext = createContext<SessionValue>({
   signOut: async () => {},
 });
 
+/**
+ * For a session that ended without the Logout button in this tab: signed-in pages send the
+ * traveler Home, other pages reload so nothing from the old session stays in memory.
+ */
+function leaveSession() {
+  const { pathname, search } = window.location;
+  loadPage(isProtectedPath(pathname) ? "/" : `${pathname}${search}`);
+}
+
 /** Exposes the Supabase auth session to the app shell. Signed out when Supabase is not configured. */
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
   const clientRef = useRef<SupabaseClient | null>(null);
+  const signingOutRef = useRef(false);
   const [state, setState] = useState<{ status: SessionStatus; user: SessionUser | null }>(() =>
     isSupabaseConfigured() ? { status: "loading", user: null } : SIGNED_OUT,
   );
@@ -49,23 +60,47 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     const supabase = createClient();
     clientRef.current = supabase;
 
-    // Fires INITIAL_SESSION right away, then on every sign-in, sign-out and token refresh.
+    let signedIn = false;
+
+    // Fires INITIAL_SESSION right away, then on every sign-in, sign-out and token refresh,
+    // including those made in other tabs.
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const ended = signedIn && !session?.user;
+      signedIn = Boolean(session?.user);
       setState(
         session?.user ? { status: "signed-in", user: toSessionUser(session.user) } : SIGNED_OUT,
       );
+      // Covers the confirmation link and a later login alike.
+      if (session?.user) requestWelcomeEmail(session.user.id, session.access_token);
+      // signOut() navigates on its own, after the server has been told.
+      if (ended && !signingOutRef.current) leaveSession();
     });
 
-    return () => data.subscription.unsubscribe();
+    // The Back button can restore a page from the browser cache that was left while signed in.
+    async function onPageShow(event: PageTransitionEvent) {
+      if (!event.persisted || !signedIn) return;
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) leaveSession();
+    }
+    window.addEventListener("pageshow", onPageShow);
+
+    return () => {
+      data.subscription.unsubscribe();
+      window.removeEventListener("pageshow", onPageShow);
+    };
   }, []);
 
   const signOut = useCallback(async () => {
+    signingOutRef.current = true;
     clearAllOnboardingDrafts();
-    await clientRef.current?.auth.signOut();
-    setState(SIGNED_OUT);
-    router.push("/");
-    router.refresh();
-  }, [router]);
+    try {
+      // "local" ends this browser's session even when the server cannot be reached,
+      // and leaves the traveler's other devices signed in.
+      await clientRef.current?.auth.signOut({ scope: "local" });
+    } finally {
+      loadPage("/");
+    }
+  }, []);
 
   const value = useMemo(() => ({ ...state, signOut }), [state, signOut]);
 

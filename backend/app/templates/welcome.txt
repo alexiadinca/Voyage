@@ -1,0 +1,7 @@
+Account created!
+
+Your email address is confirmed and your Voyage account is ready. Start with the travel quiz, so Voyage can suggest destinations and places that suit you.
+
+Open Voyage: {{ app_url }}
+
+Already have a place in mind? You can plan that trip directly.

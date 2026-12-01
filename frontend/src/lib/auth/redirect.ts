@@ -45,6 +45,25 @@ export function emailCallbackUrl(origin: string, next: string | null): string {
   return url.toString();
 }
 
+/** Page where a traveler chooses a new password after following a reset link. */
+export const RESET_PASSWORD_PATH = "/reset-password";
+
+/** Where the `/auth/callback` route sends the traveler once the email link has been verified. */
+export function linkSuccessPath(type: string | null, options: PostAuthOptions): string {
+  return type === "recovery" ? RESET_PASSWORD_PATH : postAuthPath(options);
+}
+
+/**
+ * Where the `/auth/callback` route sends the traveler when the email link failed.
+ * A failed reset link leads to the form that requests a new one; other links lead to Log in.
+ */
+export function linkFailurePath(type: string | null, code: string, next: string | null): string {
+  const params = new URLSearchParams({ error: code });
+  if (type === "recovery") return `/forgot-password?${params}`;
+  if (next) params.set("next", next);
+  return `/login?${params}`;
+}
+
 /** Adds `?next=` to an auth page link when there is somewhere to return to. */
 export function withNext(path: "/login" | "/register", next: string | null): string {
   return next ? `${path}?next=${encodeURIComponent(next)}` : path;

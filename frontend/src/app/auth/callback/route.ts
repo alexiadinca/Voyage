@@ -1,7 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { postAuthPath, safeNextPath } from "@/lib/auth/redirect";
+import { linkFailurePath, linkSuccessPath, safeNextPath } from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -9,8 +9,9 @@ import { createClient } from "@/lib/supabase/server";
  * Accepts both link styles Supabase can send:
  *  - `?code=` (default PKCE flow), exchanged for a session;
  *  - `?token_hash=&type=` (custom email templates), verified directly.
- * On success the traveler is signed in and sent on (onboarding first if needed).
- * On failure they land on /login with a message.
+ * On success the traveler is signed in and sent on (onboarding first if needed); a password
+ * reset link (`type=recovery`) goes to the set-new-password page instead.
+ * On failure they land on /login with a message, or on /forgot-password for a reset link.
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -29,15 +30,14 @@ export async function GET(request: NextRequest) {
   }
 
   if (error) {
-    const login = new URL("/login", origin);
-    login.searchParams.set("error", error.code ?? "link_invalid");
-    if (next) login.searchParams.set("next", next);
-    return NextResponse.redirect(login);
+    return NextResponse.redirect(
+      new URL(linkFailurePath(type, error.code ?? "link_invalid", next), origin),
+    );
   }
 
   const { data } = await supabase.auth.getUser();
   const onboardingCompleted = data.user?.user_metadata?.onboarding_completed === true;
-  const target = postAuthPath({ onboardingCompleted, next });
+  const target = linkSuccessPath(type, { onboardingCompleted, next });
 
   return NextResponse.redirect(new URL(target, origin));
 }

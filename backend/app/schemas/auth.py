@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -27,3 +27,9 @@ class AuthenticatedUser(BaseModel):
             last_name=_text(meta.get("last_name")),
             onboarding_completed=meta.get("onboarding_completed") is True,
         )
+
+
+class WelcomeEmailResponse(BaseModel):
+    """Outcome of POST /api/v1/auth/welcome."""
+
+    status: Literal["sent", "already_sent"]
