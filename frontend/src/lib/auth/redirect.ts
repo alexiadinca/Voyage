@@ -32,7 +32,7 @@ export function postAuthPath({ onboardingCompleted, next, flow }: PostAuthOption
   }
   if (target) return target;
   if (flow) return flowHref(flow, true);
-  return "/";
+  return "/dashboard";
 }
 
 /**

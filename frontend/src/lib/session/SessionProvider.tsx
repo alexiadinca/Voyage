@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 
+import { clearAllOnboardingDrafts } from "@/lib/profile/draft-storage";
 import { createClient } from "@/lib/supabase/client";
 
 import {
@@ -59,6 +60,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    clearAllOnboardingDrafts();
     await clientRef.current?.auth.signOut();
     setState(SIGNED_OUT);
     router.push("/");
