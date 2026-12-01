@@ -24,7 +24,8 @@ async function parseErrorMessage(response: Response): Promise<string> {
   return "Something went wrong while contacting Voyage. Please try again.";
 }
 
-async function requestJson<T>(
+/** Authenticated JSON request to the Voyage API. Throws `ProfileApiError` on a non-2xx status. */
+export async function requestJson<T>(
   path: string,
   accessToken: string,
   init: RequestInit = {},

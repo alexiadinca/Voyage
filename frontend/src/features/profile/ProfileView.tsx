@@ -11,8 +11,15 @@ import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile
 import { useSession } from "@/lib/session/SessionProvider";
 import type { InterestScores, TravelPreferences, UserProfile } from "@/types/profile";
 
-import { InterestScoresCard, ProfileSummary, TravelStyleCard } from "../onboarding/ProfileSummary";
+import {
+  InterestScoresCard,
+  ProfileSummary,
+  strongestInterests,
+  TravelStyleCard,
+} from "../onboarding/ProfileSummary";
 import { AccountDetails } from "./AccountDetails";
+import { AccountSection } from "./AccountSection";
+import { SavedItineraries } from "./SavedItineraries";
 
 type ProfileState =
   | { status: "loading" }
@@ -87,10 +94,12 @@ export function ProfileView() {
   if (session.status === "signed-out" || !session.user) return null;
 
   const { user } = session;
+  const quizCompleted =
+    profileState.status === "ready" && profileState.profile.onboarding_completed;
 
   return (
     <Container className="py-12 sm:py-16">
-      <div className="mx-auto flex max-w-4xl flex-col gap-14">
+      <div className="mx-auto flex max-w-4xl flex-col gap-8">
         <header className="flex flex-col gap-2">
           <h1 className="text-ink font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.5rem]">
             Your account
@@ -102,9 +111,15 @@ export function ProfileView() {
           )}
         </header>
 
-        <TravelProfileSection state={profileState} onRetry={handleRetry} />
+        <div className="border-ink/12 border-y">
+          <TravelProfileSection state={profileState} onRetry={handleRetry} />
 
-        <AccountDetails user={user} />
+          {quizCompleted && <SavedItineraries />}
+
+          <AccountSection title="Account details" summary="Name, email and password">
+            <AccountDetails user={user} />
+          </AccountSection>
+        </div>
       </div>
     </Container>
   );
@@ -112,26 +127,36 @@ export function ProfileView() {
 
 function TravelProfileSection({ state, onRetry }: { state: ProfileState; onRetry: () => void }) {
   if (state.status === "ready" && state.profile.onboarding_completed) {
+    const strongest = state.profile.interest_scores
+      ? strongestInterests(state.profile.interest_scores)
+      : [];
     return (
-      <ProfileSummary
-        profile={state.profile}
-        headingLevel="h2"
-        primaryHref="/dashboard"
-        primaryLabel="Back to dashboard"
-        editHref="/onboarding?mode=edit&next=%2Fprofile"
-      />
+      <AccountSection
+        title="Your travel profile"
+        summary={
+          strongest.length > 0
+            ? `Strongest interests: ${strongest.join(", ")}`
+            : "Interest scores and travel style from your quiz answers"
+        }
+      >
+        <ProfileSummary
+          profile={state.profile}
+          variant="embedded"
+          primaryHref="/dashboard"
+          primaryLabel="Back to dashboard"
+          editHref="/onboarding?mode=edit&next=%2Fprofile"
+        />
+      </AccountSection>
     );
   }
 
+  // Until the quiz is saved there is nothing to expand: the locked preview stays in view.
   return (
-    <section aria-labelledby="travel-profile-heading" className="flex flex-col gap-5">
-      <h2
-        id="travel-profile-heading"
-        className="text-ink font-serif text-[1.625rem] leading-tight tracking-tight sm:text-[1.75rem]"
-      >
-        Your travel profile
-      </h2>
-
+    <AccountSection
+      title="Your travel profile"
+      collapsible={false}
+      summary={state.status === "ready" ? "Locked until you take the travel quiz" : undefined}
+    >
       {state.status === "loading" && (
         <p role="status" className="text-ink/75 text-[0.9375rem]">
           Loading your travel profile…
@@ -150,7 +175,7 @@ function TravelProfileSection({ state, onRetry }: { state: ProfileState; onRetry
       )}
 
       {state.status === "ready" && <QuizReminder />}
-    </section>
+    </AccountSection>
   );
 }
 

@@ -143,9 +143,21 @@ type ProfileSummaryProps = {
   primaryLabel?: string;
   onEdit?: () => void;
   editHref?: string;
-  /** Use "h2" when the summary sits under another page heading. */
-  headingLevel?: "h1" | "h2";
+  /**
+   * "page" renders its own h1 title. "embedded" drops the title, for when a surrounding
+   * section already names it (the account page).
+   */
+  variant?: "page" | "embedded";
 };
+
+/** Labels of up to three interests scoring 60% or more, strongest first. */
+export function strongestInterests(scores: InterestScores): string[] {
+  return [...INTEREST_LABELS]
+    .sort((a, b) => scores[b.key] - scores[a.key])
+    .filter((item) => scores[item.key] >= 0.6)
+    .slice(0, 3)
+    .map((item) => item.label);
+}
 
 export function ProfileSummary({
   profile,
@@ -155,23 +167,22 @@ export function ProfileSummary({
   primaryLabel = "Continue to dashboard",
   onEdit,
   editHref,
-  headingLevel = "h1",
+  variant = "page",
 }: ProfileSummaryProps) {
   const scores = profile.interest_scores;
   const prefs = profile.travel_preferences;
 
   if (!scores || !prefs) return null;
 
-  const strongest = [...INTEREST_LABELS]
-    .sort((a, b) => scores[b.key] - scores[a.key])
-    .filter((item) => scores[item.key] >= 0.6)
-    .slice(0, 3);
-
-  const Title = headingLevel;
-  const cardHeading: CardHeading = headingLevel === "h1" ? "h2" : "h3";
+  const strongest = strongestInterests(scores);
+  const embedded = variant === "embedded";
+  const cardHeading: CardHeading = embedded ? "h3" : "h2";
 
   return (
-    <section aria-labelledby="profile-summary-heading" className="flex flex-col gap-8">
+    <section
+      aria-labelledby={embedded ? undefined : "profile-summary-heading"}
+      className="flex flex-col gap-8"
+    >
       <header className="flex flex-col gap-3">
         <div className="text-ink/70 flex flex-wrap items-center gap-2 text-sm">
           <span className="rounded-control bg-sage/60 text-ink px-3 py-1 font-semibold">
@@ -183,28 +194,27 @@ export function ProfileSummary({
             </span>
           )}
         </div>
-        <Title
-          id="profile-summary-heading"
-          className={
-            headingLevel === "h1"
-              ? "text-ink font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.25rem]"
-              : "text-ink font-serif text-[1.625rem] leading-tight tracking-tight sm:text-[1.75rem]"
-          }
-        >
-          {title}
-        </Title>
+        {!embedded && (
+          <h1
+            id="profile-summary-heading"
+            className="text-ink font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.25rem]"
+          >
+            {title}
+          </h1>
+        )}
         <p className="text-ink/80 max-w-[var(--container-prose)] text-base">{subtitle}</p>
       </header>
 
-      {strongest.length > 0 && (
+      {/* Embedded, the surrounding section header already lists the strongest interests. */}
+      {!embedded && strongest.length > 0 && (
         <div className="flex flex-wrap items-center gap-2" aria-label="Strongest interests">
           <span className="text-ink/75 text-sm font-semibold">Strongest interests:</span>
-          {strongest.map((item) => (
+          {strongest.map((label) => (
             <span
-              key={item.key}
+              key={label}
               className="rounded-control border-sky bg-sky/35 text-ink border px-3 py-1 text-sm font-semibold"
             >
-              {item.label}
+              {label}
             </span>
           ))}
         </div>

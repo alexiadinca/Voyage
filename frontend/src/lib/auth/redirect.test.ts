@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { emailCallbackUrl, postAuthPath, safeNextPath, withNext } from "./redirect";
+import {
+  emailCallbackUrl,
+  emailLinkTarget,
+  postAuthPath,
+  safeNextPath,
+  withNext,
+} from "./redirect";
 
 describe("safeNextPath", () => {
   it.each(["/plan", "/trips/42?tab=map", "/"])("keeps same-site path %s", (path) => {
@@ -53,6 +59,21 @@ describe("link helpers", () => {
     );
     expect(emailCallbackUrl("http://localhost:3000", "/plan")).toBe(
       "http://localhost:3000/auth/callback?next=%2Fplan",
+    );
+    expect(emailCallbackUrl("http://localhost:3000", "/profile", "email-change")).toBe(
+      "http://localhost:3000/auth/callback?next=%2Fprofile&intent=email-change",
+    );
+  });
+
+  it("returns email-change links to the account page, even before onboarding", () => {
+    expect(
+      emailLinkTarget({ intent: "email-change", onboardingCompleted: false, next: "/profile" }),
+    ).toBe("/profile");
+    expect(
+      emailLinkTarget({ intent: "email-change", onboardingCompleted: false, next: null }),
+    ).toBe("/profile");
+    expect(emailLinkTarget({ intent: null, onboardingCompleted: false, next: "/profile" })).toBe(
+      "/onboarding?next=%2Fprofile",
     );
   });
 

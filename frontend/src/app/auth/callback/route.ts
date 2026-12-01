@@ -1,7 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { postAuthPath, safeNextPath } from "@/lib/auth/redirect";
+import { emailLinkTarget, safeNextPath } from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -9,7 +9,8 @@ import { createClient } from "@/lib/supabase/server";
  * Accepts both link styles Supabase can send:
  *  - `?code=` (default PKCE flow), exchanged for a session;
  *  - `?token_hash=&type=` (custom email templates), verified directly.
- * On success the traveler is signed in and sent on (onboarding first if needed).
+ * On success the traveler is signed in and sent on (onboarding first if needed, except for
+ * email-change links, which return to the account page).
  * On failure they land on /login with a message.
  */
 export async function GET(request: NextRequest) {
@@ -37,7 +38,11 @@ export async function GET(request: NextRequest) {
 
   const { data } = await supabase.auth.getUser();
   const onboardingCompleted = data.user?.user_metadata?.onboarding_completed === true;
-  const target = postAuthPath({ onboardingCompleted, next });
+  const target = emailLinkTarget({
+    intent: searchParams.get("intent"),
+    onboardingCompleted,
+    next,
+  });
 
   return NextResponse.redirect(new URL(target, origin));
 }

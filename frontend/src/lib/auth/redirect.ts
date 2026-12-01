@@ -39,10 +39,35 @@ export function postAuthPath({ onboardingCompleted, next, flow }: PostAuthOption
  * The link Supabase puts in confirmation emails. The origin must be listed under
  * Authentication -> URL Configuration -> Redirect URLs in the Supabase dashboard.
  */
-export function emailCallbackUrl(origin: string, next: string | null): string {
+export function emailCallbackUrl(
+  origin: string,
+  next: string | null,
+  intent?: EmailLinkIntent,
+): string {
   const url = new URL("/auth/callback", origin);
   if (next) url.searchParams.set("next", next);
+  if (intent) url.searchParams.set("intent", intent);
   return url.toString();
+}
+
+/** Marks links that confirm an account change rather than a sign-up. */
+export type EmailLinkIntent = "email-change";
+
+/**
+ * Where the email callback sends the traveler. Confirming a new email address returns them to
+ * the page that asked for it (the account page), without the onboarding detour of a sign-up.
+ */
+export function emailLinkTarget({
+  intent,
+  onboardingCompleted,
+  next,
+}: {
+  intent: string | null;
+  onboardingCompleted: boolean;
+  next: string | null;
+}): string {
+  if (intent === "email-change") return safeNextPath(next) ?? "/profile";
+  return postAuthPath({ onboardingCompleted, next });
 }
 
 /** Adds `?next=` to an auth page link when there is somewhere to return to. */

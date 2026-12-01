@@ -25,16 +25,8 @@ type Feedback = { tone: StatusTone; text: ReactNode } | null;
  */
 export function AccountDetails({ user }: { user: SessionUser }) {
   return (
-    <section aria-labelledby="account-details-heading" className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h2
-          id="account-details-heading"
-          className="text-ink font-serif text-[1.625rem] leading-tight tracking-tight sm:text-[1.75rem]"
-        >
-          Account details
-        </h2>
-        <p className="text-ink/75 text-[0.9375rem]">Only you can see and change these details.</p>
-      </div>
+    <div className="flex flex-col gap-4">
+      <p className="text-ink/75 text-[0.9375rem]">Only you can see and change these details.</p>
 
       <div className="rounded-card border-ink/12 bg-ivory shadow-soft divide-ink/10 divide-y border">
         <SettingsRow title="Name" description="Voyage greets you by your first name.">
@@ -53,7 +45,7 @@ export function AccountDetails({ user }: { user: SessionUser }) {
           <PasswordForm email={user.email} />
         </SettingsRow>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -166,7 +158,7 @@ function EmailForm({ user }: { user: SessionUser }) {
     const target = email.trim();
     const { error: updateError } = await createClient().auth.updateUser(
       { email: target },
-      { emailRedirectTo: emailCallbackUrl(window.location.origin, "/profile") },
+      { emailRedirectTo: emailCallbackUrl(window.location.origin, "/profile", "email-change") },
     );
     setPending(false);
 
@@ -179,7 +171,8 @@ function EmailForm({ user }: { user: SessionUser }) {
       text: (
         <>
           We sent a confirmation link to <strong className="font-semibold">{target}</strong>. Your
-          email changes once you open it.
+          email changes once you open it, and the link brings you back here. If your current inbox
+          also gets a link, open that one too.
         </>
       ),
     });
@@ -190,8 +183,8 @@ function EmailForm({ user }: { user: SessionUser }) {
       <FormFeedback feedback={feedback} />
       {!feedback && user.pendingEmail && (
         <StatusMessage tone="info" label="Waiting for confirmation">
-          Open the link sent to <strong className="font-semibold">{user.pendingEmail}</strong> to
-          finish changing your email.
+          Your email changes to <strong className="font-semibold">{user.pendingEmail}</strong> once
+          you open the confirmation link. Check both inboxes.
         </StatusMessage>
       )}
       <TextField
