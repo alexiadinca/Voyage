@@ -41,6 +41,18 @@ describe("proxy", () => {
     expect(location(response)).toBe("http://localhost:3000/login?next=%2Ftrips%2F42%3Ftab%3Dmap");
   });
 
+  it.each(["/dashboard", "/onboarding", "/profile", "/plan"])(
+    "redirects signed-out visitors on %s to Log in with next",
+    async (path) => {
+      const response = await proxy(request(path));
+
+      expect(response.status).toBe(307);
+      expect(location(response)).toBe(
+        `http://localhost:3000/login?next=${encodeURIComponent(path)}`,
+      );
+    },
+  );
+
   it("lets a signed-in traveler open a protected page", async () => {
     getClaims.mockResolvedValue({ data: { claims: { sub: "u1" } }, error: null });
 
@@ -49,7 +61,16 @@ describe("proxy", () => {
     expect(location(response)).toBeNull();
   });
 
-  it.each(["/", "/login", "/register", "/auth/callback?code=x"])(
+  it("lets a signed-in traveler open /dashboard without redirecting", async () => {
+    getClaims.mockResolvedValue({ data: { claims: { sub: "u1" } }, error: null });
+
+    const response = await proxy(request("/dashboard"));
+
+    expect(response.status).toBe(200);
+    expect(location(response)).toBeNull();
+  });
+
+  it.each(["/", "/login", "/register", "/forgot-password", "/auth/callback?code=x"])(
     "leaves %s open to signed-out visitors",
     async (path) => {
       const response = await proxy(request(path));

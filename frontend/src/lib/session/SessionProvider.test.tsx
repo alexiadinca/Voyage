@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SiteHeader } from "@/components/layout/SiteHeader";
 
-import { SessionProvider } from "./SessionProvider";
+import { SessionProvider, useSession } from "./SessionProvider";
 
 type Listener = (event: AuthChangeEvent, session: Session | null) => void;
 
@@ -56,12 +56,22 @@ function restoreFromBrowserCache() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  window.sessionStorage.clear();
   // The real client announces SIGNED_OUT before its request to the server has finished.
   auth.signOut.mockImplementation(async () => {
     emit("SIGNED_OUT", null);
     return { error: null };
   });
 });
+
+function SessionProbe() {
+  const { status, user } = useSession();
+  return (
+    <div data-testid="session-probe">
+      {status}:{user ? String(user.onboardingCompleted) : "none"}
+    </div>
+  );
+}
 
 describe("welcome email", () => {
   it("is requested for a signed-in traveler", () => {
@@ -163,5 +173,66 @@ describe("a session that ends elsewhere", () => {
     await act(async () => restoreFromBrowserCache());
 
     expect(loadPage).not.toHaveBeenCalled();
+  });
+});
+
+describe("session restoration and isolation", () => {
+  it.each([false, true])(
+    "restores onboardingCompleted=%s across remounts from INITIAL_SESSION",
+    (onboardingCompleted) => {
+      const restored = {
+        access_token: "token-restored",
+        user: {
+          id: "u1",
+          user_metadata: { first_name: "Ana", onboarding_completed: onboardingCompleted },
+        },
+      } as unknown as Session;
+
+      const firstRender = render(
+        <SessionProvider>
+          <SessionProbe />
+        </SessionProvider>,
+      );
+      act(() => emit("INITIAL_SESSION", restored));
+      expect(screen.getByTestId("session-probe")).toHaveTextContent(
+        `signed-in:${String(onboardingCompleted)}`,
+      );
+      firstRender.unmount();
+
+      render(
+        <SessionProvider>
+          <SessionProbe />
+        </SessionProvider>,
+      );
+      act(() => emit("INITIAL_SESSION", restored));
+      expect(screen.getByTestId("session-probe")).toHaveTextContent(
+        `signed-in:${String(onboardingCompleted)}`,
+      );
+    },
+  );
+
+  it("clears user-scoped onboarding drafts on logout while keeping unrelated keys", async () => {
+    window.sessionStorage.setItem("voyage:onboarding-draft:u1:v1", '{"answers":{"Q01":"A01"}}');
+    window.sessionStorage.setItem("unrelated:key", "keep");
+
+    renderSignedIn("/onboarding");
+    await logOut();
+
+    expect(window.sessionStorage.getItem("voyage:onboarding-draft:u1:v1")).toBeNull();
+    expect(window.sessionStorage.getItem("unrelated:key")).toBe("keep");
+    expect(loadPage).toHaveBeenCalledExactlyOnceWith("/");
+  });
+
+  it("requests the welcome email separately for distinct accounts", () => {
+    renderSignedIn();
+    const secondSession = {
+      access_token: "token-2",
+      user: { id: "u2", user_metadata: { first_name: "Bogdan" } },
+    } as unknown as Session;
+
+    act(() => emit("SIGNED_IN", secondSession));
+
+    expect(requestWelcomeEmail).toHaveBeenNthCalledWith(1, "u1", "token-1");
+    expect(requestWelcomeEmail).toHaveBeenNthCalledWith(2, "u2", "token-2");
   });
 });
