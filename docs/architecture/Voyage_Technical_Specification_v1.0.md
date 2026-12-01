@@ -206,19 +206,27 @@ Each destination must have:
 - Monthly climatic characteristics.
 - Associated POIs.
 
-### 4.2 Proposed catalog
+### 4.2 Confirmed destination catalog (VOY-60)
 
-The following list is suggested but has not yet been approved.
+Confirmed on December 1, 2026 (Decision `D-01`, Jira `VOY-60`). See [final-destination-catalog.md](final-destination-catalog.md) and [decision-log.md](../decisions/decision-log.md).
 
-**Europe – 24 destinations**
+**City Break & Cultural Tourism (17 destinations)**
 
-Paris, Rome, Barcelona, Madrid, Lisbon, Porto, Amsterdam, Berlin, Munich, Prague, Vienna, Budapest, Kraków, Copenhagen, Stockholm, Oslo, Helsinki, Athens, Istanbul, Dublin, Edinburgh, Florence, Venice and Zürich.
+Paris (France), Rome (Italy), Barcelona (Spain), Madrid (Spain), Lisbon (Portugal), Amsterdam (Netherlands), Prague (Czechia), Vienna (Austria), Florence (Italy), Venice (Italy), Athens (Greece), Istanbul (Türkiye), Tokyo (Japan), New York City (United States), Marrakech (Morocco), Budapest (Hungary), and Bucharest (Romania).
 
-**Other regions – 6 destinations**
+**Beach & Seaside Tourism (6 destinations)**
 
-Tokyo, Kyoto, New York City, Marrakech, Dubai and Bangkok.
+Santorini (Greece), Palma de Mallorca (Spain), Zakynthos (Greece), Antalya (Türkiye), Dubai (United Arab Emirates), and Mamaia (Romania).
 
-Destination names and geographic identifiers must be finalized in the database seed before training.
+**Mountain & Ski Tourism (4 destinations)**
+
+Val Thorens (France), Cortina d'Ampezzo (Italy), Bansko (Bulgaria), and Poiana Brașov (Romania).
+
+**Nature & Adventure Tourism (3 destinations)**
+
+Interlaken (Switzerland), Bled (Slovenia), and Tromsø (Norway).
+
+Destination names, stable identifiers, geographic boundaries, feature scores, and monthly climate attributes must be finalized in the database seed (`supabase/seed.sql`) before ML training and POI ingestion. Use the term `destination` rather than `city` across new interfaces and datasets, as the catalog includes cities, islands, and resorts.
 
 ### 4.3 Coverage requirements
 
@@ -1199,7 +1207,7 @@ The following items are proposed, not yet formally approved:
 
 | ID | Decision | Proposed baseline |
 |---|---|---|
-| D-01 | Exact city catalog | 24 European and 6 international destinations listed above |
+| D-01 | Exact destination catalog | **Confirmed (VOY-60, Dec 1, 2026):** 30 destinations across 4 primary tourism categories (see [final-destination-catalog.md](final-destination-catalog.md) and [decision-log.md](../decisions/decision-log.md)) |
 | D-02 | Onboarding content | Nine fixed questions |
 | D-03 | ML supervision | Team-curated profile–destination ratings |
 | D-04 | Initial regression algorithm | RandomForestRegressor |
