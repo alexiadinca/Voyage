@@ -20,6 +20,15 @@ class Settings(BaseSettings):
     supabase_jwt_secret: str = ""
     database_url: str = ""
 
+    # Brevo API (emails sent by the backend, such as the welcome email)
+    brevo_api_key: str = ""
+    brevo_api_url: str = "https://api.brevo.com/v3"
+    brevo_sender_email: str = ""
+    brevo_sender_name: str = "Voyage"
+
+    # Public address of the web app, used for links in emails
+    app_url: str = "http://localhost:3000"
+
     # OpenAI (assistant)
     openai_api_key: str = ""
     openai_model: str = ""
@@ -31,6 +40,9 @@ class Settings(BaseSettings):
 
     # ML
     model_artifact_path: str = "../ml/artifacts/destination_ranker.joblib"
+
+    # Trip planning rules
+    trip_max_duration_days: int = 7
 
 
 settings = Settings()

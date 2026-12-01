@@ -1,13 +1,15 @@
 from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
 
-from app.api.v1 import auth, profile
+from app.api.v1 import auth, destinations, profile, trips
 from app.core.database import check_db_connection
 from app.schemas.health import DatabaseHealthResponse, HealthResponse
 
 api_router = APIRouter()
 api_router.include_router(auth.router)
+api_router.include_router(destinations.router)
 api_router.include_router(profile.router)
+api_router.include_router(trips.router)
 
 
 @api_router.get(

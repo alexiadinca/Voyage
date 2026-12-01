@@ -16,6 +16,7 @@ const messages: Record<string, string> = {
   email_provider_disabled: "Email sign-in is currently unavailable.",
   over_email_send_rate_limit: "Too many emails were sent. Wait a few minutes and try again.",
   over_request_rate_limit: "Too many attempts. Wait a few minutes and try again.",
+  same_password: "Choose a password you have not used before.",
   user_banned: "This account has been suspended.",
   otp_expired: "This link has expired. Request a new one.",
   flow_state_expired: "This link has expired. Request a new one.",

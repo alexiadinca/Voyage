@@ -35,3 +35,31 @@ jwt_expiry = 3600
 enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
 enable_signup = true
+
+[auth.rate_limit]
+# Emails per hour. Needs the custom SMTP server below.
+email_sent = 30
+
+[auth.email]
+enable_confirmations = true
+otp_expiry = 3600
+
+# Auth emails go through Brevo. The values come from backend/.env, see supabase/README.md.
+# These settings apply to the local stack only. The hosted project is configured in the
+# Supabase dashboard, so do not run `supabase config push`.
+[auth.email.smtp]
+enabled = true
+host = "smtp-relay.brevo.com"
+port = 587
+user = "env(BREVO_SMTP_USER)"
+pass = "env(BREVO_SMTP_KEY)"
+admin_email = "env(BREVO_SENDER_EMAIL)"
+sender_name = "Voyage"
+
+[auth.email.template.confirmation]
+subject = "Confirm your email for Voyage"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Voyage password"
+content_path = "./supabase/templates/recovery.html"

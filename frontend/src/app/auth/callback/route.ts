@@ -30,10 +30,9 @@ export async function GET(request: NextRequest) {
   }
 
   if (error) {
-    const login = new URL("/login", origin);
-    login.searchParams.set("error", error.code ?? "link_invalid");
-    if (next) login.searchParams.set("next", next);
-    return NextResponse.redirect(login);
+    return NextResponse.redirect(
+      new URL(linkFailurePath(type, error.code ?? "link_invalid", next), origin),
+    );
   }
 
   const { data } = await supabase.auth.getUser();

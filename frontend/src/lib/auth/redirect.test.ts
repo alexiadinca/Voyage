@@ -82,3 +82,31 @@ describe("link helpers", () => {
     expect(withNext("/register", "/plan")).toBe("/register?next=%2Fplan");
   });
 });
+
+describe("linkSuccessPath", () => {
+  it("sends a reset link to the set-new-password page, ignoring onboarding and next", () => {
+    expect(linkSuccessPath("recovery", { onboardingCompleted: false, next: "/plan" })).toBe(
+      "/reset-password",
+    );
+  });
+
+  it("treats every other link like signing in", () => {
+    expect(linkSuccessPath("signup", { onboardingCompleted: false })).toBe("/onboarding");
+    expect(linkSuccessPath(null, { onboardingCompleted: true, next: "/plan" })).toBe("/plan");
+  });
+});
+
+describe("linkFailurePath", () => {
+  it("sends a failed reset link to the form that requests a new one", () => {
+    expect(linkFailurePath("recovery", "otp_expired", "/plan")).toBe(
+      "/forgot-password?error=otp_expired",
+    );
+  });
+
+  it("sends other failed links to Log in, keeping where the traveler was going", () => {
+    expect(linkFailurePath("signup", "otp_expired", null)).toBe("/login?error=otp_expired");
+    expect(linkFailurePath(null, "flow_state_not_found", "/plan")).toBe(
+      "/login?error=flow_state_not_found&next=%2Fplan",
+    );
+  });
+});
