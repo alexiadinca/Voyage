@@ -9,6 +9,7 @@ from app.schemas.destination import (
     MonthlyClimateRecord,
 )
 from app.schemas.health import DatabaseHealthResponse, HealthResponse
+from app.schemas.poi import DestinationPOIsResponse, POICategory, POIItem
 from app.schemas.profile import (
     InterestScores,
     ProfileSubmissionRequest,
@@ -27,12 +28,15 @@ __all__ = [
     "DestinationListResponse",
     "DestinationPlanningEligibility",
     "DestinationPrimaryCategory",
+    "DestinationPOIsResponse",
     "DestinationSummary",
     "ErrorDetail",
     "ErrorResponse",
     "HealthResponse",
     "InterestScores",
     "MonthlyClimateRecord",
+    "POICategory",
+    "POIItem",
     "PaginatedResponse",
     "ProfileSubmissionRequest",
     "PublicQuestion",
