@@ -44,6 +44,14 @@ The templates are in `templates/`. After editing one, restart the local stack an
 
 The reset password link is built as `<redirectTo>?token_hash=...&type=recovery`, so the app must pass `<origin>/auth/callback`, without a query string, as `redirectTo`.
 
+## Welcome email
+
+Supabase has no welcome email, so the backend sends it through the Brevo API. After sign-in the frontend calls `POST /api/v1/auth/welcome`. The backend sends the email only if the address is verified and `user_profiles.welcome_sent_at` is empty.
+
+It needs, in `backend/.env`: `DATABASE_URL`, `SUPABASE_URL`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` and `APP_URL`. Apply the migrations before using it.
+
+If Brevo rejects the email or cannot be reached, `welcome_sent_at` is cleared and a later visit tries again. If Brevo's answer is unknown (timeout or server error), it stays set, so that nobody receives the email twice.
+
 ## Conventions
 - Never edit an already-pushed migration file; create a new migration instead.
 - Enable Row Level Security (`alter table ... enable row level security;`) on every table in `public` that stores user data.

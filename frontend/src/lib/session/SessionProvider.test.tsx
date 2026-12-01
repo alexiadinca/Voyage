@@ -19,15 +19,22 @@ const auth = {
   getSession: vi.fn(),
 };
 const loadPage = vi.fn();
+const requestWelcomeEmail = vi.fn();
 
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ auth }) }));
 vi.mock("@/lib/navigation", () => ({ loadPage: (path: string) => loadPage(path) }));
+vi.mock("@/lib/welcome-email", () => ({
+  requestWelcomeEmail: (userId: string, token: string) => requestWelcomeEmail(userId, token),
+}));
 vi.mock("./session-user", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./session-user")>()),
   isSupabaseConfigured: () => true,
 }));
 
-const session = { user: { id: "u1", user_metadata: { first_name: "Ana" } } } as unknown as Session;
+const session = {
+  access_token: "token-1",
+  user: { id: "u1", user_metadata: { first_name: "Ana" } },
+} as unknown as Session;
 
 function renderSignedIn(path = "/") {
   window.history.replaceState(null, "", path);
@@ -53,6 +60,25 @@ beforeEach(() => {
   auth.signOut.mockImplementation(async () => {
     emit("SIGNED_OUT", null);
     return { error: null };
+  });
+});
+
+describe("welcome email", () => {
+  it("is requested for a signed-in traveler", () => {
+    renderSignedIn();
+
+    expect(requestWelcomeEmail).toHaveBeenCalledWith("u1", "token-1");
+  });
+
+  it("is not requested for a visitor", () => {
+    render(
+      <SessionProvider>
+        <SiteHeader />
+      </SessionProvider>,
+    );
+    act(() => emit("INITIAL_SESSION", null));
+
+    expect(requestWelcomeEmail).not.toHaveBeenCalled();
   });
 });
 

@@ -14,6 +14,7 @@ import {
 import { isProtectedPath } from "@/lib/auth/routes";
 import { loadPage } from "@/lib/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { requestWelcomeEmail } from "@/lib/welcome-email";
 
 import {
   isSupabaseConfigured,
@@ -68,6 +69,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setState(
         session?.user ? { status: "signed-in", user: toSessionUser(session.user) } : SIGNED_OUT,
       );
+      // Covers the confirmation link and a later login alike.
+      if (session?.user) requestWelcomeEmail(session.user.id, session.access_token);
       // signOut() navigates on its own, after the server has been told.
       if (ended && !signingOutRef.current) leaveSession();
     });
