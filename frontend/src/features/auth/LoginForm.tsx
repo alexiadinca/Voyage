@@ -115,6 +115,11 @@ export function LoginForm({ next, linkError }: LoginFormProps) {
         error={fieldErrors.password}
         required
       />
+      <p className="-mt-2 text-[0.9375rem]">
+        <Link href="/forgot-password" className={authLinkStyles}>
+          Forgot password?
+        </Link>
+      </p>
 
       <Button type="submit" size="lg" fullWidth disabled={pending || !configured}>
         {pending ? "Logging in…" : "Log in"}
