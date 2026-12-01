@@ -1,7 +1,12 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { emailLinkTarget, safeNextPath } from "@/lib/auth/redirect";
+import {
+  emailLinkTarget,
+  linkFailurePath,
+  linkSuccessPath,
+  safeNextPath,
+} from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -37,11 +42,11 @@ export async function GET(request: NextRequest) {
 
   const { data } = await supabase.auth.getUser();
   const onboardingCompleted = data.user?.user_metadata?.onboarding_completed === true;
-  const target = emailLinkTarget({
-    intent: searchParams.get("intent"),
-    onboardingCompleted,
-    next,
-  });
+  const intent = searchParams.get("intent");
+  const successTarget =
+    intent === "email-change"
+      ? emailLinkTarget({ intent, onboardingCompleted, next })
+      : linkSuccessPath(type, { onboardingCompleted, next });
 
-  return NextResponse.redirect(new URL(target, origin));
+  return NextResponse.redirect(new URL(successTarget, origin));
 }

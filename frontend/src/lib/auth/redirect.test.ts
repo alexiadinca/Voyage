@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   emailCallbackUrl,
   emailLinkTarget,
+  linkFailurePath,
+  linkSuccessPath,
   postAuthPath,
   safeNextPath,
   withNext,

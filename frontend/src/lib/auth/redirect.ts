@@ -70,6 +70,24 @@ export function emailLinkTarget({
   return postAuthPath({ onboardingCompleted, next });
 }
 
+/** Where a successfully verified link sends the traveler. */
+export function linkSuccessPath(
+  type: string | null,
+  { onboardingCompleted, next }: { onboardingCompleted: boolean; next?: string | null },
+): string {
+  if (type === "recovery") return "/reset-password";
+  return postAuthPath({ onboardingCompleted, next });
+}
+
+/** Where a failed verification sends the traveler, preserving only a safe return path. */
+export function linkFailurePath(type: string | null, error: string, next: string | null): string {
+  const search = new URLSearchParams({ error });
+  if (type === "recovery") return `/forgot-password?${search}`;
+  const target = safeNextPath(next);
+  if (target) search.set("next", target);
+  return `/login?${search}`;
+}
+
 /** Adds `?next=` to an auth page link when there is somewhere to return to. */
 export function withNext(path: "/login" | "/register", next: string | null): string {
   return next ? `${path}?next=${encodeURIComponent(next)}` : path;
