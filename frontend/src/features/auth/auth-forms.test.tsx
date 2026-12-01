@@ -13,7 +13,12 @@ const auth = {
 const router = { replace: vi.fn(), refresh: vi.fn(), push: vi.fn() };
 let session: {
   status: "loading" | "signed-in" | "signed-out";
-  user: { id: string; email: string | null; firstName: string | null; onboardingCompleted: boolean } | null;
+  user: {
+    id: string;
+    email: string | null;
+    firstName: string | null;
+    onboardingCompleted: boolean;
+  } | null;
   signOut: () => Promise<void>;
 };
 

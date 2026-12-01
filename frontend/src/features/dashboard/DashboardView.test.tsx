@@ -100,7 +100,9 @@ describe("DashboardView", () => {
     mockApi.fetchUserProfile.mockResolvedValue(INCOMPLETE_PROFILE);
     render(<DashboardView />);
 
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/onboarding?next=%2Fdashboard"));
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith("/onboarding?next=%2Fdashboard");
+    });
   });
 
   it("renders dashboard summary and top 3 interests when onboarding is completed", async () => {

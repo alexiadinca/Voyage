@@ -182,7 +182,10 @@ describe("session restoration and isolation", () => {
     (onboardingCompleted) => {
       const restored = {
         access_token: "token-restored",
-        user: { id: "u1", user_metadata: { first_name: "Ana", onboarding_completed: onboardingCompleted } },
+        user: {
+          id: "u1",
+          user_metadata: { first_name: "Ana", onboarding_completed: onboardingCompleted },
+        },
       } as unknown as Session;
 
       const firstRender = render(
