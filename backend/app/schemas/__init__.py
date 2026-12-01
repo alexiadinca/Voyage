@@ -1,4 +1,13 @@
 from app.schemas.common import APIModel, ErrorDetail, ErrorResponse, PaginatedResponse
+from app.schemas.destination import (
+    DestinationAffordability,
+    DestinationDetail,
+    DestinationListResponse,
+    DestinationPlanningEligibility,
+    DestinationPrimaryCategory,
+    DestinationSummary,
+    MonthlyClimateRecord,
+)
 from app.schemas.health import DatabaseHealthResponse, HealthResponse
 from app.schemas.profile import (
     InterestScores,
@@ -13,10 +22,17 @@ from app.schemas.profile import (
 __all__ = [
     "APIModel",
     "DatabaseHealthResponse",
+    "DestinationAffordability",
+    "DestinationDetail",
+    "DestinationListResponse",
+    "DestinationPlanningEligibility",
+    "DestinationPrimaryCategory",
+    "DestinationSummary",
     "ErrorDetail",
     "ErrorResponse",
     "HealthResponse",
     "InterestScores",
+    "MonthlyClimateRecord",
     "PaginatedResponse",
     "ProfileSubmissionRequest",
     "PublicQuestion",

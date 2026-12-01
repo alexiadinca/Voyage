@@ -1,0 +1,3989 @@
+[
+  {
+    "id": "85f3c61e-e0b5-5682-bac6-8c9312390c0c",
+    "slug": "paris",
+    "city": "Paris",
+    "country": "France",
+    "primary_category": "city_break_cultural",
+    "latitude": 48.8566,
+    "longitude": 2.3522,
+    "timezone": "Europe/Paris",
+    "description": "Grand boulevards, world-class museums, riverside walks, and historic neighborhoods across the Seine.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.98,
+        "nature": 0.35,
+        "adventure": 0.3,
+        "relaxation": 0.55,
+        "gastronomy": 0.92,
+        "nightlife": 0.8,
+        "beach": 0.0,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 237.0,
+      "accommodation_economy_eur": 95.0,
+      "accommodation_standard_eur": 165.0,
+      "accommodation_premium_eur": 320.0,
+      "daily_food_eur": 58.0,
+      "daily_local_transport_eur": 14.0,
+      "crowding_index": 0.88
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 4.9,
+        "avg_precipitation_mm": 51.0,
+        "rainy_days": 10.2
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 5.6,
+        "avg_precipitation_mm": 41.0,
+        "rainy_days": 8.9
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 8.8,
+        "avg_precipitation_mm": 48.0,
+        "rainy_days": 9.6
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 11.5,
+        "avg_precipitation_mm": 52.0,
+        "rainy_days": 9.2
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 15.2,
+        "avg_precipitation_mm": 63.0,
+        "rainy_days": 9.8
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 18.4,
+        "avg_precipitation_mm": 54.0,
+        "rainy_days": 8.3
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 20.5,
+        "avg_precipitation_mm": 62.0,
+        "rainy_days": 7.6
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 20.2,
+        "avg_precipitation_mm": 53.0,
+        "rainy_days": 7.2
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 16.7,
+        "avg_precipitation_mm": 49.0,
+        "rainy_days": 7.6
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 12.6,
+        "avg_precipitation_mm": 62.0,
+        "rainy_days": 9.8
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 8.1,
+        "avg_precipitation_mm": 51.0,
+        "rainy_days": 10.1
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 5.5,
+        "avg_precipitation_mm": 58.0,
+        "rainy_days": 10.8
+      }
+    ]
+  },
+  {
+    "id": "ab14e530-a43e-5cf8-aee3-436001350d84",
+    "slug": "rome",
+    "city": "Rome",
+    "country": "Italy",
+    "primary_category": "city_break_cultural",
+    "latitude": 41.9028,
+    "longitude": 12.4964,
+    "timezone": "Europe/Rome",
+    "description": "Ancient monuments, Renaissance piazzas, neighborhood trattorias, and sunlit hillside gardens.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.98,
+        "nature": 0.32,
+        "adventure": 0.28,
+        "relaxation": 0.52,
+        "gastronomy": 0.95,
+        "nightlife": 0.72,
+        "beach": 0.15,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 205.0,
+      "accommodation_economy_eur": 80.0,
+      "accommodation_standard_eur": 145.0,
+      "accommodation_premium_eur": 280.0,
+      "daily_food_eur": 50.0,
+      "daily_local_transport_eur": 10.0,
+      "crowding_index": 0.9
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 7.8,
+        "avg_precipitation_mm": 67.0,
+        "rainy_days": 7.4
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 8.5,
+        "avg_precipitation_mm": 73.0,
+        "rainy_days": 7.5
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 11.1,
+        "avg_precipitation_mm": 58.0,
+        "rainy_days": 6.9
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 13.8,
+        "avg_precipitation_mm": 66.0,
+        "rainy_days": 6.8
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 18.1,
+        "avg_precipitation_mm": 48.0,
+        "rainy_days": 5.0
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 22.3,
+        "avg_precipitation_mm": 22.0,
+        "rainy_days": 2.8
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 25.1,
+        "avg_precipitation_mm": 19.0,
+        "rainy_days": 1.8
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 25.0,
+        "avg_precipitation_mm": 25.0,
+        "rainy_days": 2.3
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 21.3,
+        "avg_precipitation_mm": 69.0,
+        "rainy_days": 5.1
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 16.9,
+        "avg_precipitation_mm": 105.0,
+        "rainy_days": 7.5
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 12.3,
+        "avg_precipitation_mm": 112.0,
+        "rainy_days": 9.1
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 8.8,
+        "avg_precipitation_mm": 94.0,
+        "rainy_days": 8.4
+      }
+    ]
+  },
+  {
+    "id": "9989482c-4940-5cd1-b5da-3e79648b7237",
+    "slug": "barcelona",
+    "city": "Barcelona",
+    "country": "Spain",
+    "primary_category": "city_break_cultural",
+    "latitude": 41.3874,
+    "longitude": 2.1686,
+    "timezone": "Europe/Madrid",
+    "description": "Modernist architecture, Gothic alleys, Mediterranean city beaches, and lively tapas bars.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.88,
+        "nature": 0.45,
+        "adventure": 0.48,
+        "relaxation": 0.65,
+        "gastronomy": 0.9,
+        "nightlife": 0.88,
+        "beach": 0.72,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 207.0,
+      "accommodation_economy_eur": 82.0,
+      "accommodation_standard_eur": 148.0,
+      "accommodation_premium_eur": 285.0,
+      "daily_food_eur": 48.0,
+      "daily_local_transport_eur": 11.0,
+      "crowding_index": 0.86
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 9.8,
+        "avg_precipitation_mm": 43.0,
+        "rainy_days": 4.5
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 10.4,
+        "avg_precipitation_mm": 32.0,
+        "rainy_days": 3.8
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 12.5,
+        "avg_precipitation_mm": 41.0,
+        "rainy_days": 4.7
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 14.8,
+        "avg_precipitation_mm": 46.0,
+        "rainy_days": 5.4
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 18.1,
+        "avg_precipitation_mm": 49.0,
+        "rainy_days": 5.1
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 21.9,
+        "avg_precipitation_mm": 31.0,
+        "rainy_days": 3.5
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 24.8,
+        "avg_precipitation_mm": 25.0,
+        "rainy_days": 2.6
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 25.0,
+        "avg_precipitation_mm": 42.0,
+        "rainy_days": 4.1
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 22.1,
+        "avg_precipitation_mm": 78.0,
+        "rainy_days": 5.6
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 18.2,
+        "avg_precipitation_mm": 88.0,
+        "rainy_days": 6.3
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 13.6,
+        "avg_precipitation_mm": 54.0,
+        "rainy_days": 4.9
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 10.6,
+        "avg_precipitation_mm": 42.0,
+        "rainy_days": 4.3
+      }
+    ]
+  },
+  {
+    "id": "5a7710f2-419f-539c-bbd3-4e82ac9b49f0",
+    "slug": "madrid",
+    "city": "Madrid",
+    "country": "Spain",
+    "primary_category": "city_break_cultural",
+    "latitude": 40.4168,
+    "longitude": -3.7038,
+    "timezone": "Europe/Madrid",
+    "description": "Royal palaces, major art museums, leafy Retiro Park, and late-evening dining culture.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.9,
+        "nature": 0.35,
+        "adventure": 0.3,
+        "relaxation": 0.52,
+        "gastronomy": 0.9,
+        "nightlife": 0.9,
+        "beach": 0.0,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 186.0,
+      "accommodation_economy_eur": 72.0,
+      "accommodation_standard_eur": 132.0,
+      "accommodation_premium_eur": 255.0,
+      "daily_food_eur": 44.0,
+      "daily_local_transport_eur": 10.0,
+      "crowding_index": 0.75
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 5.8,
+        "avg_precipitation_mm": 33.0,
+        "rainy_days": 5.2
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 7.3,
+        "avg_precipitation_mm": 35.0,
+        "rainy_days": 4.9
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 10.6,
+        "avg_precipitation_mm": 28.0,
+        "rainy_days": 4.5
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 12.9,
+        "avg_precipitation_mm": 44.0,
+        "rainy_days": 6.2
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 17.2,
+        "avg_precipitation_mm": 47.0,
+        "rainy_days": 5.9
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 22.3,
+        "avg_precipitation_mm": 23.0,
+        "rainy_days": 3.2
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 25.7,
+        "avg_precipitation_mm": 10.0,
+        "rainy_days": 1.6
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 25.2,
+        "avg_precipitation_mm": 11.0,
+        "rainy_days": 1.8
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 20.9,
+        "avg_precipitation_mm": 28.0,
+        "rainy_days": 3.6
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 15.2,
+        "avg_precipitation_mm": 56.0,
+        "rainy_days": 6.5
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 9.7,
+        "avg_precipitation_mm": 54.0,
+        "rainy_days": 6.3
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 6.5,
+        "avg_precipitation_mm": 42.0,
+        "rainy_days": 5.6
+      }
+    ]
+  },
+  {
+    "id": "9e8f7932-09ff-592e-91aa-4fc36d5cbbfa",
+    "slug": "lisbon",
+    "city": "Lisbon",
+    "country": "Portugal",
+    "primary_category": "city_break_cultural",
+    "latitude": 38.7223,
+    "longitude": -9.1393,
+    "timezone": "Europe/Lisbon",
+    "description": "Hillside tram routes, tiled facades, Atlantic viewpoints, and pastéis and seafood spots.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.84,
+        "nature": 0.52,
+        "adventure": 0.45,
+        "relaxation": 0.68,
+        "gastronomy": 0.88,
+        "nightlife": 0.8,
+        "beach": 0.52,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 174.0,
+      "accommodation_economy_eur": 68.0,
+      "accommodation_standard_eur": 125.0,
+      "accommodation_premium_eur": 240.0,
+      "daily_food_eur": 40.0,
+      "daily_local_transport_eur": 9.0,
+      "crowding_index": 0.76
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 11.4,
+        "avg_precipitation_mm": 98.0,
+        "rainy_days": 9.6
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 12.3,
+        "avg_precipitation_mm": 84.0,
+        "rainy_days": 8.2
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 14.2,
+        "avg_precipitation_mm": 58.0,
+        "rainy_days": 6.8
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 15.5,
+        "avg_precipitation_mm": 63.0,
+        "rainy_days": 7.2
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 17.8,
+        "avg_precipitation_mm": 47.0,
+        "rainy_days": 5.3
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 20.6,
+        "avg_precipitation_mm": 16.0,
+        "rainy_days": 2.3
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 22.6,
+        "avg_precipitation_mm": 4.0,
+        "rainy_days": 0.8
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 23.0,
+        "avg_precipitation_mm": 6.0,
+        "rainy_days": 1.1
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 21.6,
+        "avg_precipitation_mm": 31.0,
+        "rainy_days": 3.8
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 18.4,
+        "avg_precipitation_mm": 95.0,
+        "rainy_days": 8.3
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 14.7,
+        "avg_precipitation_mm": 118.0,
+        "rainy_days": 9.9
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 12.1,
+        "avg_precipitation_mm": 122.0,
+        "rainy_days": 10.4
+      }
+    ]
+  },
+  {
+    "id": "57edd95d-60f9-596e-b386-d2840d26a2e3",
+    "slug": "amsterdam",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "primary_category": "city_break_cultural",
+    "latitude": 52.3676,
+    "longitude": 4.9041,
+    "timezone": "Europe/Amsterdam",
+    "description": "Concentric canals, cycling lanes, Golden Age art museums, and lively waterfront cafes.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.9,
+        "nature": 0.42,
+        "adventure": 0.38,
+        "relaxation": 0.58,
+        "gastronomy": 0.78,
+        "nightlife": 0.84,
+        "beach": 0.05,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 226.0,
+      "accommodation_economy_eur": 92.0,
+      "accommodation_standard_eur": 162.0,
+      "accommodation_premium_eur": 310.0,
+      "daily_food_eur": 52.0,
+      "daily_local_transport_eur": 12.0,
+      "crowding_index": 0.84
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 3.5,
+        "avg_precipitation_mm": 68.0,
+        "rainy_days": 11.5
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 3.9,
+        "avg_precipitation_mm": 53.0,
+        "rainy_days": 9.4
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 6.4,
+        "avg_precipitation_mm": 58.0,
+        "rainy_days": 10.1
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 9.5,
+        "avg_precipitation_mm": 43.0,
+        "rainy_days": 8.4
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 13.4,
+        "avg_precipitation_mm": 56.0,
+        "rainy_days": 9.2
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 16.0,
+        "avg_precipitation_mm": 67.0,
+        "rainy_days": 9.8
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 18.0,
+        "avg_precipitation_mm": 78.0,
+        "rainy_days": 10.4
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 17.8,
+        "avg_precipitation_mm": 84.0,
+        "rainy_days": 10.8
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 14.9,
+        "avg_precipitation_mm": 79.0,
+        "rainy_days": 10.6
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 11.1,
+        "avg_precipitation_mm": 86.0,
+        "rainy_days": 11.9
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 7.1,
+        "avg_precipitation_mm": 84.0,
+        "rainy_days": 12.6
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 4.3,
+        "avg_precipitation_mm": 77.0,
+        "rainy_days": 12.1
+      }
+    ]
+  },
+  {
+    "id": "3a3e4320-c625-5ee6-bef4-5a1d28ec7793",
+    "slug": "prague",
+    "city": "Prague",
+    "country": "Czechia",
+    "primary_category": "city_break_cultural",
+    "latitude": 50.0755,
+    "longitude": 14.4378,
+    "timezone": "Europe/Prague",
+    "description": "Medieval bridges, hilltop castle courtyards, Baroque spires, and historic beer halls.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.9,
+        "nature": 0.38,
+        "adventure": 0.32,
+        "relaxation": 0.52,
+        "gastronomy": 0.8,
+        "nightlife": 0.84,
+        "beach": 0.0,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 143.0,
+      "accommodation_economy_eur": 55.0,
+      "accommodation_standard_eur": 102.0,
+      "accommodation_premium_eur": 198.0,
+      "daily_food_eur": 34.0,
+      "daily_local_transport_eur": 7.0,
+      "crowding_index": 0.82
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": -0.4,
+        "avg_precipitation_mm": 24.0,
+        "rainy_days": 6.8
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 0.8,
+        "avg_precipitation_mm": 21.0,
+        "rainy_days": 5.9
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 4.7,
+        "avg_precipitation_mm": 28.0,
+        "rainy_days": 7.1
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 9.4,
+        "avg_precipitation_mm": 34.0,
+        "rainy_days": 7.3
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 14.3,
+        "avg_precipitation_mm": 62.0,
+        "rainy_days": 9.6
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 17.5,
+        "avg_precipitation_mm": 72.0,
+        "rainy_days": 10.2
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 19.4,
+        "avg_precipitation_mm": 74.0,
+        "rainy_days": 10.1
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 19.0,
+        "avg_precipitation_mm": 67.0,
+        "rainy_days": 9.2
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 14.7,
+        "avg_precipitation_mm": 42.0,
+        "rainy_days": 7.4
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 9.4,
+        "avg_precipitation_mm": 31.0,
+        "rainy_days": 6.8
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 4.2,
+        "avg_precipitation_mm": 30.0,
+        "rainy_days": 7.3
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 0.7,
+        "avg_precipitation_mm": 26.0,
+        "rainy_days": 7.1
+      }
+    ]
+  },
+  {
+    "id": "7902702d-04d4-5a6f-bbaa-b5bd9bcddd8b",
+    "slug": "vienna",
+    "city": "Vienna",
+    "country": "Austria",
+    "primary_category": "city_break_cultural",
+    "latitude": 48.2082,
+    "longitude": 16.3738,
+    "timezone": "Europe/Vienna",
+    "description": "Imperial palaces, classical concert halls, grand coffeehouses, and manicured parks.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.95,
+        "nature": 0.42,
+        "adventure": 0.25,
+        "relaxation": 0.65,
+        "gastronomy": 0.82,
+        "nightlife": 0.62,
+        "beach": 0.0,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 189.0,
+      "accommodation_economy_eur": 74.0,
+      "accommodation_standard_eur": 134.0,
+      "accommodation_premium_eur": 260.0,
+      "daily_food_eur": 46.0,
+      "daily_local_transport_eur": 9.0,
+      "crowding_index": 0.72
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 0.3,
+        "avg_precipitation_mm": 37.0,
+        "rainy_days": 7.2
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 1.8,
+        "avg_precipitation_mm": 36.0,
+        "rainy_days": 6.8
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 5.9,
+        "avg_precipitation_mm": 45.0,
+        "rainy_days": 7.9
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 10.9,
+        "avg_precipitation_mm": 49.0,
+        "rainy_days": 8.0
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 15.6,
+        "avg_precipitation_mm": 64.0,
+        "rainy_days": 9.3
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 19.0,
+        "avg_precipitation_mm": 71.0,
+        "rainy_days": 9.6
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 21.0,
+        "avg_precipitation_mm": 70.0,
+        "rainy_days": 9.1
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 20.5,
+        "avg_precipitation_mm": 62.0,
+        "rainy_days": 8.4
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 16.0,
+        "avg_precipitation_mm": 56.0,
+        "rainy_days": 7.5
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 10.6,
+        "avg_precipitation_mm": 44.0,
+        "rainy_days": 6.9
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 5.1,
+        "avg_precipitation_mm": 46.0,
+        "rainy_days": 7.8
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 1.4,
+        "avg_precipitation_mm": 42.0,
+        "rainy_days": 7.6
+      }
+    ]
+  },
+  {
+    "id": "e904a623-fecc-592b-8089-251eed92be68",
+    "slug": "florence",
+    "city": "Florence",
+    "country": "Italy",
+    "primary_category": "city_break_cultural",
+    "latitude": 43.7696,
+    "longitude": 11.2558,
+    "timezone": "Europe/Rome",
+    "description": "Renaissance galleries, stone bridges over the Arno, Tuscan markets, and hillside vistas.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "entertainment"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.98,
+        "nature": 0.42,
+        "adventure": 0.28,
+        "relaxation": 0.6,
+        "gastronomy": 0.92,
+        "nightlife": 0.54,
+        "beach": 0.0,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 198.0,
+      "accommodation_economy_eur": 78.0,
+      "accommodation_standard_eur": 142.0,
+      "accommodation_premium_eur": 275.0,
+      "daily_food_eur": 48.0,
+      "daily_local_transport_eur": 8.0,
+      "crowding_index": 0.85
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 6.0,
+        "avg_precipitation_mm": 65.0,
+        "rainy_days": 7.8
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 7.1,
+        "avg_precipitation_mm": 61.0,
+        "rainy_days": 7.3
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 10.1,
+        "avg_precipitation_mm": 64.0,
+        "rainy_days": 7.6
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 13.3,
+        "avg_precipitation_mm": 76.0,
+        "rainy_days": 8.4
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 17.8,
+        "avg_precipitation_mm": 68.0,
+        "rainy_days": 7.8
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 21.9,
+        "avg_precipitation_mm": 49.0,
+        "rainy_days": 5.4
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 24.8,
+        "avg_precipitation_mm": 34.0,
+        "rainy_days": 3.6
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 24.6,
+        "avg_precipitation_mm": 44.0,
+        "rainy_days": 4.3
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 20.5,
+        "avg_precipitation_mm": 74.0,
+        "rainy_days": 6.4
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 15.6,
+        "avg_precipitation_mm": 102.0,
+        "rainy_days": 8.3
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 10.5,
+        "avg_precipitation_mm": 114.0,
+        "rainy_days": 9.6
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 6.8,
+        "avg_precipitation_mm": 83.0,
+        "rainy_days": 8.5
+      }
+    ]
+  },
+  {
+    "id": "8c7b48e0-6f9f-5b17-a027-c8ca5cddd452",
+    "slug": "venice",
+    "city": "Venice",
+    "country": "Italy",
+    "primary_category": "city_break_cultural",
+    "latitude": 45.4408,
+    "longitude": 12.3155,
+    "timezone": "Europe/Rome",
+    "description": "Pedestrian lagoon islands, Byzantine mosaics, vaporetto routes, and quiet neighborhood bacari.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "entertainment"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.95,
+        "nature": 0.36,
+        "adventure": 0.22,
+        "relaxation": 0.64,
+        "gastronomy": 0.86,
+        "nightlife": 0.45,
+        "beach": 0.25,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 226.0,
+      "accommodation_economy_eur": 88.0,
+      "accommodation_standard_eur": 160.0,
+      "accommodation_premium_eur": 315.0,
+      "daily_food_eur": 52.0,
+      "daily_local_transport_eur": 14.0,
+      "crowding_index": 0.92
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 3.3,
+        "avg_precipitation_mm": 47.0,
+        "rainy_days": 5.8
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 4.7,
+        "avg_precipitation_mm": 46.0,
+        "rainy_days": 5.5
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 8.3,
+        "avg_precipitation_mm": 56.0,
+        "rainy_days": 6.4
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 12.5,
+        "avg_precipitation_mm": 68.0,
+        "rainy_days": 7.6
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 17.2,
+        "avg_precipitation_mm": 74.0,
+        "rainy_days": 8.1
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 21.1,
+        "avg_precipitation_mm": 72.0,
+        "rainy_days": 7.6
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 23.4,
+        "avg_precipitation_mm": 65.0,
+        "rainy_days": 6.4
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 23.0,
+        "avg_precipitation_mm": 69.0,
+        "rainy_days": 6.3
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 19.0,
+        "avg_precipitation_mm": 77.0,
+        "rainy_days": 6.5
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 13.8,
+        "avg_precipitation_mm": 82.0,
+        "rainy_days": 7.2
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 8.2,
+        "avg_precipitation_mm": 86.0,
+        "rainy_days": 7.8
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 4.2,
+        "avg_precipitation_mm": 58.0,
+        "rainy_days": 6.3
+      }
+    ]
+  },
+  {
+    "id": "62c2787a-953b-5769-8eee-712de81ff21e",
+    "slug": "athens",
+    "city": "Athens",
+    "country": "Greece",
+    "primary_category": "city_break_cultural",
+    "latitude": 37.9838,
+    "longitude": 23.7275,
+    "timezone": "Europe/Athens",
+    "description": "Classical ruins crowning limestone hills, lively Plaka lanes, and nearby Aegean coastline.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.94,
+        "nature": 0.4,
+        "adventure": 0.36,
+        "relaxation": 0.56,
+        "gastronomy": 0.88,
+        "nightlife": 0.78,
+        "beach": 0.48,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 156.0,
+      "accommodation_economy_eur": 60.0,
+      "accommodation_standard_eur": 110.0,
+      "accommodation_premium_eur": 215.0,
+      "daily_food_eur": 38.0,
+      "daily_local_transport_eur": 8.0,
+      "crowding_index": 0.76
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 9.8,
+        "avg_precipitation_mm": 52.0,
+        "rainy_days": 6.8
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 10.3,
+        "avg_precipitation_mm": 42.0,
+        "rainy_days": 6.1
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 12.4,
+        "avg_precipitation_mm": 41.0,
+        "rainy_days": 5.7
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 16.0,
+        "avg_precipitation_mm": 28.0,
+        "rainy_days": 4.3
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 20.8,
+        "avg_precipitation_mm": 17.0,
+        "rainy_days": 3.0
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 25.5,
+        "avg_precipitation_mm": 7.0,
+        "rainy_days": 1.5
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 28.4,
+        "avg_precipitation_mm": 5.0,
+        "rainy_days": 0.9
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 28.2,
+        "avg_precipitation_mm": 6.0,
+        "rainy_days": 1.0
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 24.4,
+        "avg_precipitation_mm": 15.0,
+        "rainy_days": 2.2
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 19.4,
+        "avg_precipitation_mm": 44.0,
+        "rainy_days": 4.8
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 14.8,
+        "avg_precipitation_mm": 59.0,
+        "rainy_days": 6.5
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 11.2,
+        "avg_precipitation_mm": 66.0,
+        "rainy_days": 7.8
+      }
+    ]
+  },
+  {
+    "id": "da8a2828-dc8c-54d6-aba5-96c97ca818d2",
+    "slug": "istanbul",
+    "city": "Istanbul",
+    "country": "Türkiye",
+    "primary_category": "city_break_cultural",
+    "latitude": 41.0082,
+    "longitude": 28.9784,
+    "timezone": "Europe/Istanbul",
+    "description": "Transcontinental strait views, Ottoman domes, grand bazaars, and ferry-linked quarters.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.94,
+        "nature": 0.36,
+        "adventure": 0.38,
+        "relaxation": 0.5,
+        "gastronomy": 0.94,
+        "nightlife": 0.74,
+        "beach": 0.12,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 136.0,
+      "accommodation_economy_eur": 54.0,
+      "accommodation_standard_eur": 98.0,
+      "accommodation_premium_eur": 195.0,
+      "daily_food_eur": 32.0,
+      "daily_local_transport_eur": 6.0,
+      "crowding_index": 0.82
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 6.0,
+        "avg_precipitation_mm": 94.0,
+        "rainy_days": 11.4
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 6.3,
+        "avg_precipitation_mm": 74.0,
+        "rainy_days": 9.6
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 8.2,
+        "avg_precipitation_mm": 65.0,
+        "rainy_days": 8.7
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 12.4,
+        "avg_precipitation_mm": 47.0,
+        "rainy_days": 6.8
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 17.1,
+        "avg_precipitation_mm": 33.0,
+        "rainy_days": 4.9
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 21.8,
+        "avg_precipitation_mm": 27.0,
+        "rainy_days": 3.8
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 24.4,
+        "avg_precipitation_mm": 23.0,
+        "rainy_days": 2.7
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 24.6,
+        "avg_precipitation_mm": 27.0,
+        "rainy_days": 2.8
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 20.9,
+        "avg_precipitation_mm": 47.0,
+        "rainy_days": 5.1
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 16.2,
+        "avg_precipitation_mm": 79.0,
+        "rainy_days": 8.2
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 11.7,
+        "avg_precipitation_mm": 96.0,
+        "rainy_days": 9.8
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 7.9,
+        "avg_precipitation_mm": 112.0,
+        "rainy_days": 12.1
+      }
+    ]
+  },
+  {
+    "id": "ec693d9a-be63-5ce5-bdc8-6a6ee8818c88",
+    "slug": "tokyo",
+    "city": "Tokyo",
+    "country": "Japan",
+    "primary_category": "city_break_cultural",
+    "latitude": 35.6762,
+    "longitude": 139.6503,
+    "timezone": "Asia/Tokyo",
+    "description": "Shrines beside neon districts, precision transit, quiet gardens, and unmatched culinary depth.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.88,
+        "nature": 0.42,
+        "adventure": 0.5,
+        "relaxation": 0.52,
+        "gastronomy": 0.96,
+        "nightlife": 0.86,
+        "beach": 0.05,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 200.0,
+      "accommodation_economy_eur": 78.0,
+      "accommodation_standard_eur": 142.0,
+      "accommodation_premium_eur": 285.0,
+      "daily_food_eur": 46.0,
+      "daily_local_transport_eur": 12.0,
+      "crowding_index": 0.86
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 5.4,
+        "avg_precipitation_mm": 52.0,
+        "rainy_days": 4.9
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 6.1,
+        "avg_precipitation_mm": 56.0,
+        "rainy_days": 5.3
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 9.4,
+        "avg_precipitation_mm": 117.0,
+        "rainy_days": 9.2
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 14.3,
+        "avg_precipitation_mm": 124.0,
+        "rainy_days": 9.6
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 18.8,
+        "avg_precipitation_mm": 152.0,
+        "rainy_days": 10.3
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 21.9,
+        "avg_precipitation_mm": 167.0,
+        "rainy_days": 11.8
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 25.7,
+        "avg_precipitation_mm": 153.0,
+        "rainy_days": 10.4
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 26.9,
+        "avg_precipitation_mm": 168.0,
+        "rainy_days": 9.8
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 23.3,
+        "avg_precipitation_mm": 209.0,
+        "rainy_days": 11.6
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 18.0,
+        "avg_precipitation_mm": 198.0,
+        "rainy_days": 10.5
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 12.7,
+        "avg_precipitation_mm": 93.0,
+        "rainy_days": 7.2
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 7.8,
+        "avg_precipitation_mm": 51.0,
+        "rainy_days": 4.7
+      }
+    ]
+  },
+  {
+    "id": "7bd1ab02-a2af-5862-a030-e7f6a9f72e5f",
+    "slug": "new-york-city",
+    "city": "New York City",
+    "country": "United States",
+    "primary_category": "city_break_cultural",
+    "latitude": 40.7128,
+    "longitude": -74.006,
+    "timezone": "America/New_York",
+    "description": "Skyline landmarks, Broadway stages, Central Park trails, and global neighborhood kitchens.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.9,
+        "nature": 0.34,
+        "adventure": 0.46,
+        "relaxation": 0.36,
+        "gastronomy": 0.92,
+        "nightlife": 0.92,
+        "beach": 0.15,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 279.0,
+      "accommodation_economy_eur": 115.0,
+      "accommodation_standard_eur": 198.0,
+      "accommodation_premium_eur": 385.0,
+      "daily_food_eur": 66.0,
+      "daily_local_transport_eur": 15.0,
+      "crowding_index": 0.92
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 0.7,
+        "avg_precipitation_mm": 92.0,
+        "rainy_days": 9.8
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 2.0,
+        "avg_precipitation_mm": 79.0,
+        "rainy_days": 8.6
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 5.9,
+        "avg_precipitation_mm": 109.0,
+        "rainy_days": 10.1
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 11.8,
+        "avg_precipitation_mm": 108.0,
+        "rainy_days": 10.4
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 17.3,
+        "avg_precipitation_mm": 106.0,
+        "rainy_days": 10.8
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 22.3,
+        "avg_precipitation_mm": 112.0,
+        "rainy_days": 10.3
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 25.3,
+        "avg_precipitation_mm": 116.0,
+        "rainy_days": 9.8
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 24.6,
+        "avg_precipitation_mm": 113.0,
+        "rainy_days": 9.4
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 20.6,
+        "avg_precipitation_mm": 109.0,
+        "rainy_days": 8.6
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 14.4,
+        "avg_precipitation_mm": 104.0,
+        "rainy_days": 8.4
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 8.9,
+        "avg_precipitation_mm": 96.0,
+        "rainy_days": 8.9
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 3.6,
+        "avg_precipitation_mm": 104.0,
+        "rainy_days": 9.9
+      }
+    ]
+  },
+  {
+    "id": "0158dff5-9ee0-58c1-b45a-a2f72f79b8ce",
+    "slug": "marrakech",
+    "city": "Marrakech",
+    "country": "Morocco",
+    "primary_category": "city_break_cultural",
+    "latitude": 31.6295,
+    "longitude": -7.9811,
+    "timezone": "Africa/Casablanca",
+    "description": "Walled medina souks, courtyard riads, spice markets, and botanical gardens beneath Atlas peaks.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure",
+      "entertainment"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.88,
+        "nature": 0.46,
+        "adventure": 0.56,
+        "relaxation": 0.62,
+        "gastronomy": 0.88,
+        "nightlife": 0.44,
+        "beach": 0.0,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 124.0,
+      "accommodation_economy_eur": 48.0,
+      "accommodation_standard_eur": 90.0,
+      "accommodation_premium_eur": 190.0,
+      "daily_food_eur": 28.0,
+      "daily_local_transport_eur": 6.0,
+      "crowding_index": 0.74
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 12.3,
+        "avg_precipitation_mm": 32.0,
+        "rainy_days": 4.2
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 14.0,
+        "avg_precipitation_mm": 37.0,
+        "rainy_days": 4.5
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 16.6,
+        "avg_precipitation_mm": 38.0,
+        "rainy_days": 4.6
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 18.6,
+        "avg_precipitation_mm": 31.0,
+        "rainy_days": 4.1
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 21.9,
+        "avg_precipitation_mm": 18.0,
+        "rainy_days": 2.5
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 25.7,
+        "avg_precipitation_mm": 5.0,
+        "rainy_days": 0.9
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 29.3,
+        "avg_precipitation_mm": 2.0,
+        "rainy_days": 0.4
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 29.2,
+        "avg_precipitation_mm": 3.0,
+        "rainy_days": 0.6
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 25.8,
+        "avg_precipitation_mm": 9.0,
+        "rainy_days": 1.4
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 21.6,
+        "avg_precipitation_mm": 21.0,
+        "rainy_days": 2.9
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 16.7,
+        "avg_precipitation_mm": 36.0,
+        "rainy_days": 4.1
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 13.3,
+        "avg_precipitation_mm": 29.0,
+        "rainy_days": 3.8
+      }
+    ]
+  },
+  {
+    "id": "852c2ff8-054a-5640-a45b-a9bc0886d6cf",
+    "slug": "budapest",
+    "city": "Budapest",
+    "country": "Hungary",
+    "primary_category": "city_break_cultural",
+    "latitude": 47.4979,
+    "longitude": 19.0402,
+    "timezone": "Europe/Budapest",
+    "description": "Danube panoramas, historic thermal baths, grand parliament architecture, and ruin pubs.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.88,
+        "nature": 0.4,
+        "adventure": 0.34,
+        "relaxation": 0.74,
+        "gastronomy": 0.82,
+        "nightlife": 0.84,
+        "beach": 0.0,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 135.0,
+      "accommodation_economy_eur": 52.0,
+      "accommodation_standard_eur": 96.0,
+      "accommodation_premium_eur": 188.0,
+      "daily_food_eur": 32.0,
+      "daily_local_transport_eur": 7.0,
+      "crowding_index": 0.72
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 0.1,
+        "avg_precipitation_mm": 37.0,
+        "rainy_days": 6.8
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 2.1,
+        "avg_precipitation_mm": 32.0,
+        "rainy_days": 5.9
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 6.7,
+        "avg_precipitation_mm": 34.0,
+        "rainy_days": 6.5
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 12.1,
+        "avg_precipitation_mm": 41.0,
+        "rainy_days": 7.1
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 16.9,
+        "avg_precipitation_mm": 62.0,
+        "rainy_days": 8.7
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 20.3,
+        "avg_precipitation_mm": 69.0,
+        "rainy_days": 8.8
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 22.3,
+        "avg_precipitation_mm": 55.0,
+        "rainy_days": 7.6
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 21.9,
+        "avg_precipitation_mm": 52.0,
+        "rainy_days": 7.1
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 17.2,
+        "avg_precipitation_mm": 46.0,
+        "rainy_days": 6.5
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 11.6,
+        "avg_precipitation_mm": 41.0,
+        "rainy_days": 6.4
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 5.8,
+        "avg_precipitation_mm": 52.0,
+        "rainy_days": 7.9
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 1.4,
+        "avg_precipitation_mm": 45.0,
+        "rainy_days": 7.5
+      }
+    ]
+  },
+  {
+    "id": "b718af4c-90ee-5640-9050-f43bf7929faf",
+    "slug": "bucharest",
+    "city": "Bucharest",
+    "country": "Romania",
+    "primary_category": "city_break_cultural",
+    "latitude": 44.4268,
+    "longitude": 26.1025,
+    "timezone": "Europe/Bucharest",
+    "description": "Belle Epoque boulevards, monumental landmarks, large lakeside parks, and vibrant dining.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.8,
+        "nature": 0.42,
+        "adventure": 0.34,
+        "relaxation": 0.56,
+        "gastronomy": 0.82,
+        "nightlife": 0.82,
+        "beach": 0.0,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 115.0,
+      "accommodation_economy_eur": 45.0,
+      "accommodation_standard_eur": 82.0,
+      "accommodation_premium_eur": 160.0,
+      "daily_food_eur": 28.0,
+      "daily_local_transport_eur": 5.0,
+      "crowding_index": 0.54
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": -1.3,
+        "avg_precipitation_mm": 39.0,
+        "rainy_days": 6.9
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 1.1,
+        "avg_precipitation_mm": 34.0,
+        "rainy_days": 6.2
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 6.2,
+        "avg_precipitation_mm": 41.0,
+        "rainy_days": 7.1
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 12.1,
+        "avg_precipitation_mm": 51.0,
+        "rainy_days": 7.8
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 17.4,
+        "avg_precipitation_mm": 68.0,
+        "rainy_days": 9.2
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 21.2,
+        "avg_precipitation_mm": 78.0,
+        "rainy_days": 9.5
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 23.2,
+        "avg_precipitation_mm": 63.0,
+        "rainy_days": 7.9
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 22.9,
+        "avg_precipitation_mm": 51.0,
+        "rainy_days": 6.6
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 18.1,
+        "avg_precipitation_mm": 46.0,
+        "rainy_days": 6.1
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 11.9,
+        "avg_precipitation_mm": 41.0,
+        "rainy_days": 6.0
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 5.6,
+        "avg_precipitation_mm": 46.0,
+        "rainy_days": 7.0
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 0.5,
+        "avg_precipitation_mm": 44.0,
+        "rainy_days": 7.3
+      }
+    ]
+  },
+  {
+    "id": "1d0e01fb-e38e-5b82-b0fd-f2509117ed42",
+    "slug": "santorini",
+    "city": "Santorini",
+    "country": "Greece",
+    "primary_category": "beach_seaside",
+    "latitude": 36.3932,
+    "longitude": 25.4615,
+    "timezone": "Europe/Athens",
+    "description": "Cliffside whitewashed villages overlooking a volcanic caldera, beaches, and sunset terraces.",
+    "supported_categories": [
+      "landmark",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.62,
+        "nature": 0.6,
+        "adventure": 0.44,
+        "relaxation": 0.88,
+        "gastronomy": 0.78,
+        "nightlife": 0.56,
+        "beach": 0.86,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 239.0,
+      "accommodation_economy_eur": 95.0,
+      "accommodation_standard_eur": 175.0,
+      "accommodation_premium_eur": 360.0,
+      "daily_food_eur": 52.0,
+      "daily_local_transport_eur": 12.0,
+      "crowding_index": 0.9
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 11.6,
+        "avg_precipitation_mm": 66.0,
+        "rainy_days": 8.2
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 11.8,
+        "avg_precipitation_mm": 52.0,
+        "rainy_days": 7.1
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 13.3,
+        "avg_precipitation_mm": 42.0,
+        "rainy_days": 5.8
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 16.0,
+        "avg_precipitation_mm": 21.0,
+        "rainy_days": 3.2
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 19.7,
+        "avg_precipitation_mm": 11.0,
+        "rainy_days": 1.8
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 23.6,
+        "avg_precipitation_mm": 2.0,
+        "rainy_days": 0.5
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 25.7,
+        "avg_precipitation_mm": 1.0,
+        "rainy_days": 0.2
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 25.8,
+        "avg_precipitation_mm": 1.0,
+        "rainy_days": 0.2
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 23.2,
+        "avg_precipitation_mm": 11.0,
+        "rainy_days": 1.4
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 19.6,
+        "avg_precipitation_mm": 35.0,
+        "rainy_days": 4.1
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 16.0,
+        "avg_precipitation_mm": 58.0,
+        "rainy_days": 6.6
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 13.0,
+        "avg_precipitation_mm": 72.0,
+        "rainy_days": 8.5
+      }
+    ]
+  },
+  {
+    "id": "7fdffe7a-83e7-5952-b8ff-ee0894a5c98d",
+    "slug": "palma-de-mallorca",
+    "city": "Palma de Mallorca",
+    "country": "Spain",
+    "primary_category": "beach_seaside",
+    "latitude": 39.5696,
+    "longitude": 2.6502,
+    "timezone": "Europe/Madrid",
+    "description": "Gothic cathedral waterfront, sandy Balearic coves, scenic cycling paths, and harbor dining.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.66,
+        "nature": 0.68,
+        "adventure": 0.54,
+        "relaxation": 0.84,
+        "gastronomy": 0.78,
+        "nightlife": 0.72,
+        "beach": 0.92,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 196.0,
+      "accommodation_economy_eur": 78.0,
+      "accommodation_standard_eur": 142.0,
+      "accommodation_premium_eur": 275.0,
+      "daily_food_eur": 44.0,
+      "daily_local_transport_eur": 10.0,
+      "crowding_index": 0.78
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 10.2,
+        "avg_precipitation_mm": 42.0,
+        "rainy_days": 5.2
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 10.6,
+        "avg_precipitation_mm": 36.0,
+        "rainy_days": 4.8
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 12.5,
+        "avg_precipitation_mm": 29.0,
+        "rainy_days": 4.3
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 14.8,
+        "avg_precipitation_mm": 34.0,
+        "rainy_days": 4.6
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 18.3,
+        "avg_precipitation_mm": 31.0,
+        "rainy_days": 4.1
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 22.4,
+        "avg_precipitation_mm": 14.0,
+        "rainy_days": 2.2
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 25.4,
+        "avg_precipitation_mm": 6.0,
+        "rainy_days": 1.1
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 25.8,
+        "avg_precipitation_mm": 17.0,
+        "rainy_days": 2.1
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 22.8,
+        "avg_precipitation_mm": 51.0,
+        "rainy_days": 4.8
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 18.8,
+        "avg_precipitation_mm": 68.0,
+        "rainy_days": 6.2
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 14.2,
+        "avg_precipitation_mm": 56.0,
+        "rainy_days": 5.9
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 11.4,
+        "avg_precipitation_mm": 48.0,
+        "rainy_days": 5.6
+      }
+    ]
+  },
+  {
+    "id": "d9a52aee-5fb7-51a9-9abe-7a863323ef92",
+    "slug": "zakynthos",
+    "city": "Zakynthos",
+    "country": "Greece",
+    "primary_category": "beach_seaside",
+    "latitude": 37.787,
+    "longitude": 20.8999,
+    "timezone": "Europe/Athens",
+    "description": "Turquoise Ionian coves, sea caves, olive-covered hills, and relaxed seaside tavernas.",
+    "supported_categories": [
+      "landmark",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.42,
+        "nature": 0.74,
+        "adventure": 0.56,
+        "relaxation": 0.88,
+        "gastronomy": 0.7,
+        "nightlife": 0.6,
+        "beach": 0.95,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 153.0,
+      "accommodation_economy_eur": 58.0,
+      "accommodation_standard_eur": 108.0,
+      "accommodation_premium_eur": 215.0,
+      "daily_food_eur": 36.0,
+      "daily_local_transport_eur": 9.0,
+      "crowding_index": 0.68
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 11.3,
+        "avg_precipitation_mm": 128.0,
+        "rainy_days": 11.2
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 11.6,
+        "avg_precipitation_mm": 106.0,
+        "rainy_days": 9.8
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 13.2,
+        "avg_precipitation_mm": 78.0,
+        "rainy_days": 8.1
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 16.0,
+        "avg_precipitation_mm": 46.0,
+        "rainy_days": 5.6
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 20.1,
+        "avg_precipitation_mm": 24.0,
+        "rainy_days": 3.2
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 24.3,
+        "avg_precipitation_mm": 9.0,
+        "rainy_days": 1.4
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 26.8,
+        "avg_precipitation_mm": 4.0,
+        "rainy_days": 0.7
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 27.1,
+        "avg_precipitation_mm": 9.0,
+        "rainy_days": 1.1
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 23.9,
+        "avg_precipitation_mm": 42.0,
+        "rainy_days": 4.1
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 19.8,
+        "avg_precipitation_mm": 108.0,
+        "rainy_days": 8.3
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 15.8,
+        "avg_precipitation_mm": 156.0,
+        "rainy_days": 11.4
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 12.6,
+        "avg_precipitation_mm": 158.0,
+        "rainy_days": 12.3
+      }
+    ]
+  },
+  {
+    "id": "4d8713aa-d004-5425-b2cc-30c84bf697c4",
+    "slug": "antalya",
+    "city": "Antalya",
+    "country": "Türkiye",
+    "primary_category": "beach_seaside",
+    "latitude": 36.8969,
+    "longitude": 30.7133,
+    "timezone": "Europe/Istanbul",
+    "description": "Long pebble and sand beaches, cliffside old harbor, waterfalls, and ancient ruins nearby.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.62,
+        "nature": 0.64,
+        "adventure": 0.52,
+        "relaxation": 0.86,
+        "gastronomy": 0.78,
+        "nightlife": 0.58,
+        "beach": 0.92,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 122.0,
+      "accommodation_economy_eur": 46.0,
+      "accommodation_standard_eur": 88.0,
+      "accommodation_premium_eur": 180.0,
+      "daily_food_eur": 28.0,
+      "daily_local_transport_eur": 6.0,
+      "crowding_index": 0.7
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 10.0,
+        "avg_precipitation_mm": 218.0,
+        "rainy_days": 10.8
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 10.6,
+        "avg_precipitation_mm": 152.0,
+        "rainy_days": 8.9
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 13.0,
+        "avg_precipitation_mm": 96.0,
+        "rainy_days": 6.8
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 16.4,
+        "avg_precipitation_mm": 56.0,
+        "rainy_days": 4.9
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 20.7,
+        "avg_precipitation_mm": 31.0,
+        "rainy_days": 3.2
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 25.4,
+        "avg_precipitation_mm": 9.0,
+        "rainy_days": 1.3
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 28.6,
+        "avg_precipitation_mm": 3.0,
+        "rainy_days": 0.6
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 28.5,
+        "avg_precipitation_mm": 4.0,
+        "rainy_days": 0.7
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 25.1,
+        "avg_precipitation_mm": 16.0,
+        "rainy_days": 1.9
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 20.4,
+        "avg_precipitation_mm": 74.0,
+        "rainy_days": 4.8
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 15.2,
+        "avg_precipitation_mm": 148.0,
+        "rainy_days": 7.6
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 11.5,
+        "avg_precipitation_mm": 246.0,
+        "rainy_days": 10.9
+      }
+    ]
+  },
+  {
+    "id": "cc6e4992-4a6c-58f8-a908-820aa824c7e7",
+    "slug": "dubai",
+    "city": "Dubai",
+    "country": "United Arab Emirates",
+    "primary_category": "beach_seaside",
+    "latitude": 25.2048,
+    "longitude": 55.2708,
+    "timezone": "Asia/Dubai",
+    "description": "Futuristic skyline, warm Arabian Gulf beaches, desert dunes, and global dining districts.",
+    "supported_categories": [
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.52,
+        "nature": 0.36,
+        "adventure": 0.58,
+        "relaxation": 0.78,
+        "gastronomy": 0.82,
+        "nightlife": 0.78,
+        "beach": 0.88,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 237.0,
+      "accommodation_economy_eur": 95.0,
+      "accommodation_standard_eur": 175.0,
+      "accommodation_premium_eur": 380.0,
+      "daily_food_eur": 52.0,
+      "daily_local_transport_eur": 10.0,
+      "crowding_index": 0.84
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 19.3,
+        "avg_precipitation_mm": 16.0,
+        "rainy_days": 2.4
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 20.6,
+        "avg_precipitation_mm": 24.0,
+        "rainy_days": 2.9
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 23.4,
+        "avg_precipitation_mm": 22.0,
+        "rainy_days": 2.7
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 27.3,
+        "avg_precipitation_mm": 8.0,
+        "rainy_days": 1.3
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 31.6,
+        "avg_precipitation_mm": 1.0,
+        "rainy_days": 0.3
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 34.1,
+        "avg_precipitation_mm": 0.0,
+        "rainy_days": 0.1
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 35.9,
+        "avg_precipitation_mm": 1.0,
+        "rainy_days": 0.2
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 36.1,
+        "avg_precipitation_mm": 0.0,
+        "rainy_days": 0.1
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 33.4,
+        "avg_precipitation_mm": 0.0,
+        "rainy_days": 0.1
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 29.8,
+        "avg_precipitation_mm": 2.0,
+        "rainy_days": 0.4
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 25.2,
+        "avg_precipitation_mm": 4.0,
+        "rainy_days": 0.8
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 21.1,
+        "avg_precipitation_mm": 15.0,
+        "rainy_days": 2.2
+      }
+    ]
+  },
+  {
+    "id": "dcf7bf89-92a3-51bf-93c7-26662312063e",
+    "slug": "mamaia",
+    "city": "Mamaia",
+    "country": "Romania",
+    "primary_category": "beach_seaside",
+    "latitude": 44.244,
+    "longitude": 28.6227,
+    "timezone": "Europe/Bucharest",
+    "description": "Wide Black Sea sandy strip bordered by Lake Siutghiol, boardwalks, and summer beach clubs.",
+    "supported_categories": [
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.28,
+        "nature": 0.42,
+        "adventure": 0.36,
+        "relaxation": 0.8,
+        "gastronomy": 0.62,
+        "nightlife": 0.84,
+        "beach": 0.92,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 115.0,
+      "accommodation_economy_eur": 44.0,
+      "accommodation_standard_eur": 82.0,
+      "accommodation_premium_eur": 165.0,
+      "daily_food_eur": 28.0,
+      "daily_local_transport_eur": 5.0,
+      "crowding_index": 0.66
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 1.1,
+        "avg_precipitation_mm": 31.0,
+        "rainy_days": 6.1
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 2.3,
+        "avg_precipitation_mm": 27.0,
+        "rainy_days": 5.4
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 5.8,
+        "avg_precipitation_mm": 29.0,
+        "rainy_days": 5.8
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 10.7,
+        "avg_precipitation_mm": 34.0,
+        "rainy_days": 6.2
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 16.2,
+        "avg_precipitation_mm": 41.0,
+        "rainy_days": 6.7
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 20.8,
+        "avg_precipitation_mm": 46.0,
+        "rainy_days": 6.5
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 23.2,
+        "avg_precipitation_mm": 38.0,
+        "rainy_days": 5.1
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 23.0,
+        "avg_precipitation_mm": 34.0,
+        "rainy_days": 4.6
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 18.6,
+        "avg_precipitation_mm": 38.0,
+        "rainy_days": 4.9
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 13.1,
+        "avg_precipitation_mm": 36.0,
+        "rainy_days": 5.2
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 7.5,
+        "avg_precipitation_mm": 39.0,
+        "rainy_days": 6.4
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 3.0,
+        "avg_precipitation_mm": 36.0,
+        "rainy_days": 6.5
+      }
+    ]
+  },
+  {
+    "id": "aa509866-bdba-5be8-9ffb-48579bc21afc",
+    "slug": "ibiza",
+    "city": "Ibiza",
+    "country": "Spain",
+    "primary_category": "beach_seaside",
+    "latitude": 38.9067,
+    "longitude": 1.4206,
+    "timezone": "Europe/Madrid",
+    "description": "Pine-fringed coves, fortified Dalt Vila streets, sunset beaches, and world-famous clubs.",
+    "supported_categories": [
+      "landmark",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.46,
+        "nature": 0.62,
+        "adventure": 0.48,
+        "relaxation": 0.78,
+        "gastronomy": 0.74,
+        "nightlife": 0.98,
+        "beach": 0.94,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 230.0,
+      "accommodation_economy_eur": 92.0,
+      "accommodation_standard_eur": 170.0,
+      "accommodation_premium_eur": 355.0,
+      "daily_food_eur": 48.0,
+      "daily_local_transport_eur": 12.0,
+      "crowding_index": 0.88
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 11.6,
+        "avg_precipitation_mm": 38.0,
+        "rainy_days": 5.1
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 11.9,
+        "avg_precipitation_mm": 32.0,
+        "rainy_days": 4.6
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 13.4,
+        "avg_precipitation_mm": 31.0,
+        "rainy_days": 4.2
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 15.6,
+        "avg_precipitation_mm": 32.0,
+        "rainy_days": 4.3
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 18.8,
+        "avg_precipitation_mm": 27.0,
+        "rainy_days": 3.6
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 22.6,
+        "avg_precipitation_mm": 12.0,
+        "rainy_days": 1.9
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 25.5,
+        "avg_precipitation_mm": 5.0,
+        "rainy_days": 0.9
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 26.1,
+        "avg_precipitation_mm": 16.0,
+        "rainy_days": 1.8
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 23.5,
+        "avg_precipitation_mm": 48.0,
+        "rainy_days": 4.3
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 19.8,
+        "avg_precipitation_mm": 62.0,
+        "rainy_days": 5.8
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 15.4,
+        "avg_precipitation_mm": 51.0,
+        "rainy_days": 5.4
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 12.7,
+        "avg_precipitation_mm": 44.0,
+        "rainy_days": 5.3
+      }
+    ]
+  },
+  {
+    "id": "f78eee6d-4453-5d33-bbdb-3b7594440445",
+    "slug": "tenerife",
+    "city": "Tenerife",
+    "country": "Spain",
+    "primary_category": "beach_seaside",
+    "latitude": 28.2916,
+    "longitude": -16.6291,
+    "timezone": "Atlantic/Canary",
+    "description": "Year-round mild Atlantic coast, volcanic Teide landscapes, black-sand beaches, and forests.",
+    "supported_categories": [
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure",
+      "entertainment"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.42,
+        "nature": 0.82,
+        "adventure": 0.72,
+        "relaxation": 0.86,
+        "gastronomy": 0.68,
+        "nightlife": 0.56,
+        "beach": 0.9,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 163.0,
+      "accommodation_economy_eur": 64.0,
+      "accommodation_standard_eur": 118.0,
+      "accommodation_premium_eur": 230.0,
+      "daily_food_eur": 36.0,
+      "daily_local_transport_eur": 9.0,
+      "crowding_index": 0.72
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 17.6,
+        "avg_precipitation_mm": 36.0,
+        "rainy_days": 4.6
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 17.7,
+        "avg_precipitation_mm": 33.0,
+        "rainy_days": 4.2
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 18.4,
+        "avg_precipitation_mm": 27.0,
+        "rainy_days": 3.8
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 19.2,
+        "avg_precipitation_mm": 16.0,
+        "rainy_days": 2.7
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 20.6,
+        "avg_precipitation_mm": 7.0,
+        "rainy_days": 1.4
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 22.5,
+        "avg_precipitation_mm": 2.0,
+        "rainy_days": 0.6
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 24.4,
+        "avg_precipitation_mm": 1.0,
+        "rainy_days": 0.4
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 25.1,
+        "avg_precipitation_mm": 2.0,
+        "rainy_days": 0.5
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 24.5,
+        "avg_precipitation_mm": 8.0,
+        "rainy_days": 1.4
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 22.8,
+        "avg_precipitation_mm": 26.0,
+        "rainy_days": 3.5
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 20.5,
+        "avg_precipitation_mm": 41.0,
+        "rainy_days": 4.9
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 18.6,
+        "avg_precipitation_mm": 44.0,
+        "rainy_days": 5.2
+      }
+    ]
+  },
+  {
+    "id": "515345bf-3309-5a8a-8d9d-8eb2ebf98da9",
+    "slug": "mykonos",
+    "city": "Mykonos",
+    "country": "Greece",
+    "primary_category": "beach_seaside",
+    "latitude": 37.4467,
+    "longitude": 25.3289,
+    "timezone": "Europe/Athens",
+    "description": "Cycladic windmills, Little Venice waterfronts, sheltered sandy bays, and vibrant nightlife.",
+    "supported_categories": [
+      "landmark",
+      "restaurant",
+      "cafe",
+      "nature",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.45,
+        "nature": 0.46,
+        "adventure": 0.4,
+        "relaxation": 0.78,
+        "gastronomy": 0.78,
+        "nightlife": 0.95,
+        "beach": 0.94,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 263.0,
+      "accommodation_economy_eur": 105.0,
+      "accommodation_standard_eur": 195.0,
+      "accommodation_premium_eur": 410.0,
+      "daily_food_eur": 56.0,
+      "daily_local_transport_eur": 12.0,
+      "crowding_index": 0.9
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 11.2,
+        "avg_precipitation_mm": 72.0,
+        "rainy_days": 8.6
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 11.4,
+        "avg_precipitation_mm": 58.0,
+        "rainy_days": 7.4
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 12.8,
+        "avg_precipitation_mm": 46.0,
+        "rainy_days": 6.1
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 15.4,
+        "avg_precipitation_mm": 22.0,
+        "rainy_days": 3.4
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 19.2,
+        "avg_precipitation_mm": 12.0,
+        "rainy_days": 2.0
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 23.0,
+        "avg_precipitation_mm": 3.0,
+        "rainy_days": 0.6
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 24.9,
+        "avg_precipitation_mm": 1.0,
+        "rainy_days": 0.2
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 25.0,
+        "avg_precipitation_mm": 1.0,
+        "rainy_days": 0.2
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 22.6,
+        "avg_precipitation_mm": 12.0,
+        "rainy_days": 1.5
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 19.0,
+        "avg_precipitation_mm": 38.0,
+        "rainy_days": 4.3
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 15.5,
+        "avg_precipitation_mm": 62.0,
+        "rainy_days": 6.9
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 12.6,
+        "avg_precipitation_mm": 78.0,
+        "rainy_days": 8.9
+      }
+    ]
+  },
+  {
+    "id": "3177fbe0-bfc1-554f-a523-380ca9e5bda3",
+    "slug": "miami",
+    "city": "Miami",
+    "country": "United States",
+    "primary_category": "beach_seaside",
+    "latitude": 25.7617,
+    "longitude": -80.1918,
+    "timezone": "America/New_York",
+    "description": "Art Deco oceanfront, warm Atlantic beaches, Latin-influenced neighborhoods, and nightlife.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.56,
+        "nature": 0.54,
+        "adventure": 0.46,
+        "relaxation": 0.78,
+        "gastronomy": 0.82,
+        "nightlife": 0.9,
+        "beach": 0.94,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 257.0,
+      "accommodation_economy_eur": 105.0,
+      "accommodation_standard_eur": 185.0,
+      "accommodation_premium_eur": 360.0,
+      "daily_food_eur": 58.0,
+      "daily_local_transport_eur": 14.0,
+      "crowding_index": 0.82
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 20.1,
+        "avg_precipitation_mm": 44.0,
+        "rainy_days": 5.4
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 21.1,
+        "avg_precipitation_mm": 54.0,
+        "rainy_days": 5.6
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 22.6,
+        "avg_precipitation_mm": 68.0,
+        "rainy_days": 6.1
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 24.4,
+        "avg_precipitation_mm": 84.0,
+        "rainy_days": 6.8
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 26.6,
+        "avg_precipitation_mm": 138.0,
+        "rainy_days": 10.4
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 28.2,
+        "avg_precipitation_mm": 246.0,
+        "rainy_days": 15.6
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 28.9,
+        "avg_precipitation_mm": 165.0,
+        "rainy_days": 13.8
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 29.0,
+        "avg_precipitation_mm": 224.0,
+        "rainy_days": 16.1
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 28.2,
+        "avg_precipitation_mm": 249.0,
+        "rainy_days": 16.4
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 26.3,
+        "avg_precipitation_mm": 161.0,
+        "rainy_days": 12.2
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 23.6,
+        "avg_precipitation_mm": 83.0,
+        "rainy_days": 7.6
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 21.4,
+        "avg_precipitation_mm": 52.0,
+        "rainy_days": 5.8
+      }
+    ]
+  },
+  {
+    "id": "bdffe258-9a31-5c44-aaca-280bd5d2909a",
+    "slug": "punta-cana",
+    "city": "Punta Cana",
+    "country": "Dominican Republic",
+    "primary_category": "beach_seaside",
+    "latitude": 18.5601,
+    "longitude": -68.3725,
+    "timezone": "America/Santo_Domingo",
+    "description": "Palm-lined Caribbean white sands, turquoise reefs, water sports, and coastal relaxation.",
+    "supported_categories": [
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure",
+      "entertainment",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.22,
+        "nature": 0.68,
+        "adventure": 0.56,
+        "relaxation": 0.96,
+        "gastronomy": 0.6,
+        "nightlife": 0.64,
+        "beach": 0.98,
+        "winter_sports": 0.0
+      },
+      "indicative_daily_cost_eur": 188.0,
+      "accommodation_economy_eur": 72.0,
+      "accommodation_standard_eur": 140.0,
+      "accommodation_premium_eur": 290.0,
+      "daily_food_eur": 38.0,
+      "daily_local_transport_eur": 10.0,
+      "crowding_index": 0.74
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": 24.8,
+        "avg_precipitation_mm": 62.0,
+        "rainy_days": 8.4
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 24.9,
+        "avg_precipitation_mm": 51.0,
+        "rainy_days": 7.1
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 25.4,
+        "avg_precipitation_mm": 52.0,
+        "rainy_days": 6.9
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 26.1,
+        "avg_precipitation_mm": 66.0,
+        "rainy_days": 7.6
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 27.0,
+        "avg_precipitation_mm": 114.0,
+        "rainy_days": 10.4
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 27.8,
+        "avg_precipitation_mm": 96.0,
+        "rainy_days": 9.2
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 28.1,
+        "avg_precipitation_mm": 84.0,
+        "rainy_days": 9.1
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 28.3,
+        "avg_precipitation_mm": 106.0,
+        "rainy_days": 10.2
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 28.0,
+        "avg_precipitation_mm": 124.0,
+        "rainy_days": 11.1
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 27.4,
+        "avg_precipitation_mm": 138.0,
+        "rainy_days": 11.6
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 26.3,
+        "avg_precipitation_mm": 116.0,
+        "rainy_days": 10.8
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 25.3,
+        "avg_precipitation_mm": 79.0,
+        "rainy_days": 9.2
+      }
+    ]
+  },
+  {
+    "id": "ffb1f1ba-2374-52aa-829b-36ae0c1c5d83",
+    "slug": "val-thorens",
+    "city": "Val Thorens",
+    "country": "France",
+    "primary_category": "mountain_ski",
+    "latitude": 45.298,
+    "longitude": 6.58,
+    "timezone": "Europe/Paris",
+    "description": "High-altitude French Alps ski resort with extensive slopes, mountain huts, and alpine trails.",
+    "supported_categories": [
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.18,
+        "nature": 0.84,
+        "adventure": 0.88,
+        "relaxation": 0.56,
+        "gastronomy": 0.66,
+        "nightlife": 0.68,
+        "beach": 0.0,
+        "winter_sports": 0.98
+      },
+      "indicative_daily_cost_eur": 235.0,
+      "accommodation_economy_eur": 95.0,
+      "accommodation_standard_eur": 175.0,
+      "accommodation_premium_eur": 340.0,
+      "daily_food_eur": 52.0,
+      "daily_local_transport_eur": 8.0,
+      "crowding_index": 0.74
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": -6.2,
+        "avg_precipitation_mm": 86.0,
+        "rainy_days": 11.4
+      },
+      {
+        "month": 2,
+        "avg_temp_c": -5.8,
+        "avg_precipitation_mm": 78.0,
+        "rainy_days": 10.2
+      },
+      {
+        "month": 3,
+        "avg_temp_c": -3.1,
+        "avg_precipitation_mm": 82.0,
+        "rainy_days": 10.6
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 0.2,
+        "avg_precipitation_mm": 76.0,
+        "rainy_days": 10.1
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 4.8,
+        "avg_precipitation_mm": 89.0,
+        "rainy_days": 11.8
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 9.1,
+        "avg_precipitation_mm": 92.0,
+        "rainy_days": 11.4
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 11.8,
+        "avg_precipitation_mm": 84.0,
+        "rainy_days": 9.8
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 11.6,
+        "avg_precipitation_mm": 88.0,
+        "rainy_days": 10.1
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 7.9,
+        "avg_precipitation_mm": 82.0,
+        "rainy_days": 9.6
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 3.6,
+        "avg_precipitation_mm": 86.0,
+        "rainy_days": 10.4
+      },
+      {
+        "month": 11,
+        "avg_temp_c": -1.8,
+        "avg_precipitation_mm": 94.0,
+        "rainy_days": 11.6
+      },
+      {
+        "month": 12,
+        "avg_temp_c": -5.1,
+        "avg_precipitation_mm": 92.0,
+        "rainy_days": 11.8
+      }
+    ]
+  },
+  {
+    "id": "19ba8d55-db96-5028-9127-762632d5340b",
+    "slug": "cortina-dampezzo",
+    "city": "Cortina d'Ampezzo",
+    "country": "Italy",
+    "primary_category": "mountain_ski",
+    "latitude": 46.5405,
+    "longitude": 12.1357,
+    "timezone": "Europe/Rome",
+    "description": "Dramatic Dolomite peaks, winter ski runs, summer via ferrata routes, and alpine cafes.",
+    "supported_categories": [
+      "landmark",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.36,
+        "nature": 0.92,
+        "adventure": 0.86,
+        "relaxation": 0.7,
+        "gastronomy": 0.76,
+        "nightlife": 0.44,
+        "beach": 0.0,
+        "winter_sports": 0.94
+      },
+      "indicative_daily_cost_eur": 221.0,
+      "accommodation_economy_eur": 88.0,
+      "accommodation_standard_eur": 165.0,
+      "accommodation_premium_eur": 325.0,
+      "daily_food_eur": 48.0,
+      "daily_local_transport_eur": 8.0,
+      "crowding_index": 0.68
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": -4.5,
+        "avg_precipitation_mm": 48.0,
+        "rainy_days": 7.2
+      },
+      {
+        "month": 2,
+        "avg_temp_c": -3.2,
+        "avg_precipitation_mm": 44.0,
+        "rainy_days": 6.6
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 0.8,
+        "avg_precipitation_mm": 58.0,
+        "rainy_days": 7.8
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 4.9,
+        "avg_precipitation_mm": 78.0,
+        "rainy_days": 9.4
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 9.7,
+        "avg_precipitation_mm": 108.0,
+        "rainy_days": 11.8
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 13.6,
+        "avg_precipitation_mm": 124.0,
+        "rainy_days": 12.6
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 15.8,
+        "avg_precipitation_mm": 132.0,
+        "rainy_days": 12.2
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 15.3,
+        "avg_precipitation_mm": 121.0,
+        "rainy_days": 11.6
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 11.4,
+        "avg_precipitation_mm": 96.0,
+        "rainy_days": 9.4
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 6.4,
+        "avg_precipitation_mm": 89.0,
+        "rainy_days": 8.9
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 0.8,
+        "avg_precipitation_mm": 82.0,
+        "rainy_days": 9.1
+      },
+      {
+        "month": 12,
+        "avg_temp_c": -3.4,
+        "avg_precipitation_mm": 56.0,
+        "rainy_days": 7.6
+      }
+    ]
+  },
+  {
+    "id": "6408d479-b643-5ebd-80f0-607d8a31a097",
+    "slug": "bansko",
+    "city": "Bansko",
+    "country": "Bulgaria",
+    "primary_category": "mountain_ski",
+    "latitude": 41.8383,
+    "longitude": 23.4885,
+    "timezone": "Europe/Sofia",
+    "description": "Pirin Mountain ski slopes, stone-built old town taverns, and scenic summer pine trails.",
+    "supported_categories": [
+      "landmark",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure",
+      "nightlife"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.38,
+        "nature": 0.82,
+        "adventure": 0.8,
+        "relaxation": 0.66,
+        "gastronomy": 0.68,
+        "nightlife": 0.62,
+        "beach": 0.0,
+        "winter_sports": 0.88
+      },
+      "indicative_daily_cost_eur": 95.0,
+      "accommodation_economy_eur": 38.0,
+      "accommodation_standard_eur": 68.0,
+      "accommodation_premium_eur": 135.0,
+      "daily_food_eur": 22.0,
+      "daily_local_transport_eur": 5.0,
+      "crowding_index": 0.56
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": -2.4,
+        "avg_precipitation_mm": 52.0,
+        "rainy_days": 8.4
+      },
+      {
+        "month": 2,
+        "avg_temp_c": -0.8,
+        "avg_precipitation_mm": 46.0,
+        "rainy_days": 7.6
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 3.1,
+        "avg_precipitation_mm": 48.0,
+        "rainy_days": 8.1
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 8.0,
+        "avg_precipitation_mm": 56.0,
+        "rainy_days": 8.6
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 12.8,
+        "avg_precipitation_mm": 74.0,
+        "rainy_days": 10.4
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 16.5,
+        "avg_precipitation_mm": 72.0,
+        "rainy_days": 9.8
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 18.8,
+        "avg_precipitation_mm": 58.0,
+        "rainy_days": 7.8
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 18.5,
+        "avg_precipitation_mm": 46.0,
+        "rainy_days": 6.5
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 14.4,
+        "avg_precipitation_mm": 44.0,
+        "rainy_days": 6.2
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 9.2,
+        "avg_precipitation_mm": 51.0,
+        "rainy_days": 7.1
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 4.1,
+        "avg_precipitation_mm": 61.0,
+        "rainy_days": 8.4
+      },
+      {
+        "month": 12,
+        "avg_temp_c": -0.7,
+        "avg_precipitation_mm": 58.0,
+        "rainy_days": 8.8
+      }
+    ]
+  },
+  {
+    "id": "25a3917b-58ec-592c-b009-8039b0d57a3c",
+    "slug": "poiana-brasov",
+    "city": "Poiana Brașov",
+    "country": "Romania",
+    "primary_category": "mountain_ski",
+    "latitude": 45.5955,
+    "longitude": 25.5535,
+    "timezone": "Europe/Bucharest",
+    "description": "Carpathian ski resort nestled under Postavaru Massif, close to medieval Brasov.",
+    "supported_categories": [
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.4,
+        "nature": 0.86,
+        "adventure": 0.78,
+        "relaxation": 0.72,
+        "gastronomy": 0.68,
+        "nightlife": 0.48,
+        "beach": 0.0,
+        "winter_sports": 0.88
+      },
+      "indicative_daily_cost_eur": 122.0,
+      "accommodation_economy_eur": 48.0,
+      "accommodation_standard_eur": 88.0,
+      "accommodation_premium_eur": 175.0,
+      "daily_food_eur": 28.0,
+      "daily_local_transport_eur": 6.0,
+      "crowding_index": 0.58
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": -4.2,
+        "avg_precipitation_mm": 44.0,
+        "rainy_days": 8.6
+      },
+      {
+        "month": 2,
+        "avg_temp_c": -2.6,
+        "avg_precipitation_mm": 41.0,
+        "rainy_days": 7.9
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 1.4,
+        "avg_precipitation_mm": 49.0,
+        "rainy_days": 8.8
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 6.8,
+        "avg_precipitation_mm": 68.0,
+        "rainy_days": 9.8
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 11.9,
+        "avg_precipitation_mm": 96.0,
+        "rainy_days": 12.1
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 15.2,
+        "avg_precipitation_mm": 112.0,
+        "rainy_days": 12.4
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 17.1,
+        "avg_precipitation_mm": 104.0,
+        "rainy_days": 11.2
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 16.9,
+        "avg_precipitation_mm": 86.0,
+        "rainy_days": 9.6
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 12.6,
+        "avg_precipitation_mm": 66.0,
+        "rainy_days": 8.1
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 7.4,
+        "avg_precipitation_mm": 54.0,
+        "rainy_days": 7.6
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 2.1,
+        "avg_precipitation_mm": 48.0,
+        "rainy_days": 8.2
+      },
+      {
+        "month": 12,
+        "avg_temp_c": -2.4,
+        "avg_precipitation_mm": 46.0,
+        "rainy_days": 8.8
+      }
+    ]
+  },
+  {
+    "id": "52838735-8b04-53bf-9d4c-6c7a6aac166c",
+    "slug": "interlaken",
+    "city": "Interlaken",
+    "country": "Switzerland",
+    "primary_category": "nature_adventure",
+    "latitude": 46.6863,
+    "longitude": 7.8632,
+    "timezone": "Europe/Zurich",
+    "description": "Emerald lakes, Jungfrau mountain railways, paragliding valleys, and panoramic alpine trails.",
+    "supported_categories": [
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.4,
+        "nature": 0.98,
+        "adventure": 0.94,
+        "relaxation": 0.76,
+        "gastronomy": 0.64,
+        "nightlife": 0.34,
+        "beach": 0.0,
+        "winter_sports": 0.76
+      },
+      "indicative_daily_cost_eur": 260.0,
+      "accommodation_economy_eur": 105.0,
+      "accommodation_standard_eur": 188.0,
+      "accommodation_premium_eur": 355.0,
+      "daily_food_eur": 58.0,
+      "daily_local_transport_eur": 14.0,
+      "crowding_index": 0.72
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": -0.4,
+        "avg_precipitation_mm": 74.0,
+        "rainy_days": 10.2
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 0.8,
+        "avg_precipitation_mm": 68.0,
+        "rainy_days": 9.4
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 4.6,
+        "avg_precipitation_mm": 78.0,
+        "rainy_days": 10.6
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 8.4,
+        "avg_precipitation_mm": 88.0,
+        "rainy_days": 11.2
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 12.8,
+        "avg_precipitation_mm": 118.0,
+        "rainy_days": 12.8
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 16.2,
+        "avg_precipitation_mm": 134.0,
+        "rainy_days": 13.1
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 18.2,
+        "avg_precipitation_mm": 138.0,
+        "rainy_days": 12.4
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 17.6,
+        "avg_precipitation_mm": 136.0,
+        "rainy_days": 12.2
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 13.8,
+        "avg_precipitation_mm": 104.0,
+        "rainy_days": 10.4
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 9.2,
+        "avg_precipitation_mm": 88.0,
+        "rainy_days": 10.1
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 4.0,
+        "avg_precipitation_mm": 86.0,
+        "rainy_days": 10.6
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 0.5,
+        "avg_precipitation_mm": 82.0,
+        "rainy_days": 10.8
+      }
+    ]
+  },
+  {
+    "id": "69f441ba-bd7d-5955-83f0-5f68ace30ac4",
+    "slug": "bled",
+    "city": "Bled",
+    "country": "Slovenia",
+    "primary_category": "nature_adventure",
+    "latitude": 46.3683,
+    "longitude": 14.1146,
+    "timezone": "Europe/Ljubljana",
+    "description": "Glacial alpine lake with an island church, clifftop castle, and Julian Alps gorge walks.",
+    "supported_categories": [
+      "landmark",
+      "park",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.56,
+        "nature": 0.96,
+        "adventure": 0.78,
+        "relaxation": 0.86,
+        "gastronomy": 0.66,
+        "nightlife": 0.28,
+        "beach": 0.05,
+        "winter_sports": 0.42
+      },
+      "indicative_daily_cost_eur": 149.0,
+      "accommodation_economy_eur": 58.0,
+      "accommodation_standard_eur": 108.0,
+      "accommodation_premium_eur": 210.0,
+      "daily_food_eur": 34.0,
+      "daily_local_transport_eur": 7.0,
+      "crowding_index": 0.68
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": -0.8,
+        "avg_precipitation_mm": 72.0,
+        "rainy_days": 8.4
+      },
+      {
+        "month": 2,
+        "avg_temp_c": 0.9,
+        "avg_precipitation_mm": 69.0,
+        "rainy_days": 7.9
+      },
+      {
+        "month": 3,
+        "avg_temp_c": 5.1,
+        "avg_precipitation_mm": 86.0,
+        "rainy_days": 9.1
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 9.6,
+        "avg_precipitation_mm": 102.0,
+        "rainy_days": 10.2
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 14.4,
+        "avg_precipitation_mm": 118.0,
+        "rainy_days": 11.4
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 18.0,
+        "avg_precipitation_mm": 134.0,
+        "rainy_days": 11.8
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 19.9,
+        "avg_precipitation_mm": 128.0,
+        "rainy_days": 10.8
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 19.3,
+        "avg_precipitation_mm": 132.0,
+        "rainy_days": 10.6
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 15.0,
+        "avg_precipitation_mm": 142.0,
+        "rainy_days": 10.4
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 9.9,
+        "avg_precipitation_mm": 138.0,
+        "rainy_days": 10.8
+      },
+      {
+        "month": 11,
+        "avg_temp_c": 4.5,
+        "avg_precipitation_mm": 126.0,
+        "rainy_days": 10.9
+      },
+      {
+        "month": 12,
+        "avg_temp_c": 0.3,
+        "avg_precipitation_mm": 94.0,
+        "rainy_days": 9.6
+      }
+    ]
+  },
+  {
+    "id": "bd778d4f-3c4c-59c1-8f24-5c36d9c43d8a",
+    "slug": "tromso",
+    "city": "Tromsø",
+    "country": "Norway",
+    "primary_category": "nature_adventure",
+    "latitude": 69.6492,
+    "longitude": 18.9553,
+    "timezone": "Europe/Oslo",
+    "description": "Arctic fjord capital known for northern lights, midnight sun hikes, and polar heritage.",
+    "supported_categories": [
+      "museum",
+      "landmark",
+      "restaurant",
+      "cafe",
+      "nature",
+      "adventure"
+    ],
+    "active": true,
+    "features": {
+      "interest_scores": {
+        "culture": 0.48,
+        "nature": 0.96,
+        "adventure": 0.86,
+        "relaxation": 0.66,
+        "gastronomy": 0.6,
+        "nightlife": 0.46,
+        "beach": 0.0,
+        "winter_sports": 0.72
+      },
+      "indicative_daily_cost_eur": 227.0,
+      "accommodation_economy_eur": 92.0,
+      "accommodation_standard_eur": 162.0,
+      "accommodation_premium_eur": 295.0,
+      "daily_food_eur": 54.0,
+      "daily_local_transport_eur": 11.0,
+      "crowding_index": 0.48
+    },
+    "monthly_climate": [
+      {
+        "month": 1,
+        "avg_temp_c": -4.1,
+        "avg_precipitation_mm": 98.0,
+        "rainy_days": 14.2
+      },
+      {
+        "month": 2,
+        "avg_temp_c": -4.2,
+        "avg_precipitation_mm": 86.0,
+        "rainy_days": 12.8
+      },
+      {
+        "month": 3,
+        "avg_temp_c": -2.5,
+        "avg_precipitation_mm": 76.0,
+        "rainy_days": 12.4
+      },
+      {
+        "month": 4,
+        "avg_temp_c": 0.8,
+        "avg_precipitation_mm": 64.0,
+        "rainy_days": 11.2
+      },
+      {
+        "month": 5,
+        "avg_temp_c": 5.1,
+        "avg_precipitation_mm": 52.0,
+        "rainy_days": 10.4
+      },
+      {
+        "month": 6,
+        "avg_temp_c": 9.4,
+        "avg_precipitation_mm": 58.0,
+        "rainy_days": 10.8
+      },
+      {
+        "month": 7,
+        "avg_temp_c": 12.1,
+        "avg_precipitation_mm": 72.0,
+        "rainy_days": 11.6
+      },
+      {
+        "month": 8,
+        "avg_temp_c": 11.2,
+        "avg_precipitation_mm": 82.0,
+        "rainy_days": 12.4
+      },
+      {
+        "month": 9,
+        "avg_temp_c": 7.2,
+        "avg_precipitation_mm": 104.0,
+        "rainy_days": 13.8
+      },
+      {
+        "month": 10,
+        "avg_temp_c": 2.8,
+        "avg_precipitation_mm": 124.0,
+        "rainy_days": 15.2
+      },
+      {
+        "month": 11,
+        "avg_temp_c": -0.8,
+        "avg_precipitation_mm": 102.0,
+        "rainy_days": 13.9
+      },
+      {
+        "month": 12,
+        "avg_temp_c": -2.9,
+        "avg_precipitation_mm": 108.0,
+        "rainy_days": 14.6
+      }
+    ]
+  }
+]
