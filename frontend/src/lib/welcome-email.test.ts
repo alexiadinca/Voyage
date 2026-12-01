@@ -57,4 +57,26 @@ describe("requestWelcomeEmail", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it("requests independently for a second user in the same tab without repeating either", async () => {
+    const request = await loadModule();
+    request("u1", "token-1");
+    await settle();
+    request("u1", "token-1");
+    request("u2", "token-2");
+    await settle();
+    request("u2", "token-2");
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenNthCalledWith(1, "http://localhost:8000/api/v1/auth/welcome", {
+      method: "POST",
+      headers: { Authorization: "Bearer token-1" },
+      keepalive: true,
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "http://localhost:8000/api/v1/auth/welcome", {
+      method: "POST",
+      headers: { Authorization: "Bearer token-2" },
+      keepalive: true,
+    });
+  });
 });

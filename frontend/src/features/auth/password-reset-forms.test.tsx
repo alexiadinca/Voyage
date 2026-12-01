@@ -97,6 +97,37 @@ describe("ForgotPasswordForm", () => {
     expect(auth.resetPasswordForEmail).toHaveBeenCalled();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
+
+  it("rejects an invalid email format without calling Supabase", async () => {
+    render(<ForgotPasswordForm linkError={null} />);
+    await submit("not-an-email");
+
+    expect(screen.getByLabelText("Email")).toHaveAccessibleDescription(
+      "Enter a valid email address, like name@example.com.",
+    );
+    expect(auth.resetPasswordForEmail).not.toHaveBeenCalled();
+  });
+
+  it("shows network errors instead of the neutral confirmation", async () => {
+    auth.resetPasswordForEmail.mockResolvedValue({
+      data: null,
+      error: { status: 0, message: "Failed to fetch" },
+    });
+    render(<ForgotPasswordForm linkError={null} />);
+    await submit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("We could not reach the server.");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("updates the button label after sending and links back to Log in", async () => {
+    auth.resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
+    render(<ForgotPasswordForm linkError={null} />);
+    await submit();
+
+    expect(await screen.findByRole("button", { name: "Send the link again" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to log in" })).toHaveAttribute("href", "/login");
+  });
 });
 
 describe("ResetPasswordForm", () => {
@@ -180,5 +211,29 @@ describe("ResetPasswordForm", () => {
       "Choose a password you have not used before.",
     );
     expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it("requires both letters and numbers in the new password", async () => {
+    session = SIGNED_IN;
+    render(<ResetPasswordForm />);
+    await fillIn("abcdefgh");
+
+    expect(screen.getByLabelText("New password")).toHaveAccessibleDescription(
+      "Use both letters and numbers.",
+    );
+    expect(auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("respects the chosen homepage flow after saving the new password", async () => {
+    window.localStorage.setItem("voyage:selected-flow", "plan");
+    session = SIGNED_IN;
+    auth.updateUser.mockResolvedValue({
+      data: { user: { user_metadata: { onboarding_completed: true } } },
+      error: null,
+    });
+    render(<ResetPasswordForm />);
+    await fillIn("voyage2026");
+
+    expect(router.replace).toHaveBeenCalledWith("/plan");
   });
 });

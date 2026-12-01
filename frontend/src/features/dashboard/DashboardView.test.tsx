@@ -1,0 +1,150 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { UserProfile } from "@/types/profile";
+
+import { DashboardView } from "./DashboardView";
+
+const router = { replace: vi.fn(), refresh: vi.fn(), push: vi.fn() };
+let session: {
+  status: "loading" | "signed-in" | "signed-out";
+  user: {
+    id: string;
+    email: string | null;
+    firstName: string | null;
+    onboardingCompleted: boolean;
+  } | null;
+  signOut: () => Promise<void>;
+};
+
+const mockApi = {
+  getAccessToken: vi.fn<() => Promise<string | null>>(),
+  fetchUserProfile: vi.fn<(token: string) => Promise<UserProfile>>(),
+};
+
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("@/lib/session/SessionProvider", () => ({ useSession: () => session }));
+vi.mock("@/lib/profile/api", () => ({
+  ProfileApiError: class ProfileApiError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+      super(message);
+      this.status = status;
+    }
+  },
+  getAccessToken: () => mockApi.getAccessToken(),
+  fetchUserProfile: (token: string) => mockApi.fetchUserProfile(token),
+}));
+
+const INCOMPLETE_PROFILE: UserProfile = {
+  onboarding_completed: false,
+  questionnaire_version: null,
+  profile_revision: 0,
+  completed_at: null,
+  interest_scores: null,
+  travel_preferences: null,
+};
+
+const COMPLETED_PROFILE: UserProfile = {
+  onboarding_completed: true,
+  questionnaire_version: 1,
+  profile_revision: 2,
+  completed_at: "2026-12-01T16:00:00Z",
+  interest_scores: {
+    culture: 0.75,
+    nature: 0.5,
+    adventure: 0.25,
+    relaxation: 0.8333,
+    gastronomy: 1.0,
+    nightlife: 0.3333,
+    beach: 0.9167,
+    winter_sports: 0.0833,
+  },
+  travel_preferences: {
+    travel_pace: "balanced",
+    preferred_environment: "mixed",
+    climate_preference: "warm",
+    crowd_tolerance: "medium",
+    planning_style: "flexible",
+    comfort_preference: "standard",
+  },
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  session = {
+    status: "signed-in",
+    user: {
+      id: "user-1",
+      email: "ana@example.com",
+      firstName: "Ana",
+      onboardingCompleted: true,
+    },
+    signOut: vi.fn(),
+  };
+  mockApi.getAccessToken.mockResolvedValue("token-1");
+  mockApi.fetchUserProfile.mockResolvedValue(COMPLETED_PROFILE);
+});
+
+describe("DashboardView", () => {
+  it("redirects signed-out visitors to Log in and renders nothing", () => {
+    session = { status: "signed-out", user: null, signOut: vi.fn() };
+    const { container } = render(<DashboardView />);
+
+    expect(router.replace).toHaveBeenCalledWith("/login?next=%2Fdashboard");
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("redirects signed-in users with incomplete onboarding to /onboarding", async () => {
+    mockApi.fetchUserProfile.mockResolvedValue(INCOMPLETE_PROFILE);
+    render(<DashboardView />);
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/onboarding?next=%2Fdashboard"));
+  });
+
+  it("renders dashboard summary and top 3 interests when onboarding is completed", async () => {
+    render(<DashboardView />);
+
+    expect(await screen.findByRole("heading", { name: "Welcome back, Ana" })).toBeInTheDocument();
+    expect(screen.getByText("Questionnaire v1 · Revision 2")).toBeInTheDocument();
+    expect(screen.getByText("Gastronomy · 100%")).toBeInTheDocument();
+    expect(screen.getByText("Beach · 92%")).toBeInTheDocument();
+    expect(screen.getByText("Relaxation · 83%")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View full profile" })).toHaveAttribute(
+      "href",
+      "/profile",
+    );
+    expect(screen.getByRole("link", { name: "Update preferences" })).toHaveAttribute(
+      "href",
+      "/onboarding?mode=edit&next=%2Fdashboard",
+    );
+  });
+
+  it("redirects to Log in when the access token is missing or rejected with 401", async () => {
+    mockApi.getAccessToken.mockResolvedValueOnce(null);
+    render(<DashboardView />);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login?next=%2Fdashboard"));
+
+    vi.clearAllMocks();
+    const { ProfileApiError } = await import("@/lib/profile/api");
+    mockApi.getAccessToken.mockResolvedValueOnce("expired-token");
+    mockApi.fetchUserProfile.mockRejectedValueOnce(new ProfileApiError("Unauthorized", 401));
+    render(<DashboardView />);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login?next=%2Fdashboard"));
+  });
+
+  it("shows an error on backend failure and retries cleanly", async () => {
+    const { ProfileApiError } = await import("@/lib/profile/api");
+    mockApi.fetchUserProfile
+      .mockRejectedValueOnce(new ProfileApiError("Service unavailable", 503))
+      .mockResolvedValueOnce(COMPLETED_PROFILE);
+
+    render(<DashboardView />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Service unavailable");
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByRole("heading", { name: "Welcome back, Ana" })).toBeInTheDocument();
+  });
+});
