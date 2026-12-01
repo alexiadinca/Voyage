@@ -6,7 +6,7 @@ This log records approved architectural, product, and data baseline decisions fo
 
 | ID | Decision | Status | Date | Reference | Summary |
 |---|---|---|---|---|---|
-| D-01 | Final destination catalog | Confirmed | 2026-12-01 | VOY-60 (T03) | 30 confirmed destinations across 4 primary tourism categories ([final-destination-catalog.md](../architecture/final-destination-catalog.md)) |
+| D-01 | Final destination catalog | Confirmed | 2026-12-01 | VOY-60 (T03) | 35 confirmed destinations across 4 primary tourism categories ([final-destination-catalog.md](../architecture/final-destination-catalog.md)) |
 | D-02 | Onboarding content | Confirmed | 2026-12-01 | VOY-15 (FR-06) | 30-question single-choice questionnaire (`travel_preferences_v1.json`) producing 8 independent interest scores and 6 categorical travel preferences |
 | D-03 | ML supervision | Proposed | — | Spec §5.3, §23 | Team-curated profile–destination ratings |
 | D-04 | Initial regression algorithm | Proposed | — | Spec §5.5, §23 | `RandomForestRegressor` |
@@ -22,7 +22,7 @@ This log records approved architectural, product, and data baseline decisions fo
 
 ---
 
-## D-01: Final Destination Catalog (30 Supported Destinations)
+## D-01: Final Destination Catalog (35 Supported Destinations)
 
 - **Status:** Confirmed
 - **Date:** December 1, 2026
@@ -32,15 +32,15 @@ This log records approved architectural, product, and data baseline decisions fo
 
 ### Decision
 
-Confirm the 30 supported PoC destinations grouped into four primary tourism categories so that destination discovery, ML dataset creation, database seeding, interactive maps, and POI ingestion share a single finalized baseline:
+Confirm the 35 supported PoC destinations grouped into four primary tourism categories so that destination discovery, ML dataset creation, database seeding, interactive maps, and POI ingestion share a single finalized baseline:
 
 | Primary category | Count | Destinations |
 |---|---:|---|
 | City Break & Cultural Tourism | 17 | Paris, Rome, Barcelona, Madrid, Lisbon, Amsterdam, Prague, Vienna, Florence, Venice, Athens, Istanbul, Tokyo, New York City, Marrakech, Budapest, Bucharest |
-| Beach & Seaside Tourism | 6 | Santorini, Palma de Mallorca, Zakynthos, Antalya, Dubai, Mamaia |
+| Beach & Seaside Tourism | 11 | Santorini, Palma de Mallorca, Zakynthos, Antalya, Dubai, Mamaia, Ibiza, Tenerife, Mykonos, Miami, Punta Cana |
 | Mountain & Ski Tourism | 4 | Val Thorens, Cortina d'Ampezzo, Bansko, Poiana Brașov |
 | Nature & Adventure Tourism | 3 | Interlaken, Bled, Tromsø |
-| **Total** | **30** | Includes 3 Romanian destinations: **Bucharest**, **Mamaia**, and **Poiana Brașov** |
+| **Total** | **35** | Includes 3 Romanian destinations: **Bucharest**, **Mamaia**, and **Poiana Brașov** |
 
 ### Rationale & Delta from Section 4.2 Draft
 
@@ -48,14 +48,15 @@ The initial Section 4.2 proposal (24 European city-centric destinations and 6 ot
 
 - **Retained (17):** Paris, Rome, Barcelona, Madrid, Lisbon, Amsterdam, Prague, Vienna, Florence, Venice, Athens, Istanbul, Tokyo, New York City, Marrakech, Budapest, Dubai.
 - **Removed (13):** Porto, Berlin, Munich, Kraków, Copenhagen, Stockholm, Oslo, Helsinki, Dublin, Edinburgh, Zürich, Kyoto, Bangkok.
-- **Added (13):** Bucharest, Santorini, Palma de Mallorca, Zakynthos, Antalya, Mamaia, Val Thorens, Cortina d'Ampezzo, Bansko, Poiana Brașov, Interlaken, Bled, Tromsø.
+- **Added (18):** Bucharest, Santorini, Palma de Mallorca, Zakynthos, Antalya, Mamaia, Ibiza, Tenerife, Mykonos, Miami, Punta Cana, Val Thorens, Cortina d'Ampezzo, Bansko, Poiana Brașov, Interlaken, Bled, Tromsø.
+- **Beach & Seaside expansion:** Ibiza, Tenerife, Mykonos, Miami and Punta Cana extend the seaside offering beyond the Mediterranean and Black Sea to the Atlantic islands, the Aegean, North America and the Caribbean.
 
 ### Implementation Notes & Constraints
 
 - Use the term `destination` rather than `city` across new documentation, APIs, and ML schemas, since the catalog includes cities, islands, and ski/seaside resorts.
 - Primary categories describe the main tourism profile and do not restrict a destination to a single traveler interest score.
-- Apply this exact 30-destination list across `supabase/seed.sql`, ML training/evaluation datasets, the destination selector, and the Overpass/OSM POI import pipeline.
-- Define explicit geographic coverage (bounding boxes/areas), especially for islands (Santorini, Palma de Mallorca, Zakynthos) and mountain/beach resorts (Val Thorens, Cortina d'Ampezzo, Bansko, Poiana Brașov, Mamaia), prior to POI collection.
+- Apply this exact 35-destination list across `supabase/seed.sql`, ML training/evaluation datasets, the destination selector, and the Overpass/OSM POI import pipeline.
+- Define explicit geographic coverage (bounding boxes/areas), especially for islands (Santorini, Palma de Mallorca, Zakynthos, Ibiza, Tenerife, Mykonos) and mountain/beach resorts (Val Thorens, Cortina d'Ampezzo, Bansko, Poiana Brașov, Mamaia, Punta Cana), prior to POI collection.
 - Account for seasonal suitability when modeling beach and winter sports destinations.
 - While the destination list is finalized, stable database IDs/slugs, coordinates, IANA time zones, six interest scores, cost references, monthly climate records, geographic boundaries, POI coverage, and ML training data remain to be implemented and validated under T03 and downstream tasks.
 
@@ -80,4 +81,4 @@ Adopt the versioned 30-question single-choice onboarding questionnaire (`questio
 
 ### Rationale
 
-Adding `beach` and `winter_sports` aligns traveler preference features directly with the confirmed D-01 destination catalog (which includes 6 beach/seaside destinations and 4 mountain/ski resorts). Interleaving questions and stripping scoring metadata from `GET /api/v1/profile/questionnaire` reduces response bias and produces cleaner features for future destination ranking.
+Adding `beach` and `winter_sports` aligns traveler preference features directly with the confirmed D-01 destination catalog (which includes 11 beach/seaside destinations and 4 mountain/ski resorts). Interleaving questions and stripping scoring metadata from `GET /api/v1/profile/questionnaire` reduces response bias and produces cleaner features for future destination ranking.
