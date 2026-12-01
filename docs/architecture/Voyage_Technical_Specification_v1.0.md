@@ -214,9 +214,9 @@ Confirmed on December 1, 2026 (Decision `D-01`, Jira `VOY-60`). See [final-desti
 
 Paris (France), Rome (Italy), Barcelona (Spain), Madrid (Spain), Lisbon (Portugal), Amsterdam (Netherlands), Prague (Czechia), Vienna (Austria), Florence (Italy), Venice (Italy), Athens (Greece), Istanbul (Türkiye), Tokyo (Japan), New York City (United States), Marrakech (Morocco), Budapest (Hungary), and Bucharest (Romania).
 
-**Beach & Seaside Tourism (6 destinations)**
+**Beach & Seaside Tourism (11 destinations)**
 
-Santorini (Greece), Palma de Mallorca (Spain), Zakynthos (Greece), Antalya (Türkiye), Dubai (United Arab Emirates), and Mamaia (Romania).
+Santorini (Greece), Palma de Mallorca (Spain), Zakynthos (Greece), Antalya (Türkiye), Dubai (United Arab Emirates), Mamaia (Romania), Ibiza (Spain), Tenerife (Spain), Mykonos (Greece), Miami (United States), Punta Cana (Dominican Republic).
 
 **Mountain & Ski Tourism (4 destinations)**
 
