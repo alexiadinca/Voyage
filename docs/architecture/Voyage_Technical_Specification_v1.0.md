@@ -22,7 +22,7 @@ The application supports two primary workflows:
 2. The user completes a mandatory onboarding questionnaire.
 3. Voyage constructs a persistent travel preference profile.
 4. The user specifies travel dates, total budget and number of travelers.
-5. A Machine Learning regression model evaluates the 30 supported destinations.
+5. A Machine Learning regression model evaluates the 35 supported destinations.
 6. Voyage displays a personalized destination ranking.
 7. The user selects a destination.
 8. An interactive map displays restaurants, museums, parks, landmarks and other points of interest.
@@ -192,7 +192,7 @@ Trip preferences override corresponding profile defaults only for the current tr
 
 ### 4.1 Scope
 
-The PoC contains exactly 30 supported destinations, primarily located in Europe.
+The PoC contains exactly 35 supported destinations, primarily located in Europe.
 
 Each destination must have:
 
@@ -214,9 +214,9 @@ Confirmed on December 1, 2026 (Decision `D-01`, Jira `VOY-60`). See [final-desti
 
 Paris (France), Rome (Italy), Barcelona (Spain), Madrid (Spain), Lisbon (Portugal), Amsterdam (Netherlands), Prague (Czechia), Vienna (Austria), Florence (Italy), Venice (Italy), Athens (Greece), Istanbul (Türkiye), Tokyo (Japan), New York City (United States), Marrakech (Morocco), Budapest (Hungary), and Bucharest (Romania).
 
-**Beach & Seaside Tourism (6 destinations)**
+**Beach & Seaside Tourism (11 destinations)**
 
-Santorini (Greece), Palma de Mallorca (Spain), Zakynthos (Greece), Antalya (Türkiye), Dubai (United Arab Emirates), and Mamaia (Romania).
+Santorini (Greece), Palma de Mallorca (Spain), Zakynthos (Greece), Antalya (Türkiye), Dubai (United Arab Emirates), Mamaia (Romania), Ibiza (Spain), Tenerife (Spain), Mykonos (Greece), Miami (United States), and Punta Cana (Dominican Republic).
 
 **Mountain & Ski Tourism (4 destinations)**
 
@@ -230,7 +230,7 @@ Destination names, stable identifiers, geographic boundaries, feature scores, an
 
 ### 4.3 Coverage requirements
 
-- All 30 destinations must exist in the destination database.
+- All 35 destinations must exist in the destination database.
 - Each eligible destination must have at least 30 usable POIs before being enabled for complete trip planning.
 - At least three demonstration destinations should receive additional manual data verification.
 - Destinations with insufficient POI coverage must not be presented as fully supported for itinerary generation.
@@ -294,8 +294,8 @@ A training example represents a traveler-profile/destination pair.
 Proposed initial dataset:
 
 - 30 representative synthetic traveler profiles.
-- 30 supported destinations.
-- 900 profile–destination pairs.
+- 35 supported destinations.
+- 1,050 profile–destination pairs.
 - Each pair has a compatibility score assigned using a documented evaluation rubric.
 - A subset of ratings is independently reviewed by at least two team members.
 
@@ -1207,7 +1207,7 @@ The following items are proposed, not yet formally approved:
 
 | ID | Decision | Proposed baseline |
 |---|---|---|
-| D-01 | Exact destination catalog | **Confirmed (VOY-60, Dec 1, 2026):** 30 destinations across 4 primary tourism categories (see [final-destination-catalog.md](final-destination-catalog.md) and [decision-log.md](../decisions/decision-log.md)) |
+| D-01 | Exact destination catalog | **Confirmed (VOY-60, Dec 1, 2026):** 35 destinations across 4 primary tourism categories (see [final-destination-catalog.md](final-destination-catalog.md) and [decision-log.md](../decisions/decision-log.md)) |
 | D-02 | Onboarding content | Nine fixed questions |
 | D-03 | ML supervision | Team-curated profile–destination ratings |
 | D-04 | Initial regression algorithm | RandomForestRegressor |
