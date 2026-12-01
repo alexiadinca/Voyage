@@ -41,5 +41,8 @@ class Settings(BaseSettings):
     # ML
     model_artifact_path: str = "../ml/artifacts/destination_ranker.joblib"
 
+    # Trip planning rules
+    trip_max_duration_days: int = 7
+
 
 settings = Settings()
