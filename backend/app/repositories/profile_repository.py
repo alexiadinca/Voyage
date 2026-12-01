@@ -157,6 +157,9 @@ class SQLAlchemyProfileRepository:
                 "cast(:travel_preferences_json as jsonb)" if is_pg else ":travel_preferences_json"
             )
 
+            score_val = (lambda value: value) if is_pg else float
+            ts_val = now if is_pg else now.isoformat()
+
             self._session.execute(
                 text(
                     f"""
@@ -188,14 +191,14 @@ class SQLAlchemyProfileRepository:
                 ),
                 {
                     "user_id": user_id_str,
-                    "culture_score": scores["culture"],
-                    "nature_score": scores["nature"],
-                    "adventure_score": scores["adventure"],
-                    "relaxation_score": scores["relaxation"],
-                    "gastronomy_score": scores["gastronomy"],
-                    "nightlife_score": scores["nightlife"],
-                    "beach_score": scores["beach"],
-                    "winter_sports_score": scores["winter_sports"],
+                    "culture_score": score_val(scores["culture"]),
+                    "nature_score": score_val(scores["nature"]),
+                    "adventure_score": score_val(scores["adventure"]),
+                    "relaxation_score": score_val(scores["relaxation"]),
+                    "gastronomy_score": score_val(scores["gastronomy"]),
+                    "nightlife_score": score_val(scores["nightlife"]),
+                    "beach_score": score_val(scores["beach"]),
+                    "winter_sports_score": score_val(scores["winter_sports"]),
                     "travel_pace": prefs["travel_pace"],
                     "preferred_environment": prefs["preferred_environment"],
                     "climate_preference": prefs["climate_preference"],
@@ -205,8 +208,8 @@ class SQLAlchemyProfileRepository:
                     "interest_scores_json": interest_json,
                     "travel_preferences_json": prefs_json,
                     "questionnaire_version": computed.questionnaire_version,
-                    "completed_at": now,
-                    "updated_at": now,
+                    "completed_at": ts_val,
+                    "updated_at": ts_val,
                 },
             )
 
@@ -228,7 +231,7 @@ class SQLAlchemyProfileRepository:
                     "questionnaire_version": computed.questionnaire_version,
                     "question_id": question_id,
                     "option_id": option_id,
-                    "updated_at": now,
+                    "updated_at": ts_val,
                 }
                 for question_id, option_id in computed.answers.items()
             ]
