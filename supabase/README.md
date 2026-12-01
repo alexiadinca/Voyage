@@ -11,11 +11,11 @@ npx supabase link --project-ref <project-ref>
 # Create a new empty versioned migration
 npx supabase migration new <short_description>
 
-# Preview pending migrations without applying them
-npx supabase db push --dry-run
+# Preview pending migrations against the linked remote database
+npx supabase db push --remote --dry-run
 
 # Apply pending migrations to the linked remote database
-npx supabase db push
+npx supabase db push --remote
 
 # List local vs. remote migration history
 npx supabase migration list

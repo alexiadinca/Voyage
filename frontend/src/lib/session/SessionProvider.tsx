@@ -13,6 +13,7 @@ import {
 
 import { isProtectedPath } from "@/lib/auth/routes";
 import { loadPage } from "@/lib/navigation";
+import { clearAllOnboardingDrafts } from "@/lib/profile/draft-storage";
 import { createClient } from "@/lib/supabase/client";
 import { requestWelcomeEmail } from "@/lib/welcome-email";
 
@@ -91,6 +92,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     signingOutRef.current = true;
+    clearAllOnboardingDrafts();
     try {
       // "local" ends this browser's session even when the server cannot be reached,
       // and leaves the traveler's other devices signed in.

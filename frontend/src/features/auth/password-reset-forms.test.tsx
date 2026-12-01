@@ -155,7 +155,7 @@ describe("ResetPasswordForm", () => {
     await fillIn("voyage2026");
 
     expect(auth.updateUser).toHaveBeenCalledWith({ password: "voyage2026" });
-    expect(router.replace).toHaveBeenCalledWith("/");
+    expect(router.replace).toHaveBeenCalledWith("/dashboard");
   });
 
   it("continues to onboarding when the profile is not finished", async () => {
