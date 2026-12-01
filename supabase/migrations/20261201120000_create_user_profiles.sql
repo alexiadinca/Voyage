@@ -15,17 +15,8 @@ create table public.user_profiles (
 comment on table public.user_profiles is
     'One travel preference profile per authenticated user. Created on sign-up, filled by onboarding.';
 
--- Keep updated_at current on every update.
-create or replace function public.set_updated_at()
-returns trigger
-language plpgsql
-as $$
-begin
-    new.updated_at = now();
-    return new;
-end;
-$$;
-
+-- Keep updated_at current on every update. public.set_updated_at() is the shared helper
+-- defined in 20261130000000_init_foundation.sql (VOY-42).
 create trigger user_profiles_set_updated_at
     before update on public.user_profiles
     for each row execute function public.set_updated_at();
