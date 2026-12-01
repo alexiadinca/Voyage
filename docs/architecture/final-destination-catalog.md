@@ -3,7 +3,7 @@
 **Project:** Voyage – AI Travel Planner  
 **Status:** Final destination selection  
 **Date:** December 1, 2026  
-**Total:** 30 destinations
+**Total:** 35 destinations
 
 This catalog replaces the proposed destination list in Section 4.2 of the Voyage Technical Specification v1.0. It defines the supported destinations for destination discovery, machine learning recommendations, interactive maps and itinerary generation.
 
@@ -29,7 +29,7 @@ This catalog replaces the proposed destination list in Section 4.2 of the Voyage
 | 16 | Budapest | Hungary |
 | 17 | Bucharest | Romania |
 
-## 2. Beach & Seaside Tourism (6 destinations)
+## 2. Beach & Seaside Tourism (11 destinations)
 
 | No. | Destination | Country |
 |---:|---|---|
@@ -39,33 +39,38 @@ This catalog replaces the proposed destination list in Section 4.2 of the Voyage
 | 21 | Antalya | Türkiye |
 | 22 | Dubai | United Arab Emirates |
 | 23 | Mamaia | Romania |
+| 24 | Ibiza | Spain |
+| 25 | Tenerife | Spain |
+| 26 | Mykonos | Greece |
+| 27 | Miami | United States |
+| 28 | Punta Cana | Dominican Republic |
 
 ## 3. Mountain & Ski Tourism (4 destinations)
 
 | No. | Destination | Country |
 |---:|---|---|
-| 24 | Val Thorens | France |
-| 25 | Cortina d'Ampezzo | Italy |
-| 26 | Bansko | Bulgaria |
-| 27 | Poiana Brașov | Romania |
+| 29 | Val Thorens | France |
+| 30 | Cortina d'Ampezzo | Italy |
+| 31 | Bansko | Bulgaria |
+| 32 | Poiana Brașov | Romania |
 
 ## 4. Nature & Adventure Tourism (3 destinations)
 
 | No. | Destination | Country |
 |---:|---|---|
-| 28 | Interlaken | Switzerland |
-| 29 | Bled | Slovenia |
-| 30 | Tromsø | Norway |
+| 33 | Interlaken | Switzerland |
+| 34 | Bled | Slovenia |
+| 35 | Tromsø | Norway |
 
 ## 5. Catalog Summary
 
 | Primary category | Count |
 |---|---:|
 | City Break & Cultural Tourism | 17 |
-| Beach & Seaside Tourism | 6 |
+| Beach & Seaside Tourism | 11 |
 | Mountain & Ski Tourism | 4 |
 | Nature & Adventure Tourism | 3 |
-| **Total** | **30** |
+| **Total** | **35** |
 
 The three Romanian destinations are **Bucharest, Mamaia and Poiana Brașov**.
 
@@ -73,7 +78,7 @@ The three Romanian destinations are **Bucharest, Mamaia and Poiana Brașov**.
 
 - Use the term `destination` rather than `city`, because the catalog includes cities, islands and resorts.
 - The categories above describe the primary tourism type; they do not restrict a destination to a single traveler interest.
-- Use this catalog consistently across the database seed, ML datasets, destination selector and POI import pipeline.
-- Define geographic coverage for each destination, particularly islands and resorts, before collecting POIs.
+- Treat this catalog of 35 destinations as the authoritative list, and use it consistently across the database seed, ML datasets, destination recommendations, destination selector, interactive maps, POI import pipeline and itinerary generation.
+- Define geographic coverage for each destination, particularly islands and resorts, before collecting POIs. Coverage must be explicitly defined for island destinations such as Ibiza, Tenerife and Mykonos and for resort destinations such as Punta Cana.
 - Account for seasonality when evaluating beach and winter sports suitability.
 - The catalog is finalized, but geographic boundaries, POI coverage, feature scores and training data still require implementation and validation.
