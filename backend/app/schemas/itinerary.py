@@ -1,3 +1,4 @@
+from datetime import date, time
 from typing import Literal
 
 from pydantic import Field
@@ -5,6 +6,8 @@ from pydantic import Field
 from app.schemas.common import APIModel
 
 CandidatePriorityTier = Literal["pinned", "selected", "recommended"]
+TimeSlotName = Literal["morning", "afternoon", "evening"]
+OpeningHoursStatus = Literal["known", "unknown", "unverified"]
 
 
 class ItineraryCandidate(APIModel):
@@ -97,3 +100,60 @@ class CandidateGroupingResult(APIModel):
     prioritized_candidates: list[ItineraryCandidate] = Field(default_factory=list)
     clusters: list[GeographicCluster] = Field(default_factory=list)
     day_plans: list[DayCandidatePlan] = Field(default_factory=list)
+
+
+class TimeWindowSpec(APIModel):
+    """Scheduling window inside a local trip day."""
+
+    slot: TimeSlotName
+    start_time: time
+    end_time: time
+
+
+class ScheduledItineraryItem(APIModel):
+    """Single non-overlapping scheduled POI visit inside an itinerary day."""
+
+    poi_id: str
+    name: str
+    category: str
+    latitude: float
+    longitude: float
+    scheduled_date: date
+    time_slot: TimeSlotName
+    start_time: time
+    end_time: time
+    duration_minutes: int = Field(gt=0)
+    position: int = Field(ge=1)
+    priority_tier: CandidatePriorityTier
+    pinned: bool = False
+    selected_by_user: bool = False
+    opening_hours: str | None = None
+    opening_hours_status: OpeningHoursStatus = "unknown"
+    opening_hours_warning: str | None = None
+    admission_cost_eur: float | None = Field(default=None, ge=0.0)
+    admission_fee_status: str = "unknown"
+    indoor_outdoor: str = "unknown"
+    website: str | None = None
+
+
+class ItineraryDay(APIModel):
+    """Ordered schedule for one calendar date in the destination's local timezone."""
+
+    day_index: int = Field(ge=1)
+    scheduled_date: date
+    items: list[ScheduledItineraryItem] = Field(default_factory=list)
+    total_scheduled_minutes: int = Field(default=0, ge=0)
+    free_minutes: int = Field(default=0, ge=0)
+
+
+class GeneratedItinerary(APIModel):
+    """Complete deterministic day-by-day itinerary produced by the scheduler."""
+
+    destination_slug: str
+    timezone: str
+    start_date: date
+    end_date: date
+    day_count: int = Field(ge=1, le=7)
+    days: list[ItineraryDay]
+    unscheduled_candidates: list[ItineraryCandidate] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
