@@ -294,8 +294,9 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
 
         {currentQuestion && (
           <div className="rounded-card border-ink/12 bg-ivory shadow-soft border p-6 sm:p-8">
-            <fieldset className="flex flex-col gap-5">
-              <legend className="text-ink text-lg leading-snug font-semibold sm:text-[1.25rem]">
+            {/* A <legend> is not a flex item of its fieldset, so `gap` never reaches it: space it with a margin. */}
+            <fieldset>
+              <legend className="text-ink mb-6 text-lg leading-snug font-semibold sm:text-[1.25rem]">
                 {currentQuestion.prompt}
               </legend>
 

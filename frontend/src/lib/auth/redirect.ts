@@ -39,29 +39,53 @@ export function postAuthPath({ onboardingCompleted, next, flow }: PostAuthOption
  * The link Supabase puts in confirmation emails. The origin must be listed under
  * Authentication -> URL Configuration -> Redirect URLs in the Supabase dashboard.
  */
-export function emailCallbackUrl(origin: string, next: string | null): string {
+export function emailCallbackUrl(
+  origin: string,
+  next: string | null,
+  intent?: EmailLinkIntent,
+): string {
   const url = new URL("/auth/callback", origin);
   if (next) url.searchParams.set("next", next);
+  if (intent) url.searchParams.set("intent", intent);
   return url.toString();
 }
 
-/** Page where a traveler chooses a new password after following a reset link. */
-export const RESET_PASSWORD_PATH = "/reset-password";
-
-/** Where the `/auth/callback` route sends the traveler once the email link has been verified. */
-export function linkSuccessPath(type: string | null, options: PostAuthOptions): string {
-  return type === "recovery" ? RESET_PASSWORD_PATH : postAuthPath(options);
-}
+/** Marks links that confirm an account change rather than a sign-up. */
+export type EmailLinkIntent = "email-change";
 
 /**
- * Where the `/auth/callback` route sends the traveler when the email link failed.
- * A failed reset link leads to the form that requests a new one; other links lead to Log in.
+ * Where the email callback sends the traveler. Confirming a new email address returns them to
+ * the page that asked for it (the account page), without the onboarding detour of a sign-up.
  */
-export function linkFailurePath(type: string | null, code: string, next: string | null): string {
-  const params = new URLSearchParams({ error: code });
-  if (type === "recovery") return `/forgot-password?${params}`;
-  if (next) params.set("next", next);
-  return `/login?${params}`;
+export function emailLinkTarget({
+  intent,
+  onboardingCompleted,
+  next,
+}: {
+  intent: string | null;
+  onboardingCompleted: boolean;
+  next: string | null;
+}): string {
+  if (intent === "email-change") return safeNextPath(next) ?? "/profile";
+  return postAuthPath({ onboardingCompleted, next });
+}
+
+/** Where a successfully verified link sends the traveler. */
+export function linkSuccessPath(
+  type: string | null,
+  { onboardingCompleted, next }: { onboardingCompleted: boolean; next?: string | null },
+): string {
+  if (type === "recovery") return "/reset-password";
+  return postAuthPath({ onboardingCompleted, next });
+}
+
+/** Where a failed verification sends the traveler, preserving only a safe return path. */
+export function linkFailurePath(type: string | null, error: string, next: string | null): string {
+  const search = new URLSearchParams({ error });
+  if (type === "recovery") return `/forgot-password?${search}`;
+  const target = safeNextPath(next);
+  if (target) search.set("next", target);
+  return `/login?${search}`;
 }
 
 /** Adds `?next=` to an auth page link when there is somewhere to return to. */
