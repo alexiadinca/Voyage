@@ -1,0 +1,99 @@
+from typing import Literal
+
+from pydantic import Field
+
+from app.schemas.common import APIModel
+
+CandidatePriorityTier = Literal["pinned", "selected", "recommended"]
+
+
+class ItineraryCandidate(APIModel):
+    """Candidate POI considered by the deterministic itinerary generation engine."""
+
+    poi_id: str = Field(min_length=1, description="Unique identifier of the candidate POI.")
+    name: str = Field(min_length=1, description="Display name of the candidate POI.")
+    category: str = Field(min_length=1, description="Primary Voyage POI category.")
+    latitude: float = Field(ge=-90.0, le=90.0, description="WGS84 latitude.")
+    longitude: float = Field(ge=-180.0, le=180.0, description="WGS84 longitude.")
+    visit_duration_minutes: int = Field(gt=0, description="Estimated visit duration in minutes.")
+    recommendation_score: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=100.0,
+        description="Personalized recommendation score in [0, 100].",
+    )
+    pinned: bool = Field(
+        default=False,
+        description="True when the traveler explicitly pinned this attraction.",
+    )
+    selected_by_user: bool = Field(
+        default=False,
+        description="True when the traveler added this attraction to their shortlist.",
+    )
+    opening_hours: str | None = Field(
+        default=None,
+        description="OSM opening_hours string when known; null when unavailable.",
+    )
+    admission_cost_eur: float | None = Field(
+        default=None,
+        ge=0.0,
+        description="Admission cost in EUR when known; null when unavailable.",
+    )
+    admission_fee_status: str = Field(
+        default="unknown",
+        description="Fee availability status (free, known_amount, paid_unknown_amount, unknown).",
+    )
+    indoor_outdoor: str = Field(
+        default="unknown",
+        description="Indoor/outdoor classification.",
+    )
+    interest_tags: list[str] = Field(
+        default_factory=list,
+        description="Secondary interest and attribute tags.",
+    )
+    website: str | None = Field(default=None, description="Optional informational URL.")
+    allow_repeat: bool = Field(
+        default=False,
+        description="True only when the traveler explicitly requests repeating this POI.",
+    )
+
+    @property
+    def priority_tier(self) -> CandidatePriorityTier:
+        """Return the candidate's deterministic scheduling priority tier."""
+        if self.pinned:
+            return "pinned"
+        if self.selected_by_user:
+            return "selected"
+        return "recommended"
+
+
+class GeographicCluster(APIModel):
+    """Geographically proximate group of POI candidates."""
+
+    cluster_id: int = Field(ge=0)
+    centroid_latitude: float
+    centroid_longitude: float
+    candidates: list[ItineraryCandidate]
+    pinned_count: int = Field(ge=0)
+    selected_count: int = Field(ge=0)
+    total_duration_minutes: int = Field(ge=0)
+
+
+class DayCandidatePlan(APIModel):
+    """Candidate pool assigned to a single trip day prior to time-slot allocation."""
+
+    day_index: int = Field(ge=1, description="1-based day number within the trip.")
+    cluster_ids: list[int] = Field(default_factory=list)
+    candidates: list[ItineraryCandidate] = Field(default_factory=list)
+    pinned_count: int = Field(ge=0)
+    selected_count: int = Field(ge=0)
+    estimated_total_minutes: int = Field(ge=0)
+
+
+class CandidateGroupingResult(APIModel):
+    """Deterministic grouping of nearby POI candidates across trip days."""
+
+    day_count: int = Field(ge=1, le=7)
+    prioritized_candidates: list[ItineraryCandidate] = Field(default_factory=list)
+    clusters: list[GeographicCluster] = Field(default_factory=list)
+    day_plans: list[DayCandidatePlan] = Field(default_factory=list)
