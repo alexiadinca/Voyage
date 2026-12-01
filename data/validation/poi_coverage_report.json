@@ -1,0 +1,1439 @@
+{
+  "generated_at": "2026-12-01T16:21:19.813272+00:00",
+  "source_attribution": "Data © OpenStreetMap contributors (ODbL)",
+  "eligibility_rules": {
+    "min_usable_pois": 30,
+    "min_distinct_categories": 3
+  },
+  "summary": {
+    "total_destinations": 30,
+    "imported_destinations": 30,
+    "eligible_destinations": 30,
+    "ineligible_destinations": 0,
+    "total_usable_pois": 121150,
+    "demo_destinations_count": 3,
+    "demo_destinations_verified": 3
+  },
+  "destinations": [
+    {
+      "destination_slug": "paris",
+      "destination_name": "Paris",
+      "country": "France",
+      "primary_category": "city_break_cultural",
+      "raw_count": 21393,
+      "usable_poi_count": 21194,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 710,
+        "landmark": 2589,
+        "park": 1088,
+        "restaurant": 10731,
+        "cafe": 2902,
+        "nature": 41,
+        "adventure": 53,
+        "entertainment": 701,
+        "nightlife": 2379,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 197
+      },
+      "rejected_counts": {
+        "missing_name": 1,
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 8232,
+        "with_website": 6322,
+        "with_description": 637,
+        "with_known_admission_cost": 283
+      },
+      "sample_pois": [
+        "13 novembre 2015",
+        "(sans titre)",
+        "Aire des Cyprès",
+        "Baignade de la Villette",
+        "(V)ivre"
+      ],
+      "manual_verification": {
+        "is_demo_destination": true,
+        "status": "verified",
+        "notes": "Spot-checked 2026-12-01: verified Louvre Museum (relation/7515426), Eiffel Tower (way/5013364), Arc de Triomphe (way/226413508), and Museum of Orsay (way/63178753), plus 710 museums and 1,088 parks."
+      },
+      "last_imported_at": "2026-12-01T16:19:42.832385+00:00"
+    },
+    {
+      "destination_slug": "rome",
+      "destination_name": "Rome",
+      "country": "Italy",
+      "primary_category": "city_break_cultural",
+      "raw_count": 6148,
+      "usable_poi_count": 6080,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 171,
+        "landmark": 1124,
+        "park": 346,
+        "restaurant": 2457,
+        "cafe": 1258,
+        "nature": 39,
+        "adventure": 3,
+        "entertainment": 191,
+        "nightlife": 491,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 67
+      },
+      "rejected_counts": {
+        "missing_name": 1
+      },
+      "completeness": {
+        "with_opening_hours": 1301,
+        "with_website": 1479,
+        "with_description": 136,
+        "with_known_admission_cost": 57
+      },
+      "sample_pois": [
+        "\"Statua parlante\" Abate Luigi",
+        "Accademia di San Luca",
+        "Aiuola Metro Monti Tiburtini",
+        "Ardeatine Caves",
+        "'O Masto 3 - Al Vesuvio"
+      ],
+      "manual_verification": {
+        "is_demo_destination": true,
+        "status": "verified",
+        "notes": "Spot-checked 2026-12-01: verified Colosseum (relation/1834818), Pantheon (relation/3374342), and Trevi Fountain (relation/13448560), plus 171 museums, 346 parks, and 2,457 restaurants."
+      },
+      "last_imported_at": "2026-12-01T16:19:44.606576+00:00"
+    },
+    {
+      "destination_slug": "barcelona",
+      "destination_name": "Barcelona",
+      "country": "Spain",
+      "primary_category": "city_break_cultural",
+      "raw_count": 8954,
+      "usable_poi_count": 8849,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 124,
+        "landmark": 1053,
+        "park": 558,
+        "restaurant": 3800,
+        "cafe": 1514,
+        "nature": 56,
+        "adventure": 22,
+        "entertainment": 185,
+        "nightlife": 1537,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 103
+      },
+      "rejected_counts": {
+        "missing_name": 2
+      },
+      "completeness": {
+        "with_opening_hours": 1970,
+        "with_website": 1728,
+        "with_description": 177,
+        "with_known_admission_cost": 50
+      },
+      "sample_pois": [
+        "135 anys de servei de l'escola Ausiàs March",
+        "Antic Car Club de Catalunya",
+        "Arboleda",
+        "Creueta del Coll",
+        "\"Ca la Pepi\" - Vermouth i tapes"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:45.221062+00:00"
+    },
+    {
+      "destination_slug": "madrid",
+      "destination_name": "Madrid",
+      "country": "Spain",
+      "primary_category": "city_break_cultural",
+      "raw_count": 8248,
+      "usable_poi_count": 8164,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 111,
+        "landmark": 1136,
+        "park": 303,
+        "restaurant": 3662,
+        "cafe": 948,
+        "nature": 22,
+        "adventure": 15,
+        "entertainment": 191,
+        "nightlife": 1776,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 83
+      },
+      "rejected_counts": {
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 1190,
+        "with_website": 2088,
+        "with_description": 161,
+        "with_known_admission_cost": 35
+      },
+      "sample_pois": [
+        "\"Flintstones\"",
+        "95 Art Gallery",
+        "Astéridas",
+        "calle de los cuchilleros",
+        "#Porneats"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:46.091365+00:00"
+    },
+    {
+      "destination_slug": "lisbon",
+      "destination_name": "Lisbon",
+      "country": "Portugal",
+      "primary_category": "city_break_cultural",
+      "raw_count": 6206,
+      "usable_poi_count": 6105,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 162,
+        "landmark": 1234,
+        "park": 309,
+        "restaurant": 2719,
+        "cafe": 1064,
+        "nature": 68,
+        "adventure": 4,
+        "entertainment": 126,
+        "nightlife": 419,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 100
+      },
+      "rejected_counts": {
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 1584,
+        "with_website": 1445,
+        "with_description": 844,
+        "with_known_admission_cost": 58
+      },
+      "sample_pois": [
+        "140 Anos da Voz do Operário",
+        "3D Fun Art Museum Lisbka",
+        "Afonso de Albuquerque Square Garden",
+        "Aircraft Spotting Viewpoint",
+        "\"Cinnamon\""
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:46.934207+00:00"
+    },
+    {
+      "destination_slug": "amsterdam",
+      "destination_name": "Amsterdam",
+      "country": "Netherlands",
+      "primary_category": "city_break_cultural",
+      "raw_count": 4396,
+      "usable_poi_count": 4338,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 159,
+        "landmark": 691,
+        "park": 162,
+        "restaurant": 1832,
+        "cafe": 681,
+        "nature": 11,
+        "adventure": 9,
+        "entertainment": 177,
+        "nightlife": 616,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 58
+      },
+      "rejected_counts": {},
+      "completeness": {
+        "with_opening_hours": 1882,
+        "with_website": 2358,
+        "with_description": 155,
+        "with_known_admission_cost": 44
+      },
+      "sample_pois": [
+        "'Voetballers'",
+        "AbrahamArt",
+        "Adama van Scheltemaplein",
+        "7 Bridges in a row",
+        "&moshik"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:47.526048+00:00"
+    },
+    {
+      "destination_slug": "prague",
+      "destination_name": "Prague",
+      "country": "Czechia",
+      "primary_category": "city_break_cultural",
+      "raw_count": 5483,
+      "usable_poi_count": 5426,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 181,
+        "landmark": 1594,
+        "park": 146,
+        "restaurant": 1724,
+        "cafe": 855,
+        "nature": 39,
+        "adventure": 27,
+        "entertainment": 169,
+        "nightlife": 691,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 54
+      },
+      "rejected_counts": {
+        "missing_name": 2,
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 2472,
+        "with_website": 1998,
+        "with_description": 441,
+        "with_known_admission_cost": 33
+      },
+      "sample_pois": [
+        "100 km tramvajové trati na plošných panelech",
+        "(A)viod gallery",
+        "Alpínská zahrada",
+        "Alexey Navalny Lookout",
+        "\"Bezlepkově\" U Vojtěcha"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:48.023298+00:00"
+    },
+    {
+      "destination_slug": "vienna",
+      "destination_name": "Vienna",
+      "country": "Austria",
+      "primary_category": "city_break_cultural",
+      "raw_count": 7083,
+      "usable_poi_count": 7018,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 271,
+        "landmark": 2130,
+        "park": 403,
+        "restaurant": 2272,
+        "cafe": 1030,
+        "nature": 27,
+        "adventure": 10,
+        "entertainment": 193,
+        "nightlife": 682,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 64
+      },
+      "rejected_counts": {
+        "missing_name": 1
+      },
+      "completeness": {
+        "with_opening_hours": 3422,
+        "with_website": 3249,
+        "with_description": 415,
+        "with_known_admission_cost": 131
+      },
+      "sample_pois": [
+        "\"JETZT\"",
+        "3D PicArt",
+        "11er Garten",
+        "Adlerturm",
+        "&flora"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:48.631261+00:00"
+    },
+    {
+      "destination_slug": "florence",
+      "destination_name": "Florence",
+      "country": "Italy",
+      "primary_category": "city_break_cultural",
+      "raw_count": 2012,
+      "usable_poi_count": 1993,
+      "distinct_category_count": 8,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 114,
+        "landmark": 201,
+        "park": 112,
+        "restaurant": 902,
+        "cafe": 349,
+        "nature": 4,
+        "adventure": 0,
+        "entertainment": 53,
+        "nightlife": 258,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 18
+      },
+      "rejected_counts": {
+        "missing_name": 1
+      },
+      "completeness": {
+        "with_opening_hours": 429,
+        "with_website": 363,
+        "with_description": 42,
+        "with_known_admission_cost": 22
+      },
+      "sample_pois": [
+        "A Galileo Galilei",
+        "Art Athletic Center, Museo Storico degli Attrezzi Sportivi Walter Rontani",
+        "Area Cani Paolo Uccello",
+        "Belvedere Franco Zeffirelli",
+        "\"El Tiburon\" (The Shark)"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:49.289177+00:00"
+    },
+    {
+      "destination_slug": "venice",
+      "destination_name": "Venice",
+      "country": "Italy",
+      "primary_category": "city_break_cultural",
+      "raw_count": 1276,
+      "usable_poi_count": 1267,
+      "distinct_category_count": 8,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 76,
+        "landmark": 235,
+        "park": 20,
+        "restaurant": 599,
+        "cafe": 145,
+        "nature": 5,
+        "adventure": 0,
+        "entertainment": 30,
+        "nightlife": 157,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 8
+      },
+      "rejected_counts": {
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 308,
+        "with_website": 314,
+        "with_description": 29,
+        "with_known_admission_cost": 26
+      },
+      "sample_pois": [
+        "\"Moors of Venice\" striking the hours",
+        "Accademia Gallery",
+        "Associazione Chiostro a Sant'Elena",
+        "Campanile di San Giorgio Maggiore",
+        "\"El Picenin\" della Palazzina"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:49.472908+00:00"
+    },
+    {
+      "destination_slug": "athens",
+      "destination_name": "Athens",
+      "country": "Greece",
+      "primary_category": "city_break_cultural",
+      "raw_count": 4082,
+      "usable_poi_count": 3816,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 124,
+        "landmark": 415,
+        "park": 151,
+        "restaurant": 1019,
+        "cafe": 1455,
+        "nature": 24,
+        "adventure": 5,
+        "entertainment": 221,
+        "nightlife": 402,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 264
+      },
+      "rejected_counts": {
+        "missing_name": 2
+      },
+      "completeness": {
+        "with_opening_hours": 522,
+        "with_website": 503,
+        "with_description": 125,
+        "with_known_admission_cost": 18
+      },
+      "sample_pois": [
+        "\"Ελιά του Πλάτωνα\"",
+        "\"Eleftherios Venizelos\" Museum",
+        "42ο Κεντρο Νεοτητας",
+        "Arch of Hadrian",
+        "\"Η\" Ήπειρος"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:49.840342+00:00"
+    },
+    {
+      "destination_slug": "istanbul",
+      "destination_name": "Istanbul",
+      "country": "Türkiye",
+      "primary_category": "city_break_cultural",
+      "raw_count": 5192,
+      "usable_poi_count": 5138,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 126,
+        "landmark": 307,
+        "park": 322,
+        "restaurant": 2264,
+        "cafe": 1665,
+        "nature": 11,
+        "adventure": 4,
+        "entertainment": 91,
+        "nightlife": 348,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 53
+      },
+      "rejected_counts": {
+        "missing_name": 1
+      },
+      "completeness": {
+        "with_opening_hours": 588,
+        "with_website": 503,
+        "with_description": 44,
+        "with_known_admission_cost": 18
+      },
+      "sample_pois": [
+        "10 Aralık Şehitleri Parkı",
+        "Abdulmecit Efendi Köşkü",
+        "23 nisan çocuk parkı",
+        "Bosphorus View",
+        "#saltbae"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:50.185267+00:00"
+    },
+    {
+      "destination_slug": "tokyo",
+      "destination_name": "Tokyo",
+      "country": "Japan",
+      "primary_category": "city_break_cultural",
+      "raw_count": 18294,
+      "usable_poi_count": 14176,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 335,
+        "landmark": 1012,
+        "park": 786,
+        "restaurant": 6189,
+        "cafe": 2741,
+        "nature": 46,
+        "adventure": 8,
+        "entertainment": 221,
+        "nightlife": 2838,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 3992
+      },
+      "rejected_counts": {
+        "missing_name": 125,
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 3074,
+        "with_website": 2635,
+        "with_description": 238,
+        "with_known_admission_cost": 41
+      },
+      "sample_pois": [
+        "\"Moon/Sun\" Monument",
+        "21_21 Design Sight",
+        "Aburamen Park",
+        "Atagoyama",
+        "#uni"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:53.213077+00:00"
+    },
+    {
+      "destination_slug": "new-york-city",
+      "destination_name": "New York City",
+      "country": "United States",
+      "primary_category": "city_break_cultural",
+      "raw_count": 9913,
+      "usable_poi_count": 9857,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 384,
+        "landmark": 693,
+        "park": 773,
+        "restaurant": 4454,
+        "cafe": 1756,
+        "nature": 55,
+        "adventure": 14,
+        "entertainment": 353,
+        "nightlife": 1375,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 55
+      },
+      "rejected_counts": {
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 4813,
+        "with_website": 5704,
+        "with_description": 201,
+        "with_known_admission_cost": 47
+      },
+      "sample_pois": [
+        "\"The Sun, It Shines For All\" thermometer",
+        "125 Newbury",
+        "100 Quincy Community Garden",
+        "Bank Rock Bay",
+        "#1 Fine Chinese Cuisine"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:54.816731+00:00"
+    },
+    {
+      "destination_slug": "marrakech",
+      "destination_name": "Marrakech",
+      "country": "Morocco",
+      "primary_category": "city_break_cultural",
+      "raw_count": 643,
+      "usable_poi_count": 640,
+      "distinct_category_count": 8,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 20,
+        "landmark": 43,
+        "park": 17,
+        "restaurant": 346,
+        "cafe": 154,
+        "nature": 4,
+        "adventure": 0,
+        "entertainment": 10,
+        "nightlife": 46,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 3
+      },
+      "rejected_counts": {},
+      "completeness": {
+        "with_opening_hours": 128,
+        "with_website": 126,
+        "with_description": 12,
+        "with_known_admission_cost": 4
+      },
+      "sample_pois": [
+        "Almoravid Qubba",
+        "Berber Museum",
+        "Arset El Bilk",
+        "Concerie",
+        "+61"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:55.716493+00:00"
+    },
+    {
+      "destination_slug": "budapest",
+      "destination_name": "Budapest",
+      "country": "Hungary",
+      "primary_category": "city_break_cultural",
+      "raw_count": 5356,
+      "usable_poi_count": 5317,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 256,
+        "landmark": 1998,
+        "park": 202,
+        "restaurant": 1271,
+        "cafe": 728,
+        "nature": 83,
+        "adventure": 11,
+        "entertainment": 116,
+        "nightlife": 652,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 39
+      },
+      "rejected_counts": {},
+      "completeness": {
+        "with_opening_hours": 2153,
+        "with_website": 1650,
+        "with_description": 183,
+        "with_known_admission_cost": 68
+      },
+      "sample_pois": [
+        "\"Köztelek\" épülete",
+        "1111",
+        "1686-os emlékpark",
+        "11. sz. barlang",
+        "0,75 Bar & Bistro"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:55.907590+00:00"
+    },
+    {
+      "destination_slug": "bucharest",
+      "destination_name": "Bucharest",
+      "country": "Romania",
+      "primary_category": "city_break_cultural",
+      "raw_count": 2531,
+      "usable_poi_count": 2502,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 98,
+        "landmark": 424,
+        "park": 149,
+        "restaurant": 924,
+        "cafe": 508,
+        "nature": 13,
+        "adventure": 4,
+        "entertainment": 148,
+        "nightlife": 234,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 29
+      },
+      "rejected_counts": {},
+      "completeness": {
+        "with_opening_hours": 1017,
+        "with_website": 702,
+        "with_description": 48,
+        "with_known_admission_cost": 6
+      },
+      "sample_pois": [
+        "\"Fr. Storck and Cecilia Cutescu Storck\" Fine Art Collection",
+        "\"Admiral Vasile Urseanu\" Bucharest City Observatory",
+        "\"Dimitrie Brandza\" Botanic Garden",
+        "Aria naturală protejată Pajiștea Petricani",
+        "11D"
+      ],
+      "manual_verification": {
+        "is_demo_destination": true,
+        "status": "verified",
+        "notes": "Spot-checked 2026-12-01: verified Palace of the Parliament (relation/2230391), Royal Palace (way/232472401), The Old Court Princely Palace (way/658220894), plus 98 museums, 149 parks, and 924 restaurants."
+      },
+      "last_imported_at": "2026-12-01T16:19:56.516532+00:00"
+    },
+    {
+      "destination_slug": "santorini",
+      "destination_name": "Santorini",
+      "country": "Greece",
+      "primary_category": "beach_seaside",
+      "raw_count": 469,
+      "usable_poi_count": 462,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 17,
+        "landmark": 38,
+        "park": 8,
+        "restaurant": 253,
+        "cafe": 57,
+        "nature": 34,
+        "adventure": 7,
+        "entertainment": 3,
+        "nightlife": 45,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 7
+      },
+      "rejected_counts": {},
+      "completeness": {
+        "with_opening_hours": 50,
+        "with_website": 109,
+        "with_description": 9,
+        "with_known_admission_cost": 7
+      },
+      "sample_pois": [
+        "(Chariot with flower)",
+        "Archaeological Museum of Thera",
+        "202 GARDEN",
+        "Agios Georgios",
+        "218°"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:56.737316+00:00"
+    },
+    {
+      "destination_slug": "palma-de-mallorca",
+      "destination_name": "Palma de Mallorca",
+      "country": "Spain",
+      "primary_category": "beach_seaside",
+      "raw_count": 1893,
+      "usable_poi_count": 1878,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 26,
+        "landmark": 118,
+        "park": 182,
+        "restaurant": 616,
+        "cafe": 484,
+        "nature": 195,
+        "adventure": 6,
+        "entertainment": 48,
+        "nightlife": 203,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 11
+      },
+      "rejected_counts": {
+        "missing_name": 3,
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 208,
+        "with_website": 165,
+        "with_description": 26,
+        "with_known_admission_cost": 150
+      },
+      "sample_pois": [
+        "3D Cinema Aquadome",
+        "6A",
+        "Arabella Son Xigala",
+        "Avenc",
+        "+ Natural"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:56.839309+00:00"
+    },
+    {
+      "destination_slug": "zakynthos",
+      "destination_name": "Zakynthos",
+      "country": "Greece",
+      "primary_category": "beach_seaside",
+      "raw_count": 645,
+      "usable_poi_count": 635,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 7,
+        "landmark": 70,
+        "park": 1,
+        "restaurant": 277,
+        "cafe": 61,
+        "nature": 83,
+        "adventure": 6,
+        "entertainment": 9,
+        "nightlife": 121,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 10
+      },
+      "rejected_counts": {},
+      "completeness": {
+        "with_opening_hours": 43,
+        "with_website": 47,
+        "with_description": 45,
+        "with_known_admission_cost": 5
+      },
+      "sample_pois": [
+        "Ag. Andreas monastery",
+        "Aristeon - Olive Press Museum",
+        "πλατεία του Άμμου",
+        "Agalas Caves",
+        "\"Punta Basta\"- Beach Bar - Restaurant"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:57.008397+00:00"
+    },
+    {
+      "destination_slug": "antalya",
+      "destination_name": "Antalya",
+      "country": "Türkiye",
+      "primary_category": "beach_seaside",
+      "raw_count": 1045,
+      "usable_poi_count": 1035,
+      "distinct_category_count": 8,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 12,
+        "landmark": 78,
+        "park": 121,
+        "restaurant": 352,
+        "cafe": 361,
+        "nature": 23,
+        "adventure": 0,
+        "entertainment": 28,
+        "nightlife": 60,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 9
+      },
+      "rejected_counts": {
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 212,
+        "with_website": 107,
+        "with_description": 21,
+        "with_known_admission_cost": 4
+      },
+      "sample_pois": [
+        "Ahatlı Semt Pazarı",
+        "Antalya Araba Muzesi Haritası",
+        "100. Yıl Parkı",
+        "Babil",
+        "01 Adana Kebapçısı"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:57.112403+00:00"
+    },
+    {
+      "destination_slug": "dubai",
+      "destination_name": "Dubai",
+      "country": "United Arab Emirates",
+      "primary_category": "beach_seaside",
+      "raw_count": 2984,
+      "usable_poi_count": 2939,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 42,
+        "landmark": 220,
+        "park": 111,
+        "restaurant": 1718,
+        "cafe": 591,
+        "nature": 36,
+        "adventure": 3,
+        "entertainment": 69,
+        "nightlife": 149,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 44
+      },
+      "rejected_counts": {
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 542,
+        "with_website": 492,
+        "with_description": 35,
+        "with_known_admission_cost": 9
+      },
+      "sample_pois": [
+        "#MERAAS",
+        "4 seasons Ramesh Gallery",
+        "...",
+        "Al Falasi Building",
+        "\"Moulin Rouge\""
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:57.261057+00:00"
+    },
+    {
+      "destination_slug": "mamaia",
+      "destination_name": "Mamaia",
+      "country": "Romania",
+      "primary_category": "beach_seaside",
+      "raw_count": 516,
+      "usable_poi_count": 515,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 11,
+        "landmark": 83,
+        "park": 19,
+        "restaurant": 257,
+        "cafe": 51,
+        "nature": 18,
+        "adventure": 1,
+        "entertainment": 18,
+        "nightlife": 57,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 1
+      },
+      "rejected_counts": {},
+      "completeness": {
+        "with_opening_hours": 88,
+        "with_website": 59,
+        "with_description": 15,
+        "with_known_admission_cost": 5
+      },
+      "sample_pois": [
+        "2250 ani Tomis Constanța",
+        "Art Museum",
+        "City Hall Park",
+        "Axxis Nova Beach",
+        "1896"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:57.701266+00:00"
+    },
+    {
+      "destination_slug": "val-thorens",
+      "destination_name": "Val Thorens",
+      "country": "France",
+      "primary_category": "mountain_ski",
+      "raw_count": 204,
+      "usable_poi_count": 203,
+      "distinct_category_count": 7,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 0,
+        "landmark": 7,
+        "park": 0,
+        "restaurant": 84,
+        "cafe": 1,
+        "nature": 40,
+        "adventure": 46,
+        "entertainment": 6,
+        "nightlife": 19,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 0
+      },
+      "rejected_counts": {
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 25,
+        "with_website": 31,
+        "with_description": 1,
+        "with_known_admission_cost": 0
+      },
+      "sample_pois": [
+        "Buzz l'Éclair",
+        "3 Marches",
+        "Au Vieux Grenier"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:57.782334+00:00"
+    },
+    {
+      "destination_slug": "cortina-dampezzo",
+      "destination_name": "Cortina d'Ampezzo",
+      "country": "Italy",
+      "primary_category": "mountain_ski",
+      "raw_count": 245,
+      "usable_poi_count": 244,
+      "distinct_category_count": 8,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 6,
+        "landmark": 16,
+        "park": 0,
+        "restaurant": 48,
+        "cafe": 5,
+        "nature": 125,
+        "adventure": 30,
+        "entertainment": 1,
+        "nightlife": 13,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 0
+      },
+      "rejected_counts": {
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 17,
+        "with_website": 20,
+        "with_description": 1,
+        "with_known_admission_cost": 2
+      },
+      "sample_pois": [
+        "Alis Levi",
+        "Galleria Mucciaccia",
+        "1° Torrione di Pomedes",
+        "Agriturismo El Brite De Larieto"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:57.845189+00:00"
+    },
+    {
+      "destination_slug": "bansko",
+      "destination_name": "Bansko",
+      "country": "Bulgaria",
+      "primary_category": "mountain_ski",
+      "raw_count": 120,
+      "usable_poi_count": 113,
+      "distinct_category_count": 8,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 6,
+        "landmark": 6,
+        "park": 0,
+        "restaurant": 47,
+        "cafe": 16,
+        "nature": 16,
+        "adventure": 11,
+        "entertainment": 1,
+        "nightlife": 10,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 6
+      },
+      "rejected_counts": {
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 16,
+        "with_website": 10,
+        "with_description": 4,
+        "with_known_admission_cost": 0
+      },
+      "sample_pois": [
+        "Baikushev's Pine",
+        "Ethnic and historical complex Radonova house",
+        "Hana",
+        "4 Directions"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:57.909514+00:00"
+    },
+    {
+      "destination_slug": "poiana-brasov",
+      "destination_name": "Poiana Brașov",
+      "country": "Romania",
+      "primary_category": "mountain_ski",
+      "raw_count": 443,
+      "usable_poi_count": 440,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 13,
+        "landmark": 55,
+        "park": 14,
+        "restaurant": 179,
+        "cafe": 76,
+        "nature": 31,
+        "adventure": 15,
+        "entertainment": 14,
+        "nightlife": 43,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 3
+      },
+      "rejected_counts": {},
+      "completeness": {
+        "with_opening_hours": 126,
+        "with_website": 102,
+        "with_description": 12,
+        "with_known_admission_cost": 0
+      },
+      "sample_pois": [
+        "1987 Revolution memorial",
+        "\"Muresianu's House\" Museum",
+        "La Iepure",
+        "Aria Protejată Muntele Tâmpa",
+        "Adaggio"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:57.969989+00:00"
+    },
+    {
+      "destination_slug": "interlaken",
+      "destination_name": "Interlaken",
+      "country": "Switzerland",
+      "primary_category": "nature_adventure",
+      "raw_count": 267,
+      "usable_poi_count": 265,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 5,
+        "landmark": 31,
+        "park": 8,
+        "restaurant": 105,
+        "cafe": 17,
+        "nature": 35,
+        "adventure": 30,
+        "entertainment": 9,
+        "nightlife": 25,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 2
+      },
+      "rejected_counts": {},
+      "completeness": {
+        "with_opening_hours": 51,
+        "with_website": 66,
+        "with_description": 3,
+        "with_known_admission_cost": 4
+      },
+      "sample_pois": [
+        "Adolf Guyer",
+        "Brünig Dampfbahn BDB",
+        "Alpengarten",
+        "Birchizand",
+        "Aare"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:58.047508+00:00"
+    },
+    {
+      "destination_slug": "bled",
+      "destination_name": "Bled",
+      "country": "Slovenia",
+      "primary_category": "nature_adventure",
+      "raw_count": 216,
+      "usable_poi_count": 214,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 5,
+        "landmark": 35,
+        "park": 1,
+        "restaurant": 56,
+        "cafe": 21,
+        "nature": 65,
+        "adventure": 7,
+        "entertainment": 9,
+        "nightlife": 15,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 2
+      },
+      "rejected_counts": {},
+      "completeness": {
+        "with_opening_hours": 47,
+        "with_website": 44,
+        "with_description": 3,
+        "with_known_admission_cost": 8
+      },
+      "sample_pois": [
+        "9. Srečanje predsednikov srednjeevropskih držav",
+        "Mrakova domačija",
+        "Beach Mlino",
+        "Babji zob – žig",
+        "1906"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:58.121114+00:00"
+    },
+    {
+      "destination_slug": "tromso",
+      "destination_name": "Tromsø",
+      "country": "Norway",
+      "primary_category": "nature_adventure",
+      "raw_count": 328,
+      "usable_poi_count": 327,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 12,
+        "landmark": 104,
+        "park": 18,
+        "restaurant": 78,
+        "cafe": 43,
+        "nature": 27,
+        "adventure": 6,
+        "entertainment": 12,
+        "nightlife": 27,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 0
+      },
+      "rejected_counts": {
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 97,
+        "with_website": 98,
+        "with_description": 18,
+        "with_known_admission_cost": 4
+      },
+      "sample_pois": [
+        "-inn frå ei ukjend verd",
+        "Geologi walk",
+        "Alfheimparken",
+        "Bertelsenholla",
+        "Arctandria Sjømatrestaurant"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T16:19:58.192030+00:00"
+    }
+  ]
+}
