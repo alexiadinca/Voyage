@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -112,11 +113,20 @@ def _sample_bucharest_elements() -> list[dict]:
     ]
 
 
-def test_confirmed_catalog_has_all_30_destinations_with_valid_bounds() -> None:
-    assert len(ALL_DESTINATIONS) == 30
+def test_confirmed_catalog_has_all_35_destinations_with_valid_bounds() -> None:
+    assert len(ALL_DESTINATIONS) == 35
     slugs = list_destination_slugs()
-    assert len(set(slugs)) == 30
-    assert {"bucharest", "mamaia", "poiana-brasov"}.issubset(set(slugs))
+    assert len(set(slugs)) == 35
+    assert {
+        "bucharest",
+        "mamaia",
+        "poiana-brasov",
+        "ibiza",
+        "tenerife",
+        "mykonos",
+        "miami",
+        "punta-cana",
+    }.issubset(set(slugs))
 
     for dest in ALL_DESTINATIONS:
         assert dest.south < dest.north, f"Invalid lat bounds for {dest.slug}"
@@ -226,9 +236,9 @@ def test_eligibility_requires_at_least_30_usable_pois() -> None:
     assert eligible["eligible_for_full_planning"] is True
 
 
-def test_coverage_report_covers_all_30_destinations_and_demo_checks(tmp_path: Path) -> None:
+def test_coverage_report_covers_all_35_destinations_and_demo_checks(tmp_path: Path) -> None:
     report = build_coverage_report(normalized_dir=tmp_path)
-    assert report["summary"]["total_destinations"] == 30
+    assert report["summary"]["total_destinations"] == 35
     assert report["summary"]["demo_destinations_count"] >= 3
 
     markdown = render_markdown_report(report)
@@ -236,3 +246,80 @@ def test_coverage_report_covers_all_30_destinations_and_demo_checks(tmp_path: Pa
     assert "Paris" in markdown
     assert "Rome" in markdown
     assert "OpenStreetMap" in markdown
+
+
+def test_coverage_report_merges_existing_entries_when_normalized_file_missing(
+    tmp_path: Path,
+) -> None:
+    normalized_dir = tmp_path / "normalized"
+    normalized_dir.mkdir()
+    (normalized_dir / "ibiza.json").write_text(
+        json.dumps(
+            {
+                "destination_slug": "ibiza",
+                "raw_count": 35,
+                "pois": [
+                    {"name": f"Ibiza Spot {i}", "category": ["landmark", "nature", "cafe"][i % 3]}
+                    for i in range(32)
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    existing_report = tmp_path / "existing_report.json"
+    existing_report.write_text(
+        json.dumps(
+            {
+                "destinations": [
+                    {
+                        "destination_slug": "paris",
+                        "destination_name": "Paris",
+                        "country": "France",
+                        "primary_category": "city_break_cultural",
+                        "raw_count": 100,
+                        "usable_poi_count": 90,
+                        "distinct_category_count": 5,
+                        "eligible_for_full_planning": True,
+                        "category_counts": {c: 0 for c in PRIMARY_CATEGORIES},
+                        "duplicates_removed": {"exact": 0, "near": 0},
+                        "rejected_counts": {},
+                        "completeness": {
+                            "with_opening_hours": 10,
+                            "with_website": 10,
+                            "with_description": 5,
+                            "with_known_admission_cost": 2,
+                        },
+                        "sample_pois": ["Louvre"],
+                        "manual_verification": {
+                            "is_demo_destination": True,
+                            "status": "verified",
+                            "notes": "Verified",
+                        },
+                        "last_imported_at": "2026-12-01T00:00:00+00:00",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    report = build_coverage_report(
+        normalized_dir=normalized_dir,
+        existing_report_path=existing_report,
+    )
+    by_slug = {row["destination_slug"]: row for row in report["destinations"]}
+    assert by_slug["paris"]["usable_poi_count"] == 90
+    assert by_slug["ibiza"]["usable_poi_count"] == 32
+    assert by_slug["ibiza"]["eligible_for_full_planning"] is True
+    assert report["summary"]["imported_destinations"] == 2
+
+
+def test_published_coverage_report_covers_all_35_eligible_destinations() -> None:
+    report_path = REPO_ROOT / "data" / "validation" / "poi_coverage_report.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+
+    assert report["summary"]["total_destinations"] == 35
+    assert report["summary"]["imported_destinations"] == 35
+    assert report["summary"]["eligible_destinations"] == 35
+    assert [row["destination_slug"] for row in report["destinations"]] == list_destination_slugs()

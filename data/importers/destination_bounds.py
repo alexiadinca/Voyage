@@ -1,4 +1,4 @@
-"""Geographic bounding boxes for the 30 confirmed Voyage destinations (VOY-60).
+"""Geographic bounding boxes for the 35 confirmed Voyage destinations (VOY-60).
 
 Bounding boxes are defined explicitly for cities, islands, and ski/seaside resorts
 before running offline Overpass queries.
@@ -258,7 +258,7 @@ ALL_DESTINATIONS: tuple[DestinationBounds, ...] = (
         center_lon=26.1025,
         coverage_notes="Old Town, Victoriei, Herastrau Park, Cotroceni, and Tineretului.",
     ),
-    # Beach & Seaside Tourism (6 destinations)
+    # Beach & Seaside Tourism (11 destinations)
     DestinationBounds(
         slug="santorini",
         name="Santorini",
@@ -336,6 +336,86 @@ ALL_DESTINATIONS: tuple[DestinationBounds, ...] = (
         center_lat=44.2440,
         center_lon=28.6227,
         coverage_notes="Mamaia beach strip, Lake Siutghiol waterfront, and northern Constanta.",
+    ),
+    DestinationBounds(
+        slug="ibiza",
+        name="Ibiza",
+        country="Spain",
+        primary_category="beach_seaside",
+        south=38.8400,
+        west=1.1850,
+        north=39.1250,
+        east=1.6550,
+        center_lat=38.9067,
+        center_lon=1.4206,
+        coverage_notes=(
+            "Full Ibiza island including Ibiza Town (Eivissa), San Antonio, "
+            "Santa Eularia, Playa d'en Bossa, and northern coves."
+        ),
+    ),
+    DestinationBounds(
+        slug="tenerife",
+        name="Tenerife",
+        country="Spain",
+        primary_category="beach_seaside",
+        south=27.9900,
+        west=-16.9300,
+        north=28.6000,
+        east=-16.1100,
+        center_lat=28.2916,
+        center_lon=-16.6291,
+        coverage_notes=(
+            "Full Tenerife island including Santa Cruz, La Laguna, Puerto de la Cruz, "
+            "Costa Adeje, Los Cristianos, and Teide National Park."
+        ),
+    ),
+    DestinationBounds(
+        slug="mykonos",
+        name="Mykonos",
+        country="Greece",
+        primary_category="beach_seaside",
+        south=37.3800,
+        west=25.2550,
+        north=37.4950,
+        east=25.4950,
+        center_lat=37.4467,
+        center_lon=25.3289,
+        coverage_notes=(
+            "Full Mykonos island (Chora, Little Venice, Ornos, Psarou, "
+            "Paradise, Elia, Ano Mera) and nearby Delos."
+        ),
+    ),
+    DestinationBounds(
+        slug="miami",
+        name="Miami",
+        country="United States",
+        primary_category="beach_seaside",
+        south=25.6900,
+        west=-80.2900,
+        north=25.8900,
+        east=-80.1100,
+        center_lat=25.7617,
+        center_lon=-80.1918,
+        coverage_notes=(
+            "Miami Beach, Downtown Miami, Brickell, Wynwood, Little Havana, "
+            "Coconut Grove, Coral Gables, and Key Biscayne."
+        ),
+    ),
+    DestinationBounds(
+        slug="punta-cana",
+        name="Punta Cana",
+        country="Dominican Republic",
+        primary_category="beach_seaside",
+        south=18.4300,
+        west=-68.5600,
+        north=18.7850,
+        east=-68.3000,
+        center_lat=18.5820,
+        center_lon=-68.4055,
+        coverage_notes=(
+            "Punta Cana resort coastline including Cap Cana, Punta Cana Village, "
+            "Cabeza de Toro, Bavaro, Arena Gorda, and Macao Beach."
+        ),
     ),
     # Mountain & Ski Tourism (4 destinations)
     DestinationBounds(
@@ -447,5 +527,5 @@ def get_destination_bounds(slug: str) -> DestinationBounds:
 
 
 def list_destination_slugs() -> list[str]:
-    """Return all 30 confirmed destination slugs in catalog order."""
+    """Return all 35 confirmed destination slugs in catalog order."""
     return [destination.slug for destination in ALL_DESTINATIONS]
