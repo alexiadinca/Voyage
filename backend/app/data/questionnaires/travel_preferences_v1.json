@@ -1,0 +1,1270 @@
+{
+  "schema_version": 1,
+  "questionnaire_version": 1,
+  "id": "voyage_travel_preferences",
+  "locale": "en",
+  "title": "Discover your travel preferences",
+  "description": "Choose the answers that best reflect your own travel preferences. There are no right or wrong answers.",
+  "interest_keys": [
+    "culture",
+    "nature",
+    "adventure",
+    "relaxation",
+    "gastronomy",
+    "nightlife",
+    "beach",
+    "winter_sports"
+  ],
+  "scoring": {
+    "method": "mean_of_explicit_contributions",
+    "range": [
+      0,
+      1
+    ],
+    "expected_contributions_per_interest": 3,
+    "round_decimal_places": 4,
+    "missing_answers": "reject_submission"
+  },
+  "questions": [
+    {
+      "id": "Q01",
+      "display_order": 1,
+      "kind": "interest",
+      "feature_key": "culture",
+      "required": true,
+      "prompt": "You arrive in a new city with two hours to spare. How appealing is a self-guided walk through its historic district?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not appealing at all",
+          "score_contributions": {
+            "culture": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly appealing",
+          "score_contributions": {
+            "culture": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately appealing",
+          "score_contributions": {
+            "culture": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very appealing",
+          "score_contributions": {
+            "culture": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Extremely appealing",
+          "score_contributions": {
+            "culture": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "display_order": 2,
+      "kind": "interest",
+      "feature_key": "adventure",
+      "required": true,
+      "prompt": "A local guide offers a beginner-friendly kayaking trip. Assuming it is safe and affordable, how likely are you to join?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Definitely would not join",
+          "score_contributions": {
+            "adventure": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Probably would not join",
+          "score_contributions": {
+            "adventure": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Might join",
+          "score_contributions": {
+            "adventure": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Probably would join",
+          "score_contributions": {
+            "adventure": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Definitely would join",
+          "score_contributions": {
+            "adventure": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "display_order": 3,
+      "kind": "interest",
+      "feature_key": "gastronomy",
+      "required": true,
+      "prompt": "When choosing where to eat abroad, how much effort would you put into finding a regional specialty rather than a familiar meal?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "None",
+          "score_contributions": {
+            "gastronomy": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "A little",
+          "score_contributions": {
+            "gastronomy": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Some",
+          "score_contributions": {
+            "gastronomy": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Quite a lot",
+          "score_contributions": {
+            "gastronomy": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "A great deal",
+          "score_contributions": {
+            "gastronomy": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "display_order": 4,
+      "kind": "interest",
+      "feature_key": "beach",
+      "required": true,
+      "prompt": "You have a free morning near the coast. How much would you look forward to spending it swimming or sitting by the sea?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not at all",
+          "score_contributions": {
+            "beach": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "A little",
+          "score_contributions": {
+            "beach": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Somewhat",
+          "score_contributions": {
+            "beach": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Quite a lot",
+          "score_contributions": {
+            "beach": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Very much",
+          "score_contributions": {
+            "beach": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "display_order": 5,
+      "kind": "preference",
+      "feature_key": "travel_pace",
+      "required": true,
+      "prompt": "On a typical full vacation day, which rhythm suits you best?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "One or two main activities, with long breaks",
+          "preference_value": "relaxed"
+        },
+        {
+          "id": "A02",
+          "label": "A few activities, with time to rest",
+          "preference_value": "balanced"
+        },
+        {
+          "id": "A03",
+          "label": "A full day of activities and exploration",
+          "preference_value": "active"
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "display_order": 6,
+      "kind": "interest",
+      "feature_key": "nature",
+      "required": true,
+      "prompt": "A scenic lake is a short trip away from your accommodation. How appealing is spending a few hours there?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not appealing at all",
+          "score_contributions": {
+            "nature": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly appealing",
+          "score_contributions": {
+            "nature": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately appealing",
+          "score_contributions": {
+            "nature": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very appealing",
+          "score_contributions": {
+            "nature": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Extremely appealing",
+          "score_contributions": {
+            "nature": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "display_order": 7,
+      "kind": "interest",
+      "feature_key": "nightlife",
+      "required": true,
+      "prompt": "After dinner in a new destination, how likely are you to look for live music, a lively bar or another evening entertainment venue?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Very unlikely",
+          "score_contributions": {
+            "nightlife": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Unlikely",
+          "score_contributions": {
+            "nightlife": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Undecided",
+          "score_contributions": {
+            "nightlife": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Likely",
+          "score_contributions": {
+            "nightlife": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Very likely",
+          "score_contributions": {
+            "nightlife": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "display_order": 8,
+      "kind": "interest",
+      "feature_key": "relaxation",
+      "required": true,
+      "prompt": "Imagine your accommodation has a comfortable terrace and no activities booked for the afternoon. How enjoyable would that time feel?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not enjoyable at all",
+          "score_contributions": {
+            "relaxation": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly enjoyable",
+          "score_contributions": {
+            "relaxation": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately enjoyable",
+          "score_contributions": {
+            "relaxation": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very enjoyable",
+          "score_contributions": {
+            "relaxation": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Extremely enjoyable",
+          "score_contributions": {
+            "relaxation": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "display_order": 9,
+      "kind": "interest",
+      "feature_key": "winter_sports",
+      "required": true,
+      "prompt": "You are offered a safe, affordable beginner snow-sports session at a winter resort. How interested would you be in taking part?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not interested at all",
+          "score_contributions": {
+            "winter_sports": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly interested",
+          "score_contributions": {
+            "winter_sports": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately interested",
+          "score_contributions": {
+            "winter_sports": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very interested",
+          "score_contributions": {
+            "winter_sports": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Extremely interested",
+          "score_contributions": {
+            "winter_sports": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "display_order": 10,
+      "kind": "preference",
+      "feature_key": "climate_preference",
+      "required": true,
+      "prompt": "If all other aspects of a trip were equally attractive, which weather would you generally choose?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Cold and snowy",
+          "preference_value": "cold"
+        },
+        {
+          "id": "A02",
+          "label": "Cool and crisp",
+          "preference_value": "cool"
+        },
+        {
+          "id": "A03",
+          "label": "Mild and temperate",
+          "preference_value": "mild"
+        },
+        {
+          "id": "A04",
+          "label": "Warm and sunny",
+          "preference_value": "warm"
+        },
+        {
+          "id": "A05",
+          "label": "No particular preference",
+          "preference_value": "no_preference"
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "display_order": 11,
+      "kind": "interest",
+      "feature_key": "gastronomy",
+      "required": true,
+      "prompt": "A local food market is open nearby. How likely are you to set aside time to sample regional dishes or ingredients?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Very unlikely",
+          "score_contributions": {
+            "gastronomy": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Unlikely",
+          "score_contributions": {
+            "gastronomy": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Undecided",
+          "score_contributions": {
+            "gastronomy": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Likely",
+          "score_contributions": {
+            "gastronomy": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Very likely",
+          "score_contributions": {
+            "gastronomy": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "display_order": 12,
+      "kind": "interest",
+      "feature_key": "culture",
+      "required": true,
+      "prompt": "A small museum tells the story of the local community. How interested are you in exploring it, even if it is not a famous attraction?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not interested at all",
+          "score_contributions": {
+            "culture": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly interested",
+          "score_contributions": {
+            "culture": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately interested",
+          "score_contributions": {
+            "culture": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very interested",
+          "score_contributions": {
+            "culture": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Extremely interested",
+          "score_contributions": {
+            "culture": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "display_order": 13,
+      "kind": "interest",
+      "feature_key": "nature",
+      "required": true,
+      "prompt": "When planning a holiday, how important is access to natural scenery beyond streets and buildings?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not important at all",
+          "score_contributions": {
+            "nature": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly important",
+          "score_contributions": {
+            "nature": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately important",
+          "score_contributions": {
+            "nature": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very important",
+          "score_contributions": {
+            "nature": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Essential",
+          "score_contributions": {
+            "nature": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "display_order": 14,
+      "kind": "interest",
+      "feature_key": "adventure",
+      "required": true,
+      "prompt": "A free afternoon gives you the chance to try a new physical activity with a qualified instructor. How willing are you to try it?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not willing at all",
+          "score_contributions": {
+            "adventure": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly willing",
+          "score_contributions": {
+            "adventure": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately willing",
+          "score_contributions": {
+            "adventure": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very willing",
+          "score_contributions": {
+            "adventure": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Extremely willing",
+          "score_contributions": {
+            "adventure": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "display_order": 15,
+      "kind": "preference",
+      "feature_key": "comfort_preference",
+      "required": true,
+      "prompt": "Assuming each option is within your budget, what accommodation style would you usually choose?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Simple, practical accommodation with essential amenities",
+          "preference_value": "economy"
+        },
+        {
+          "id": "A02",
+          "label": "Comfortable accommodation with standard amenities",
+          "preference_value": "standard"
+        },
+        {
+          "id": "A03",
+          "label": "Higher-end accommodation with extra amenities and service",
+          "preference_value": "premium"
+        }
+      ]
+    },
+    {
+      "id": "Q16",
+      "display_order": 16,
+      "kind": "interest",
+      "feature_key": "beach",
+      "required": true,
+      "prompt": "Imagine two equally suitable destinations, but only one has an easily accessible beach. How much would that feature influence your choice?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not at all",
+          "score_contributions": {
+            "beach": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly",
+          "score_contributions": {
+            "beach": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately",
+          "score_contributions": {
+            "beach": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Strongly",
+          "score_contributions": {
+            "beach": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Very strongly",
+          "score_contributions": {
+            "beach": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q17",
+      "display_order": 17,
+      "kind": "interest",
+      "feature_key": "relaxation",
+      "required": true,
+      "prompt": "You have seen the main sights of a destination. How appealing is spending the next morning resting rather than adding another excursion?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not appealing at all",
+          "score_contributions": {
+            "relaxation": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly appealing",
+          "score_contributions": {
+            "relaxation": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately appealing",
+          "score_contributions": {
+            "relaxation": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very appealing",
+          "score_contributions": {
+            "relaxation": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Extremely appealing",
+          "score_contributions": {
+            "relaxation": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q18",
+      "display_order": 18,
+      "kind": "interest",
+      "feature_key": "winter_sports",
+      "required": true,
+      "prompt": "If suitable equipment and instruction were available, how likely would you be to plan part of a winter holiday around skiing or snowboarding?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Very unlikely",
+          "score_contributions": {
+            "winter_sports": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Unlikely",
+          "score_contributions": {
+            "winter_sports": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Undecided",
+          "score_contributions": {
+            "winter_sports": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Likely",
+          "score_contributions": {
+            "winter_sports": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Very likely",
+          "score_contributions": {
+            "winter_sports": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q19",
+      "display_order": 19,
+      "kind": "interest",
+      "feature_key": "nightlife",
+      "required": true,
+      "prompt": "A destination has plenty to do during the day but very little entertainment after dinner. How disappointing would that be for you?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not disappointing at all",
+          "score_contributions": {
+            "nightlife": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly disappointing",
+          "score_contributions": {
+            "nightlife": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately disappointing",
+          "score_contributions": {
+            "nightlife": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very disappointing",
+          "score_contributions": {
+            "nightlife": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Extremely disappointing",
+          "score_contributions": {
+            "nightlife": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q20",
+      "display_order": 20,
+      "kind": "preference",
+      "feature_key": "preferred_environment",
+      "required": true,
+      "prompt": "Which surroundings would you most enjoy as the base for a vacation?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "A walkable urban area with shops, sights and services",
+          "preference_value": "urban"
+        },
+        {
+          "id": "A02",
+          "label": "A quieter area close to natural landscapes",
+          "preference_value": "nature"
+        },
+        {
+          "id": "A03",
+          "label": "A combination of urban and natural surroundings",
+          "preference_value": "mixed"
+        }
+      ]
+    },
+    {
+      "id": "Q21",
+      "display_order": 21,
+      "kind": "interest",
+      "feature_key": "adventure",
+      "required": true,
+      "prompt": "When deciding how to spend your activity budget, how appealing is an active guided experience involving physical challenge?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not appealing at all",
+          "score_contributions": {
+            "adventure": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly appealing",
+          "score_contributions": {
+            "adventure": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately appealing",
+          "score_contributions": {
+            "adventure": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very appealing",
+          "score_contributions": {
+            "adventure": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Extremely appealing",
+          "score_contributions": {
+            "adventure": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q22",
+      "display_order": 22,
+      "kind": "interest",
+      "feature_key": "culture",
+      "required": true,
+      "prompt": "How much would you value attending a local traditional performance, visiting a heritage site or learning about local customs?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not at all",
+          "score_contributions": {
+            "culture": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "A little",
+          "score_contributions": {
+            "culture": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Somewhat",
+          "score_contributions": {
+            "culture": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Quite a lot",
+          "score_contributions": {
+            "culture": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Very much",
+          "score_contributions": {
+            "culture": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q23",
+      "display_order": 23,
+      "kind": "interest",
+      "feature_key": "beach",
+      "required": true,
+      "prompt": "During a warm-weather vacation, how often would you choose to spend part of the day by the sea if a suitable beach were nearby?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Never",
+          "score_contributions": {
+            "beach": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Rarely",
+          "score_contributions": {
+            "beach": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Sometimes",
+          "score_contributions": {
+            "beach": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Often",
+          "score_contributions": {
+            "beach": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Almost every day",
+          "score_contributions": {
+            "beach": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q24",
+      "display_order": 24,
+      "kind": "interest",
+      "feature_key": "gastronomy",
+      "required": true,
+      "prompt": "How disappointed would you be if your vacation offered few opportunities to experience distinctive local cuisine?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not disappointed at all",
+          "score_contributions": {
+            "gastronomy": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly disappointed",
+          "score_contributions": {
+            "gastronomy": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately disappointed",
+          "score_contributions": {
+            "gastronomy": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very disappointed",
+          "score_contributions": {
+            "gastronomy": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Extremely disappointed",
+          "score_contributions": {
+            "gastronomy": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q25",
+      "display_order": 25,
+      "kind": "preference",
+      "feature_key": "crowd_tolerance",
+      "required": true,
+      "prompt": "A popular attraction is busy when you arrive. Assuming waiting time is reasonable, how do you generally feel about crowds?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "I prefer quieter alternatives",
+          "preference_value": "low"
+        },
+        {
+          "id": "A02",
+          "label": "Moderate crowds are fine",
+          "preference_value": "medium"
+        },
+        {
+          "id": "A03",
+          "label": "Busy, lively places do not bother me",
+          "preference_value": "high"
+        }
+      ]
+    },
+    {
+      "id": "Q26",
+      "display_order": 26,
+      "kind": "interest",
+      "feature_key": "winter_sports",
+      "required": true,
+      "prompt": "Two winter trips are equally convenient, but one has facilities for snow sports. How much would that influence your decision?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not at all",
+          "score_contributions": {
+            "winter_sports": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly",
+          "score_contributions": {
+            "winter_sports": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately",
+          "score_contributions": {
+            "winter_sports": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Strongly",
+          "score_contributions": {
+            "winter_sports": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Very strongly",
+          "score_contributions": {
+            "winter_sports": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q27",
+      "display_order": 27,
+      "kind": "interest",
+      "feature_key": "nature",
+      "required": true,
+      "prompt": "You can take a gentle walk through a scenic park or natural reserve during your trip. How likely are you to make time for it?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Very unlikely",
+          "score_contributions": {
+            "nature": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Unlikely",
+          "score_contributions": {
+            "nature": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Undecided",
+          "score_contributions": {
+            "nature": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Likely",
+          "score_contributions": {
+            "nature": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Very likely",
+          "score_contributions": {
+            "nature": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q28",
+      "display_order": 28,
+      "kind": "interest",
+      "feature_key": "nightlife",
+      "required": true,
+      "prompt": "How important is having a choice of evening activities such as concerts, dancing or social venues when selecting a destination?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not important at all",
+          "score_contributions": {
+            "nightlife": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly important",
+          "score_contributions": {
+            "nightlife": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately important",
+          "score_contributions": {
+            "nightlife": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very important",
+          "score_contributions": {
+            "nightlife": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Essential",
+          "score_contributions": {
+            "nightlife": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q29",
+      "display_order": 29,
+      "kind": "interest",
+      "feature_key": "relaxation",
+      "required": true,
+      "prompt": "How important is it that your holiday includes time specifically reserved for rest and doing very little?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Not important at all",
+          "score_contributions": {
+            "relaxation": 0.0
+          }
+        },
+        {
+          "id": "A02",
+          "label": "Slightly important",
+          "score_contributions": {
+            "relaxation": 0.25
+          }
+        },
+        {
+          "id": "A03",
+          "label": "Moderately important",
+          "score_contributions": {
+            "relaxation": 0.5
+          }
+        },
+        {
+          "id": "A04",
+          "label": "Very important",
+          "score_contributions": {
+            "relaxation": 0.75
+          }
+        },
+        {
+          "id": "A05",
+          "label": "Essential",
+          "score_contributions": {
+            "relaxation": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q30",
+      "display_order": 30,
+      "kind": "preference",
+      "feature_key": "planning_style",
+      "required": true,
+      "prompt": "Before leaving for a trip, how much of your daily itinerary do you prefer to have arranged?",
+      "options": [
+        {
+          "id": "A01",
+          "label": "Most activities and times planned in advance",
+          "preference_value": "structured"
+        },
+        {
+          "id": "A02",
+          "label": "A rough plan with room for changes",
+          "preference_value": "flexible"
+        },
+        {
+          "id": "A03",
+          "label": "Very little planned; I decide as I go",
+          "preference_value": "spontaneous"
+        }
+      ]
+    }
+  ]
+}
