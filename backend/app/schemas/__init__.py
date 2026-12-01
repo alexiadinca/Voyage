@@ -1,3 +1,4 @@
+from app.schemas.auth import AuthenticatedUser, WelcomeEmailResponse
 from app.schemas.common import APIModel, ErrorDetail, ErrorResponse, PaginatedResponse
 from app.schemas.health import DatabaseHealthResponse, HealthResponse
 from app.schemas.profile import (
@@ -12,6 +13,7 @@ from app.schemas.profile import (
 
 __all__ = [
     "APIModel",
+    "AuthenticatedUser",
     "DatabaseHealthResponse",
     "ErrorDetail",
     "ErrorResponse",
@@ -24,4 +26,5 @@ __all__ = [
     "PublicQuestionnaireResponse",
     "TravelPreferences",
     "UserProfileResponse",
+    "WelcomeEmailResponse",
 ]

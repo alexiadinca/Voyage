@@ -32,5 +32,15 @@ class Settings(BaseSettings):
     # ML
     model_artifact_path: str = "../ml/artifacts/destination_ranker.joblib"
 
+    # Transactional email (Brevo SMTP) and frontend links
+    smtp_host: str = "smtp-relay.brevo.com"
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = ""
+    smtp_from_name: str = "Voyage"
+    smtp_timeout_seconds: float = 10.0
+    frontend_base_url: str = "http://localhost:3000"
+
 
 settings = Settings()

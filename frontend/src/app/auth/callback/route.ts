@@ -2,6 +2,7 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { postAuthPath, safeNextPath } from "@/lib/auth/redirect";
+import { triggerWelcomeEmail } from "@/lib/auth/welcome-email";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -22,10 +23,15 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient();
 
   let error: { code?: string } | null = { code: "flow_state_not_found" };
+  let accessToken: string | null = null;
   if (code) {
-    ({ error } = await supabase.auth.exchangeCodeForSession(code));
+    const result = await supabase.auth.exchangeCodeForSession(code);
+    error = result.error;
+    accessToken = result.data.session?.access_token ?? null;
   } else if (tokenHash && type) {
-    ({ error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type }));
+    const result = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+    error = result.error;
+    accessToken = result.data.session?.access_token ?? null;
   }
 
   if (error) {
@@ -36,6 +42,10 @@ export async function GET(request: NextRequest) {
   }
 
   const { data } = await supabase.auth.getUser();
+  if (type !== "recovery" && accessToken && data.user?.email_confirmed_at) {
+    await triggerWelcomeEmail(accessToken);
+  }
+
   const onboardingCompleted = data.user?.user_metadata?.onboarding_completed === true;
   const target = postAuthPath({ onboardingCompleted, next });
 
