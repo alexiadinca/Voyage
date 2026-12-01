@@ -14,9 +14,10 @@ import { createClient } from "@/lib/supabase/server";
  * Accepts both link styles Supabase can send:
  *  - `?code=` (default PKCE flow), exchanged for a session;
  *  - `?token_hash=&type=` (custom email templates), verified directly.
- * On success the traveler is signed in and sent on (onboarding first if needed, except for
- * email-change links, which return to the account page).
- * On failure they land on /login with a message.
+ * On success the traveler is signed in and sent on: onboarding first if needed, a password reset
+ * link (`type=recovery`) to the set-new-password page, and an email-change link
+ * (`intent=email-change`) back to the account page.
+ * On failure they land on /login with a message, or on /forgot-password for a reset link.
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
