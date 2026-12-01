@@ -18,12 +18,15 @@ jobs:
   backend:
     name: Backend (Lint & Tests)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ENVIRONMENT: test
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -41,8 +44,9 @@ jobs:
         run: pytest -v
 
   frontend:
-    name: Frontend (Lint, Typecheck, Tests & Build)
+    name: Frontend (Lint, Format, Typecheck, Tests & Build)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
@@ -54,10 +58,10 @@ jobs:
       NEXT_PUBLIC_MAP_ATTRIBUTION: "&copy; OpenStreetMap contributors"
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -68,6 +72,9 @@ jobs:
 
       - name: Run ESLint
         run: npm run lint
+
+      - name: Check Prettier formatting
+        run: npm run format:check
 
       - name: Run TypeScript typecheck
         run: npm run typecheck
@@ -81,6 +88,7 @@ jobs:
   e2e:
     name: Frontend E2E (Playwright)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
@@ -92,10 +100,10 @@ jobs:
       NEXT_PUBLIC_MAP_ATTRIBUTION: "&copy; OpenStreetMap contributors"
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -112,7 +120,7 @@ jobs:
 
       - name: Upload Playwright report on failure
         if: ${{ !cancelled() && failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: frontend/playwright-report/
@@ -121,9 +129,15 @@ jobs:
   database:
     name: Database (Migrations & Seed)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Satisfy env(...) references in supabase/config.toml without real Brevo credentials.
+      BREVO_SMTP_USER: ci-placeholder
+      BREVO_SMTP_KEY: ci-placeholder
+      BREVO_SENDER_EMAIL: ci@example.com
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Validate migration filenames and version uniqueness
         run: |
@@ -177,7 +191,7 @@ jobs:
           EOF
 
       - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
           version: latest
 
