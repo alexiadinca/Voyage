@@ -18,6 +18,15 @@ from app.schemas.profile import (
     TravelPreferences,
     UserProfileResponse,
 )
+from app.schemas.trip import (
+    EffectiveTripPreferences,
+    InterestScoreOverrides,
+    TripDraftCreateRequest,
+    TripDraftResponse,
+    TripDraftUpdateRequest,
+    TripPreferenceOverrides,
+    TripStatus,
+)
 
 __all__ = [
     "APIModel",
@@ -28,9 +37,11 @@ __all__ = [
     "DestinationPlanningEligibility",
     "DestinationPrimaryCategory",
     "DestinationSummary",
+    "EffectiveTripPreferences",
     "ErrorDetail",
     "ErrorResponse",
     "HealthResponse",
+    "InterestScoreOverrides",
     "InterestScores",
     "MonthlyClimateRecord",
     "PaginatedResponse",
@@ -39,5 +50,10 @@ __all__ = [
     "PublicQuestionOption",
     "PublicQuestionnaireResponse",
     "TravelPreferences",
+    "TripDraftCreateRequest",
+    "TripDraftResponse",
+    "TripDraftUpdateRequest",
+    "TripPreferenceOverrides",
+    "TripStatus",
     "UserProfileResponse",
 ]

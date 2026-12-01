@@ -6,6 +6,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.core.database import DatabaseNotConfiguredError
 from app.schemas.common import ErrorDetail, ErrorResponse
 from app.services.questionnaire import QuestionnaireValidationError
+from app.services.trip_draft import TripValidationError
 
 _STATUS_ERROR_CODES: dict[int, str] = {
     status.HTTP_400_BAD_REQUEST: "bad_request",
@@ -85,6 +86,21 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def questionnaire_validation_handler(
         _request: Request,
         exc: QuestionnaireValidationError,
+    ) -> JSONResponse:
+        payload = ErrorResponse(
+            error="validation_error",
+            message=exc.message,
+            details=exc.details,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=payload.model_dump(),
+        )
+
+    @app.exception_handler(TripValidationError)
+    async def trip_validation_handler(
+        _request: Request,
+        exc: TripValidationError,
     ) -> JSONResponse:
         payload = ErrorResponse(
             error="validation_error",
