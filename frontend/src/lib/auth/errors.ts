@@ -7,6 +7,9 @@ const messages: Record<string, string> = {
   user_already_exists: "An account with this email already exists. Try logging in instead.",
   email_exists: "An account with this email already exists. Try logging in instead.",
   weak_password: "Choose a stronger password: at least 8 characters, mixing letters and numbers.",
+  same_password: "Choose a password different from your current one.",
+  reauthentication_needed:
+    "For your security, log out and log in again before changing your password.",
   email_address_invalid: "Enter a valid email address.",
   validation_failed: "Check the details you entered and try again.",
   signup_disabled: "Registration is currently closed.",

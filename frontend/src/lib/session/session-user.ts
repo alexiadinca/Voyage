@@ -5,6 +5,9 @@ export type SessionUser = {
   id: string;
   email: string | null;
   firstName: string | null;
+  lastName: string | null;
+  /** Set while an email change waits for confirmation from the new address. */
+  pendingEmail: string | null;
   /** True once the onboarding questionnaire has been saved. */
   onboardingCompleted: boolean;
 };
@@ -32,6 +35,8 @@ export function toSessionUser(user: User): SessionUser {
     id: user.id,
     email: user.email ?? null,
     firstName,
+    lastName: text(meta.last_name) ?? text(meta.family_name),
+    pendingEmail: text(user.new_email),
     onboardingCompleted: meta.onboarding_completed === true,
   };
 }

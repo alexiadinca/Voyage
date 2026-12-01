@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
-import type { InterestKey, TravelPreferences, UserProfile } from "@/types/profile";
+import type { InterestKey, InterestScores, TravelPreferences, UserProfile } from "@/types/profile";
 
 const INTEREST_LABELS: { key: InterestKey; label: string }[] = [
   { key: "culture", label: "Culture" },
@@ -61,6 +61,80 @@ const PREFERENCE_LABELS: {
   },
 ];
 
+type CardHeading = "h2" | "h3";
+
+/** Card listing each interest score as a labeled bar. */
+export function InterestScoresCard({
+  scores,
+  headingAs: Heading = "h2",
+}: {
+  scores: InterestScores;
+  headingAs?: CardHeading;
+}) {
+  return (
+    <div className="rounded-card border-ink/12 bg-ivory shadow-soft border p-6">
+      <Heading className="text-ink text-lg font-semibold">Interest scores</Heading>
+      <p className="text-ink/75 mt-1 text-sm">
+        Each interest is measured independently from 0% to 100% based on your answers.
+      </p>
+      <ul className="mt-5 flex flex-col gap-4">
+        {INTEREST_LABELS.map(({ key, label }) => {
+          const percent = Math.round(scores[key] * 100);
+          return (
+            <li key={key} className="flex flex-col gap-1.5">
+              <div className="flex items-baseline justify-between gap-4 text-[0.9375rem]">
+                <span className="text-ink font-medium">{label}</span>
+                <span className="text-ink font-semibold tabular-nums">{percent}%</span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label={label}
+                aria-valuenow={percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="bg-sky/30 h-2.5 w-full overflow-hidden rounded-full"
+              >
+                <div
+                  className="bg-lagoon h-full rounded-full transition-[width] duration-200 ease-out motion-reduce:transition-none"
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Card listing the practical travel-style preferences. */
+export function TravelStyleCard({
+  preferences,
+  headingAs: Heading = "h2",
+}: {
+  preferences: TravelPreferences;
+  headingAs?: CardHeading;
+}) {
+  return (
+    <div className="rounded-card border-ink/12 bg-ivory shadow-soft border p-6">
+      <Heading className="text-ink text-lg font-semibold">Travel style preferences</Heading>
+      <p className="text-ink/75 mt-1 text-sm">
+        Practical preferences used alongside your trip dates and budget.
+      </p>
+      <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+        {PREFERENCE_LABELS.map(({ key, label, values }) => (
+          <div key={key} className="rounded-control border-ink/10 bg-sky/15 border px-4 py-3">
+            <dt className="text-ink/70 text-xs font-semibold tracking-wide uppercase">{label}</dt>
+            <dd className="text-ink mt-1 text-[0.9375rem] font-semibold">
+              {values[preferences[key]] ?? preferences[key]}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 type ProfileSummaryProps = {
   profile: UserProfile;
   title?: string;
@@ -69,6 +143,8 @@ type ProfileSummaryProps = {
   primaryLabel?: string;
   onEdit?: () => void;
   editHref?: string;
+  /** Use "h2" when the summary sits under another page heading. */
+  headingLevel?: "h1" | "h2";
 };
 
 export function ProfileSummary({
@@ -79,6 +155,7 @@ export function ProfileSummary({
   primaryLabel = "Continue to dashboard",
   onEdit,
   editHref,
+  headingLevel = "h1",
 }: ProfileSummaryProps) {
   const scores = profile.interest_scores;
   const prefs = profile.travel_preferences;
@@ -89,6 +166,9 @@ export function ProfileSummary({
     .sort((a, b) => scores[b.key] - scores[a.key])
     .filter((item) => scores[item.key] >= 0.6)
     .slice(0, 3);
+
+  const Title = headingLevel;
+  const cardHeading: CardHeading = headingLevel === "h1" ? "h2" : "h3";
 
   return (
     <section aria-labelledby="profile-summary-heading" className="flex flex-col gap-8">
@@ -103,12 +183,16 @@ export function ProfileSummary({
             </span>
           )}
         </div>
-        <h1
+        <Title
           id="profile-summary-heading"
-          className="text-ink font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.25rem]"
+          className={
+            headingLevel === "h1"
+              ? "text-ink font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.25rem]"
+              : "text-ink font-serif text-[1.625rem] leading-tight tracking-tight sm:text-[1.75rem]"
+          }
         >
           {title}
-        </h1>
+        </Title>
         <p className="text-ink/80 max-w-[var(--container-prose)] text-base">{subtitle}</p>
       </header>
 
@@ -127,58 +211,8 @@ export function ProfileSummary({
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-card border-ink/12 bg-ivory shadow-soft border p-6">
-          <h2 className="text-ink text-lg font-semibold">Interest scores</h2>
-          <p className="text-ink/75 mt-1 text-sm">
-            Each interest is measured independently from 0% to 100% based on your answers.
-          </p>
-          <ul className="mt-5 flex flex-col gap-4">
-            {INTEREST_LABELS.map(({ key, label }) => {
-              const score = scores[key];
-              const percent = Math.round(score * 100);
-              return (
-                <li key={key} className="flex flex-col gap-1.5">
-                  <div className="flex items-baseline justify-between gap-4 text-[0.9375rem]">
-                    <span className="text-ink font-medium">{label}</span>
-                    <span className="text-ink font-semibold tabular-nums">{percent}%</span>
-                  </div>
-                  <div
-                    role="progressbar"
-                    aria-label={label}
-                    aria-valuenow={percent}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    className="bg-sky/30 h-2.5 w-full overflow-hidden rounded-full"
-                  >
-                    <div
-                      className="bg-lagoon h-full rounded-full transition-[width] duration-200 ease-out motion-reduce:transition-none"
-                      style={{ width: `${percent}%` }}
-                    />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        <div className="rounded-card border-ink/12 bg-ivory shadow-soft border p-6">
-          <h2 className="text-ink text-lg font-semibold">Travel style preferences</h2>
-          <p className="text-ink/75 mt-1 text-sm">
-            Practical preferences used alongside your trip dates and budget.
-          </p>
-          <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-            {PREFERENCE_LABELS.map(({ key, label, values }) => (
-              <div key={key} className="rounded-control border-ink/10 bg-sky/15 border px-4 py-3">
-                <dt className="text-ink/70 text-xs font-semibold tracking-wide uppercase">
-                  {label}
-                </dt>
-                <dd className="text-ink mt-1 text-[0.9375rem] font-semibold">
-                  {values[prefs[key]] ?? prefs[key]}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <InterestScoresCard scores={scores} headingAs={cardHeading} />
+        <TravelStyleCard preferences={prefs} headingAs={cardHeading} />
       </div>
 
       <p className="text-ink/70 text-sm">
