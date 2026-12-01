@@ -32,17 +32,17 @@ describe("postAuthPath", () => {
     );
   });
 
-  it("prefers next, then the chosen homepage path, then Home", () => {
+  it("prefers next, then the chosen homepage path, then Dashboard", () => {
     expect(postAuthPath({ onboardingCompleted: true, next: "/trips", flow: "plan" })).toBe(
       "/trips",
     );
     expect(postAuthPath({ onboardingCompleted: true, flow: "plan" })).toBe("/plan");
     expect(postAuthPath({ onboardingCompleted: true, flow: "discover" })).toBe("/discover");
-    expect(postAuthPath({ onboardingCompleted: true })).toBe("/");
+    expect(postAuthPath({ onboardingCompleted: true })).toBe("/dashboard");
   });
 
   it("ignores an unsafe next", () => {
-    expect(postAuthPath({ onboardingCompleted: true, next: "//evil.example" })).toBe("/");
+    expect(postAuthPath({ onboardingCompleted: true, next: "//evil.example" })).toBe("/dashboard");
   });
 });
 
