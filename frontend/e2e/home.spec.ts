@@ -45,19 +45,17 @@ test.describe("hero intro", () => {
     expect(await introAttribute(page)).toBe("play");
   });
 
-  test("a session that starts on Account skips the intro on the way Home", async ({ page }) => {
-    await page.goto("/profile");
+  test("a session that starts on Log in skips the intro on the way Home", async ({ page }) => {
+    await page.goto("/login");
     await page.getByRole("link", { name: "Voyage home" }).click();
     await expect(page).toHaveURL("/");
     expect(await introAttribute(page)).toBeNull();
-    expect(await page.evaluate(() => sessionStorage.getItem("voyage:entry-route"))).toBe(
-      "/profile",
-    );
+    expect(await page.evaluate(() => sessionStorage.getItem("voyage:entry-route"))).toBe("/login");
   });
 
-  test("Home, then Account, then back to Home shows the final hero", async ({ page }) => {
+  test("Home, then Log in, then back to Home shows the final hero", async ({ page }) => {
     await page.goto("/");
-    await page.goto("/profile");
+    await page.goto("/login");
     await page.goBack();
     await expect(page).toHaveURL("/");
     expect(await introAttribute(page)).toBeNull();
