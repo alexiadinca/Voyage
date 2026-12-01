@@ -9,6 +9,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.schemas.itinerary import (
     GeneratedItinerary,
+    InfeasibilityReasonCode,
+    InfeasibleSelection,
     ItineraryCandidate,
     ItineraryDay,
     OpeningHoursStatus,
@@ -223,6 +225,69 @@ def _find_earliest_fit(
     return None
 
 
+def _diagnose_infeasibility(
+    candidate: ItineraryCandidate,
+    trip_dates: Sequence[date],
+    windows: Sequence[TimeWindowSpec],
+) -> tuple[InfeasibilityReasonCode, str]:
+    max_window_minutes = max(
+        _to_minutes(window.end_time) - _to_minutes(window.start_time)
+        for window in windows
+    )
+    if candidate.visit_duration_minutes > max_window_minutes:
+        return (
+            "exceeds_max_window_duration",
+            f"{candidate.name} requires {candidate.visit_duration_minutes} minutes, "
+            f"exceeding the longest daily window ({max_window_minutes} minutes).",
+        )
+
+    day_evaluations = [
+        evaluate_opening_hours_for_date(candidate.opening_hours, visit_date)
+        for visit_date in trip_dates
+    ]
+    if all(status == "known" and not intervals for status, intervals in day_evaluations):
+        return (
+            "closed_during_trip_dates",
+            f"{candidate.name} is closed on all trip dates "
+            f"({trip_dates[0].isoformat()} to {trip_dates[-1].isoformat()}) "
+            f"according to known opening hours ({candidate.opening_hours}).",
+        )
+
+    any_window_fits = False
+    for status, intervals in day_evaluations:
+        if status == "known" and not intervals:
+            continue
+        allowed = intervals if status == "known" else None
+        for window in windows:
+            fit = _find_earliest_fit(
+                _to_minutes(window.start_time),
+                _to_minutes(window.end_time),
+                [],
+                candidate.visit_duration_minutes,
+                0,
+                allowed,
+            )
+            if fit is not None:
+                any_window_fits = True
+                break
+        if any_window_fits:
+            break
+
+    if not any_window_fits:
+        return (
+            "outside_scheduling_windows",
+            f"{candidate.name} ({candidate.visit_duration_minutes} min, "
+            f"opening hours: {candidate.opening_hours}) does not fit inside "
+            "any daily scheduling window.",
+        )
+
+    return (
+        "insufficient_time_capacity",
+        f"{candidate.name} could not be scheduled because higher-priority visits "
+        "filled all compatible time windows.",
+    )
+
+
 def allocate_itinerary(
     candidates: Sequence[ItineraryCandidate],
     *,
@@ -278,6 +343,9 @@ def allocate_itinerary(
     ]
     day_items: list[list[ScheduledItineraryItem]] = [[] for _ in range(day_count)]
     unscheduled: list[ItineraryCandidate] = []
+    infeasible_selections: list[InfeasibleSelection] = []
+    scheduled_poi_ids: set[str] = set()
+    scheduled_days_by_poi: dict[str, set[int]] = {}
 
     tiered_assignments: list[tuple[int, ItineraryCandidate]] = [
         (day_idx, cand)
@@ -290,9 +358,29 @@ def allocate_itinerary(
             if priority_rank(cand) != tier:
                 continue
 
+            if cand.poi_id in scheduled_poi_ids and not cand.allow_repeat:
+                unscheduled.append(cand)
+                infeasible_selections.append(
+                    InfeasibleSelection(
+                        poi_id=cand.poi_id,
+                        name=cand.name,
+                        category=cand.category,
+                        priority_tier=cand.priority_tier,
+                        pinned=cand.pinned,
+                        selected_by_user=cand.selected_by_user,
+                        reason_code="duplicate_unrequested_repeat",
+                        explanation=(
+                            f"{cand.name} is already scheduled in this itinerary "
+                            "and repeat visits were not requested."
+                        ),
+                    )
+                )
+                continue
+
+            used_days = scheduled_days_by_poi.get(cand.poi_id, set())
             day_order = sorted(
                 range(day_count),
-                key=lambda d: (abs(d - home_day_idx), d),
+                key=lambda d: (d in used_days, abs(d - home_day_idx), d),
             )
             slot_order = _CATEGORY_WINDOW_ORDER.get(cand.category, _DEFAULT_WINDOW_ORDER)
             ordered_windows = [
@@ -327,6 +415,8 @@ def allocate_itinerary(
 
                     start_min, end_min = fit
                     occupied[day_idx][window.slot].append((start_min, end_min))
+                    scheduled_poi_ids.add(cand.poi_id)
+                    scheduled_days_by_poi.setdefault(cand.poi_id, set()).add(day_idx)
                     warning = (
                         None if oh_status == "known" else _UNCONFIRMED_HOURS_WARNING
                     )
@@ -363,6 +453,23 @@ def allocate_itinerary(
 
             if not scheduled:
                 unscheduled.append(cand)
+                reason_code, explanation = _diagnose_infeasibility(
+                    cand,
+                    trip_dates,
+                    windows,
+                )
+                infeasible_selections.append(
+                    InfeasibleSelection(
+                        poi_id=cand.poi_id,
+                        name=cand.name,
+                        category=cand.category,
+                        priority_tier=cand.priority_tier,
+                        pinned=cand.pinned,
+                        selected_by_user=cand.selected_by_user,
+                        reason_code=reason_code,
+                        explanation=explanation,
+                    )
+                )
 
     days: list[ItineraryDay] = []
     unconfirmed_count = 0
@@ -395,6 +502,17 @@ def allocate_itinerary(
             f"{unconfirmed_count} scheduled visit(s) have unconfirmed opening hours; "
             "verify locally before visiting."
         )
+    unscheduled_user_picks = [
+        item
+        for item in infeasible_selections
+        if (item.pinned or item.selected_by_user)
+        and item.reason_code != "duplicate_unrequested_repeat"
+    ]
+    if unscheduled_user_picks:
+        warnings.append(
+            f"{len(unscheduled_user_picks)} pinned or selected attraction(s) "
+            "could not be scheduled within the trip constraints."
+        )
 
     return GeneratedItinerary(
         destination_slug=destination_slug,
@@ -404,5 +522,6 @@ def allocate_itinerary(
         day_count=day_count,
         days=days,
         unscheduled_candidates=unscheduled,
+        infeasible_selections=infeasible_selections,
         warnings=warnings,
     )

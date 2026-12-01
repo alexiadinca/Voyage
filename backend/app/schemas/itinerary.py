@@ -8,6 +8,13 @@ from app.schemas.common import APIModel
 CandidatePriorityTier = Literal["pinned", "selected", "recommended"]
 TimeSlotName = Literal["morning", "afternoon", "evening"]
 OpeningHoursStatus = Literal["known", "unknown", "unverified"]
+InfeasibilityReasonCode = Literal[
+    "closed_during_trip_dates",
+    "outside_scheduling_windows",
+    "exceeds_max_window_duration",
+    "insufficient_time_capacity",
+    "duplicate_unrequested_repeat",
+]
 
 
 class ItineraryCandidate(APIModel):
@@ -146,6 +153,19 @@ class ItineraryDay(APIModel):
     free_minutes: int = Field(default=0, ge=0)
 
 
+class InfeasibleSelection(APIModel):
+    """Explanation for a candidate selection that could not be scheduled."""
+
+    poi_id: str
+    name: str
+    category: str
+    priority_tier: CandidatePriorityTier
+    pinned: bool = False
+    selected_by_user: bool = False
+    reason_code: InfeasibilityReasonCode
+    explanation: str
+
+
 class GeneratedItinerary(APIModel):
     """Complete deterministic day-by-day itinerary produced by the scheduler."""
 
@@ -156,4 +176,5 @@ class GeneratedItinerary(APIModel):
     day_count: int = Field(ge=1, le=7)
     days: list[ItineraryDay]
     unscheduled_candidates: list[ItineraryCandidate] = Field(default_factory=list)
+    infeasible_selections: list[InfeasibleSelection] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
