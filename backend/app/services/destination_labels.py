@@ -3,8 +3,6 @@
 from dataclasses import dataclass
 from typing import Literal
 
-DestinationAnswer = Literal["visited", "want_to_go", "not_for_me", "no_opinion"]
-TravelSeason = Literal["spring", "summer", "autumn", "winter"]
 LabelSource = Literal["top5", "visit", "wish"]
 
 LABEL_VERSION = 1
