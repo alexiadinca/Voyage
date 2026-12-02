@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
-import { AdminDestinationsView } from "@/features/admin/AdminDestinationsView";
+import { DestinationScoresReviewView } from "@/features/admin/DestinationScoresReviewView";
 
 export const metadata: Metadata = {
-  title: "Admin destinations – Voyage",
-  description: "Admin-only destination score review placeholder.",
+  title: "Destination Scores Review – Voyage",
+  description: "Review and calibrate destination interest scores and EUR cost references.",
 };
 
-export default function AdminDestinationsPage() {
-  return <AdminDestinationsView />;
+export default function AdminDestinationsReviewPage() {
+  return <DestinationScoresReviewView />;
 }

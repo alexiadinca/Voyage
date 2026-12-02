@@ -21,11 +21,11 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.98,
+        "culture": 0.96,
         "nature": 0.35,
         "adventure": 0.3,
         "relaxation": 0.55,
-        "gastronomy": 0.92,
+        "gastronomy": 0.94,
         "nightlife": 0.8,
         "beach": 0.0,
         "winter_sports": 0.0
@@ -139,7 +139,7 @@
         "nature": 0.32,
         "adventure": 0.28,
         "relaxation": 0.52,
-        "gastronomy": 0.95,
+        "gastronomy": 0.94,
         "nightlife": 0.72,
         "beach": 0.15,
         "winter_sports": 0.0
@@ -250,13 +250,13 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.88,
+        "culture": 0.8,
         "nature": 0.45,
         "adventure": 0.48,
         "relaxation": 0.65,
-        "gastronomy": 0.9,
+        "gastronomy": 0.88,
         "nightlife": 0.88,
-        "beach": 0.72,
+        "beach": 0.68,
         "winter_sports": 0.0
       },
       "indicative_daily_cost_eur": 207.0,
@@ -364,11 +364,11 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.9,
+        "culture": 0.86,
         "nature": 0.35,
         "adventure": 0.3,
         "relaxation": 0.52,
-        "gastronomy": 0.9,
+        "gastronomy": 0.88,
         "nightlife": 0.9,
         "beach": 0.0,
         "winter_sports": 0.0
@@ -479,11 +479,11 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.84,
+        "culture": 0.74,
         "nature": 0.52,
         "adventure": 0.45,
         "relaxation": 0.68,
-        "gastronomy": 0.88,
+        "gastronomy": 0.84,
         "nightlife": 0.8,
         "beach": 0.52,
         "winter_sports": 0.0
@@ -593,11 +593,11 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.9,
+        "culture": 0.81,
         "nature": 0.42,
         "adventure": 0.38,
         "relaxation": 0.58,
-        "gastronomy": 0.78,
+        "gastronomy": 0.64,
         "nightlife": 0.84,
         "beach": 0.05,
         "winter_sports": 0.0
@@ -707,11 +707,11 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.9,
+        "culture": 0.84,
         "nature": 0.38,
         "adventure": 0.32,
         "relaxation": 0.52,
-        "gastronomy": 0.8,
+        "gastronomy": 0.66,
         "nightlife": 0.84,
         "beach": 0.0,
         "winter_sports": 0.0
@@ -821,11 +821,11 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.95,
+        "culture": 0.9,
         "nature": 0.42,
         "adventure": 0.25,
         "relaxation": 0.65,
-        "gastronomy": 0.82,
+        "gastronomy": 0.74,
         "nightlife": 0.62,
         "beach": 0.0,
         "winter_sports": 0.0
@@ -935,11 +935,11 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.98,
+        "culture": 0.97,
         "nature": 0.42,
         "adventure": 0.28,
         "relaxation": 0.6,
-        "gastronomy": 0.92,
+        "gastronomy": 0.87,
         "nightlife": 0.54,
         "beach": 0.0,
         "winter_sports": 0.0
@@ -1049,12 +1049,12 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.95,
+        "culture": 0.89,
         "nature": 0.36,
         "adventure": 0.22,
         "relaxation": 0.64,
-        "gastronomy": 0.86,
-        "nightlife": 0.45,
+        "gastronomy": 0.76,
+        "nightlife": 0.38,
         "beach": 0.25,
         "winter_sports": 0.0
       },
@@ -1064,7 +1064,7 @@
       "accommodation_premium_eur": 315.0,
       "daily_food_eur": 52.0,
       "daily_local_transport_eur": 14.0,
-      "crowding_index": 0.92
+      "crowding_index": 0.95
     },
     "monthly_climate": [
       {
@@ -1168,7 +1168,7 @@
         "nature": 0.4,
         "adventure": 0.36,
         "relaxation": 0.56,
-        "gastronomy": 0.88,
+        "gastronomy": 0.84,
         "nightlife": 0.78,
         "beach": 0.48,
         "winter_sports": 0.0
@@ -1279,20 +1279,20 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.94,
+        "culture": 0.93,
         "nature": 0.36,
         "adventure": 0.38,
         "relaxation": 0.5,
-        "gastronomy": 0.94,
+        "gastronomy": 0.92,
         "nightlife": 0.74,
         "beach": 0.12,
         "winter_sports": 0.0
       },
-      "indicative_daily_cost_eur": 136.0,
-      "accommodation_economy_eur": 54.0,
-      "accommodation_standard_eur": 98.0,
+      "indicative_daily_cost_eur": 117.0,
+      "accommodation_economy_eur": 45.0,
+      "accommodation_standard_eur": 85.0,
       "accommodation_premium_eur": 195.0,
-      "daily_food_eur": 32.0,
+      "daily_food_eur": 26.0,
       "daily_local_transport_eur": 6.0,
       "crowding_index": 0.82
     },
@@ -1394,7 +1394,7 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.88,
+        "culture": 0.85,
         "nature": 0.42,
         "adventure": 0.5,
         "relaxation": 0.52,
@@ -1403,13 +1403,13 @@
         "beach": 0.05,
         "winter_sports": 0.0
       },
-      "indicative_daily_cost_eur": 200.0,
+      "indicative_daily_cost_eur": 192.0,
       "accommodation_economy_eur": 78.0,
       "accommodation_standard_eur": 142.0,
       "accommodation_premium_eur": 285.0,
-      "daily_food_eur": 46.0,
+      "daily_food_eur": 38.0,
       "daily_local_transport_eur": 12.0,
-      "crowding_index": 0.86
+      "crowding_index": 0.88
     },
     "monthly_climate": [
       {
@@ -1508,20 +1508,20 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.9,
+        "culture": 0.82,
         "nature": 0.34,
         "adventure": 0.46,
         "relaxation": 0.36,
-        "gastronomy": 0.92,
+        "gastronomy": 0.9,
         "nightlife": 0.92,
         "beach": 0.15,
         "winter_sports": 0.0
       },
-      "indicative_daily_cost_eur": 279.0,
-      "accommodation_economy_eur": 115.0,
-      "accommodation_standard_eur": 198.0,
-      "accommodation_premium_eur": 385.0,
-      "daily_food_eur": 66.0,
+      "indicative_daily_cost_eur": 305.0,
+      "accommodation_economy_eur": 125.0,
+      "accommodation_standard_eur": 220.0,
+      "accommodation_premium_eur": 420.0,
+      "daily_food_eur": 70.0,
       "daily_local_transport_eur": 15.0,
       "crowding_index": 0.92
     },
@@ -1623,20 +1623,20 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.88,
+        "culture": 0.8,
         "nature": 0.46,
         "adventure": 0.56,
         "relaxation": 0.62,
-        "gastronomy": 0.88,
+        "gastronomy": 0.8,
         "nightlife": 0.44,
         "beach": 0.0,
         "winter_sports": 0.0
       },
-      "indicative_daily_cost_eur": 124.0,
-      "accommodation_economy_eur": 48.0,
-      "accommodation_standard_eur": 90.0,
-      "accommodation_premium_eur": 190.0,
-      "daily_food_eur": 28.0,
+      "indicative_daily_cost_eur": 100.0,
+      "accommodation_economy_eur": 36.0,
+      "accommodation_standard_eur": 72.0,
+      "accommodation_premium_eur": 170.0,
+      "daily_food_eur": 22.0,
       "daily_local_transport_eur": 6.0,
       "crowding_index": 0.74
     },
@@ -1737,11 +1737,11 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.88,
+        "culture": 0.78,
         "nature": 0.4,
         "adventure": 0.34,
         "relaxation": 0.74,
-        "gastronomy": 0.82,
+        "gastronomy": 0.74,
         "nightlife": 0.84,
         "beach": 0.0,
         "winter_sports": 0.0
@@ -1851,12 +1851,12 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.8,
+        "culture": 0.66,
         "nature": 0.42,
         "adventure": 0.34,
         "relaxation": 0.56,
-        "gastronomy": 0.82,
-        "nightlife": 0.82,
+        "gastronomy": 0.7,
+        "nightlife": 0.84,
         "beach": 0.0,
         "winter_sports": 0.0
       },
@@ -1964,13 +1964,13 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.62,
+        "culture": 0.68,
         "nature": 0.6,
         "adventure": 0.44,
         "relaxation": 0.88,
         "gastronomy": 0.78,
         "nightlife": 0.56,
-        "beach": 0.86,
+        "beach": 0.68,
         "winter_sports": 0.0
       },
       "indicative_daily_cost_eur": 239.0,
@@ -1979,7 +1979,7 @@
       "accommodation_premium_eur": 360.0,
       "daily_food_eur": 52.0,
       "daily_local_transport_eur": 12.0,
-      "crowding_index": 0.9
+      "crowding_index": 0.94
     },
     "monthly_climate": [
       {
@@ -2079,13 +2079,13 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.66,
+        "culture": 0.68,
         "nature": 0.68,
         "adventure": 0.54,
         "relaxation": 0.84,
         "gastronomy": 0.78,
         "nightlife": 0.72,
-        "beach": 0.92,
+        "beach": 0.88,
         "winter_sports": 0.0
       },
       "indicative_daily_cost_eur": 196.0,
@@ -2196,9 +2196,9 @@
         "nature": 0.74,
         "adventure": 0.56,
         "relaxation": 0.88,
-        "gastronomy": 0.7,
-        "nightlife": 0.6,
-        "beach": 0.95,
+        "gastronomy": 0.66,
+        "nightlife": 0.58,
+        "beach": 0.94,
         "winter_sports": 0.0
       },
       "indicative_daily_cost_eur": 153.0,
@@ -2307,13 +2307,13 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.62,
+        "culture": 0.66,
         "nature": 0.64,
         "adventure": 0.52,
         "relaxation": 0.86,
-        "gastronomy": 0.78,
+        "gastronomy": 0.76,
         "nightlife": 0.58,
-        "beach": 0.92,
+        "beach": 0.88,
         "winter_sports": 0.0
       },
       "indicative_daily_cost_eur": 122.0,
@@ -2422,19 +2422,19 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.52,
-        "nature": 0.36,
+        "culture": 0.44,
+        "nature": 0.28,
         "adventure": 0.58,
         "relaxation": 0.78,
         "gastronomy": 0.82,
         "nightlife": 0.78,
-        "beach": 0.88,
+        "beach": 0.78,
         "winter_sports": 0.0
       },
       "indicative_daily_cost_eur": 237.0,
       "accommodation_economy_eur": 95.0,
       "accommodation_standard_eur": 175.0,
-      "accommodation_premium_eur": 380.0,
+      "accommodation_premium_eur": 420.0,
       "daily_food_eur": 52.0,
       "daily_local_transport_eur": 10.0,
       "crowding_index": 0.84
@@ -2537,12 +2537,12 @@
     "features": {
       "interest_scores": {
         "culture": 0.28,
-        "nature": 0.42,
+        "nature": 0.34,
         "adventure": 0.36,
-        "relaxation": 0.8,
-        "gastronomy": 0.62,
+        "relaxation": 0.68,
+        "gastronomy": 0.55,
         "nightlife": 0.84,
-        "beach": 0.92,
+        "beach": 0.82,
         "winter_sports": 0.0
       },
       "indicative_daily_cost_eur": 115.0,
@@ -2653,8 +2653,8 @@
         "culture": 0.46,
         "nature": 0.62,
         "adventure": 0.48,
-        "relaxation": 0.78,
-        "gastronomy": 0.74,
+        "relaxation": 0.68,
+        "gastronomy": 0.7,
         "nightlife": 0.98,
         "beach": 0.94,
         "winter_sports": 0.0
@@ -2765,12 +2765,12 @@
     "features": {
       "interest_scores": {
         "culture": 0.42,
-        "nature": 0.82,
-        "adventure": 0.72,
+        "nature": 0.88,
+        "adventure": 0.78,
         "relaxation": 0.86,
         "gastronomy": 0.68,
         "nightlife": 0.56,
-        "beach": 0.9,
+        "beach": 0.82,
         "winter_sports": 0.0
       },
       "indicative_daily_cost_eur": 163.0,
@@ -2880,10 +2880,10 @@
         "culture": 0.45,
         "nature": 0.46,
         "adventure": 0.4,
-        "relaxation": 0.78,
+        "relaxation": 0.66,
         "gastronomy": 0.78,
         "nightlife": 0.95,
-        "beach": 0.94,
+        "beach": 0.9,
         "winter_sports": 0.0
       },
       "indicative_daily_cost_eur": 263.0,
@@ -2892,7 +2892,7 @@
       "accommodation_premium_eur": 410.0,
       "daily_food_eur": 56.0,
       "daily_local_transport_eur": 12.0,
-      "crowding_index": 0.9
+      "crowding_index": 0.92
     },
     "monthly_climate": [
       {
@@ -2992,20 +2992,20 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.56,
-        "nature": 0.54,
+        "culture": 0.58,
+        "nature": 0.48,
         "adventure": 0.46,
         "relaxation": 0.78,
         "gastronomy": 0.82,
         "nightlife": 0.9,
-        "beach": 0.94,
+        "beach": 0.88,
         "winter_sports": 0.0
       },
-      "indicative_daily_cost_eur": 257.0,
+      "indicative_daily_cost_eur": 271.0,
       "accommodation_economy_eur": 105.0,
-      "accommodation_standard_eur": 185.0,
+      "accommodation_standard_eur": 195.0,
       "accommodation_premium_eur": 360.0,
-      "daily_food_eur": 58.0,
+      "daily_food_eur": 62.0,
       "daily_local_transport_eur": 14.0,
       "crowding_index": 0.82
     },
@@ -3105,12 +3105,12 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.22,
+        "culture": 0.2,
         "nature": 0.68,
         "adventure": 0.56,
         "relaxation": 0.96,
-        "gastronomy": 0.6,
-        "nightlife": 0.64,
+        "gastronomy": 0.56,
+        "nightlife": 0.54,
         "beach": 0.98,
         "winter_sports": 0.0
       },
@@ -3221,14 +3221,14 @@
         "nature": 0.84,
         "adventure": 0.88,
         "relaxation": 0.56,
-        "gastronomy": 0.66,
-        "nightlife": 0.68,
+        "gastronomy": 0.58,
+        "nightlife": 0.74,
         "beach": 0.0,
         "winter_sports": 0.98
       },
-      "indicative_daily_cost_eur": 235.0,
+      "indicative_daily_cost_eur": 245.0,
       "accommodation_economy_eur": 95.0,
-      "accommodation_standard_eur": 175.0,
+      "accommodation_standard_eur": 185.0,
       "accommodation_premium_eur": 340.0,
       "daily_food_eur": 52.0,
       "daily_local_transport_eur": 8.0,
@@ -3333,16 +3333,16 @@
         "nature": 0.92,
         "adventure": 0.86,
         "relaxation": 0.7,
-        "gastronomy": 0.76,
+        "gastronomy": 0.78,
         "nightlife": 0.44,
         "beach": 0.0,
         "winter_sports": 0.94
       },
-      "indicative_daily_cost_eur": 221.0,
+      "indicative_daily_cost_eur": 247.0,
       "accommodation_economy_eur": 88.0,
-      "accommodation_standard_eur": 165.0,
-      "accommodation_premium_eur": 325.0,
-      "daily_food_eur": 48.0,
+      "accommodation_standard_eur": 185.0,
+      "accommodation_premium_eur": 365.0,
+      "daily_food_eur": 54.0,
       "daily_local_transport_eur": 8.0,
       "crowding_index": 0.68
     },
@@ -3446,10 +3446,10 @@
         "nature": 0.82,
         "adventure": 0.8,
         "relaxation": 0.66,
-        "gastronomy": 0.68,
-        "nightlife": 0.62,
+        "gastronomy": 0.6,
+        "nightlife": 0.66,
         "beach": 0.0,
-        "winter_sports": 0.88
+        "winter_sports": 0.84
       },
       "indicative_daily_cost_eur": 95.0,
       "accommodation_economy_eur": 38.0,
@@ -3555,20 +3555,20 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.4,
+        "culture": 0.48,
         "nature": 0.86,
         "adventure": 0.78,
         "relaxation": 0.72,
-        "gastronomy": 0.68,
+        "gastronomy": 0.62,
         "nightlife": 0.48,
         "beach": 0.0,
-        "winter_sports": 0.88
+        "winter_sports": 0.76
       },
-      "indicative_daily_cost_eur": 122.0,
+      "indicative_daily_cost_eur": 131.0,
       "accommodation_economy_eur": 48.0,
-      "accommodation_standard_eur": 88.0,
+      "accommodation_standard_eur": 95.0,
       "accommodation_premium_eur": 175.0,
-      "daily_food_eur": 28.0,
+      "daily_food_eur": 30.0,
       "daily_local_transport_eur": 6.0,
       "crowding_index": 0.58
     },
@@ -3668,21 +3668,21 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.4,
+        "culture": 0.36,
         "nature": 0.98,
         "adventure": 0.94,
         "relaxation": 0.76,
-        "gastronomy": 0.64,
+        "gastronomy": 0.58,
         "nightlife": 0.34,
         "beach": 0.0,
         "winter_sports": 0.76
       },
-      "indicative_daily_cost_eur": 260.0,
-      "accommodation_economy_eur": 105.0,
-      "accommodation_standard_eur": 188.0,
-      "accommodation_premium_eur": 355.0,
-      "daily_food_eur": 58.0,
-      "daily_local_transport_eur": 14.0,
+      "indicative_daily_cost_eur": 287.0,
+      "accommodation_economy_eur": 115.0,
+      "accommodation_standard_eur": 205.0,
+      "accommodation_premium_eur": 395.0,
+      "daily_food_eur": 64.0,
+      "daily_local_transport_eur": 18.0,
       "crowding_index": 0.72
     },
     "monthly_climate": [
@@ -3781,14 +3781,14 @@
     "active": true,
     "features": {
       "interest_scores": {
-        "culture": 0.56,
+        "culture": 0.52,
         "nature": 0.96,
         "adventure": 0.78,
         "relaxation": 0.86,
-        "gastronomy": 0.66,
+        "gastronomy": 0.6,
         "nightlife": 0.28,
         "beach": 0.05,
-        "winter_sports": 0.42
+        "winter_sports": 0.36
       },
       "indicative_daily_cost_eur": 149.0,
       "accommodation_economy_eur": 58.0,
@@ -3898,16 +3898,16 @@
         "nature": 0.96,
         "adventure": 0.86,
         "relaxation": 0.66,
-        "gastronomy": 0.6,
+        "gastronomy": 0.56,
         "nightlife": 0.46,
         "beach": 0.0,
-        "winter_sports": 0.72
+        "winter_sports": 0.62
       },
-      "indicative_daily_cost_eur": 227.0,
+      "indicative_daily_cost_eur": 239.0,
       "accommodation_economy_eur": 92.0,
-      "accommodation_standard_eur": 162.0,
+      "accommodation_standard_eur": 170.0,
       "accommodation_premium_eur": 295.0,
-      "daily_food_eur": 54.0,
+      "daily_food_eur": 58.0,
       "daily_local_transport_eur": 11.0,
       "crowding_index": 0.48
     },

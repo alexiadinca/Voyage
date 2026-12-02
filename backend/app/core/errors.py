@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.database import DatabaseNotConfiguredError
+from app.repositories.admin_destination_repository import AdminDestinationValidationError
 from app.schemas.common import ErrorDetail, ErrorResponse
 from app.services.questionnaire import QuestionnaireValidationError
 from app.services.trip_draft import TripValidationError
@@ -101,6 +102,21 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def trip_validation_handler(
         _request: Request,
         exc: TripValidationError,
+    ) -> JSONResponse:
+        payload = ErrorResponse(
+            error="validation_error",
+            message=exc.message,
+            details=exc.details,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=payload.model_dump(),
+        )
+
+    @app.exception_handler(AdminDestinationValidationError)
+    async def admin_destination_validation_handler(
+        _request: Request,
+        exc: AdminDestinationValidationError,
     ) -> JSONResponse:
         payload = ErrorResponse(
             error="validation_error",
