@@ -316,7 +316,7 @@ def test_postgres_welcome_email_repository_enforces_one_time_send_for_verified_u
     assert repo.reserve(user_a) == f"{user_a}@example.com"
 
 
-_RATINGS_MIGRATION = "20261202230000_create_destination_ratings_and_ml_examples.sql"
+_RATINGS_MIGRATION = "20261202233000_create_destination_ratings_and_ml_examples.sql"
 
 
 def test_destination_ratings_are_owner_readable_and_have_no_client_writes() -> None:
