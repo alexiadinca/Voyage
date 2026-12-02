@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -5,10 +7,18 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.database import DatabaseNotConfiguredError
 from app.repositories.admin_destination_repository import AdminDestinationValidationError
+from app.repositories.ml_example_repository import MlExampleWriteError
 from app.schemas.common import ErrorDetail, ErrorResponse
+from app.services.destination_ratings import (
+    DestinationRatingsProfileIncompleteError,
+    DestinationRatingsValidationError,
+    RatedDestinationNotFoundError,
+)
 from app.services.place_tags import PlaceTagsProfileIncompleteError, PlaceTagsValidationError
 from app.services.questionnaire import QuestionnaireValidationError
 from app.services.trip_draft import TripValidationError
+
+logger = logging.getLogger(__name__)
 
 _STATUS_ERROR_CODES: dict[int, str] = {
     status.HTTP_400_BAD_REQUEST: "bad_request",
@@ -152,5 +162,57 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=payload.model_dump(),
+        )
+
+    @app.exception_handler(DestinationRatingsValidationError)
+    async def destination_ratings_validation_handler(
+        _request: Request,
+        exc: DestinationRatingsValidationError,
+    ) -> JSONResponse:
+        payload = ErrorResponse(
+            error="validation_error",
+            message=exc.message,
+            details=exc.details,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=payload.model_dump(),
+        )
+
+    @app.exception_handler(DestinationRatingsProfileIncompleteError)
+    async def destination_ratings_profile_incomplete_handler(
+        _request: Request,
+        exc: DestinationRatingsProfileIncompleteError,
+    ) -> JSONResponse:
+        payload = ErrorResponse(error="conflict", message=str(exc))
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content=payload.model_dump(),
+        )
+
+    @app.exception_handler(RatedDestinationNotFoundError)
+    async def rated_destination_not_found_handler(
+        _request: Request,
+        exc: RatedDestinationNotFoundError,
+    ) -> JSONResponse:
+        payload = ErrorResponse(error="not_found", message=str(exc))
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content=payload.model_dump(),
+        )
+
+    @app.exception_handler(MlExampleWriteError)
+    async def ml_example_write_handler(
+        _request: Request,
+        exc: MlExampleWriteError,
+    ) -> JSONResponse:
+        logger.error("Training example could not be written: %s", exc)
+        payload = ErrorResponse(
+            error="service_unavailable",
+            message="Your change could not be saved right now.",
+        )
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content=payload.model_dump(),
         )

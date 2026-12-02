@@ -8,6 +8,7 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.repositories.ml_example_repository import append_training_examples
 from app.schemas.profile import InterestScores, TravelPreferences, UserProfileResponse
 from app.services.place_tags import PlaceTagsProfileIncompleteError, known_tags
 from app.services.questionnaire import ComputedProfile
@@ -279,12 +280,28 @@ class SQLAlchemyProfileRepository:
                 answer_rows,
             )
 
+            self._append_retake_examples(user_id)
             self._session.commit()
         except Exception:
             self._session.rollback()
             raise
 
         return self.get_profile(user_id)
+
+    def _append_retake_examples(self, user_id: UUID) -> None:
+        """Append one example per current rating, using the profile values just written."""
+        destination_ids = self._session.execute(
+            text(
+                "select destination_id from destination_ratings "
+                "where user_id = :user_id order by destination_id"
+            ),
+            {"user_id": str(user_id)},
+        ).scalars()
+        append_training_examples(
+            self._session,
+            user_id,
+            [UUID(str(destination_id)) for destination_id in destination_ids],
+        )
 
     def save_place_tags(
         self,

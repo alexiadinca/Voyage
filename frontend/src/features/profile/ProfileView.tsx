@@ -8,6 +8,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { withNext } from "@/lib/auth/redirect";
 import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
+import { RATE_DESTINATIONS_PATH } from "@/lib/profile/destination-ratings";
 import { PLACE_TAGS_PATH } from "@/lib/profile/place-tags";
 import { useSession } from "@/lib/session/SessionProvider";
 import type { InterestScores, TravelPreferences, UserProfile } from "@/types/profile";
@@ -110,7 +111,10 @@ export function ProfileView() {
               Signed in as <span className="text-ink font-semibold">{user.email}</span>
             </p>
           )}
-          <PlaceTagsAction state={profileState} />
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
+            <PlaceTagsAction state={profileState} />
+            <RateDestinationsAction state={profileState} />
+          </div>
         </header>
 
         <div className="border-ink/12 border-y">
@@ -134,7 +138,7 @@ function PlaceTagsAction({ state }: { state: ProfileState }) {
 
   if (!profile?.onboarding_completed) {
     return (
-      <div className="mt-3 flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button
           variant="secondary"
           disabled
@@ -152,13 +156,45 @@ function PlaceTagsAction({ state }: { state: ProfileState }) {
   }
 
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <ButtonLink href={PLACE_TAGS_PATH} variant="secondary">
         Add places tags
       </ButtonLink>
       {count > 0 && (
         <p className="text-ink/75 text-sm">
           {count} {count === 1 ? "tag" : "tags"} saved
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Opens the destination rating page. Stays disabled until the quiz is saved. */
+function RateDestinationsAction({ state }: { state: ProfileState }) {
+  const profile = state.status === "ready" ? state.profile : null;
+
+  if (profile?.onboarding_completed) {
+    return (
+      <div>
+        <ButtonLink href={RATE_DESTINATIONS_PATH} variant="secondary">
+          Rate destinations
+        </ButtonLink>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button
+        variant="secondary"
+        disabled
+        aria-describedby={profile ? "rate-destinations-hint" : undefined}
+      >
+        Rate destinations
+      </Button>
+      {profile && (
+        <p id="rate-destinations-hint" className="text-ink/75 text-sm">
+          Take the travel quiz first to rate destinations.
         </p>
       )}
     </div>

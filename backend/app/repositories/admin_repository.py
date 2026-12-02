@@ -91,6 +91,8 @@ class AdminRepository(Protocol):
         is_admin: bool,
     ) -> UpdateAdminStatusResponse | None: ...
 
+    def delete_training_examples(self, user_id: UUID) -> int: ...
+
 
 class SQLAlchemyAdminRepository:
     """PostgreSQL (and SQLite test) admin repository backed by a SQLAlchemy Session."""
@@ -256,3 +258,16 @@ class SQLAlchemyAdminRepository:
         )
         self._session.commit()
         return UpdateAdminStatusResponse(user_id=user_id, is_admin=is_admin)
+
+    def delete_training_examples(self, user_id: UUID) -> int:
+        """Delete the user's ML examples, which no foreign key removes, and return the count."""
+        try:
+            result = self._session.execute(
+                text("delete from ml_destination_examples where user_id = :user_id"),
+                {"user_id": str(user_id)},
+            )
+            self._session.commit()
+        except Exception:
+            self._session.rollback()
+            raise
+        return result.rowcount

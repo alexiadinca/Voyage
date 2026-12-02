@@ -102,6 +102,8 @@ describe("ProfileView", () => {
     expect(await screen.findByText("Locked until you take the travel quiz")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add places tags" })).toBeDisabled();
     expect(screen.getByText("Take the travel quiz first to add place tags.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Rate destinations" })).toBeDisabled();
+    expect(screen.getByText("Take the travel quiz first to rate destinations.")).toBeVisible();
     expect(router.replace).not.toHaveBeenCalled();
   });
 
@@ -133,6 +135,15 @@ describe("ProfileView", () => {
       "/profile/place-tags",
     );
     expect(screen.getByText("3 tags saved")).toBeVisible();
+  });
+
+  it("links to the destination ratings when the quiz is completed", async () => {
+    render(<ProfileView />);
+
+    expect(await screen.findByRole("link", { name: "Rate destinations" })).toHaveAttribute(
+      "href",
+      "/profile/rate-destinations",
+    );
   });
 
   it("redirects to Log in when the backend returns 401", async () => {
