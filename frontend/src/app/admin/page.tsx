@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
-import { AdminUsersView } from "@/features/admin/AdminUsersView";
+import { AdminDashboardView } from "@/features/admin/AdminDashboardView";
 
 export const metadata: Metadata = {
-  title: "Admin users – Voyage",
-  description: "Manage Voyage user accounts, travel profiles, and admin access.",
+  title: "Admin dashboard – Voyage",
+  description: "Administrative tools for Voyage.",
 };
 
 export default function AdminPage() {
-  return <AdminUsersView />;
+  return <AdminDashboardView />;
 }

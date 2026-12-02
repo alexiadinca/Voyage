@@ -57,7 +57,7 @@ export function AdminUsersView() {
 
   useEffect(() => {
     if (session.status === "signed-out") {
-      router.replace(withNext("/login", "/admin"));
+      router.replace(withNext("/login", "/admin/users"));
     }
   }, [session.status, router]);
 
@@ -70,7 +70,7 @@ export function AdminUsersView() {
         const token = await getAccessToken();
         if (cancelled) return;
         if (!token) {
-          router.replace(withNext("/login", "/admin"));
+          router.replace(withNext("/login", "/admin/users"));
           return;
         }
         const data = await fetchAdminUsers(token);
@@ -78,7 +78,7 @@ export function AdminUsersView() {
       } catch (err) {
         if (cancelled) return;
         if (err instanceof AdminApiError && err.status === 401) {
-          router.replace(withNext("/login", "/admin"));
+          router.replace(withNext("/login", "/admin/users"));
           return;
         }
         if (err instanceof AdminApiError && err.status === 403) {
@@ -119,14 +119,14 @@ export function AdminUsersView() {
     try {
       const token = await getAccessToken();
       if (!token) {
-        router.replace(withNext("/login", "/admin"));
+        router.replace(withNext("/login", "/admin/users"));
         return;
       }
       const detail = await fetchAdminUserDetail(token, userId);
       setDetailState({ status: "ready", detail });
     } catch (err) {
       if (err instanceof AdminApiError && err.status === 401) {
-        router.replace(withNext("/login", "/admin"));
+        router.replace(withNext("/login", "/admin/users"));
         return;
       }
       if (err instanceof AdminApiError && err.status === 403) {
@@ -148,7 +148,7 @@ export function AdminUsersView() {
     try {
       const token = await getAccessToken();
       if (!token) {
-        router.replace(withNext("/login", "/admin"));
+        router.replace(withNext("/login", "/admin/users"));
         return;
       }
       const updated = await updateUserAdminStatus(token, user.user_id, nextAdmin);
@@ -175,7 +175,7 @@ export function AdminUsersView() {
       });
     } catch (err) {
       if (err instanceof AdminApiError && err.status === 401) {
-        router.replace(withNext("/login", "/admin"));
+        router.replace(withNext("/login", "/admin/users"));
         return;
       }
       if (err instanceof AdminApiError && err.status === 403) {
@@ -198,7 +198,7 @@ export function AdminUsersView() {
     try {
       const token = await getAccessToken();
       if (!token) {
-        router.replace(withNext("/login", "/admin"));
+        router.replace(withNext("/login", "/admin/users"));
         return;
       }
       await deleteAdminUser(token, deleteTarget.user_id);
@@ -222,7 +222,7 @@ export function AdminUsersView() {
       });
     } catch (err) {
       if (err instanceof AdminApiError && err.status === 401) {
-        router.replace(withNext("/login", "/admin"));
+        router.replace(withNext("/login", "/admin/users"));
         return;
       }
       if (err instanceof AdminApiError && err.status === 403) {
@@ -293,9 +293,14 @@ export function AdminUsersView() {
               non-admin accounts.
             </p>
           </div>
-          <ButtonLink href="/admin/destinations" variant="secondary" size="md">
-            See cities
-          </ButtonLink>
+          <div className="flex flex-wrap items-center gap-3">
+            <ButtonLink href="/admin" variant="secondary" size="md">
+              Admin dashboard
+            </ButtonLink>
+            <ButtonLink href="/admin/destinations" variant="secondary" size="md">
+              See cities
+            </ButtonLink>
+          </div>
         </header>
 
         {feedback && <StatusMessage tone={feedback.tone}>{feedback.message}</StatusMessage>}

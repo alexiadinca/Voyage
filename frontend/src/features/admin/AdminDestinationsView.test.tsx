@@ -84,6 +84,9 @@ describe("AdminDestinationsView", () => {
     render(<AdminDestinationsView />);
 
     expect(await screen.findByRole("heading", { name: "Destination scores" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to users" })).toHaveAttribute("href", "/admin");
+    expect(screen.getByRole("link", { name: "Back to users" })).toHaveAttribute(
+      "href",
+      "/admin/users",
+    );
   });
 });

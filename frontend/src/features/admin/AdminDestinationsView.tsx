@@ -111,7 +111,7 @@ export function AdminDestinationsView() {
               Destination score review and editing will be connected here in the next ticket.
             </p>
           </div>
-          <ButtonLink href="/admin" variant="secondary" size="md">
+          <ButtonLink href="/admin/users" variant="secondary" size="md">
             Back to users
           </ButtonLink>
         </header>
