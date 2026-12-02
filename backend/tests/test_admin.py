@@ -10,6 +10,7 @@ import jwt
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -17,6 +18,7 @@ from app.api.v1.admin import get_auth_user_deleter
 from app.core.config import settings
 from app.core.database import get_db
 from app.main import app
+from app.repositories.admin_repository import SQLAlchemyAdminRepository
 from app.services import supabase_admin
 from app.services.questionnaire import CURRENT_QUESTIONNAIRE_VERSION, load_questionnaire
 
@@ -82,6 +84,11 @@ create table destination_ratings (
     top_rank integer,
     updated_at text not null default current_timestamp,
     primary key (user_id, destination_id)
+);
+
+create table ml_destination_examples (
+    id integer primary key autoincrement,
+    user_id text not null
 );
 """
 
@@ -544,3 +551,109 @@ def test_supabase_admin_delete_auth_user_error_cases(monkeypatch):
     )
     with pytest.raises(supabase_admin.SupabaseAdminError):
         supabase_admin.delete_auth_user(uuid4())
+
+
+def _seed_examples(session_factory: sessionmaker, user_id: str, count: int = 2) -> None:
+    with session_factory() as session:
+        for _ in range(count):
+            session.execute(
+                text("insert into ml_destination_examples (user_id) values (:u)"), {"u": user_id}
+            )
+        session.commit()
+
+
+def _count_examples(session_factory: sessionmaker, user_id: str) -> int:
+    with session_factory() as session:
+        return session.execute(
+            text("select count(*) from ml_destination_examples where user_id = :u"),
+            {"u": user_id},
+        ).scalar_one()
+
+
+@pytest.fixture
+def deletion_env(admin_env):
+    """An admin, a member with two ML examples and a bystander with two ML examples."""
+    client, session_factory, _ = admin_env
+    admin_id, member_id, other_id = (str(uuid4()) for _ in range(3))
+    _seed_user(session_factory, admin_id, "admin@example.com", is_admin=True)
+    for user_id in (member_id, other_id):
+        _seed_user(session_factory, user_id, f"{user_id}@example.com")
+        _seed_examples(session_factory, user_id)
+
+    def delete_member():
+        return client.delete(
+            f"/api/v1/admin/users/{member_id}",
+            headers=_auth_headers(admin_id, "admin@example.com"),
+        )
+
+    return session_factory, member_id, other_id, delete_member
+
+
+def test_deleting_an_account_removes_only_its_training_examples(deletion_env):
+    session_factory, member_id, other_id, delete_member = deletion_env
+    assert delete_member().status_code == 204
+    assert _count_examples(session_factory, member_id) == 0
+    assert _count_examples(session_factory, other_id) == 2
+
+
+def test_examples_added_while_the_account_is_deleted_are_removed(deletion_env):
+    session_factory, member_id, _, delete_member = deletion_env
+    delete_auth = app.dependency_overrides[get_auth_user_deleter]()
+
+    def _delete_after_late_save(user_id: UUID) -> None:
+        _seed_examples(session_factory, str(user_id), 1)
+        delete_auth(user_id)
+
+    app.dependency_overrides[get_auth_user_deleter] = lambda: _delete_after_late_save
+    assert delete_member().status_code == 204
+    assert _count_examples(session_factory, member_id) == 0
+
+
+@pytest.mark.parametrize(
+    ("error", "status_code"),
+    [
+        (supabase_admin.SupabaseAdminError("down"), 503),
+        # The account still exists in our database, so a 404 from Auth is not trusted.
+        (supabase_admin.SupabaseUserNotFoundError("wrong project"), 404),
+    ],
+)
+def test_failed_account_deletion_keeps_training_examples(deletion_env, error, status_code):
+    session_factory, member_id, _, delete_member = deletion_env
+
+    def _failing_deleter(_user_id: UUID) -> None:
+        raise error
+
+    app.dependency_overrides[get_auth_user_deleter] = lambda: _failing_deleter
+    assert delete_member().status_code == status_code
+    assert _count_examples(session_factory, member_id) == 2
+
+
+def test_account_deleted_at_the_same_time_still_loses_its_examples(deletion_env):
+    session_factory, member_id, _, delete_member = deletion_env
+    delete_auth = app.dependency_overrides[get_auth_user_deleter]()
+
+    def _already_deleted(user_id: UUID) -> None:
+        delete_auth(user_id)
+        raise supabase_admin.SupabaseUserNotFoundError("gone")
+
+    app.dependency_overrides[get_auth_user_deleter] = lambda: _already_deleted
+    assert delete_member().status_code == 404
+    assert _count_examples(session_factory, member_id) == 0
+
+
+def test_repeating_a_deletion_removes_examples_left_behind(deletion_env, monkeypatch):
+    session_factory, member_id, _, delete_member = deletion_env
+
+    def _broken(_self, _user_id: UUID) -> int:
+        raise OperationalError("delete", {}, Exception("connection lost"))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(SQLAlchemyAdminRepository, "delete_training_examples", _broken)
+        response = delete_member()
+    assert response.status_code == 503
+    assert "training data" in response.json()["message"]
+    assert _count_examples(session_factory, member_id) == 2
+
+    assert delete_member().status_code == 204
+    assert _count_examples(session_factory, member_id) == 0
+    assert delete_member().status_code == 404
