@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-01T16:21:19.813272+00:00",
+  "generated_at": "2026-12-01T21:20:50.162905+00:00",
   "source_attribution": "Data © OpenStreetMap contributors (ODbL)",
   "eligibility_rules": {
     "min_usable_pois": 30,
     "min_distinct_categories": 3
   },
   "summary": {
-    "total_destinations": 30,
-    "imported_destinations": 30,
-    "eligible_destinations": 30,
+    "total_destinations": 35,
+    "imported_destinations": 35,
+    "eligible_destinations": 35,
     "ineligible_destinations": 0,
-    "total_usable_pois": 121150,
+    "total_usable_pois": 130313,
     "demo_destinations_count": 3,
     "demo_destinations_verified": 3
   },
@@ -1108,6 +1108,244 @@
         "notes": ""
       },
       "last_imported_at": "2026-12-01T16:19:57.701266+00:00"
+    },
+    {
+      "destination_slug": "ibiza",
+      "destination_name": "Ibiza",
+      "country": "Spain",
+      "primary_category": "beach_seaside",
+      "raw_count": 1368,
+      "usable_poi_count": 1352,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 15,
+        "landmark": 65,
+        "park": 46,
+        "restaurant": 497,
+        "cafe": 84,
+        "nature": 440,
+        "adventure": 2,
+        "entertainment": 21,
+        "nightlife": 182,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 14
+      },
+      "rejected_counts": {
+        "missing_name": 1,
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 101,
+        "with_website": 190,
+        "with_description": 21,
+        "with_known_admission_cost": 2
+      },
+      "sample_pois": [
+        "Ancla",
+        "Adda Gallery",
+        "Alrededores de la bolera",
+        "A Reserva Marina de la costa noreste de Ibiza-Tagomago",
+        "180° Ibiza Gastrobar"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T21:20:49.548266+00:00"
+    },
+    {
+      "destination_slug": "tenerife",
+      "destination_name": "Tenerife",
+      "country": "Spain",
+      "primary_category": "beach_seaside",
+      "raw_count": 5632,
+      "usable_poi_count": 5570,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 46,
+        "landmark": 665,
+        "park": 209,
+        "restaurant": 2086,
+        "cafe": 591,
+        "nature": 923,
+        "adventure": 58,
+        "entertainment": 125,
+        "nightlife": 867,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 59
+      },
+      "rejected_counts": {
+        "missing_name": 2,
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 785,
+        "with_website": 373,
+        "with_description": 119,
+        "with_known_admission_cost": 29
+      },
+      "sample_pois": [
+        "25 Aniversario del HUC",
+        "Aloe Lanzarote Museum",
+        "Achamán",
+        "\"El Peligro\"",
+        "'Na Ombra Soul Kitchen"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T21:20:49.664068+00:00"
+    },
+    {
+      "destination_slug": "mykonos",
+      "destination_name": "Mykonos",
+      "country": "Greece",
+      "primary_category": "beach_seaside",
+      "raw_count": 299,
+      "usable_poi_count": 283,
+      "distinct_category_count": 8,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 5,
+        "landmark": 76,
+        "park": 1,
+        "restaurant": 99,
+        "cafe": 22,
+        "nature": 50,
+        "adventure": 0,
+        "entertainment": 4,
+        "nightlife": 26,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 16
+      },
+      "rejected_counts": {},
+      "completeness": {
+        "with_opening_hours": 15,
+        "with_website": 33,
+        "with_description": 3,
+        "with_known_admission_cost": 1
+      },
+      "sample_pois": [
+        "Agora of the Competaliasts",
+        "Aegean Maritime Museum",
+        "Meating Restaurant Garden",
+        "Agia Anna",
+        "Alemagou"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T21:20:49.860793+00:00"
+    },
+    {
+      "destination_slug": "miami",
+      "destination_name": "Miami",
+      "country": "United States",
+      "primary_category": "beach_seaside",
+      "raw_count": 1626,
+      "usable_poi_count": 1619,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 53,
+        "landmark": 162,
+        "park": 264,
+        "restaurant": 724,
+        "cafe": 185,
+        "nature": 11,
+        "adventure": 1,
+        "entertainment": 92,
+        "nightlife": 127,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 7
+      },
+      "rejected_counts": {},
+      "completeness": {
+        "with_opening_hours": 444,
+        "with_website": 639,
+        "with_description": 29,
+        "with_known_admission_cost": 4
+      },
+      "sample_pois": [
+        "\"Flora\" The Gatherer of Dreams",
+        "Alejandra von Hartz Gallery",
+        "1814 Brickell Park",
+        "14th Street Beach",
+        "11th Street Diner"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T21:20:49.923927+00:00"
+    },
+    {
+      "destination_slug": "punta-cana",
+      "destination_name": "Punta Cana",
+      "country": "Dominican Republic",
+      "primary_category": "beach_seaside",
+      "raw_count": 344,
+      "usable_poi_count": 339,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
+      "category_counts": {
+        "museum": 2,
+        "landmark": 8,
+        "park": 4,
+        "restaurant": 180,
+        "cafe": 13,
+        "nature": 19,
+        "adventure": 2,
+        "entertainment": 23,
+        "nightlife": 88,
+        "other": 0
+      },
+      "duplicates_removed": {
+        "exact": 0,
+        "near": 4
+      },
+      "rejected_counts": {
+        "out_of_bounds": 1
+      },
+      "completeness": {
+        "with_opening_hours": 49,
+        "with_website": 11,
+        "with_description": 19,
+        "with_known_admission_cost": 1
+      },
+      "sample_pois": [
+        "Astron",
+        "Aroma's Museum",
+        "Parque Ciudad Caracolí",
+        "Barceló Dominican Beach",
+        "\"NAOS Fresh Market\" Buffet Restaurant"
+      ],
+      "manual_verification": {
+        "is_demo_destination": false,
+        "status": "pending",
+        "notes": ""
+      },
+      "last_imported_at": "2026-12-01T21:20:49.991356+00:00"
     },
     {
       "destination_slug": "val-thorens",

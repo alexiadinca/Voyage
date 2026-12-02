@@ -131,9 +131,19 @@ def build_coverage_report(
     normalized_dir: Path = DEFAULT_OUTPUT_DIR,
     *,
     manual_overrides: dict[str, dict[str, Any]] | None = None,
+    existing_report_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Build the full 30-destination coverage and eligibility report from normalized outputs."""
+    """Build the full 35-destination coverage and eligibility report from normalized outputs."""
     overrides = manual_overrides or {}
+    existing_by_slug: dict[str, dict[str, Any]] = {}
+    if existing_report_path is not None and existing_report_path.exists():
+        existing_data = json.loads(existing_report_path.read_text(encoding="utf-8"))
+        existing_by_slug = {
+            row["destination_slug"]: row
+            for row in existing_data.get("destinations", [])
+            if isinstance(row, dict) and "destination_slug" in row
+        }
+
     destinations_report: list[dict[str, Any]] = []
 
     for bounds in ALL_DESTINATIONS:
@@ -153,6 +163,21 @@ def build_coverage_report(
                 last_imported_at=payload.get("normalized_at"),
                 manual_check=overrides.get(bounds.slug),
             )
+        elif (
+            bounds.slug in existing_by_slug
+            and int(existing_by_slug[bounds.slug].get("usable_poi_count", 0)) > 0
+        ):
+            entry = dict(existing_by_slug[bounds.slug])
+            entry["destination_name"] = bounds.name
+            entry["country"] = bounds.country
+            entry["primary_category"] = bounds.primary_category
+            if bounds.slug in overrides:
+                manual_info = overrides[bounds.slug]
+                entry["manual_verification"] = {
+                    "is_demo_destination": bounds.slug in DEFAULT_DEMO_DESTINATIONS,
+                    "status": manual_info.get("status", "pending"),
+                    "notes": manual_info.get("notes", ""),
+                }
         else:
             entry = evaluate_destination_coverage(
                 destination_slug=bounds.slug,
@@ -279,9 +304,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate Voyage POI coverage report.")
     parser.add_argument("--normalized-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--report-dir", type=Path, default=DEFAULT_REPORT_DIR)
+    parser.add_argument(
+        "--existing-report",
+        type=Path,
+        default=None,
+        help="Optional existing poi_coverage_report.json to preserve entries lacking local files.",
+    )
     args = parser.parse_args()
 
-    report = build_coverage_report(normalized_dir=args.normalized_dir)
+    report = build_coverage_report(
+        normalized_dir=args.normalized_dir,
+        existing_report_path=args.existing_report,
+    )
     json_path, md_path = write_coverage_reports(report, report_dir=args.report_dir)
     print(f"Wrote coverage reports: {json_path} and {md_path}")
 
