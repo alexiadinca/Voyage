@@ -85,6 +85,7 @@ class UserProfileResponse(APIModel):
     """Current authenticated traveler profile returned by GET and PUT /api/v1/profile."""
 
     onboarding_completed: bool
+    is_admin: bool = False
     questionnaire_version: int | None = None
     profile_revision: int = Field(default=0, ge=0)
     completed_at: datetime | None = None

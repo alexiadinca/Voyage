@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import CurrentUser
+from app.api.deps import AdminUser
 from app.core.database import get_db
 from app.repositories.admin_destination_repository import (
     AdminDestinationRepository,
@@ -36,6 +36,7 @@ AdminDestinationRepo = Annotated[
     response_model=DestinationFeaturesUpdateResponse,
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_403_FORBIDDEN: {"model": ErrorResponse},
         status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
         status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
@@ -45,8 +46,7 @@ AdminDestinationRepo = Annotated[
 def patch_destination_features(
     slug: str,
     payload: DestinationFeaturesPatchRequest,
-    # When VOY-133 merges, switch CurrentUser to require_admin.
-    user: CurrentUser,
+    user: AdminUser,
     repo: AdminDestinationRepo,
 ) -> DestinationFeaturesUpdateResponse:
     """Partially update editable destination features, recalculate daily cost, and log changes."""
@@ -69,13 +69,13 @@ def patch_destination_features(
     response_model=DestinationFeatureChangeListResponse,
     responses={
         status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_403_FORBIDDEN: {"model": ErrorResponse},
         status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
     },
     summary="List logged destination feature changes newest first",
 )
 def list_destination_feature_changes(
-    # When VOY-133 merges, switch CurrentUser to require_admin.
-    _user: CurrentUser,
+    _user: AdminUser,
     repo: AdminDestinationRepo,
     slug: Annotated[
         str | None,

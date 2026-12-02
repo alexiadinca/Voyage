@@ -137,9 +137,7 @@ def format_change_log_markdown(changes: list[dict[str, Any]]) -> str:
         field = str(row.get("field") or "")
         old_val = f"{float(row['old_value']):g}"
         new_val = f"{float(row['new_value']):g}"
-        lines.append(
-            f"| {ts_str} | {actor} | {dest_label} | `{field}` | {old_val} | {new_val} |"
-        )
+        lines.append(f"| {ts_str} | {actor} | {dest_label} | `{field}` | {old_val} | {new_val} |")
     return "\n".join(lines)
 
 
@@ -178,11 +176,7 @@ def _fetch_db_features_and_changes(
     for row in feature_rows:
         m = row._mapping
         slug = str(m["slug"]).strip().lower()
-        db_features[slug] = {
-            key: float(m[key])
-            for key in m.keys()
-            if key != "slug"
-        }
+        db_features[slug] = {key: float(m[key]) for key in m.keys() if key != "slug"}
 
     email_select = "u.email as changed_by_email" if is_pg else "null as changed_by_email"
     user_join = "left join auth.users u on u.id = c.changed_by" if is_pg else ""

@@ -605,9 +605,7 @@ def write_seed_sql_files(
     ts = timestamp or datetime.now(UTC).strftime("%Y%m%d%H%M%S")
     migration_path = migrations_dir / f"{ts}_seed_destination_catalog.sql"
     if migration_path == SEED_MIGRATION_SQL_PATH:
-        raise ValueError(
-            "Refusing to overwrite the already-applied 20261201230500 seed migration."
-        )
+        raise ValueError("Refusing to overwrite the already-applied 20261201230500 seed migration.")
     migration_path.write_text(sql, encoding="utf-8")
     return seed_sql_path, migration_path
 

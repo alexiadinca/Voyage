@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState } from "react";
 
 import { Container } from "@/components/layout/Container";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import {
   AdminDestinationApiError,
@@ -14,7 +14,7 @@ import {
   updateDestinationFeatures,
 } from "@/lib/admin/destinations-api";
 import { withNext } from "@/lib/auth/redirect";
-import { getAccessToken } from "@/lib/profile/api";
+import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
 import { useSession } from "@/lib/session/SessionProvider";
 import type {
   AdminDestinationSummary,
@@ -161,10 +161,7 @@ function summaryToDraft(dest: AdminDestinationSummary): RowDraft {
   };
 }
 
-function summaryFieldValue(
-  dest: AdminDestinationSummary,
-  field: EditableDestinationField,
-): number {
+function summaryFieldValue(dest: AdminDestinationSummary, field: EditableDestinationField): number {
   switch (field) {
     case "culture_score":
       return dest.interest_scores.culture;
@@ -307,6 +304,12 @@ export function DestinationScoresReviewView() {
           router.replace(withNext("/login", "/admin/destinations"));
           return;
         }
+        const profile = await fetchUserProfile(token);
+        if (controller.signal.aborted) return;
+        if (profile.is_admin !== true) {
+          router.replace("/dashboard");
+          return;
+        }
         const [catalog, log] = await Promise.all([
           fetchReviewDestinations(controller.signal),
           fetchDestinationFeatureChanges(token, 200, controller.signal),
@@ -322,8 +325,15 @@ export function DestinationScoresReviewView() {
         setChanges(log.items);
       } catch (err) {
         if (controller.signal.aborted) return;
-        if (err instanceof AdminDestinationApiError && err.status === 401) {
+        if (
+          (err instanceof ProfileApiError || err instanceof AdminDestinationApiError) &&
+          err.status === 401
+        ) {
           router.replace(withNext("/login", "/admin/destinations"));
+          return;
+        }
+        if (err instanceof AdminDestinationApiError && err.status === 403) {
+          router.replace("/dashboard");
           return;
         }
         setLoadError(
@@ -444,6 +454,10 @@ export function DestinationScoresReviewView() {
         router.replace(withNext("/login", "/admin/destinations"));
         return;
       }
+      if (err instanceof AdminDestinationApiError && err.status === 403) {
+        router.replace("/dashboard");
+        return;
+      }
       const message =
         err instanceof AdminDestinationApiError && err.details[0]?.message
           ? err.details[0].message
@@ -496,20 +510,30 @@ export function DestinationScoresReviewView() {
 
   return (
     <Container className="space-y-8 py-8">
-      <header className="space-y-2">
-        <p className="text-lagoon text-xs font-semibold tracking-wider uppercase">
-          Catalog review (VOY-134)
-        </p>
-        <h1 className="text-ink font-serif text-3xl font-semibold">
-          Destination Scores &amp; Cost Review
-        </h1>
-        <p className="text-ink/80 max-w-3xl text-sm">
-          Inspect and adjust the 8 interest scores, crowding index, and EUR cost inputs for all{" "}
-          {destinations.length} destinations. Indicative daily cost is read-only and recalculated
-          automatically on save as{" "}
-          <strong>standard accommodation + daily food + local transport</strong>. Monthly climate is
-          read-only.
-        </p>
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="space-y-2">
+          <p className="text-lagoon text-xs font-semibold tracking-wider uppercase">
+            Admin panel · Catalog review (VOY-134)
+          </p>
+          <h1 className="text-ink font-serif text-3xl font-semibold">
+            Destination Scores &amp; Cost Review
+          </h1>
+          <p className="text-ink/80 max-w-3xl text-sm">
+            Inspect and adjust the 8 interest scores, crowding index, and EUR cost inputs for all{" "}
+            {destinations.length} destinations. Indicative daily cost is read-only and recalculated
+            automatically on save as{" "}
+            <strong>standard accommodation + daily food + local transport</strong>. Monthly climate
+            is read-only.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <ButtonLink href="/admin" variant="secondary" size="md">
+            Admin dashboard
+          </ButtonLink>
+          <ButtonLink href="/admin/users" variant="secondary" size="md">
+            Back to users
+          </ButtonLink>
+        </div>
       </header>
 
       <section
@@ -790,9 +814,7 @@ export function DestinationScoresReviewView() {
                     <td className="text-ink px-3 py-2 font-medium whitespace-nowrap">
                       {item.destination_city} ({item.destination_slug})
                     </td>
-                    <td className="text-ink px-3 py-2 font-mono whitespace-nowrap">
-                      {item.field}
-                    </td>
+                    <td className="text-ink px-3 py-2 font-mono whitespace-nowrap">{item.field}</td>
                     <td className="text-ink/80 px-3 py-2 text-right">{item.old_value}</td>
                     <td className="text-ink px-3 py-2 text-right font-semibold">
                       {item.new_value}

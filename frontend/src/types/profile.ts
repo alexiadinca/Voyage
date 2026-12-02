@@ -51,6 +51,7 @@ export type TravelPreferences = {
 
 export type UserProfile = {
   onboarding_completed: boolean;
+  is_admin?: boolean;
   questionnaire_version: number | null;
   profile_revision: number;
   completed_at: string | null;

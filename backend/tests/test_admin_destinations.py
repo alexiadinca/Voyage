@@ -36,6 +36,26 @@ ISSUER = f"{SUPABASE_URL}/auth/v1"
 JWT_SECRET = "test-jwt-secret-that-is-long-enough-for-hs256"
 
 _SQLITE_SCHEMA = """
+attach database ':memory:' as auth;
+
+create table auth.users (
+    id text primary key,
+    email text,
+    email_confirmed_at text,
+    created_at text not null default current_timestamp
+);
+
+create table user_profiles (
+    user_id text primary key,
+    interest_scores text not null default '{}',
+    profile_preferences text not null default '{}',
+    onboarding_completed boolean not null default 0,
+    is_admin boolean not null default 0,
+    profile_revision integer not null default 0,
+    created_at text not null default current_timestamp,
+    updated_at text not null default current_timestamp
+);
+
 create table destinations (
     id text primary key,
     slug text not null unique,
@@ -102,9 +122,14 @@ create table destination_feature_changes (
 """
 
 
-def _auth_headers(user_id: str | None = None) -> dict[str, str]:
+DEFAULT_ADMIN_ID = "00000000-0000-0000-0000-000000000001"
+
+
+def _auth_headers(
+    user_id: str | None = None, email: str = "reviewer@voyage.example"
+) -> dict[str, str]:
     now = int(time.time())
-    uid = user_id or str(uuid4())
+    uid = user_id or DEFAULT_ADMIN_ID
     token = jwt.encode(
         {
             "sub": uid,
@@ -113,7 +138,7 @@ def _auth_headers(user_id: str | None = None) -> dict[str, str]:
             "iss": ISSUER,
             "iat": now,
             "exp": now + 3600,
-            "email": "reviewer@voyage.example",
+            "email": email,
         },
         JWT_SECRET,
         algorithm="HS256",
@@ -121,10 +146,33 @@ def _auth_headers(user_id: str | None = None) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+def _seed_user(
+    session_factory: sessionmaker,
+    user_id: str,
+    *,
+    email: str = "reviewer@voyage.example",
+    is_admin: bool = True,
+) -> None:
+    with session_factory() as session:
+        session.execute(
+            text(
+                "insert into auth.users (id, email, email_confirmed_at) "
+                "values (:id, :email, '2026-12-01T10:00:00+00:00')"
+            ),
+            {"id": user_id, "email": email},
+        )
+        session.execute(
+            text("insert into user_profiles (user_id, is_admin) values (:user_id, :is_admin)"),
+            {"user_id": user_id, "is_admin": is_admin},
+        )
+        session.commit()
+
+
 @pytest.fixture
 def admin_db(monkeypatch):
     monkeypatch.setattr(settings, "supabase_url", SUPABASE_URL)
     monkeypatch.setattr(settings, "supabase_jwt_secret", JWT_SECRET)
+    monkeypatch.setattr(settings, "admin_emails", "")
 
     engine = create_engine(
         "sqlite:///:memory:",
@@ -141,6 +189,7 @@ def admin_db(monkeypatch):
     records = load_catalog_seed()
     with session_factory() as session:
         seed_destinations_to_session(session, records)
+    _seed_user(session_factory, DEFAULT_ADMIN_ID, is_admin=True)
 
     def _override_get_db():
         session = session_factory()
@@ -170,11 +219,36 @@ def test_admin_destination_endpoints_require_authentication(admin_db) -> None:
     assert changes_resp.status_code == 401
 
 
+def test_admin_destination_endpoints_return_403_for_non_admin(admin_db) -> None:
+    client, session_factory = admin_db
+    traveler_id = str(uuid4())
+    _seed_user(
+        session_factory,
+        traveler_id,
+        email="traveler@voyage.example",
+        is_admin=False,
+    )
+    headers = _auth_headers(traveler_id, email="traveler@voyage.example")
+
+    patch_resp = client.patch(
+        "/api/v1/admin/destinations/paris/features",
+        headers=headers,
+        json={"culture_score": 0.95},
+    )
+    assert patch_resp.status_code == 403
+    assert patch_resp.json()["error"] == "forbidden"
+
+    changes_resp = client.get("/api/v1/admin/destinations/changes", headers=headers)
+    assert changes_resp.status_code == 403
+    assert changes_resp.json()["error"] == "forbidden"
+
+
 def test_patch_destination_features_updates_typed_and_json_recalculates_and_logs(
     admin_db,
 ) -> None:
     client, session_factory = admin_db
     reviewer_id = str(uuid4())
+    _seed_user(session_factory, reviewer_id, is_admin=True)
 
     before = client.get("/api/v1/destinations/bucharest").json()
     orig_culture = before["interest_scores"]["culture"]

@@ -39,6 +39,7 @@ create table user_profiles (
     interest_scores text not null default '{}',
     profile_preferences text not null default '{}',
     onboarding_completed boolean not null default 0,
+    is_admin boolean not null default 0,
     questionnaire_version integer,
     culture_score numeric,
     nature_score numeric,

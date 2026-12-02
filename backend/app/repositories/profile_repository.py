@@ -14,6 +14,7 @@ from app.services.questionnaire import ComputedProfile
 _PROFILE_SELECT_SQL = """
     select
         onboarding_completed,
+        is_admin,
         questionnaire_version,
         profile_revision,
         completed_at,
@@ -54,6 +55,7 @@ def _row_to_profile_response(row: Any | None) -> UserProfileResponse:
 
     mapping = row._mapping
     completed = bool(mapping["onboarding_completed"])
+    is_admin = bool(mapping["is_admin"])
     revision = int(mapping["profile_revision"] or 0)
     version = (
         int(mapping["questionnaire_version"])
@@ -64,6 +66,7 @@ def _row_to_profile_response(row: Any | None) -> UserProfileResponse:
     if not completed:
         return UserProfileResponse(
             onboarding_completed=False,
+            is_admin=is_admin,
             questionnaire_version=version,
             profile_revision=revision,
         )
@@ -74,6 +77,7 @@ def _row_to_profile_response(row: Any | None) -> UserProfileResponse:
 
     return UserProfileResponse(
         onboarding_completed=True,
+        is_admin=is_admin,
         questionnaire_version=version,
         profile_revision=revision,
         completed_at=completed_at,

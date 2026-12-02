@@ -23,6 +23,7 @@ create table user_profiles (
     interest_scores text not null default '{}',
     profile_preferences text not null default '{}',
     onboarding_completed boolean not null default 0,
+    is_admin boolean not null default 0,
     questionnaire_version integer,
     culture_score numeric,
     nature_score numeric,
@@ -150,6 +151,7 @@ def test_get_profile_returns_incomplete_without_placeholder_scores(client):
     assert response.status_code == 200
     assert response.json() == {
         "onboarding_completed": False,
+        "is_admin": False,
         "questionnaire_version": None,
         "profile_revision": 0,
         "completed_at": None,

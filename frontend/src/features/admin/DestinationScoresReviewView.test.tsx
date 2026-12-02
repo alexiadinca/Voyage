@@ -2,6 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { UserProfile } from "@/types/profile";
+
 import { DestinationScoresReviewView } from "./DestinationScoresReviewView";
 
 const router = { replace: vi.fn(), refresh: vi.fn(), push: vi.fn() };
@@ -13,14 +15,24 @@ const session = {
     firstName: "Reviewer",
     onboardingCompleted: true,
   },
+  isAdmin: true,
   signOut: vi.fn(),
 };
 const mockGetAccessToken = vi.fn<() => Promise<string | null>>();
+const mockFetchUserProfile = vi.fn<(token: string) => Promise<UserProfile>>();
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@/lib/session/SessionProvider", () => ({ useSession: () => session }));
 vi.mock("@/lib/profile/api", () => ({
+  ProfileApiError: class ProfileApiError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+      super(message);
+      this.status = status;
+    }
+  },
   getAccessToken: () => mockGetAccessToken(),
+  fetchUserProfile: (token: string) => mockFetchUserProfile(token),
 }));
 
 const SAMPLE_DEST = {
@@ -71,6 +83,34 @@ describe("DestinationScoresReviewView", () => {
     vi.clearAllMocks();
     vi.unstubAllGlobals();
     mockGetAccessToken.mockResolvedValue("fake-jwt-token");
+    mockFetchUserProfile.mockResolvedValue({
+      onboarding_completed: true,
+      is_admin: true,
+      questionnaire_version: 1,
+      profile_revision: 1,
+      completed_at: "2026-12-01T10:00:00Z",
+      interest_scores: null,
+      travel_preferences: null,
+    });
+  });
+
+  it("redirects non-admin users away to /dashboard", async () => {
+    mockFetchUserProfile.mockResolvedValueOnce({
+      onboarding_completed: true,
+      is_admin: false,
+      questionnaire_version: 1,
+      profile_revision: 1,
+      completed_at: "2026-12-01T10:00:00Z",
+      interest_scores: null,
+      travel_preferences: null,
+    });
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<DestinationScoresReviewView />);
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/dashboard"));
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("validates edits, saves patches, and shows read-only climate", async () => {
@@ -132,9 +172,7 @@ describe("DestinationScoresReviewView", () => {
     await user.type(cultureInput, "1.5");
 
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Culture must be between 0 and 1.",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Culture must be between 0 and 1.");
 
     await user.clear(cultureInput);
     await user.type(cultureInput, "0.72");
@@ -152,9 +190,7 @@ describe("DestinationScoresReviewView", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Climate" }));
-    expect(
-      await screen.findByText("Bucharest — Monthly Climate (Read-Only)"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Bucharest — Monthly Climate (Read-Only)")).toBeInTheDocument();
     expect(screen.getByText("Jan")).toBeInTheDocument();
   });
 });
