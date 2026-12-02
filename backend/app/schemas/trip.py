@@ -19,6 +19,7 @@ from app.schemas.profile import (
 )
 
 TripStatus = Literal["draft", "saved", "archived"]
+TripListFilter = Literal["saved", "draft", "archived", "all"]
 
 EurAmount = Annotated[
     Decimal,
@@ -273,3 +274,35 @@ class TripDraftResponse(APIModel):
     profile_revision: int | None = Field(default=None, ge=0)
     created_at: datetime
     updated_at: datetime
+
+
+class TripListItem(APIModel):
+    """Owner-scoped summary item returned by GET /api/v1/trips."""
+
+    id: UUID
+    status: TripStatus
+    destination_id: UUID | None = None
+    destination_slug: str | None = None
+    destination: str | None = None
+    country: str | None = None
+    start_date: date
+    end_date: date
+    trip_days: int = Field(ge=1)
+    day_count: int = Field(ge=1)
+    stop_count: int = Field(default=0, ge=0)
+    total_budget_eur: EurAmount
+    traveler_count: int = Field(ge=1)
+    budget_per_person_eur: EurAmount
+    estimated_total_eur: EurAmount | None = None
+    saved_at: datetime | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class TripListResponse(APIModel):
+    """Paginated trip list response returned by GET /api/v1/trips."""
+
+    items: list[TripListItem]
+    total: int = Field(ge=0)
+    limit: int = Field(ge=1)
+    offset: int = Field(ge=0)
