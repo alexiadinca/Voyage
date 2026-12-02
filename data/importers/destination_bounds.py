@@ -410,8 +410,8 @@ ALL_DESTINATIONS: tuple[DestinationBounds, ...] = (
         west=-68.5600,
         north=18.7850,
         east=-68.3000,
-        center_lat=18.5820,
-        center_lon=-68.4055,
+        center_lat=18.5601,
+        center_lon=-68.3725,
         coverage_notes=(
             "Punta Cana resort coastline including Cap Cana, Punta Cana Village, "
             "Cabeza de Toro, Bavaro, Arena Gorda, and Macao Beach."
