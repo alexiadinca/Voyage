@@ -44,5 +44,14 @@ class Settings(BaseSettings):
     # Trip planning rules
     trip_max_duration_days: int = 7
 
+    # Admin panel bootstrap accounts (comma-separated, case-insensitive)
+    admin_emails: str = ""
+
+    @property
+    def admin_email_set(self) -> frozenset[str]:
+        return frozenset(
+            email.strip().lower() for email in self.admin_emails.split(",") if email.strip()
+        )
+
 
 settings = Settings()

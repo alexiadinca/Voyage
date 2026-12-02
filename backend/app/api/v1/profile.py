@@ -4,7 +4,9 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser
+from app.core.config import settings
 from app.core.database import get_db
+from app.repositories.admin_repository import SQLAlchemyAdminRepository
 from app.repositories.profile_repository import ProfileRepository, SQLAlchemyProfileRepository
 from app.schemas.common import ErrorResponse
 from app.schemas.profile import (
@@ -53,8 +55,17 @@ def read_questionnaire(_user: CurrentUser) -> PublicQuestionnaireResponse:
     },
     summary="Get the authenticated traveler's profile",
 )
-def read_profile(user: CurrentUser, repo: ProfileRepo) -> UserProfileResponse:
+def read_profile(
+    user: CurrentUser,
+    repo: ProfileRepo,
+    db: Annotated[Session, Depends(get_db)],
+) -> UserProfileResponse:
     """Return the current user's travel profile or onboarding_completed=false if unfinished."""
+    if settings.admin_email_set:
+        SQLAlchemyAdminRepository(db).promote_if_bootstrap_admin(
+            user.id,
+            settings.admin_email_set,
+        )
     return repo.get_profile(user.id)
 
 

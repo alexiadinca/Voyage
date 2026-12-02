@@ -13,6 +13,7 @@ import {
 
 import { isProtectedPath } from "@/lib/auth/routes";
 import { loadPage } from "@/lib/navigation";
+import { fetchUserProfile } from "@/lib/profile/api";
 import { clearAllOnboardingDrafts } from "@/lib/profile/draft-storage";
 import { createClient } from "@/lib/supabase/client";
 import { requestWelcomeEmail } from "@/lib/welcome-email";
@@ -27,10 +28,11 @@ import {
 type SessionValue = {
   status: SessionStatus;
   user: SessionUser | null;
+  isAdmin: boolean;
   signOut: () => Promise<void>;
 };
 
-const SIGNED_OUT = { status: "signed-out", user: null } as const;
+const SIGNED_OUT = { status: "signed-out", user: null, isAdmin: false } as const;
 
 const SessionContext = createContext<SessionValue>({
   ...SIGNED_OUT,
@@ -53,6 +55,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<{ status: SessionStatus; user: SessionUser | null }>(() =>
     isSupabaseConfigured() ? { status: "loading", user: null } : SIGNED_OUT,
   );
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
@@ -61,17 +64,49 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     clientRef.current = supabase;
 
     let signedIn = false;
+    let activeUserId: string | null = null;
+    let currentIsAdmin = false;
+    let requestCounter = 0;
+
+    async function refreshAdminStatus(userId: string, accessToken: string) {
+      const requestId = ++requestCounter;
+      try {
+        const profile = await fetchUserProfile(accessToken);
+        if (requestId !== requestCounter || activeUserId !== userId) return;
+        const next = profile.is_admin === true;
+        if (next !== currentIsAdmin) {
+          currentIsAdmin = next;
+          setIsAdmin(next);
+        }
+      } catch {
+        // Backend issues never block signing in or navigation.
+      }
+    }
 
     // Fires INITIAL_SESSION right away, then on every sign-in, sign-out and token refresh,
     // including those made in other tabs.
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       const ended = signedIn && !session?.user;
       signedIn = Boolean(session?.user);
+      const nextUserId = session?.user?.id ?? null;
+      if (nextUserId !== activeUserId) {
+        activeUserId = nextUserId;
+        requestCounter += 1;
+        if (currentIsAdmin) {
+          currentIsAdmin = false;
+          setIsAdmin(false);
+        }
+      }
       setState(
         session?.user ? { status: "signed-in", user: toSessionUser(session.user) } : SIGNED_OUT,
       );
       // Covers the confirmation link and a later login alike.
-      if (session?.user) requestWelcomeEmail(session.user.id, session.access_token);
+      if (session?.user) {
+        requestWelcomeEmail(session.user.id, session.access_token);
+        if (session.access_token) {
+          void refreshAdminStatus(session.user.id, session.access_token);
+        }
+      }
       // signOut() navigates on its own, after the server has been told.
       if (ended && !signingOutRef.current) leaveSession();
     });
@@ -102,7 +137,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const value = useMemo(() => ({ ...state, signOut }), [state, signOut]);
+  const value = useMemo(() => ({ ...state, isAdmin, signOut }), [state, isAdmin, signOut]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
