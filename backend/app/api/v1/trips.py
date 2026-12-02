@@ -1,16 +1,23 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser
+from app.api.v1.destinations import DestinationRepo, POIRepo
 from app.api.v1.profile import ProfileRepo
 from app.core.database import get_db
+from app.repositories.poi_repository import POIRepositoryError
 from app.repositories.shortlist_repository import ShortlistRepository, SQLAlchemyShortlistRepository
 from app.repositories.trip_repository import SQLAlchemyTripRepository, TripRepository
 from app.repositories.trip_save_repository import SQLAlchemyTripSaveRepository, TripSaveRepository
 from app.schemas.common import ErrorDetail, ErrorResponse
+from app.schemas.itinerary import (
+    GeneratedItinerary,
+    GenerateItineraryRequest,
+    ItineraryCandidate,
+)
 from app.schemas.shortlist import (
     TripShortlistItem,
     TripShortlistItemInput,
@@ -30,6 +37,8 @@ from app.schemas.trip_save import (
     SavedTripDetailResponse,
     TripSaveRequest,
 )
+from app.services.itinerary_scheduler import allocate_itinerary
+from app.services.poi_recommender import rank_destination_pois
 from app.services.trip_draft import (
     TripProfileIncompleteError,
     TripValidationError,
@@ -652,3 +661,146 @@ def patch_saved_itinerary_item(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
+
+
+@router.post(
+    "/{trip_id}/generate",
+    response_model=GeneratedItinerary,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Generate a deterministic day-by-day itinerary for a trip",
+)
+def generate_trip_itinerary(
+    trip_id: UUID,
+    user: CurrentUser,
+    trip_repo: TripRepo,
+    shortlist_repo: ShortlistRepo,
+    dest_repo: DestinationRepo,
+    poi_repo: POIRepo,
+    payload: Annotated[GenerateItineraryRequest | None, Body()] = None,
+) -> GeneratedItinerary:
+    """Group shortlisted and ranked destination POIs into feasible local daily time slots."""
+    opts = payload or GenerateItineraryRequest()
+    trip = trip_repo.get_trip(trip_id, user.id)
+    if trip is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Trip not found.",
+        )
+    if trip.destination_id is None or trip.destination is None:
+        msg = "Associate an eligible destination with this trip before generating an itinerary."
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=msg,
+        )
+
+    shortlist = shortlist_repo.list_shortlist(trip_id)
+    destination_detail = dest_repo.get_destination_by_slug(trip.destination.slug)
+    timezone = (
+        destination_detail.timezone if destination_detail is not None else trip.destination.timezone
+    )
+    monthly_climate = destination_detail.monthly_climate if destination_detail is not None else None
+
+    try:
+        poi_page = poi_repo.get_destination_pois(
+            trip.destination.slug,
+            limit=500,
+            offset=0,
+        )
+    except POIRepositoryError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+
+    poi_items = poi_page.items if poi_page is not None else []
+    poi_by_id = {poi.id: poi for poi in poi_items}
+
+    ranked = rank_destination_pois(
+        poi_items,
+        destination_slug=trip.destination.slug,
+        interests=trip.effective_preferences.interest_scores,
+        comfort_preference=trip.effective_preferences.comfort_preference,
+        budget_per_person_eur=float(trip.budget_per_person_eur),
+        trip_days=trip.trip_days,
+        start_date=trip.start_date,
+        end_date=trip.end_date,
+        monthly_climate=monthly_climate,
+        top_n=15,
+        limit=max(1, len(poi_items)),
+        trip_id=trip.id,
+    )
+    score_by_poi_id = {item.poi_id: item.recommendation_score for item in ranked.items}
+
+    candidates: list[ItineraryCandidate] = []
+    seen_ids: set[str] = set()
+    for item in shortlist:
+        poi_id_str = str(item.poi_id)
+        if poi_id_str in seen_ids:
+            continue
+        seen_ids.add(poi_id_str)
+        poi_meta = poi_by_id.get(poi_id_str)
+        candidates.append(
+            ItineraryCandidate(
+                poi_id=poi_id_str,
+                name=item.name,
+                category=item.category,
+                latitude=item.latitude,
+                longitude=item.longitude,
+                visit_duration_minutes=item.visit_duration_minutes,
+                recommendation_score=score_by_poi_id.get(poi_id_str, 50.0),
+                pinned=item.pinned,
+                selected_by_user=item.selected_by_user,
+                opening_hours=item.opening_hours,
+                admission_cost_eur=item.admission_cost_eur,
+                admission_fee_status=item.admission_fee_status,
+                indoor_outdoor=item.indoor_outdoor,
+                interest_tags=poi_meta.interest_tags if poi_meta is not None else [],
+                website=item.website,
+            )
+        )
+
+    if opts.include_ranked_alternatives:
+        ordered_ranked = [*ranked.top_recommendations, *ranked.items]
+        for rec in ordered_ranked:
+            if len(candidates) >= opts.max_candidates:
+                break
+            if rec.poi_id in seen_ids:
+                continue
+            poi_meta = poi_by_id.get(rec.poi_id)
+            if poi_meta is None:
+                continue
+            seen_ids.add(rec.poi_id)
+            candidates.append(
+                ItineraryCandidate(
+                    poi_id=rec.poi_id,
+                    name=poi_meta.name,
+                    category=poi_meta.category,
+                    latitude=poi_meta.latitude,
+                    longitude=poi_meta.longitude,
+                    visit_duration_minutes=poi_meta.visit_duration_minutes,
+                    recommendation_score=rec.recommendation_score,
+                    pinned=False,
+                    selected_by_user=False,
+                    opening_hours=poi_meta.opening_hours,
+                    admission_cost_eur=poi_meta.admission_cost_eur,
+                    admission_fee_status=poi_meta.admission_fee_status,
+                    indoor_outdoor=poi_meta.indoor_outdoor,
+                    interest_tags=poi_meta.interest_tags,
+                    website=poi_meta.website,
+                )
+            )
+
+    return allocate_itinerary(
+        candidates,
+        start_date=trip.start_date,
+        end_date=trip.end_date,
+        timezone=timezone,
+        destination_slug=trip.destination.slug,
+        transition_minutes=opts.transition_minutes,
+    )

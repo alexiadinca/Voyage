@@ -1,7 +1,7 @@
 from datetime import date, time
 from typing import Literal
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from app.schemas.common import APIModel
 
@@ -178,3 +178,30 @@ class GeneratedItinerary(APIModel):
     unscheduled_candidates: list[ItineraryCandidate] = Field(default_factory=list)
     infeasible_selections: list[InfeasibleSelection] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+
+
+class GenerateItineraryRequest(APIModel):
+    """Optional request parameters for POST /api/v1/trips/{trip_id}/generate."""
+
+    model_config = ConfigDict(
+        from_attributes=True,
+        str_strip_whitespace=True,
+        extra="forbid",
+    )
+
+    max_candidates: int = Field(
+        default=40,
+        ge=5,
+        le=100,
+        description="Maximum total candidate POIs fed into the itinerary scheduler.",
+    )
+    include_ranked_alternatives: bool = Field(
+        default=True,
+        description="Fill remaining trip slots with top-ranked destination POIs beyond shortlist.",
+    )
+    transition_minutes: int = Field(
+        default=15,
+        ge=0,
+        le=60,
+        description="Minimum gap in minutes inserted between consecutive visits in one window.",
+    )

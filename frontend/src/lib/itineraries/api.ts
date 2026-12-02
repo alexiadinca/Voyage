@@ -1,5 +1,11 @@
 import { requestJson } from "@/lib/profile/api";
-import type { SavedItinerariesResponse, SavedItinerary } from "@/types/itinerary";
+import type {
+  GeneratedItinerary,
+  GenerateItineraryOptions,
+  SavedItinerariesResponse,
+  SavedItinerary,
+} from "@/types/itinerary";
+import type { POIRecommendationRequest, POIRecommendationsResponse } from "@/types/poi";
 
 /**
  * The itineraries backend does not exist yet, so the account page shows sample trips.
@@ -46,4 +52,31 @@ export async function fetchSavedItineraries(accessToken: string): Promise<SavedI
   if (USE_SAMPLE_ITINERARIES) return SAMPLE_ITINERARIES;
   const data = await requestJson<SavedItinerariesResponse>("/itineraries", accessToken);
   return data.items;
+}
+
+/** Ranks stored POIs for a destination or trip using personalized 50/20/15/15 weights. */
+export function fetchRecommendedPois(
+  accessToken: string,
+  payload: POIRecommendationRequest,
+): Promise<POIRecommendationsResponse> {
+  return requestJson<POIRecommendationsResponse>("/recommendations/pois", accessToken, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+/** Generates a deterministic day-by-day itinerary for an owner-scoped trip. */
+export function generateTripItinerary(
+  accessToken: string,
+  tripId: string,
+  options: GenerateItineraryOptions = {},
+): Promise<GeneratedItinerary> {
+  return requestJson<GeneratedItinerary>(
+    `/trips/${encodeURIComponent(tripId)}/generate`,
+    accessToken,
+    {
+      method: "POST",
+      body: JSON.stringify(options),
+    },
+  );
 }

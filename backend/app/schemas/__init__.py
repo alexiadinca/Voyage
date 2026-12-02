@@ -10,6 +10,12 @@ from app.schemas.destination import (
 )
 from app.schemas.health import DatabaseHealthResponse, HealthResponse
 from app.schemas.poi import DestinationPOIsResponse, POICategory, POIItem
+from app.schemas.poi_recommendation import (
+    POIRecommendationRequest,
+    POIRecommendationsResponse,
+    POIScoreBreakdown,
+    RecommendedPOI,
+)
 from app.schemas.profile import (
     InterestScores,
     ProfileSubmissionRequest,
@@ -73,6 +79,10 @@ __all__ = [
     "MonthlyClimateRecord",
     "POICategory",
     "POIItem",
+    "POIRecommendationRequest",
+    "POIRecommendationsResponse",
+    "POIScoreBreakdown",
+    "RecommendedPOI",
     "OpeningHoursStatus",
     "PaginatedResponse",
     "ProfileSubmissionRequest",
