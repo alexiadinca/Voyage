@@ -10,6 +10,7 @@ from app.core.database import get_db
 from app.repositories.trip_repository import SQLAlchemyTripRepository, TripRepository
 from app.schemas.common import ErrorDetail, ErrorResponse
 from app.schemas.trip import (
+    TripDestinationAssignRequest,
     TripDraftCreateRequest,
     TripDraftResponse,
     TripDraftUpdateRequest,
@@ -18,6 +19,7 @@ from app.services.trip_draft import (
     TripProfileIncompleteError,
     TripValidationError,
     build_trip_draft,
+    validate_destination_candidate,
 )
 
 router = APIRouter(prefix="/trips", tags=["trips"])
@@ -45,17 +47,9 @@ def _build_draft_for_user(
     destination_id: UUID | None,
     preference_overrides,
 ):
-    if destination_id is not None and not trip_repo.destination_exists_and_active(destination_id):
-        raise TripValidationError(
-            "Trip draft validation failed.",
-            details=[
-                ErrorDetail(
-                    field="destination_id",
-                    message="Selected destination was not found or is inactive.",
-                    type="invalid_destination",
-                ),
-            ],
-        )
+    if destination_id is not None:
+        candidate = trip_repo.get_destination_candidate(destination_id=destination_id)
+        validate_destination_candidate(candidate, field_name="destination_id")
 
     profile = profile_repo.get_profile(user_id)
     try:
@@ -225,5 +219,52 @@ def update_trip_draft(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Only draft trips can be updated.",
+        )
+    return updated
+
+
+@router.put(
+    "/{trip_id}/destination",
+    response_model=TripDraftResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Associate an eligible destination with a trip draft",
+)
+def assign_trip_destination(
+    trip_id: UUID,
+    payload: TripDestinationAssignRequest,
+    user: CurrentUser,
+    trip_repo: TripRepo,
+) -> TripDraftResponse:
+    """Validate destination eligibility and attach the chosen city to an owner-scoped draft."""
+    existing = trip_repo.get_trip(trip_id, user.id)
+    if existing is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Trip not found.",
+        )
+    if existing.status != "draft":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Only draft trips can change their destination.",
+        )
+
+    field_name = "destination_id" if payload.destination_id is not None else "destination_slug"
+    candidate = trip_repo.get_destination_candidate(
+        destination_id=payload.destination_id,
+        destination_slug=payload.destination_slug,
+    )
+    validated = validate_destination_candidate(candidate, field_name=field_name)
+
+    updated = trip_repo.set_trip_destination(trip_id, user.id, validated.id)
+    if updated is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Only draft trips can change their destination.",
         )
     return updated

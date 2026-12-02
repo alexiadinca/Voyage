@@ -11,37 +11,74 @@ from sqlalchemy.orm import Session
 
 from app.schemas.trip import (
     EffectiveTripPreferences,
+    TripDestinationSummary,
     TripDraftResponse,
     TripPreferenceOverrides,
 )
-from app.services.trip_draft import ComputedTripDraft
+from app.services.trip_draft import ComputedTripDraft, DestinationCandidate
 
 _TRIP_SELECT_SQL = """
     select
-        id,
-        user_id,
-        destination_id,
-        status,
-        start_date,
-        end_date,
-        trip_days,
-        total_budget_eur,
-        traveler_count,
-        budget_per_person_eur,
-        preference_overrides,
-        effective_preferences,
-        profile_revision,
-        created_at,
-        updated_at
-    from trips
-    where id = :trip_id and user_id = :user_id
+        t.id,
+        t.user_id,
+        t.destination_id,
+        t.status,
+        t.start_date,
+        t.end_date,
+        t.trip_days,
+        t.total_budget_eur,
+        t.traveler_count,
+        t.budget_per_person_eur,
+        t.preference_overrides,
+        t.effective_preferences,
+        t.profile_revision,
+        t.created_at,
+        t.updated_at,
+        d.slug as dest_slug,
+        d.city as dest_city,
+        d.country as dest_country,
+        d.primary_category as dest_primary_category,
+        d.latitude as dest_latitude,
+        d.longitude as dest_longitude,
+        d.timezone as dest_timezone,
+        c.eligible_for_full_planning as dest_eligible_for_full_planning,
+        c.usable_poi_count as dest_usable_poi_count
+    from trips t
+    left join destinations d
+        on d.id = t.destination_id
+    left join destination_poi_coverage c
+        on c.destination_slug = d.slug
+    where t.id = :trip_id and t.user_id = :user_id
+"""
+
+_DESTINATION_CANDIDATE_SQL = """
+    select
+        d.id,
+        d.slug,
+        d.city,
+        d.country,
+        d.primary_category,
+        d.latitude,
+        d.longitude,
+        d.timezone,
+        d.active,
+        c.eligible_for_full_planning,
+        c.usable_poi_count
+    from destinations d
+    left join destination_poi_coverage c
+        on c.destination_slug = d.slug
 """
 
 
 class TripRepository(Protocol):
     """Persistence contract for creating, reading, and updating owner-scoped trip drafts."""
 
-    def destination_exists_and_active(self, destination_id: UUID) -> bool: ...
+    def get_destination_candidate(
+        self,
+        *,
+        destination_id: UUID | None = None,
+        destination_slug: str | None = None,
+    ) -> DestinationCandidate | None: ...
 
     def create_trip(self, user_id: UUID, draft: ComputedTripDraft) -> TripDraftResponse: ...
 
@@ -52,6 +89,13 @@ class TripRepository(Protocol):
         trip_id: UUID,
         user_id: UUID,
         draft: ComputedTripDraft,
+    ) -> TripDraftResponse | None: ...
+
+    def set_trip_destination(
+        self,
+        trip_id: UUID,
+        user_id: UUID,
+        destination_id: UUID,
     ) -> TripDraftResponse | None: ...
 
 
@@ -88,10 +132,29 @@ def _row_to_trip_response(row: Any) -> TripDraftResponse:
     overrides_raw = _parse_json_object(m["preference_overrides"])
     effective_raw = _parse_json_object(m["effective_preferences"])
 
+    destination_id = UUID(str(m["destination_id"])) if m["destination_id"] is not None else None
+    destination: TripDestinationSummary | None = None
+    if destination_id is not None and m["dest_slug"] is not None:
+        destination = TripDestinationSummary(
+            id=destination_id,
+            slug=str(m["dest_slug"]),
+            city=str(m["dest_city"]),
+            country=str(m["dest_country"]),
+            primary_category=m["dest_primary_category"],
+            latitude=float(m["dest_latitude"]),
+            longitude=float(m["dest_longitude"]),
+            timezone=str(m["dest_timezone"]),
+            eligible_for_full_planning=bool(m["dest_eligible_for_full_planning"]),
+            usable_poi_count=(
+                int(m["dest_usable_poi_count"]) if m["dest_usable_poi_count"] is not None else 0
+            ),
+        )
+
     return TripDraftResponse(
         id=UUID(str(m["id"])),
         user_id=UUID(str(m["user_id"])),
-        destination_id=UUID(str(m["destination_id"])) if m["destination_id"] is not None else None,
+        destination_id=destination_id,
+        destination=destination,
         status=m["status"],
         start_date=_parse_date(m["start_date"]),
         end_date=_parse_date(m["end_date"]),
@@ -118,13 +181,45 @@ class SQLAlchemyTripRepository:
     def _is_postgres(self) -> bool:
         return self._session.get_bind().dialect.name == "postgresql"
 
-    def destination_exists_and_active(self, destination_id: UUID) -> bool:
-        active_clause = "active = true" if self._is_postgres() else "active = 1"
+    def get_destination_candidate(
+        self,
+        *,
+        destination_id: UUID | None = None,
+        destination_slug: str | None = None,
+    ) -> DestinationCandidate | None:
+        if destination_id is not None:
+            where_clause = "where d.id = :destination_id"
+            params: dict[str, Any] = {"destination_id": str(destination_id)}
+        elif destination_slug is not None:
+            normalized_slug = destination_slug.strip().lower()
+            if not normalized_slug:
+                return None
+            where_clause = "where d.slug = :destination_slug"
+            params = {"destination_slug": normalized_slug}
+        else:
+            return None
+
         row = self._session.execute(
-            text(f"select 1 from destinations where id = :destination_id and {active_clause}"),
-            {"destination_id": str(destination_id)},
+            text(f"{_DESTINATION_CANDIDATE_SQL} {where_clause}"),
+            params,
         ).fetchone()
-        return row is not None
+        if row is None:
+            return None
+
+        m = row._mapping
+        return DestinationCandidate(
+            id=UUID(str(m["id"])),
+            slug=str(m["slug"]),
+            city=str(m["city"]),
+            country=str(m["country"]),
+            primary_category=m["primary_category"],
+            latitude=float(m["latitude"]),
+            longitude=float(m["longitude"]),
+            timezone=str(m["timezone"]),
+            active=bool(m["active"]),
+            eligible_for_full_planning=bool(m["eligible_for_full_planning"]),
+            usable_poi_count=int(m["usable_poi_count"]) if m["usable_poi_count"] is not None else 0,
+        )
 
     def create_trip(self, user_id: UUID, draft: ComputedTripDraft) -> TripDraftResponse:
         trip_id = uuid4()
@@ -275,6 +370,44 @@ class SQLAlchemyTripRepository:
                         preference_overrides = {overrides_expr},
                         effective_preferences = {effective_expr},
                         profile_revision = :profile_revision,
+                        updated_at = :updated_at
+                    where id = :trip_id and user_id = :user_id and status = 'draft'
+                    """,
+                ),
+                params,
+            )
+            if result.rowcount == 0:
+                self._session.rollback()
+                return None
+            self._session.commit()
+        except Exception:
+            self._session.rollback()
+            raise
+
+        return self.get_trip(trip_id, user_id)
+
+    def set_trip_destination(
+        self,
+        trip_id: UUID,
+        user_id: UUID,
+        destination_id: UUID,
+    ) -> TripDraftResponse | None:
+        now = datetime.now(UTC)
+        is_pg = self._is_postgres()
+        params = {
+            "trip_id": str(trip_id),
+            "user_id": str(user_id),
+            "destination_id": str(destination_id),
+            "updated_at": now if is_pg else now.isoformat(),
+        }
+
+        try:
+            result = self._session.execute(
+                text(
+                    """
+                    update trips
+                    set
+                        destination_id = :destination_id,
                         updated_at = :updated_at
                     where id = :trip_id and user_id = :user_id and status = 'draft'
                     """,

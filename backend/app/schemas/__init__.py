@@ -21,6 +21,8 @@ from app.schemas.profile import (
 from app.schemas.trip import (
     EffectiveTripPreferences,
     InterestScoreOverrides,
+    TripDestinationAssignRequest,
+    TripDestinationSummary,
     TripDraftCreateRequest,
     TripDraftResponse,
     TripDraftUpdateRequest,
@@ -50,6 +52,8 @@ __all__ = [
     "PublicQuestionOption",
     "PublicQuestionnaireResponse",
     "TravelPreferences",
+    "TripDestinationAssignRequest",
+    "TripDestinationSummary",
     "TripDraftCreateRequest",
     "TripDraftResponse",
     "TripDraftUpdateRequest",
