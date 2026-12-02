@@ -6,6 +6,7 @@
  * and by the backend verifying the access token.
  */
 export const PROTECTED_PATHS = [
+  "/admin",
   "/dashboard",
   "/discover",
   "/onboarding",

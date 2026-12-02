@@ -7,6 +7,7 @@ import json
 import os
 import uuid
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -17,9 +18,8 @@ from sqlalchemy.orm import Session
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SEED_PATH = Path(__file__).resolve().with_name("destinations_v1.json")
 SUPABASE_SEED_SQL_PATH = REPO_ROOT / "supabase" / "seed.sql"
-SEED_MIGRATION_SQL_PATH = (
-    REPO_ROOT / "supabase" / "migrations" / "20261201230500_seed_destination_catalog.sql"
-)
+MIGRATIONS_DIR = REPO_ROOT / "supabase" / "migrations"
+SEED_MIGRATION_SQL_PATH = MIGRATIONS_DIR / "20261201230500_seed_destination_catalog.sql"
 
 EXPECTED_TOTAL_DESTINATIONS = 35
 EXPECTED_CATEGORY_COUNTS: dict[str, int] = {
@@ -583,12 +583,33 @@ def seed_destinations_to_session(session: Session, records: list[DestinationSeed
     return len(records)
 
 
-def write_seed_sql_files(records: list[DestinationSeed]) -> tuple[Path, Path]:
-    """Write the generated idempotent SQL to supabase/seed.sql and the seed migration."""
+def latest_seed_migration_path(migrations_dir: Path = MIGRATIONS_DIR) -> Path:
+    """Return the latest timestamped destination catalog seed migration file."""
+    candidates = sorted(migrations_dir.glob("*_seed_destination_catalog.sql"))
+    if candidates:
+        return candidates[-1]
+    return SEED_MIGRATION_SQL_PATH
+
+
+def write_seed_sql_files(
+    records: list[DestinationSeed],
+    *,
+    timestamp: str | None = None,
+    seed_sql_path: Path = SUPABASE_SEED_SQL_PATH,
+    migrations_dir: Path = MIGRATIONS_DIR,
+) -> tuple[Path, Path]:
+    """Write idempotent SQL to supabase/seed.sql and a new timestamped migration file."""
     sql = render_seed_sql(records)
-    SUPABASE_SEED_SQL_PATH.write_text(sql, encoding="utf-8")
-    SEED_MIGRATION_SQL_PATH.write_text(sql, encoding="utf-8")
-    return SUPABASE_SEED_SQL_PATH, SEED_MIGRATION_SQL_PATH
+    seed_sql_path.write_text(sql, encoding="utf-8")
+
+    ts = timestamp or datetime.now(UTC).strftime("%Y%m%d%H%M%S")
+    migration_path = migrations_dir / f"{ts}_seed_destination_catalog.sql"
+    if migration_path == SEED_MIGRATION_SQL_PATH:
+        raise ValueError(
+            "Refusing to overwrite the already-applied 20261201230500 seed migration."
+        )
+    migration_path.write_text(sql, encoding="utf-8")
+    return seed_sql_path, migration_path
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

@@ -20,8 +20,8 @@ from app.core.database import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from data.importers.destination_bounds import ALL_DESTINATIONS  # noqa: E402
 from data.seed.seed_destinations import (  # noqa: E402
-    SEED_MIGRATION_SQL_PATH,
     SUPABASE_SEED_SQL_PATH,
+    latest_seed_migration_path,
     load_catalog_seed,
     render_seed_sql,
     seed_destinations_to_session,
@@ -160,7 +160,7 @@ def test_seed_catalog_matches_existing_destination_bounds_slugs_and_centers() ->
 def test_generated_sql_files_stay_in_sync_with_seed_json() -> None:
     expected_sql = render_seed_sql(load_catalog_seed())
     assert SUPABASE_SEED_SQL_PATH.read_text(encoding="utf-8") == expected_sql
-    assert SEED_MIGRATION_SQL_PATH.read_text(encoding="utf-8") == expected_sql
+    assert latest_seed_migration_path().read_text(encoding="utf-8") == expected_sql
 
 
 def test_seeding_is_idempotent_and_preserves_destination_ids(seeded_db) -> None:

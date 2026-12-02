@@ -35,6 +35,10 @@ OPENAPI_TAGS = [
         "name": "assistant",
         "description": "Conversational travel planning assistant.",
     },
+    {
+        "name": "admin",
+        "description": "Internal review and catalog moderation endpoints.",
+    },
 ]
 
 app = FastAPI(
