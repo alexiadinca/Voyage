@@ -9,7 +9,7 @@ import { useSession } from "@/lib/session/SessionProvider";
 
 import { Container } from "./Container";
 
-export type HeaderUser = { firstName: string | null };
+export type HeaderUser = { firstName: string | null; isAdmin?: boolean };
 
 type SiteHeaderProps = {
   /**
@@ -26,6 +26,7 @@ export function SiteHeader({ user: userProp, onLogout }: SiteHeaderProps) {
   const controlled = userProp !== undefined;
   const user = controlled ? userProp : session.user;
   const status = controlled ? (userProp ? "signed-in" : "signed-out") : session.status;
+  const isAdmin = controlled ? userProp?.isAdmin === true : session.isAdmin;
   const logout = onLogout ?? session.signOut;
 
   return (
@@ -45,7 +46,7 @@ export function SiteHeader({ user: userProp, onLogout }: SiteHeaderProps) {
           )}
           {status === "signed-out" && <SignedOutActions />}
           {status === "signed-in" && user && (
-            <SignedInActions firstName={user.firstName} onLogout={logout} />
+            <SignedInActions firstName={user.firstName} isAdmin={isAdmin} onLogout={logout} />
           )}
         </nav>
       </Container>
@@ -85,9 +86,11 @@ function useLogout(onLogout: () => void | Promise<void>) {
 
 function SignedInActions({
   firstName,
+  isAdmin,
   onLogout,
 }: {
   firstName: string | null;
+  isAdmin: boolean;
   onLogout: () => void | Promise<void>;
 }) {
   const { pending, run } = useLogout(onLogout);
@@ -101,6 +104,11 @@ function SignedInActions({
         >
           {greeting(firstName)}
         </p>
+        {isAdmin && (
+          <ButtonLink href="/admin" variant="ghost" surface="dark">
+            Admin
+          </ButtonLink>
+        )}
         <ButtonLink href="/profile" variant="ghost" surface="dark">
           Account
         </ButtonLink>
@@ -108,7 +116,12 @@ function SignedInActions({
           {pending ? "Logging out…" : "Logout"}
         </Button>
       </div>
-      <CompactAccountMenu firstName={firstName} pending={pending} onLogout={run} />
+      <CompactAccountMenu
+        firstName={firstName}
+        isAdmin={isAdmin}
+        pending={pending}
+        onLogout={run}
+      />
     </>
   );
 }
@@ -116,10 +129,12 @@ function SignedInActions({
 /** On narrow screens the greeting, Account and Logout share one disclosure menu. */
 function CompactAccountMenu({
   firstName,
+  isAdmin,
   pending,
   onLogout,
 }: {
   firstName: string | null;
+  isAdmin: boolean;
   pending: boolean;
   onLogout: () => void;
 }) {
@@ -178,6 +193,11 @@ function CompactAccountMenu({
         <Link href="/destinations" className={itemStyles} onClick={() => setOpen(false)}>
           City map
         </Link>
+        {isAdmin && (
+          <Link href="/admin" className={itemStyles} onClick={() => setOpen(false)}>
+            Admin
+          </Link>
+        )}
         <Link href="/profile" className={itemStyles} onClick={() => setOpen(false)}>
           Account
         </Link>

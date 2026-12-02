@@ -50,4 +50,14 @@ describe("SiteHeader", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).toHaveFocus();
   });
+
+  it("hides the Admin link for normal users and shows it for admins", () => {
+    const { rerender } = render(<SiteHeader user={{ firstName: "Ana", isAdmin: false }} />);
+    expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+
+    rerender(<SiteHeader user={{ firstName: "Ana", isAdmin: true }} />);
+    const adminLinks = screen.getAllByRole("link", { name: "Admin" });
+    expect(adminLinks.length).toBeGreaterThan(0);
+    expect(adminLinks[0]).toHaveAttribute("href", "/admin");
+  });
 });

@@ -20,11 +20,15 @@ const auth = {
 };
 const loadPage = vi.fn();
 const requestWelcomeEmail = vi.fn();
+const fetchUserProfile = vi.fn();
 
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ auth }) }));
 vi.mock("@/lib/navigation", () => ({ loadPage: (path: string) => loadPage(path) }));
 vi.mock("@/lib/welcome-email", () => ({
   requestWelcomeEmail: (userId: string, token: string) => requestWelcomeEmail(userId, token),
+}));
+vi.mock("@/lib/profile/api", () => ({
+  fetchUserProfile: (token: string) => fetchUserProfile(token),
 }));
 vi.mock("./session-user", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./session-user")>()),
@@ -57,6 +61,15 @@ function restoreFromBrowserCache() {
 beforeEach(() => {
   vi.clearAllMocks();
   window.sessionStorage.clear();
+  fetchUserProfile.mockResolvedValue({
+    onboarding_completed: false,
+    is_admin: false,
+    questionnaire_version: null,
+    profile_revision: 0,
+    completed_at: null,
+    interest_scores: null,
+    travel_preferences: null,
+  });
   // The real client announces SIGNED_OUT before its request to the server has finished.
   auth.signOut.mockImplementation(async () => {
     emit("SIGNED_OUT", null);
@@ -234,5 +247,34 @@ describe("session restoration and isolation", () => {
 
     expect(requestWelcomeEmail).toHaveBeenNthCalledWith(1, "u1", "token-1");
     expect(requestWelcomeEmail).toHaveBeenNthCalledWith(2, "u2", "token-2");
+  });
+
+  it("shows the Admin link in SiteHeader only when the profile reports is_admin=true", async () => {
+    fetchUserProfile.mockResolvedValueOnce({
+      onboarding_completed: true,
+      is_admin: true,
+      questionnaire_version: 1,
+      profile_revision: 1,
+      completed_at: "2026-12-01T10:00:00Z",
+      interest_scores: null,
+      travel_preferences: null,
+    });
+
+    renderSignedIn();
+
+    await waitFor(() => {
+      expect(screen.getAllByRole("link", { name: "Admin" })[0]).toHaveAttribute("href", "/admin");
+    });
+
+    const nonAdminSession = {
+      access_token: "token-2",
+      user: { id: "u2", user_metadata: { first_name: "Bogdan" } },
+    } as unknown as Session;
+
+    act(() => emit("SIGNED_IN", nonAdminSession));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+    });
   });
 });
