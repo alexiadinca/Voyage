@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date, time
+from datetime import date, datetime, time
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 from uuid import UUID
@@ -38,6 +38,7 @@ class PoiScheduleRecord:
     category: str
     admission_cost_eur: Decimal | None
     admission_fee_status: str
+    opening_hours: str | None = None
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,24 @@ class NormalizedItineraryItem:
     opening_hours_status: OpeningHoursStatus
     opening_hours_warning: str | None
     notes: str | None
+    item_id: UUID | None = None
+
+
+@dataclass(frozen=True)
+class PersistedItineraryItemRecord:
+    """Persisted itinerary row loaded before applying a partial edit."""
+
+    id: UUID
+    poi_id: UUID
+    scheduled_date: date
+    time_slot: TimeSlotName
+    start_time: time
+    end_time: time
+    position: int
+    opening_hours_status: OpeningHoursStatus
+    opening_hours_warning: str | None
+    notes: str | None
+    created_at: datetime
 
 
 @dataclass(frozen=True)
@@ -97,8 +116,12 @@ def validate_and_normalize_schedule(
     destination_id: UUID,
     destination_slug: str,
     pois_by_id: dict[UUID, PoiScheduleRecord],
+    item_ids: list[UUID] | None = None,
 ) -> list[NormalizedItineraryItem]:
     """Validate POI membership, trip date bounds, time order, and non-overlapping slots."""
+    if item_ids is not None and len(item_ids) != len(items):
+        raise ValueError("item_ids must match items length.")
+
     details: list[ErrorDetail] = []
     normalized_slug = destination_slug.strip().lower()
     items_by_day: dict[date, list[tuple[int, ItineraryItemInput]]] = defaultdict(list)
@@ -188,6 +211,7 @@ def validate_and_normalize_schedule(
                     opening_hours_status=item.opening_hours_status,
                     opening_hours_warning=item.opening_hours_warning,
                     notes=item.notes,
+                    item_id=item_ids[orig_idx] if item_ids is not None else None,
                 ),
             )
 

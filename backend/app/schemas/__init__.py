@@ -41,6 +41,7 @@ from app.schemas.trip import (
 )
 from app.schemas.trip_save import (
     ItineraryItemInput,
+    ItineraryItemPatchRequest,
     OpeningHoursStatus,
     SavedItineraryItemResponse,
     SavedTripDetailResponse,
@@ -68,6 +69,7 @@ __all__ = [
     "InterestScoreOverrides",
     "InterestScores",
     "ItineraryItemInput",
+    "ItineraryItemPatchRequest",
     "MonthlyClimateRecord",
     "POICategory",
     "POIItem",

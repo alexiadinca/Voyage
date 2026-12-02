@@ -52,6 +52,35 @@ class ItineraryItemInput(APIModel):
         return self
 
 
+class ItineraryItemPatchRequest(APIModel):
+    """Partial update payload accepted by PATCH /api/v1/trips/{trip_id}/items/{item_id}."""
+
+    model_config = ConfigDict(
+        from_attributes=True,
+        str_strip_whitespace=True,
+        extra="forbid",
+    )
+
+    poi_id: UUID | None = None
+    scheduled_date: date | None = None
+    start_time: time | None = None
+    end_time: time | None = None
+    time_slot: TimeSlotName | None = None
+    opening_hours_status: OpeningHoursStatus | None = None
+    opening_hours_warning: str | None = Field(default=None, max_length=500)
+    notes: str | None = Field(default=None, max_length=500)
+
+    @model_validator(mode="after")
+    def validate_time_order_if_both_present(self) -> "ItineraryItemPatchRequest":
+        if (
+            self.start_time is not None
+            and self.end_time is not None
+            and self.end_time <= self.start_time
+        ):
+            raise ValueError("end_time must be strictly after start_time.")
+        return self
+
+
 class TripCostBreakdown(APIModel):
     """Categorized EUR cost components for a trip itinerary."""
 
