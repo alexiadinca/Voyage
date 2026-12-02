@@ -8,6 +8,7 @@ from uuid import UUID
 
 from app.core.config import settings
 from app.schemas.common import ErrorDetail
+from app.schemas.destination import DestinationPrimaryCategory
 from app.schemas.profile import InterestScores, UserProfileResponse
 from app.schemas.trip import EffectiveTripPreferences, TripPreferenceOverrides
 
@@ -43,6 +44,59 @@ class TripValidationError(ValueError):
 
 class TripProfileIncompleteError(RuntimeError):
     """Raised when a user tries to create or update a trip before completing onboarding."""
+
+
+@dataclass(frozen=True)
+class DestinationCandidate:
+    """Destination record and POI coverage eligibility used when associating a city."""
+
+    id: UUID
+    slug: str
+    city: str
+    country: str
+    primary_category: DestinationPrimaryCategory
+    latitude: float
+    longitude: float
+    timezone: str
+    active: bool
+    eligible_for_full_planning: bool
+    usable_poi_count: int
+
+
+def validate_destination_candidate(
+    candidate: DestinationCandidate | None,
+    *,
+    field_name: str = "destination_id",
+) -> DestinationCandidate:
+    """Ensure the chosen destination exists, is active, and meets full-planning POI coverage."""
+    if candidate is None or not candidate.active:
+        raise TripValidationError(
+            "Trip draft validation failed.",
+            details=[
+                ErrorDetail(
+                    field=field_name,
+                    message="Selected destination was not found or is inactive.",
+                    type="invalid_destination",
+                ),
+            ],
+        )
+
+    if not candidate.eligible_for_full_planning:
+        raise TripValidationError(
+            "Trip draft validation failed.",
+            details=[
+                ErrorDetail(
+                    field=field_name,
+                    message=(
+                        f"Destination '{candidate.city}' does not have sufficient POI coverage "
+                        f"for full itinerary planning ({candidate.usable_poi_count} usable POIs)."
+                    ),
+                    type="destination_ineligible",
+                ),
+            ],
+        )
+
+    return candidate
 
 
 @dataclass(frozen=True)

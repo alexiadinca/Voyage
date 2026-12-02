@@ -1,4 +1,4 @@
-"""Automated tests for VOY-16 / VOY-58 / VOY-59 trip draft endpoints and validation."""
+"""Automated tests for VOY-16 / VOY-58 / VOY-59 / VOY-68 trip draft endpoints."""
 
 import time
 from uuid import uuid4
@@ -20,6 +20,8 @@ ISSUER = f"{SUPABASE_URL}/auth/v1"
 JWT_SECRET = "test-jwt-secret-that-is-long-enough-for-hs256"
 
 ACTIVE_DEST_ID = "11111111-1111-4111-8111-111111111111"
+SECOND_ELIGIBLE_DEST_ID = "33333333-3333-4333-8333-333333333333"
+INELIGIBLE_DEST_ID = "44444444-4444-4444-8444-444444444444"
 INACTIVE_DEST_ID = "22222222-2222-4222-8222-222222222222"
 
 _SQLITE_SCHEMA = """
@@ -70,6 +72,15 @@ create table destinations (
     description text not null,
     supported_categories text not null default '[]',
     active integer not null default 1
+);
+
+create table destination_poi_coverage (
+    destination_slug text primary key,
+    destination_id text,
+    usable_poi_count integer not null default 0,
+    eligible_for_full_planning integer not null default 0,
+    category_counts text not null default '{}',
+    manual_verification_status text not null default 'pending'
 );
 
 create table trips (
@@ -155,11 +166,37 @@ def db_session_factory(monkeypatch):
                 ) values
                 (:active_id, 'paris', 'Paris', 'France', 'city_break_cultural',
                  48.8566, 2.3522, 'Europe/Paris', 'City of Light', 1),
+                (:second_id, 'rome', 'Rome', 'Italy', 'city_break_cultural',
+                 41.9028, 12.4964, 'Europe/Rome', 'Eternal City', 1),
+                (:ineligible_id, 'bansko', 'Bansko', 'Bulgaria', 'mountain_ski',
+                 41.8383, 23.4885, 'Europe/Sofia', 'Ski resort', 1),
                 (:inactive_id, 'inactive-city', 'Inactive', 'Nowhere', 'city_break_cultural',
                  0.0, 0.0, 'UTC', 'Disabled city', 0)
                 """,
             ),
-            {"active_id": ACTIVE_DEST_ID, "inactive_id": INACTIVE_DEST_ID},
+            {
+                "active_id": ACTIVE_DEST_ID,
+                "second_id": SECOND_ELIGIBLE_DEST_ID,
+                "ineligible_id": INELIGIBLE_DEST_ID,
+                "inactive_id": INACTIVE_DEST_ID,
+            },
+        )
+        conn.execute(
+            text(
+                """
+                insert into destination_poi_coverage (
+                    destination_slug, destination_id, usable_poi_count, eligible_for_full_planning
+                ) values
+                ('paris', :active_id, 21194, 1),
+                ('rome', :second_id, 8500, 1),
+                ('bansko', :ineligible_id, 12, 0)
+                """,
+            ),
+            {
+                "active_id": ACTIVE_DEST_ID,
+                "second_id": SECOND_ELIGIBLE_DEST_ID,
+                "ineligible_id": INELIGIBLE_DEST_ID,
+            },
         )
 
     session_factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
@@ -195,6 +232,13 @@ def test_trip_endpoints_require_authentication(client):
     assert client.post("/api/v1/trips", json=payload).status_code == 401
     assert client.get(f"/api/v1/trips/{trip_id}").status_code == 401
     assert client.patch(f"/api/v1/trips/{trip_id}", json={"traveler_count": 3}).status_code == 401
+    assert (
+        client.put(
+            f"/api/v1/trips/{trip_id}/destination",
+            json={"destination_id": ACTIVE_DEST_ID},
+        ).status_code
+        == 401
+    )
 
 
 def test_create_trip_requires_completed_onboarding_profile(client, db_session_factory):
@@ -253,6 +297,7 @@ def test_create_and_read_trip_draft_computes_days_and_per_person_budget(
 
     assert created["user_id"] == user_id
     assert created["destination_id"] is None
+    assert created["destination"] is None
     assert created["status"] == "draft"
     assert created["start_date"] == start_date
     assert created["end_date"] == end_date
@@ -289,9 +334,22 @@ def test_create_trip_draft_with_known_active_destination(client):
         },
     )
     assert response.status_code == 201
-    assert response.json()["destination_id"] == ACTIVE_DEST_ID
-    assert response.json()["trip_days"] == 4
-    assert response.json()["budget_per_person_eur"] == 800.0
+    body = response.json()
+    assert body["destination_id"] == ACTIVE_DEST_ID
+    assert body["destination"] == {
+        "id": ACTIVE_DEST_ID,
+        "slug": "paris",
+        "city": "Paris",
+        "country": "France",
+        "primary_category": "city_break_cultural",
+        "latitude": 48.8566,
+        "longitude": 2.3522,
+        "timezone": "Europe/Paris",
+        "eligible_for_full_planning": True,
+        "usable_poi_count": 21194,
+    }
+    assert body["trip_days"] == 4
+    assert body["budget_per_person_eur"] == 800.0
 
 
 def test_configured_duration_limit_validation_and_override(client, monkeypatch):
@@ -446,6 +504,16 @@ def test_configured_duration_limit_validation_and_override(client, monkeypatch):
                 "end_date": "2026-07-03",
                 "total_budget_eur": 1000,
                 "traveler_count": 2,
+                "destination_id": INELIGIBLE_DEST_ID,
+            },
+            "destination_id",
+        ),
+        (
+            {
+                "start_date": "2026-07-01",
+                "end_date": "2026-07-03",
+                "total_budget_eur": 1000,
+                "traveler_count": 2,
                 "preference_overrides": {"travel_pace": "extreme"},
             },
             "travel_pace",
@@ -482,6 +550,7 @@ def test_configured_duration_limit_validation_and_override(client, monkeypatch):
         "boolean-travelers",
         "unknown-destination",
         "inactive-destination",
+        "ineligible-destination",
         "invalid-override-enum",
         "out-of-range-interest-override",
         "extra-field",
@@ -664,6 +733,228 @@ def test_cross_account_trip_isolation(client):
     assert read_a.json()["traveler_count"] == 2
 
 
+def test_assign_destination_by_id_and_slug_preserves_draft_settings(client, monkeypatch):
+    # Direct city association works even when destination ranking model artifact is offline.
+    monkeypatch.setattr(settings, "model_artifact_path", "../ml/artifacts/missing_model.joblib")
+
+    user_id = str(uuid4())
+    headers = _auth_headers(user_id)
+    _seed_completed_profile(client, user_id)
+
+    created = client.post(
+        "/api/v1/trips",
+        headers=headers,
+        json={
+            "start_date": "2026-07-01",
+            "end_date": "2026-07-05",
+            "total_budget_eur": 2000,
+            "traveler_count": 2,
+            "preference_overrides": {
+                "travel_pace": "relaxed",
+                "interest_scores": {"culture": 0.95},
+            },
+        },
+    ).json()
+    assert created["destination_id"] is None
+    assert created["destination"] is None
+
+    # Associate Paris by destination_id.
+    assigned_id_resp = client.put(
+        f"/api/v1/trips/{created['id']}/destination",
+        headers=headers,
+        json={"destination_id": ACTIVE_DEST_ID},
+    )
+    assert assigned_id_resp.status_code == 200
+    assigned_paris = assigned_id_resp.json()
+    assert assigned_paris["destination_id"] == ACTIVE_DEST_ID
+    assert assigned_paris["destination"] == {
+        "id": ACTIVE_DEST_ID,
+        "slug": "paris",
+        "city": "Paris",
+        "country": "France",
+        "primary_category": "city_break_cultural",
+        "latitude": 48.8566,
+        "longitude": 2.3522,
+        "timezone": "Europe/Paris",
+        "eligible_for_full_planning": True,
+        "usable_poi_count": 21194,
+    }
+    assert assigned_paris["start_date"] == created["start_date"]
+    assert assigned_paris["end_date"] == created["end_date"]
+    assert assigned_paris["trip_days"] == created["trip_days"]
+    assert assigned_paris["total_budget_eur"] == created["total_budget_eur"]
+    assert assigned_paris["traveler_count"] == created["traveler_count"]
+    assert assigned_paris["budget_per_person_eur"] == created["budget_per_person_eur"]
+    assert assigned_paris["preference_overrides"] == created["preference_overrides"]
+    assert assigned_paris["effective_preferences"] == created["effective_preferences"]
+
+    # Switch to Rome by case-insensitive destination_slug, then re-assign idempotently.
+    assigned_slug_resp = client.put(
+        f"/api/v1/trips/{created['id']}/destination",
+        headers=headers,
+        json={"destination_slug": "Rome"},
+    )
+    assert assigned_slug_resp.status_code == 200
+    assigned_rome = assigned_slug_resp.json()
+    assert assigned_rome["destination_id"] == SECOND_ELIGIBLE_DEST_ID
+    assert assigned_rome["destination"]["slug"] == "rome"
+    assert assigned_rome["destination"]["city"] == "Rome"
+    assert assigned_rome["destination"]["usable_poi_count"] == 8500
+
+    reassigned_resp = client.put(
+        f"/api/v1/trips/{created['id']}/destination",
+        headers=headers,
+        json={"destination_slug": "rome"},
+    )
+    assert reassigned_resp.status_code == 200
+    assert reassigned_resp.json()["destination_id"] == SECOND_ELIGIBLE_DEST_ID
+
+    reopened = client.get(f"/api/v1/trips/{created['id']}", headers=headers)
+    assert reopened.status_code == 200
+    assert reopened.json()["destination"]["slug"] == "rome"
+
+
+@pytest.mark.parametrize(
+    ("payload", "expected_field", "expected_type"),
+    [
+        ({}, "body", "value_error"),
+        (
+            {"destination_id": ACTIVE_DEST_ID, "destination_slug": "paris"},
+            "body",
+            "value_error",
+        ),
+        ({"destination_id": str(uuid4())}, "destination_id", "invalid_destination"),
+        ({"destination_slug": "unknown-city"}, "destination_slug", "invalid_destination"),
+        ({"destination_id": INACTIVE_DEST_ID}, "destination_id", "invalid_destination"),
+        ({"destination_slug": "inactive-city"}, "destination_slug", "invalid_destination"),
+        ({"destination_id": INELIGIBLE_DEST_ID}, "destination_id", "destination_ineligible"),
+        ({"destination_slug": "bansko"}, "destination_slug", "destination_ineligible"),
+    ],
+    ids=[
+        "empty-payload",
+        "both-id-and-slug",
+        "unknown-id",
+        "unknown-slug",
+        "inactive-id",
+        "inactive-slug",
+        "ineligible-id",
+        "ineligible-slug",
+    ],
+)
+def test_assign_destination_rejects_invalid_or_ineligible_cities(
+    client,
+    payload,
+    expected_field,
+    expected_type,
+):
+    user_id = str(uuid4())
+    headers = _auth_headers(user_id)
+    _seed_completed_profile(client, user_id)
+
+    created = client.post(
+        "/api/v1/trips",
+        headers=headers,
+        json={
+            "start_date": "2026-07-01",
+            "end_date": "2026-07-03",
+            "total_budget_eur": 1000,
+            "traveler_count": 2,
+            "destination_id": ACTIVE_DEST_ID,
+        },
+    ).json()
+
+    resp = client.put(
+        f"/api/v1/trips/{created['id']}/destination",
+        headers=headers,
+        json=payload,
+    )
+    assert resp.status_code == 422
+    body = resp.json()
+    assert body["error"] == "validation_error"
+    assert any(
+        expected_field in (d["field"] or "") and d["type"] == expected_type for d in body["details"]
+    )
+
+    # Existing destination association on the draft remains intact.
+    recheck = client.get(f"/api/v1/trips/{created['id']}", headers=headers)
+    assert recheck.status_code == 200
+    assert recheck.json()["destination_id"] == ACTIVE_DEST_ID
+
+
+def test_patch_trip_draft_also_rejects_ineligible_destination(client):
+    user_id = str(uuid4())
+    headers = _auth_headers(user_id)
+    _seed_completed_profile(client, user_id)
+
+    created = client.post(
+        "/api/v1/trips",
+        headers=headers,
+        json={
+            "start_date": "2026-07-01",
+            "end_date": "2026-07-03",
+            "total_budget_eur": 1000,
+            "traveler_count": 2,
+        },
+    ).json()
+
+    resp = client.patch(
+        f"/api/v1/trips/{created['id']}",
+        headers=headers,
+        json={"destination_id": INELIGIBLE_DEST_ID},
+    )
+    assert resp.status_code == 422
+    assert resp.json()["details"][0]["type"] == "destination_ineligible"
+
+
+def test_assign_destination_blocks_non_draft_and_other_users(client, db_session_factory):
+    user_a = str(uuid4())
+    user_b = str(uuid4())
+    headers_a = _auth_headers(user_a)
+    headers_b = _auth_headers(user_b)
+
+    _seed_completed_profile(client, user_a)
+    _seed_completed_profile(client, user_b)
+
+    created_a = client.post(
+        "/api/v1/trips",
+        headers=headers_a,
+        json={
+            "start_date": "2026-07-01",
+            "end_date": "2026-07-03",
+            "total_budget_eur": 1000,
+            "traveler_count": 2,
+        },
+    ).json()
+
+    # Cross-account attempt returns 404 without modifying User A's draft.
+    other_resp = client.put(
+        f"/api/v1/trips/{created_a['id']}/destination",
+        headers=headers_b,
+        json={"destination_id": ACTIVE_DEST_ID},
+    )
+    assert other_resp.status_code == 404
+
+    read_a = client.get(f"/api/v1/trips/{created_a['id']}", headers=headers_a)
+    assert read_a.status_code == 200
+    assert read_a.json()["destination_id"] is None
+
+    # Saved trips cannot have their destination replaced via PUT /destination.
+    with db_session_factory() as session:
+        session.execute(
+            text("update trips set status = 'saved' where id = :tid"),
+            {"tid": created_a["id"]},
+        )
+        session.commit()
+
+    conflict = client.put(
+        f"/api/v1/trips/{created_a['id']}/destination",
+        headers=headers_a,
+        json={"destination_id": ACTIVE_DEST_ID},
+    )
+    assert conflict.status_code == 409
+    assert conflict.json()["error"] == "conflict"
+
+
 def test_openapi_documents_trip_draft_endpoints_and_schemas():
     response = TestClient(app).get("/api/v1/openapi.json")
     assert response.status_code == 200
@@ -674,8 +965,12 @@ def test_openapi_documents_trip_draft_endpoints_and_schemas():
     assert "/api/v1/trips/{trip_id}" in paths
     assert "get" in paths["/api/v1/trips/{trip_id}"]
     assert "patch" in paths["/api/v1/trips/{trip_id}"]
+    assert "/api/v1/trips/{trip_id}/destination" in paths
+    assert "put" in paths["/api/v1/trips/{trip_id}/destination"]
 
     components = schema["components"]["schemas"]
     assert "TripDraftCreateRequest" in components
     assert "TripDraftUpdateRequest" in components
+    assert "TripDestinationAssignRequest" in components
+    assert "TripDestinationSummary" in components
     assert "TripDraftResponse" in components

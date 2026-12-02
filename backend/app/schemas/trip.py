@@ -4,9 +4,10 @@ from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import ConfigDict, Field, PlainSerializer, field_validator
+from pydantic import ConfigDict, Field, PlainSerializer, field_validator, model_validator
 
 from app.schemas.common import APIModel
+from app.schemas.destination import DestinationPrimaryCategory
 from app.schemas.profile import (
     ClimatePreference,
     ComfortPreference,
@@ -206,12 +207,60 @@ class TripDraftUpdateRequest(APIModel):
         return _validate_traveler_count_input(value)
 
 
+class TripDestinationSummary(APIModel):
+    """Summary of the destination associated with a trip draft."""
+
+    id: UUID
+    slug: str
+    city: str
+    country: str
+    primary_category: DestinationPrimaryCategory
+    latitude: float = Field(ge=-90.0, le=90.0)
+    longitude: float = Field(ge=-180.0, le=180.0)
+    timezone: str
+    eligible_for_full_planning: bool
+    usable_poi_count: int = Field(ge=0)
+
+
+class TripDestinationAssignRequest(APIModel):
+    """Payload accepted by PUT /api/v1/trips/{trip_id}/destination."""
+
+    model_config = ConfigDict(
+        from_attributes=True,
+        str_strip_whitespace=True,
+        extra="forbid",
+    )
+
+    destination_id: UUID | None = Field(
+        default=None,
+        description="UUID of the chosen supported destination.",
+    )
+    destination_slug: str | None = Field(
+        default=None,
+        min_length=1,
+        description="Slug of the chosen supported destination (e.g. 'paris').",
+    )
+
+    @model_validator(mode="after")
+    def validate_single_identifier(self) -> "TripDestinationAssignRequest":
+        has_id = self.destination_id is not None
+        has_slug = self.destination_slug is not None
+        if has_id == has_slug:
+            raise ValueError(
+                "Provide exactly one of 'destination_id' or 'destination_slug'.",
+            )
+        if self.destination_slug is not None:
+            self.destination_slug = self.destination_slug.lower()
+        return self
+
+
 class TripDraftResponse(APIModel):
     """Owner-scoped trip draft representation returned by /api/v1/trips endpoints."""
 
     id: UUID
     user_id: UUID
     destination_id: UUID | None = None
+    destination: TripDestinationSummary | None = None
     status: TripStatus
     start_date: date
     end_date: date
