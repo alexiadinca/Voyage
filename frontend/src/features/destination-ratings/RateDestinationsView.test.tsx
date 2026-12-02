@@ -17,6 +17,7 @@ const mockApi = {
   getAccessToken: vi.fn<() => Promise<string | null>>(),
   fetchDestinations: vi.fn<() => Promise<Destination[]>>(),
   fetchRatings: vi.fn<() => Promise<DestinationRatings>>(),
+  saveTop: vi.fn<(ids: string[]) => Promise<DestinationRatings>>(),
   saveRating: vi.fn<(id: string, update: DestinationRatingUpdate) => Promise<DestinationRatings>>(),
 };
 const signedIn = { status: "signed-in", user: { id: "user-1" }, signOut: vi.fn() };
@@ -40,6 +41,7 @@ vi.mock("@/lib/destinations/api", () => ({
 vi.mock("@/lib/profile/destination-ratings", () => ({
   RATE_DESTINATIONS_PATH: "/profile/rate-destinations",
   fetchDestinationRatings: () => mockApi.fetchRatings(),
+  saveTopDestinations: (_token: string, ids: string[]) => mockApi.saveTop(ids),
   saveDestinationRating: (_token: string, id: string, update: DestinationRatingUpdate) =>
     mockApi.saveRating(id, update),
 }));
@@ -77,9 +79,10 @@ function rating(id: string, update: Partial<DestinationRating>): DestinationRati
 
 /** The stored state of a small in-memory backend. */
 let stored: Map<string, DestinationRating>;
+let storedTop: string[];
 const snapshot = (): DestinationRatings => ({
   ratings: [...stored.values()],
-  top_destination_ids: [],
+  top_destination_ids: [...storedTop],
 });
 
 const card = (city: string) => within(screen.getByRole("article", { name: city }));
@@ -97,12 +100,190 @@ beforeEach(() => {
   vi.resetAllMocks();
   session = signedIn;
   stored = new Map();
+  storedTop = [];
   mockApi.getAccessToken.mockResolvedValue("token-1");
   mockApi.fetchDestinations.mockResolvedValue(CATALOG);
   mockApi.fetchRatings.mockImplementation(async () => snapshot());
   mockApi.saveRating.mockImplementation(async (id, update) => {
     stored.set(id, rating(id, update));
+    if (!["visited", "want_to_go"].includes(update.answer)) {
+      storedTop = storedTop.filter((other) => other !== id);
+    }
     return snapshot();
+  });
+  mockApi.saveTop.mockImplementation(async (ids) => {
+    storedTop = ids;
+    return snapshot();
+  });
+});
+
+const topCities = () =>
+  within(screen.getByRole("list", { name: "Your top 5" }))
+    .getAllByRole("listitem")
+    .map((item) => item.querySelector("[data-city]")?.textContent);
+const click = (user: ReturnType<typeof userEvent.setup>, name: string | RegExp) =>
+  user.click(screen.getByRole("button", { name }));
+const choice = (city: string) =>
+  within(screen.getByRole("group", { name: "Destinations you can pick" })).getByRole("button", {
+    name: new RegExp(city),
+  });
+
+async function openTopStep() {
+  const user = await renderView();
+  await click(user, "2. Pick your top 5");
+  return user;
+}
+
+/** Paris, Nice and Zermatt can be ranked; Reykjavik cannot. */
+function storeEligible(...top: string[]) {
+  stored.set("paris", rating("paris", { answer: "visited", stars: 4 }));
+  stored.set("nice", rating("nice", {}));
+  stored.set("zermatt", rating("zermatt", {}));
+  stored.set("reykjavik", rating("reykjavik", { answer: "not_for_me" }));
+  storedTop = top;
+}
+
+describe("Top 5 step", () => {
+  it("offers only eligible destinations and restores the saved order", async () => {
+    storeEligible("zermatt", "paris");
+    await openTopStep();
+
+    expect(
+      screen.getByRole("heading", {
+        name: "If you could go anywhere next, pick your top 5, in order.",
+      }),
+    ).toBeVisible();
+    expect(topCities()).toEqual(["Zermatt", "Paris"]);
+    expect(choice("Paris")).toHaveAttribute("aria-pressed", "true");
+    expect(choice("Paris")).toHaveAccessibleName(/number 2/);
+    expect(choice("Nice")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByText("Reykjavik")).not.toBeInTheDocument();
+    expect(mockApi.saveTop).not.toHaveBeenCalled();
+  });
+
+  it("numbers selections in order and saves each one", async () => {
+    storeEligible();
+    const user = await openTopStep();
+    await user.click(choice("Nice"));
+    await user.click(choice("Paris"));
+
+    expect(topCities()).toEqual(["Nice", "Paris"]);
+    expect(mockApi.saveTop.mock.calls).toEqual([[["nice"]], [["nice", "paris"]]]);
+    expect(await screen.findByText("All changes saved")).toBeVisible();
+  });
+
+  it("reorders and removes, closing the gap", async () => {
+    storeEligible("paris", "nice", "zermatt");
+    const user = await openTopStep();
+
+    await click(user, "Move Zermatt up");
+    expect(mockApi.saveTop).toHaveBeenLastCalledWith(["paris", "zermatt", "nice"]);
+    await click(user, "Move Paris down");
+    expect(mockApi.saveTop).toHaveBeenLastCalledWith(["zermatt", "paris", "nice"]);
+    await click(user, "Remove Zermatt");
+    expect(mockApi.saveTop).toHaveBeenLastCalledWith(["paris", "nice"]);
+    await user.click(choice("Paris"));
+    expect(mockApi.saveTop).toHaveBeenLastCalledWith(["nice"]);
+    await click(user, "Remove Nice");
+    expect(mockApi.saveTop).toHaveBeenLastCalledWith([]);
+    expect(storedTop).toEqual([]);
+  });
+
+  it("does nothing when moving past either end", async () => {
+    storeEligible("paris", "nice");
+    const user = await openTopStep();
+    await click(user, "Move Paris up");
+    await click(user, "Move Nice down");
+    expect(mockApi.saveTop).not.toHaveBeenCalled();
+  });
+
+  it("stops at five destinations", async () => {
+    const cities = ["Rome", "Oslo", "Lima", "Cairo", "Tokyo", "Quito"];
+    mockApi.fetchDestinations.mockResolvedValue([
+      CATALOG[0],
+      ...cities.map((city) => destination(city, "city_break_cultural")),
+    ]);
+    for (const city of cities) stored.set(city.toLowerCase(), rating(city.toLowerCase(), {}));
+    storedTop = cities.slice(0, 5).map((city) => city.toLowerCase());
+    const user = await openTopStep();
+
+    expect(choice("Quito")).toBeDisabled();
+    await click(user, "Remove Oslo");
+    expect(choice("Quito")).toBeEnabled();
+    await user.click(choice("Quito"));
+    expect(mockApi.saveTop).toHaveBeenLastCalledWith(["rome", "lima", "cairo", "tokyo", "quito"]);
+  });
+
+  it("shows the saved order again when a save fails, and can retry it", async () => {
+    storeEligible("paris", "nice");
+    mockApi.saveTop.mockRejectedValueOnce(new ProfileApiError("Try later.", 503));
+    const user = await openTopStep();
+    await click(user, "Move Nice up");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Not saved: Try later.");
+    await waitFor(() => expect(topCities()).toEqual(["Paris", "Nice"]));
+    expect(screen.getByText("1 change not saved")).toBeVisible();
+
+    await click(user, "Try saving your top 5 again");
+    await waitFor(() => expect(storedTop).toEqual(["nice", "paris"]));
+    expect(topCities()).toEqual(["Nice", "Paris"]);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("drops a destination from the top when its answer stops being eligible", async () => {
+    storeEligible("paris", "nice", "zermatt");
+    const user = await renderView();
+    await user.click(button("Nice", "Not for me"));
+    await click(user, "Next: top 5");
+
+    expect(topCities()).toEqual(["Paris", "Zermatt"]);
+    expect(mockApi.saveTop).not.toHaveBeenCalled();
+  });
+
+  it("sends a new answer before the top that depends on it", async () => {
+    const releases: (() => void)[] = [];
+    const order: string[] = [];
+    mockApi.saveRating.mockImplementation(async (id, update) => {
+      order.push(`rate ${id} ${update.answer}`);
+      await new Promise<void>((resolve) => releases.push(resolve));
+      stored.set(id, rating(id, update));
+      return snapshot();
+    });
+    mockApi.saveTop.mockImplementation(async (ids) => {
+      order.push(`top ${ids.join()}`);
+      storedTop = ids;
+      return snapshot();
+    });
+    storeEligible();
+    const user = await renderView();
+    await user.click(button("Nice", "I’ve been"));
+    await user.click(button("Nice", "5 stars"));
+    await click(user, "Next: top 5");
+    await user.click(choice("Zermatt"));
+    await click(user, "Back to ratings");
+    await user.click(button("Reykjavik", "Want to go"));
+    await user.click(button("Zermatt", "No opinion"));
+    await click(user, "Next: top 5");
+    await user.click(choice("Reykjavik"));
+    expect(topCities()).toEqual(["Reykjavik"]);
+
+    for (let i = 0; i < 3; i += 1) {
+      await waitFor(() => expect(releases.length).toBe(i + 1));
+      await act(async () => releases[i]());
+    }
+    await waitFor(() => expect(storedTop).toEqual(["reykjavik"]));
+    expect(order).toEqual([
+      "rate nice visited",
+      "rate reykjavik want_to_go",
+      "rate zermatt no_opinion",
+      "top reykjavik",
+    ]);
+  });
+
+  it("explains what to do when nothing is eligible yet", async () => {
+    stored.set("paris", rating("paris", { answer: "no_opinion" }));
+    await openTopStep();
+    expect(screen.getByText(/Mark destinations as/)).toBeVisible();
   });
 });
 

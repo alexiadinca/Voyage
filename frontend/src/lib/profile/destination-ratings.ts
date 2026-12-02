@@ -13,6 +13,18 @@ export function fetchDestinationRatings(accessToken: string): Promise<Destinatio
   });
 }
 
+/** Replaces the ordered top list, favorite first. */
+export function saveTopDestinations(
+  accessToken: string,
+  destinationIds: string[],
+): Promise<DestinationRatings> {
+  return requestJson<DestinationRatings>("/profile/destination-ratings/top", accessToken, {
+    method: "PUT",
+    body: JSON.stringify({ destination_ids: destinationIds }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+}
+
 export function saveDestinationRating(
   accessToken: string,
   destinationId: string,

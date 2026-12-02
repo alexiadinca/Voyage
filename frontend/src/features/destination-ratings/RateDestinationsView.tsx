@@ -1,19 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Container } from "@/components/layout/Container";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { withNext } from "@/lib/auth/redirect";
+import { cn } from "@/lib/cn";
 import { RATE_DESTINATIONS_PATH } from "@/lib/profile/destination-ratings";
 import { useSession } from "@/lib/session/SessionProvider";
 import type { Destination, DestinationCategory } from "@/types/destination";
 import type { DestinationRatingUpdate } from "@/types/destination-rating";
 
 import { DestinationRatingCard } from "./DestinationRatingCard";
-import { useDestinationRatings, type SaveFailure } from "./useDestinationRatings";
+import { TopDestinationsStep } from "./TopDestinationsStep";
+import { isTopEligible, useDestinationRatings, type SaveFailure } from "./useDestinationRatings";
 
 const GROUPS: { category: DestinationCategory; label: string }[] = [
   { category: "city_break_cultural", label: "City breaks" },
@@ -22,17 +24,27 @@ const GROUPS: { category: DestinationCategory; label: string }[] = [
   { category: "nature_adventure", label: "Nature and adventure" },
 ];
 
+type Step = "rate" | "top";
+
+const STEPS: { value: Step; label: string }[] = [
+  { value: "rate", label: "1. Rate destinations" },
+  { value: "top", label: "2. Pick your top 5" },
+];
+
 const LOGIN_HREF = withNext("/login", RATE_DESTINATIONS_PATH);
 
-/** Page where the traveler rates every destination in the catalog. */
+/** Page where the traveler rates the catalog (step 1) and ranks their favorites (step 2). */
 export function RateDestinationsView() {
   const router = useRouter();
   const session = useSession();
   const goToLogin = useCallback(() => router.replace(LOGIN_HREF), [router]);
 
   const userId = session.status === "signed-in" ? (session.user?.id ?? null) : null;
-  const { loadState, saved, pending, hasPending, failures, save, retryLoad } =
+  const { loadState, saved, pending, hasPending, failures, topFailure, save, saveTop, retryLoad } =
     useDestinationRatings(userId, goToLogin);
+
+  const [step, setStep] = useState<Step>("rate");
+  const stepRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (session.status === "signed-out") goToLogin();
@@ -91,7 +103,21 @@ export function RateDestinationsView() {
 
   const { destinations } = loadState;
   const answered = destinations.filter((item) => savedById.has(item.id)).length;
-  const failureCount = Object.keys(failures).length;
+  const failureCount = Object.keys(failures).length + (topFailure ? 1 : 0);
+
+  const ratingFor = (id: string) => pending.ratings[id] ?? savedById.get(id) ?? null;
+  const eligible = destinations.filter((item) => isTopEligible(ratingFor(item.id)?.answer));
+  const eligibleById = new Map(eligible.map((item) => [item.id, item]));
+  const top = (pending.top ?? saved.top_destination_ids).flatMap(
+    (id) => eligibleById.get(id) ?? [],
+  );
+
+  function goToStep(next: Step) {
+    setStep(next);
+    // The bar's button sits at the bottom of a long page, so move to where the new step starts.
+    stepRef.current?.focus({ preventScroll: true });
+    stepRef.current?.scrollIntoView?.({ block: "start" });
+  }
 
   return (
     <Container className="py-12 sm:py-16">
@@ -111,34 +137,71 @@ export function RateDestinationsView() {
           </div>
         </header>
 
-        {GROUPS.map(({ category, label }) => (
-          <DestinationGroup
-            key={category}
-            label={label}
-            destinations={destinations.filter((item) => item.primary_category === category)}
-            ratingFor={(id) => pending[id] ?? savedById.get(id) ?? null}
-            isSaving={(id) => id in pending}
-            failures={failures}
-            onSave={save}
+        <div
+          ref={stepRef}
+          tabIndex={-1}
+          role="group"
+          aria-label="Steps"
+          className="flex scroll-mt-24 flex-wrap gap-2 outline-none"
+        >
+          {STEPS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-current={step === value ? "step" : undefined}
+              onClick={() => setStep(value)}
+              className={cn(
+                "rounded-control border-ink/20 focus-visible:outline-ink min-h-11 border px-4 text-[0.9375rem] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2",
+                step === value ? "bg-sky border-ink/40" : "hover:bg-sky/25",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {step === "rate" ? (
+          GROUPS.map(({ category, label }) => (
+            <DestinationGroup
+              key={category}
+              label={label}
+              destinations={destinations.filter((item) => item.primary_category === category)}
+              ratingFor={ratingFor}
+              isSaving={(id) => id in pending.ratings}
+              failures={failures}
+              onSave={save}
+            />
+          ))
+        ) : (
+          <TopDestinationsStep
+            eligible={eligible}
+            top={top}
+            failure={topFailure}
+            onChange={saveTop}
           />
-        ))}
+        )}
 
         <div className="rounded-card border-ink/12 bg-ivory shadow-float sticky bottom-4 border p-4 sm:p-5">
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <p className="text-ink font-semibold tabular-nums">
-                {answered} of {destinations.length} answered
-              </p>
-              <p role="status" className="text-ink/80 text-sm">
-                {saveStatus(hasPending, failureCount, answered)}
-              </p>
+          <div className="flex items-center justify-between gap-4 sm:gap-6">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <p className="text-ink font-semibold tabular-nums">
+                  {answered} of {destinations.length} answered
+                </p>
+                <p role="status" className="text-ink/80 text-sm">
+                  {saveStatus(hasPending, failureCount, answered)}
+                </p>
+              </div>
+              <div aria-hidden="true" className="bg-ink/12 h-2 overflow-hidden rounded-full">
+                <div
+                  className="bg-lagoon h-full rounded-full"
+                  style={{ width: `${(100 * answered) / Math.max(destinations.length, 1)}%` }}
+                />
+              </div>
             </div>
-            <div aria-hidden="true" className="bg-ink/12 h-2 overflow-hidden rounded-full">
-              <div
-                className="bg-lagoon h-full rounded-full"
-                style={{ width: `${(100 * answered) / Math.max(destinations.length, 1)}%` }}
-              />
-            </div>
+            <Button onClick={() => goToStep(step === "rate" ? "top" : "rate")}>
+              {step === "rate" ? "Next: top 5" : "Back to ratings"}
+            </Button>
           </div>
         </div>
       </div>

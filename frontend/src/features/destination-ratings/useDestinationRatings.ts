@@ -4,9 +4,17 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 import { fetchDestinations } from "@/lib/destinations/api";
 import { getAccessToken, ProfileApiError } from "@/lib/profile/api";
-import { fetchDestinationRatings, saveDestinationRating } from "@/lib/profile/destination-ratings";
+import {
+  fetchDestinationRatings,
+  saveDestinationRating,
+  saveTopDestinations,
+} from "@/lib/profile/destination-ratings";
 import type { Destination } from "@/types/destination";
-import type { DestinationRatings, DestinationRatingUpdate } from "@/types/destination-rating";
+import type {
+  DestinationAnswer,
+  DestinationRatings,
+  DestinationRatingUpdate,
+} from "@/types/destination-rating";
 
 export type RatingsLoadState =
   | { status: "loading" }
@@ -15,8 +23,27 @@ export type RatingsLoadState =
   | { status: "ready"; destinations: Destination[] };
 
 export type SaveFailure = { message: string; update: DestinationRatingUpdate };
+export type TopFailure = { message: string; destinationIds: string[] };
+
+type QueuedSave =
+  | { kind: "rating"; destinationId: string; update: DestinationRatingUpdate }
+  | { kind: "top"; destinationIds: string[] };
+
+type PendingSaves = {
+  ratings: Record<string, DestinationRatingUpdate>;
+  /** The top list on its way to the backend, if any. */
+  top: string[] | null;
+};
+
+const TOP_KEY = "top";
+const NOTHING_PENDING: PendingSaves = { ratings: {}, top: null };
 
 const NO_RATINGS: DestinationRatings = { ratings: [], top_destination_ids: [] };
+
+/** Only places the traveler visited or wants to visit can be ranked. */
+export function isTopEligible(answer: DestinationAnswer | undefined): boolean {
+  return answer === "visited" || answer === "want_to_go";
+}
 
 function failureMessage(err: unknown): string {
   // Anything else is a network failure, whose browser message would not help the traveler.
@@ -39,10 +66,11 @@ export function useDestinationRatings(userId: string | null, onUnauthorized: () 
   const [loadState, setLoadState] = useState<RatingsLoadState>({ status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
   const [saved, setSaved] = useState<DestinationRatings>(NO_RATINGS);
-  const [pending, setPending] = useState<Record<string, DestinationRatingUpdate>>({});
+  const [pending, setPending] = useState<PendingSaves>(NOTHING_PENDING);
   const [failures, setFailures] = useState<Record<string, SaveFailure>>({});
+  const [topFailure, setTopFailure] = useState<TopFailure | null>(null);
 
-  const queueRef = useRef(new Map<string, DestinationRatingUpdate>());
+  const queueRef = useRef(new Map<string, QueuedSave>());
   const runningRef = useRef<Promise<void> | null>(null);
   const onUnauthorizedRef = useRef(onUnauthorized);
 
@@ -51,7 +79,12 @@ export function useDestinationRatings(userId: string | null, onUnauthorized: () 
   }, [onUnauthorized]);
 
   const syncPending = useCallback(() => {
-    setPending(Object.fromEntries(queueRef.current));
+    const next: PendingSaves = { ratings: {}, top: null };
+    for (const item of queueRef.current.values()) {
+      if (item.kind === "top") next.top = item.destinationIds;
+      else next.ratings[item.destinationId] = item.update;
+    }
+    setPending(next);
   }, []);
 
   // Next.js keeps this page's state after navigating away: every visit starts from the saved data.
@@ -59,6 +92,7 @@ export function useDestinationRatings(userId: string | null, onUnauthorized: () 
     return () => {
       setLoadState({ status: "loading" });
       setFailures({});
+      setTopFailure(null);
     };
   }, []);
 
@@ -105,7 +139,7 @@ export function useDestinationRatings(userId: string | null, onUnauthorized: () 
     };
   }, [userId, reloadKey]);
 
-  const hasPending = Object.keys(pending).length > 0;
+  const hasPending = pending.top !== null || Object.keys(pending.ratings).length > 0;
   useEffect(() => {
     if (!hasPending) return;
     function warn(event: BeforeUnloadEvent) {
@@ -118,11 +152,15 @@ export function useDestinationRatings(userId: string | null, onUnauthorized: () 
   const drain = useCallback(async () => {
     const queue = queueRef.current;
     for (let next = queue.entries().next(); !next.done; next = queue.entries().next()) {
-      const [destinationId, update] = next.value;
+      const [key, item] = next.value;
       try {
         const token = await getAccessToken();
         if (!token) throw new ProfileApiError("Please log in again.", 401);
-        setSaved(await saveDestinationRating(token, destinationId, update));
+        setSaved(
+          item.kind === "top"
+            ? await saveTopDestinations(token, item.destinationIds)
+            : await saveDestinationRating(token, item.destinationId, item.update),
+        );
       } catch (err) {
         if (isUnauthorized(err)) {
           queue.clear();
@@ -130,10 +168,15 @@ export function useDestinationRatings(userId: string | null, onUnauthorized: () 
           onUnauthorizedRef.current();
           return;
         }
-        // A newer choice for the same destination replaces this one, so its failure is moot.
-        if (queue.get(destinationId) === update) {
-          const failure = { message: failureMessage(err), update };
-          setFailures((prev) => ({ ...prev, [destinationId]: failure }));
+        // A newer edit of the same thing replaces this one, so its failure is moot.
+        if (queue.get(key) === item) {
+          const message = failureMessage(err);
+          if (item.kind === "top") {
+            setTopFailure({ message, destinationIds: item.destinationIds });
+          } else {
+            const failure = { message, update: item.update };
+            setFailures((prev) => ({ ...prev, [item.destinationId]: failure }));
+          }
         }
         // The request may have been saved even though its answer was lost.
         try {
@@ -143,10 +186,28 @@ export function useDestinationRatings(userId: string | null, onUnauthorized: () 
           // Keep showing the last confirmed state.
         }
       }
-      if (queue.get(destinationId) === update) queue.delete(destinationId);
+      if (queue.get(key) === item) queue.delete(key);
       syncPending();
     }
   }, [syncPending]);
+
+  const start = useCallback(() => {
+    syncPending();
+    runningRef.current ??= drain().finally(() => {
+      runningRef.current = null;
+    });
+  }, [drain, syncPending]);
+
+  const saveTop = useCallback(
+    (destinationIds: string[]) => {
+      setTopFailure(null);
+      // Moved to the end, after the answers that make its destinations eligible.
+      queueRef.current.delete(TOP_KEY);
+      queueRef.current.set(TOP_KEY, { kind: "top", destinationIds });
+      start();
+    },
+    [start],
+  );
 
   const save = useCallback(
     (destinationId: string, update: DestinationRatingUpdate) => {
@@ -155,13 +216,16 @@ export function useDestinationRatings(userId: string | null, onUnauthorized: () 
         delete rest[destinationId];
         return rest;
       });
-      queueRef.current.set(destinationId, update);
-      syncPending();
-      runningRef.current ??= drain().finally(() => {
-        runningRef.current = null;
-      });
+      const queue = queueRef.current;
+      queue.set(destinationId, { kind: "rating", destinationId, update });
+      const top = queue.get(TOP_KEY);
+      if (top?.kind === "top" && !isTopEligible(update.answer)) {
+        const destinationIds = top.destinationIds.filter((id) => id !== destinationId);
+        queue.set(TOP_KEY, { kind: "top", destinationIds });
+      }
+      start();
     },
-    [drain, syncPending],
+    [start],
   );
 
   const retryLoad = useCallback(() => {
@@ -169,5 +233,15 @@ export function useDestinationRatings(userId: string | null, onUnauthorized: () 
     setReloadKey((prev) => prev + 1);
   }, []);
 
-  return { loadState, saved, pending, hasPending, failures, save, retryLoad };
+  return {
+    loadState,
+    saved,
+    pending,
+    hasPending,
+    failures,
+    topFailure,
+    save,
+    saveTop,
+    retryLoad,
+  };
 }
