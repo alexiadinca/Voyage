@@ -9,11 +9,13 @@ from app.core.database import get_db
 from app.repositories.admin_repository import SQLAlchemyAdminRepository
 from app.repositories.profile_repository import ProfileRepository, SQLAlchemyProfileRepository
 from app.schemas.common import ErrorResponse
+from app.schemas.place_tags import PlaceTagsResponse, PlaceTagsUpdateRequest
 from app.schemas.profile import (
     ProfileSubmissionRequest,
     PublicQuestionnaireResponse,
     UserProfileResponse,
 )
+from app.services.place_tags import build_place_tags_response, validate_selection
 from app.services.questionnaire import (
     CURRENT_QUESTIONNAIRE_VERSION,
     evaluate_submission,
@@ -67,6 +69,49 @@ def read_profile(
             settings.admin_email_set,
         )
     return repo.get_profile(user.id)
+
+
+@router.get(
+    "/place-tags",
+    response_model=PlaceTagsResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Get the place tag set and the traveler's current selection",
+)
+def read_place_tags(user: CurrentUser, repo: ProfileRepo) -> PlaceTagsResponse:
+    """Return every selectable place tag, the selection limits and the saved tags."""
+    profile = repo.get_profile(user.id)
+    return build_place_tags_response(
+        profile.place_tags,
+        onboarding_completed=profile.onboarding_completed,
+    )
+
+
+@router.put(
+    "/place-tags",
+    response_model=PlaceTagsResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Replace the traveler's place tag selection",
+)
+def update_place_tags(
+    payload: PlaceTagsUpdateRequest,
+    user: CurrentUser,
+    repo: ProfileRepo,
+) -> PlaceTagsResponse:
+    """Validate and store the complete selection. Requires a completed questionnaire."""
+    tag_ids = validate_selection(payload.version, payload.tags)
+    profile = repo.save_place_tags(user.id, tag_ids, payload.version)
+    return build_place_tags_response(
+        profile.place_tags,
+        onboarding_completed=profile.onboarding_completed,
+    )
 
 
 @router.put(

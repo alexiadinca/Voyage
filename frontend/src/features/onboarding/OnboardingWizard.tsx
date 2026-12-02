@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Container } from "@/components/layout/Container";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { withNext } from "@/lib/auth/redirect";
 import { cn } from "@/lib/cn";
@@ -20,6 +20,7 @@ import {
   readOnboardingDraft,
   writeOnboardingDraft,
 } from "@/lib/profile/draft-storage";
+import { placeTagsHref } from "@/lib/profile/place-tags";
 import { useSession } from "@/lib/session/SessionProvider";
 import { createClient } from "@/lib/supabase/client";
 import type { PublicQuestionnaire, UserProfile } from "@/types/profile";
@@ -50,9 +51,16 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Set only when this visit completes the questionnaire for the first time.
+  const [offerPlaceTags, setOfferPlaceTags] = useState(false);
   const submittingRef = useRef(false);
 
   const userId = session.user?.id ?? null;
+
+  // Next.js keeps this page's state after navigating away: withdraw the offer on leaving.
+  useLayoutEffect(() => {
+    return () => setOfferPlaceTags(false);
+  }, []);
 
   useEffect(() => {
     if (session.status === "signed-out") {
@@ -181,6 +189,7 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
         // The authoritative completion state is already saved in PostgreSQL.
       }
 
+      setOfferPlaceTags(savedProfile === null);
       setSavedProfile(updatedProfile);
       setIsEditing(false);
     } catch (error) {
@@ -241,7 +250,31 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
 
     return (
       <Container className="py-12 sm:py-16">
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto flex max-w-4xl flex-col gap-8">
+          {offerPlaceTags && (
+            <section
+              aria-labelledby="place-tags-offer-heading"
+              className="rounded-card border-sky bg-sky/25 flex flex-col gap-4 border p-6 sm:p-8"
+            >
+              <div className="flex flex-col gap-1.5">
+                <h2 id="place-tags-offer-heading" className="text-ink text-xl font-semibold">
+                  Next, pick the kinds of places you enjoy
+                </h2>
+                <p className="text-ink/80 max-w-[var(--container-prose)] text-[0.9375rem]">
+                  Voyage will use your place tags to personalise the places it suggests. You can
+                  also do this later from your account.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <ButtonLink href={placeTagsHref(continueTarget)} size="lg">
+                  Pick place tags
+                </ButtonLink>
+                <Button variant="secondary" size="lg" onClick={() => setOfferPlaceTags(false)}>
+                  Skip for now
+                </Button>
+              </div>
+            </section>
+          )}
           <ProfileSummary
             profile={savedProfile}
             primaryHref={continueTarget}

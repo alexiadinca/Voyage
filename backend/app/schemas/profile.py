@@ -91,3 +91,4 @@ class UserProfileResponse(APIModel):
     completed_at: datetime | None = None
     interest_scores: InterestScores | None = None
     travel_preferences: TravelPreferences | None = None
+    place_tags: list[str] = Field(default_factory=list)

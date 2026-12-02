@@ -5,6 +5,7 @@ from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.errors import register_exception_handlers
 from app.schemas.common import ErrorResponse
+from app.services.place_tags import load_place_tags
 
 OPENAPI_TAGS = [
     {
@@ -36,6 +37,9 @@ OPENAPI_TAGS = [
         "description": "Conversational travel planning assistant.",
     },
 ]
+
+# Refuse to start with a broken tag file.
+load_place_tags()
 
 app = FastAPI(
     title="Voyage API",

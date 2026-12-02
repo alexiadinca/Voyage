@@ -9,6 +9,13 @@ from app.schemas.destination import (
     MonthlyClimateRecord,
 )
 from app.schemas.health import DatabaseHealthResponse, HealthResponse
+from app.schemas.place_tags import (
+    PlaceTag,
+    PlaceTagGroup,
+    PlaceTagLimits,
+    PlaceTagsResponse,
+    PlaceTagsUpdateRequest,
+)
 from app.schemas.poi import DestinationPOIsResponse, POICategory, POIItem
 from app.schemas.profile import (
     InterestScores,
@@ -75,6 +82,11 @@ __all__ = [
     "POIItem",
     "OpeningHoursStatus",
     "PaginatedResponse",
+    "PlaceTag",
+    "PlaceTagGroup",
+    "PlaceTagLimits",
+    "PlaceTagsResponse",
+    "PlaceTagsUpdateRequest",
     "ProfileSubmissionRequest",
     "PublicQuestion",
     "PublicQuestionOption",

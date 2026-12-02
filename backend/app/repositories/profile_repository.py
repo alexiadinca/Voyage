@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.schemas.profile import InterestScores, TravelPreferences, UserProfileResponse
+from app.services.place_tags import PlaceTagsProfileIncompleteError, known_tags
 from app.services.questionnaire import ComputedProfile
 
 _PROFILE_SELECT_SQL = """
@@ -31,7 +32,8 @@ _PROFILE_SELECT_SQL = """
         climate_preference,
         crowd_tolerance,
         planning_style,
-        comfort_preference
+        comfort_preference,
+        place_tags
     from user_profiles
     where user_id = :user_id
 """
@@ -48,6 +50,20 @@ class ProfileRepository(Protocol):
         computed: ComputedProfile,
     ) -> UserProfileResponse: ...
 
+    def save_place_tags(
+        self,
+        user_id: UUID,
+        tag_ids: list[str],
+        version: int,
+    ) -> UserProfileResponse: ...
+
+
+def _read_place_tags(value: Any) -> list[str]:
+    """Read a text[] (PostgreSQL) or JSON text (SQLite tests) column, dropping retired tags."""
+    if isinstance(value, str):
+        value = json.loads(value)
+    return known_tags(value or [])
+
 
 def _row_to_profile_response(row: Any | None) -> UserProfileResponse:
     if row is None:
@@ -56,6 +72,7 @@ def _row_to_profile_response(row: Any | None) -> UserProfileResponse:
     mapping = row._mapping
     completed = bool(mapping["onboarding_completed"])
     is_admin = bool(mapping["is_admin"])
+    place_tags = _read_place_tags(mapping["place_tags"])
     revision = int(mapping["profile_revision"] or 0)
     version = (
         int(mapping["questionnaire_version"])
@@ -69,6 +86,7 @@ def _row_to_profile_response(row: Any | None) -> UserProfileResponse:
             is_admin=is_admin,
             questionnaire_version=version,
             profile_revision=revision,
+            place_tags=place_tags,
         )
 
     completed_at = mapping["completed_at"]
@@ -99,6 +117,7 @@ def _row_to_profile_response(row: Any | None) -> UserProfileResponse:
             planning_style=mapping["planning_style"],
             comfort_preference=mapping["comfort_preference"],
         ),
+        place_tags=place_tags,
     )
 
 
@@ -260,6 +279,47 @@ class SQLAlchemyProfileRepository:
                 answer_rows,
             )
 
+            self._session.commit()
+        except Exception:
+            self._session.rollback()
+            raise
+
+        return self.get_profile(user_id)
+
+    def save_place_tags(
+        self,
+        user_id: UUID,
+        tag_ids: list[str],
+        version: int,
+    ) -> UserProfileResponse:
+        """Replace the tag selection of a user who has completed the questionnaire."""
+        now = datetime.now(UTC)
+        is_pg = self._is_postgres()
+        tags_cast = "cast(:place_tags as text[])" if is_pg else ":place_tags"
+
+        try:
+            result = self._session.execute(
+                text(
+                    f"""
+                    update user_profiles
+                    set
+                        place_tags = {tags_cast},
+                        place_tags_version = :version,
+                        place_tags_updated_at = :updated_at
+                    where user_id = :user_id and onboarding_completed
+                    """,
+                ),
+                {
+                    "user_id": str(user_id),
+                    "place_tags": tag_ids if is_pg else json.dumps(tag_ids),
+                    "version": version,
+                    "updated_at": now if is_pg else now.isoformat(),
+                },
+            )
+            if result.rowcount == 0:
+                raise PlaceTagsProfileIncompleteError(
+                    "Complete the travel quiz before adding place tags.",
+                )
             self._session.commit()
         except Exception:
             self._session.rollback()

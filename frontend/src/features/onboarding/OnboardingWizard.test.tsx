@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Activity } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PublicQuestionnaire, UserProfile } from "@/types/profile";
@@ -181,6 +182,14 @@ describe("OnboardingWizard", () => {
       "/dashboard",
     );
     expect(window.sessionStorage.length).toBe(0);
+
+    // The place tag picker is offered once and can be skipped.
+    expect(screen.getByRole("link", { name: "Pick place tags" })).toHaveAttribute(
+      "href",
+      "/profile/place-tags?next=%2Fdashboard",
+    );
+    await user.click(screen.getByRole("button", { name: "Skip for now" }));
+    expect(screen.queryByRole("link", { name: "Pick place tags" })).not.toBeInTheDocument();
   });
 
   it("retains selected answers when navigating Back and forward", async () => {
@@ -255,6 +264,33 @@ describe("OnboardingWizard", () => {
     expect(mockApi.submitUserProfile).toHaveBeenCalledTimes(2);
   });
 
+  it("does not offer place tags again after leaving and returning to the preserved page", async () => {
+    const user = userEvent.setup();
+    const answers: Record<string, string> = {};
+    for (let step = 1; step <= 30; step += 1) {
+      answers[`Q${String(step).padStart(2, "0")}`] = "A02";
+    }
+    window.sessionStorage.setItem(
+      "voyage:onboarding-draft:user-123:v1",
+      JSON.stringify({ answers, stepIndex: 29 }),
+    );
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <OnboardingWizard next={null} editMode={false} />
+      </Activity>
+    );
+    const { rerender } = render(page("visible"));
+    await user.click(await screen.findByRole("button", { name: "Save preferences" }));
+    expect(await screen.findByRole("link", { name: "Pick place tags" })).toBeVisible();
+
+    mockApi.fetchUserProfile.mockResolvedValue(COMPLETED_PROFILE);
+    rerender(page("hidden"));
+    rerender(page("visible"));
+
+    expect(await screen.findByRole("heading", { name: "Your travel preferences" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Pick place tags" })).not.toBeInTheDocument();
+  });
+
   it("shows the saved profile immediately when onboarding is already completed", async () => {
     mockApi.fetchUserProfile.mockResolvedValue(COMPLETED_PROFILE);
     render(<OnboardingWizard next={null} editMode={false} />);
@@ -262,5 +298,6 @@ describe("OnboardingWizard", () => {
     expect(await screen.findByRole("heading", { name: "Your travel preferences" })).toBeVisible();
     expect(screen.getByText(/Questionnaire v1 · Revision 1/)).toBeVisible();
     expect(screen.getByRole("button", { name: "Edit answers" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Pick place tags" })).not.toBeInTheDocument();
   });
 });

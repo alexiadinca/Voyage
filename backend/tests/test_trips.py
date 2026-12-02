@@ -48,6 +48,9 @@ create table user_profiles (
     planning_style text,
     profile_revision integer not null default 0,
     completed_at text,
+    place_tags text not null default '[]',
+    place_tags_version integer,
+    place_tags_updated_at text,
     created_at text not null default current_timestamp,
     updated_at text not null default current_timestamp
 );

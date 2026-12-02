@@ -5,6 +5,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.database import DatabaseNotConfiguredError
 from app.schemas.common import ErrorDetail, ErrorResponse
+from app.services.place_tags import PlaceTagsProfileIncompleteError, PlaceTagsValidationError
 from app.services.questionnaire import QuestionnaireValidationError
 from app.services.trip_draft import TripValidationError
 
@@ -94,6 +95,32 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=payload.model_dump(),
+        )
+
+    @app.exception_handler(PlaceTagsValidationError)
+    async def place_tags_validation_handler(
+        _request: Request,
+        exc: PlaceTagsValidationError,
+    ) -> JSONResponse:
+        payload = ErrorResponse(
+            error="validation_error",
+            message=exc.message,
+            details=exc.details,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=payload.model_dump(),
+        )
+
+    @app.exception_handler(PlaceTagsProfileIncompleteError)
+    async def place_tags_profile_incomplete_handler(
+        _request: Request,
+        exc: PlaceTagsProfileIncompleteError,
+    ) -> JSONResponse:
+        payload = ErrorResponse(error="conflict", message=str(exc))
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
             content=payload.model_dump(),
         )
 
