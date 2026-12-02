@@ -1,11 +1,11 @@
 # Voyage POI Coverage & Eligibility Report (VOY-18)
 
-- **Generated at:** `2026-12-01T16:21:19.813272+00:00`
+- **Generated at:** `2026-12-01T21:20:50.162905+00:00`
 - **Attribution:** Data © OpenStreetMap contributors (ODbL)
 - **Eligibility threshold:** >= 30 usable POIs across >= 3 categories
-- **Imported destinations:** 30 / 30
-- **Eligible for full planning:** 30 / 30
-- **Total usable POIs:** 121150
+- **Imported destinations:** 35 / 35
+- **Eligible for full planning:** 35 / 35
+- **Total usable POIs:** 130313
 
 ## Coverage by Destination
 
@@ -34,6 +34,11 @@
 | Antalya | Türkiye | 1035 | 8 | Yes | 12 | 78 | 121 | 352 | 361 | 23 | 0 | 28 | 60 | 0 |
 | Dubai | United Arab Emirates | 2939 | 9 | Yes | 42 | 220 | 111 | 1718 | 591 | 36 | 3 | 69 | 149 | 0 |
 | Mamaia | Romania | 515 | 9 | Yes | 11 | 83 | 19 | 257 | 51 | 18 | 1 | 18 | 57 | 0 |
+| Ibiza | Spain | 1352 | 9 | Yes | 15 | 65 | 46 | 497 | 84 | 440 | 2 | 21 | 182 | 0 |
+| Tenerife | Spain | 5570 | 9 | Yes | 46 | 665 | 209 | 2086 | 591 | 923 | 58 | 125 | 867 | 0 |
+| Mykonos | Greece | 283 | 8 | Yes | 5 | 76 | 1 | 99 | 22 | 50 | 0 | 4 | 26 | 0 |
+| Miami | United States | 1619 | 9 | Yes | 53 | 162 | 264 | 724 | 185 | 11 | 1 | 92 | 127 | 0 |
+| Punta Cana | Dominican Republic | 339 | 9 | Yes | 2 | 8 | 4 | 180 | 13 | 19 | 2 | 23 | 88 | 0 |
 | Val Thorens | France | 203 | 7 | Yes | 0 | 7 | 0 | 84 | 1 | 40 | 46 | 6 | 19 | 0 |
 | Cortina d'Ampezzo | Italy | 244 | 8 | Yes | 6 | 16 | 0 | 48 | 5 | 125 | 30 | 1 | 13 | 0 |
 | Bansko | Bulgaria | 113 | 8 | Yes | 6 | 6 | 0 | 47 | 16 | 16 | 11 | 1 | 10 | 0 |

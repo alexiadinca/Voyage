@@ -1,6 +1,6 @@
 """Offline OpenStreetMap / Overpass POI importer (VOY-18 / VOY-63).
 
-Fetches candidate points of interest for one destination or all 30 confirmed
+Fetches candidate points of interest for one destination or all 35 confirmed
 destinations and writes raw JSON payloads under data/importers/raw/.
 """
 
@@ -27,6 +27,7 @@ LOGGER = logging.getLogger(__name__)
 DEFAULT_RAW_DIR = Path(__file__).resolve().parent / "raw"
 OVERPASS_ENDPOINTS: tuple[str, ...] = (
     "https://overpass-api.de/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
 )
 USER_AGENT = "VoyageTravelPlanner-POIImporter/1.0 (educational project; OpenStreetMap ODbL)"
@@ -57,19 +58,21 @@ def fetch_destination_raw(
     bounds: DestinationBounds,
     *,
     timeout_seconds: int = 60,
-    max_retries: int = 3,
+    max_retries: int = 6,
     client: httpx.Client | None = None,
+    endpoints: tuple[str, ...] | None = None,
 ) -> dict[str, Any]:
     """Query Overpass API for a single destination and wrap response with provenance metadata."""
     query = build_overpass_query(bounds, timeout_seconds=timeout_seconds)
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     owns_client = client is None
     active_client = client or httpx.Client(timeout=timeout_seconds + 15, headers=headers)
+    active_endpoints = endpoints or OVERPASS_ENDPOINTS
 
     last_error: Exception | None = None
     try:
         for attempt in range(1, max_retries + 1):
-            endpoint = OVERPASS_ENDPOINTS[(attempt - 1) % len(OVERPASS_ENDPOINTS)]
+            endpoint = active_endpoints[(attempt - 1) % len(active_endpoints)]
             try:
                 response = active_client.post(endpoint, data={"data": query}, headers=headers)
                 if response.status_code in {429, 502, 503, 504}:
@@ -142,6 +145,7 @@ def import_destinations(
     output_dir: Path = DEFAULT_RAW_DIR,
     force: bool = False,
     delay_seconds: float = 2.0,
+    endpoints: tuple[str, ...] | None = None,
 ) -> list[Path]:
     """Import one or more destinations sequentially with polite Overpass throttling."""
     written_paths: list[Path] = []
@@ -159,7 +163,7 @@ def import_destinations(
                 index + 1,
                 len(destinations),
             )
-            payload = fetch_destination_raw(bounds, client=client)
+            payload = fetch_destination_raw(bounds, client=client, endpoints=endpoints)
             written_paths.append(save_raw_payload(payload, output_dir=output_dir))
 
             if index + 1 < len(destinations) and delay_seconds > 0:
@@ -173,10 +177,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Import raw POIs from OpenStreetMap via Overpass.")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--destination", help="Single destination slug (e.g. bucharest, paris).")
-    group.add_argument("--all", action="store_true", help="Import all 30 confirmed destinations.")
+    group.add_argument("--all", action="store_true", help="Import all 35 confirmed destinations.")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_RAW_DIR)
     parser.add_argument("--force", action="store_true", help="Re-fetch even if raw cache exists.")
     parser.add_argument("--delay", type=float, default=2.0, help="Seconds between requests.")
+    parser.add_argument(
+        "--endpoint",
+        default=None,
+        help="Optional Overpass interpreter URL override.",
+    )
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -186,6 +195,7 @@ def main() -> None:
         output_dir=args.output_dir,
         force=args.force,
         delay_seconds=args.delay,
+        endpoints=(args.endpoint,) if args.endpoint else None,
     )
     LOGGER.info("Completed Overpass import for %s destination(s).", len(paths))
 

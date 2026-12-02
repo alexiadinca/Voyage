@@ -27,8 +27,11 @@ def main() -> None:
     """Run fetch, normalize, idempotency check, coverage report, and optional DB upsert."""
     parser = argparse.ArgumentParser(description="Run Voyage offline POI import pipeline (VOY-18).")
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--destination", help="Single destination slug (e.g. bucharest).")
-    group.add_argument("--all", action="store_true", help="Run for all 30 confirmed destinations.")
+    group.add_argument(
+        "--destination",
+        help="Destination slug or comma-separated slugs (e.g. bucharest or ibiza,tenerife).",
+    )
+    group.add_argument("--all", action="store_true", help="Run for all 35 confirmed destinations.")
     parser.add_argument("--skip-fetch", action="store_true", help="Use cached raw Overpass files.")
     parser.add_argument("--force-fetch", action="store_true", help="Re-fetch Overpass files.")
     parser.add_argument("--load-db", action="store_true", help="Upsert results into PostgreSQL.")
@@ -37,10 +40,21 @@ def main() -> None:
     parser.add_argument("--normalized-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--report-dir", type=Path, default=DEFAULT_REPORT_DIR)
     parser.add_argument("--delay", type=float, default=2.0, help="Seconds between Overpass calls.")
+    parser.add_argument(
+        "--endpoint",
+        default=None,
+        help="Optional Overpass interpreter URL override.",
+    )
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    targets = list(ALL_DESTINATIONS) if args.all else [get_destination_bounds(args.destination)]
+    if args.all:
+        targets = list(ALL_DESTINATIONS)
+    else:
+        slugs = [slug.strip() for slug in args.destination.split(",") if slug.strip()]
+        if not slugs:
+            parser.error("--destination requires at least one valid destination slug.")
+        targets = [get_destination_bounds(slug) for slug in slugs]
 
     if not args.skip_fetch:
         import_destinations(
@@ -48,6 +62,7 @@ def main() -> None:
             output_dir=args.raw_dir,
             force=args.force_fetch,
             delay_seconds=args.delay,
+            endpoints=(args.endpoint,) if args.endpoint else None,
         )
 
     store = InMemoryPOIStore()
@@ -86,7 +101,13 @@ def main() -> None:
                 db_stats.total_after_upsert,
             )
 
-    report = build_coverage_report(normalized_dir=args.normalized_dir)
+    existing_report_path = (
+        None if args.all else args.report_dir / "poi_coverage_report.json"
+    )
+    report = build_coverage_report(
+        normalized_dir=args.normalized_dir,
+        existing_report_path=existing_report_path,
+    )
     json_path, md_path = write_coverage_reports(report, report_dir=args.report_dir)
     LOGGER.info("Published coverage reports: %s and %s", json_path, md_path)
 

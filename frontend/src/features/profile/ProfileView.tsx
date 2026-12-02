@@ -4,22 +4,37 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Container } from "@/components/layout/Container";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { withNext } from "@/lib/auth/redirect";
 import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
 import { useSession } from "@/lib/session/SessionProvider";
-import type { UserProfile } from "@/types/profile";
+import type { InterestScores, TravelPreferences, UserProfile } from "@/types/profile";
 
-import { ProfileSummary } from "../onboarding/ProfileSummary";
+import {
+  InterestScoresCard,
+  ProfileSummary,
+  strongestInterests,
+  TravelStyleCard,
+} from "../onboarding/ProfileSummary";
+import { AccountDetails } from "./AccountDetails";
+import { AccountSection } from "./AccountSection";
+import { SavedItineraries } from "./SavedItineraries";
 
+type ProfileState =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "ready"; profile: UserProfile };
+
+/**
+ * The account page. Open to every signed-in traveler: account details are always editable,
+ * and the travel profile shows a blurred preview with a reminder until the quiz is saved.
+ */
 export function ProfileView() {
   const router = useRouter();
   const session = useSession();
 
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [profileState, setProfileState] = useState<ProfileState>({ status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -40,23 +55,18 @@ export function ProfileView() {
           router.replace(withNext("/login", "/profile"));
           return;
         }
-        const data = await fetchUserProfile(token);
-        if (cancelled) return;
-        if (!data.onboarding_completed) {
-          router.replace("/onboarding?next=%2Fprofile");
-          return;
-        }
-        setProfile(data);
-        setError(null);
+        const profile = await fetchUserProfile(token);
+        if (!cancelled) setProfileState({ status: "ready", profile });
       } catch (err) {
         if (cancelled) return;
         if (err instanceof ProfileApiError && err.status === 401) {
           router.replace(withNext("/login", "/profile"));
           return;
         }
-        setError(err instanceof Error ? err.message : "Could not load your profile.");
-      } finally {
-        if (!cancelled) setLoading(false);
+        setProfileState({
+          status: "error",
+          message: err instanceof Error ? err.message : "Your travel profile could not be loaded.",
+        });
       }
     }
 
@@ -67,56 +77,158 @@ export function ProfileView() {
   }, [session.status, reloadKey, router]);
 
   function handleRetry() {
-    setLoading(true);
-    setError(null);
+    setProfileState({ status: "loading" });
     setReloadKey((prev) => prev + 1);
   }
 
-  if (session.status === "loading" || (session.status === "signed-in" && loading)) {
+  if (session.status === "loading") {
     return (
       <Container className="py-12 sm:py-16">
         <p role="status" className="text-ink/75 text-base">
-          Loading your travel profile…
+          Loading your account…
         </p>
       </Container>
     );
   }
 
-  if (session.status === "signed-out") return null;
+  if (session.status === "signed-out" || !session.user) return null;
 
-  if (error || !profile) {
-    return (
-      <Container className="py-12 sm:py-16">
-        <div className="rounded-card border-ink/12 bg-ivory shadow-soft mx-auto flex max-w-2xl flex-col gap-4 border p-8">
-          <StatusMessage tone="error">{error ?? "Could not load your profile."}</StatusMessage>
-          <div>
-            <Button variant="primary" onClick={handleRetry}>
-              Try again
-            </Button>
-          </div>
-        </div>
-      </Container>
-    );
-  }
+  const { user } = session;
+  const quizCompleted =
+    profileState.status === "ready" && profileState.profile.onboarding_completed;
 
   return (
     <Container className="py-12 sm:py-16">
       <div className="mx-auto flex max-w-4xl flex-col gap-8">
-        <div className="rounded-card border-ink/12 bg-sky/20 border px-6 py-4">
-          <p className="text-ink/75 text-sm">Signed in as</p>
-          <p className="text-ink text-base font-semibold">
-            {session.user?.firstName ? `${session.user.firstName} · ` : ""}
-            {session.user?.email}
-          </p>
-        </div>
+        <header className="flex flex-col gap-2">
+          <h1 className="text-ink font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.5rem]">
+            Your account
+          </h1>
+          {user.email && (
+            <p className="text-ink/75 text-base">
+              Signed in as <span className="text-ink font-semibold">{user.email}</span>
+            </p>
+          )}
+        </header>
 
+        <div className="border-ink/12 border-y">
+          <TravelProfileSection state={profileState} onRetry={handleRetry} />
+
+          {quizCompleted && <SavedItineraries />}
+
+          <AccountSection title="Account details" summary="Name, email and password">
+            <AccountDetails user={user} />
+          </AccountSection>
+        </div>
+      </div>
+    </Container>
+  );
+}
+
+function TravelProfileSection({ state, onRetry }: { state: ProfileState; onRetry: () => void }) {
+  if (state.status === "ready" && state.profile.onboarding_completed) {
+    const strongest = state.profile.interest_scores
+      ? strongestInterests(state.profile.interest_scores)
+      : [];
+    return (
+      <AccountSection
+        title="Your travel profile"
+        summary={
+          strongest.length > 0
+            ? `Strongest interests: ${strongest.join(", ")}`
+            : "Interest scores and travel style from your quiz answers"
+        }
+      >
         <ProfileSummary
-          profile={profile}
+          profile={state.profile}
+          variant="embedded"
           primaryHref="/dashboard"
           primaryLabel="Back to dashboard"
           editHref="/onboarding?mode=edit&next=%2Fprofile"
         />
+      </AccountSection>
+    );
+  }
+
+  // Until the quiz is saved there is nothing to expand: the locked preview stays in view.
+  return (
+    <AccountSection
+      title="Your travel profile"
+      collapsible={false}
+      summary={state.status === "ready" ? "Locked until you take the travel quiz" : undefined}
+    >
+      {state.status === "loading" && (
+        <p role="status" className="text-ink/75 text-[0.9375rem]">
+          Loading your travel profile…
+        </p>
+      )}
+
+      {state.status === "error" && (
+        <div className="flex flex-col items-start gap-4">
+          <StatusMessage tone="error" className="w-full">
+            {state.message}
+          </StatusMessage>
+          <Button variant="primary" onClick={onRetry}>
+            Try again
+          </Button>
+        </div>
+      )}
+
+      {state.status === "ready" && <QuizReminder />}
+    </AccountSection>
+  );
+}
+
+// Placeholder numbers behind the blur. They only hint at the shape of a real profile.
+const PREVIEW_SCORES: InterestScores = {
+  culture: 0.82,
+  nature: 0.64,
+  adventure: 0.41,
+  relaxation: 0.7,
+  gastronomy: 0.88,
+  nightlife: 0.23,
+  beach: 0.56,
+  winter_sports: 0.12,
+};
+
+const PREVIEW_PREFERENCES: TravelPreferences = {
+  travel_pace: "balanced",
+  preferred_environment: "mixed",
+  climate_preference: "mild",
+  crowd_tolerance: "medium",
+  planning_style: "flexible",
+  comfort_preference: "standard",
+};
+
+/** Blurred sample statistics with a prompt to take the quiz on top. */
+function QuizReminder() {
+  return (
+    <div className="relative">
+      <div
+        aria-hidden="true"
+        inert
+        className="pointer-events-none grid gap-6 opacity-60 blur-[6px] select-none lg:grid-cols-2"
+      >
+        <InterestScoresCard scores={PREVIEW_SCORES} headingAs="h3" />
+        <TravelStyleCard preferences={PREVIEW_PREFERENCES} headingAs="h3" />
       </div>
-    </Container>
+
+      <div className="absolute inset-0 flex items-center justify-center p-4">
+        <div className="rounded-card border-ink/12 bg-ivory shadow-soft flex max-w-md flex-col gap-4 border p-6 text-center sm:p-8">
+          <h3 className="text-ink text-xl leading-snug font-semibold">
+            Take the quiz to fill in your travel profile
+          </h3>
+          <p className="text-ink/80 text-[0.9375rem]">
+            Answer 30 short questions about how you like to travel. Your interest scores and travel
+            style appear here, and Voyage uses them to suggest destinations.
+          </p>
+          <div className="flex justify-center">
+            <ButtonLink href="/onboarding?next=%2Fprofile" variant="primary" size="lg">
+              Take the travel quiz
+            </ButtonLink>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
