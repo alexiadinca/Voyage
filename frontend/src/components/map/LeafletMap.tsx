@@ -1,0 +1,151 @@
+"use client";
+
+import "leaflet/dist/leaflet.css";
+import "./map.css";
+
+import { latLngBounds, type Marker as LeafletMarker } from "leaflet";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+
+import { StatusMessage } from "@/components/ui/StatusMessage";
+import { cn } from "@/lib/cn";
+
+import { TILE_ATTRIBUTION, TILE_URL } from "./map-config";
+import { markerIcon } from "./marker-icon";
+import type { MapMarker, MapViewProps, MarkerCategory } from "./types";
+
+const WORLD_CENTER: [number, number] = [30, 10];
+const SELECTED_ZOOM = 6;
+
+/** Reports whether the background map is unavailable. Markers and popups work either way. */
+function BaseMap({ onFailureChange }: { onFailureChange: (failed: boolean) => void }) {
+  const counts = useRef({ loaded: 0, failed: 0 });
+  const handlers = useMemo(
+    () => ({
+      loading: () => {
+        counts.current = { loaded: 0, failed: 0 };
+      },
+      tileload: () => {
+        counts.current.loaded += 1;
+        onFailureChange(false);
+      },
+      tileerror: () => {
+        counts.current.failed += 1;
+      },
+      // Fires once every requested tile has either loaded or failed.
+      load: () => {
+        const { loaded, failed } = counts.current;
+        if (failed > 0 && loaded === 0) onFailureChange(true);
+      },
+    }),
+    [onFailureChange],
+  );
+
+  return <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} eventHandlers={handlers} />;
+}
+
+/** Keeps every marker in view, and refits when the set of markers changes. */
+function FitToMarkers({ markers }: { markers: MapMarker[] }) {
+  const map = useMap();
+  const key = markers.map((marker) => marker.id).join("|");
+
+  useEffect(() => {
+    if (markers.length === 0) return;
+    const bounds = latLngBounds(markers.map((m) => [m.latitude, m.longitude]));
+    map.fitBounds(bounds, { padding: [24, 24], maxZoom: SELECTED_ZOOM, animate: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for the marker set
+  }, [map, key]);
+
+  return null;
+}
+
+type PinProps = {
+  marker: MapMarker;
+  category: MarkerCategory | undefined;
+  selected: boolean;
+  onSelect?: (id: string | null) => void;
+};
+
+function Pin({ marker, category, selected, onSelect }: PinProps) {
+  const map = useMap();
+  const ref = useRef<LeafletMarker>(null);
+  const color = category?.color ?? "lagoon";
+  const icon = useMemo(() => markerIcon(color, selected), [color, selected]);
+  const name = category ? `${marker.title}, ${category.label}` : marker.title;
+
+  useEffect(() => {
+    if (!selected) return;
+    map.setView([marker.latitude, marker.longitude], Math.max(map.getZoom(), SELECTED_ZOOM));
+    ref.current?.openPopup();
+  }, [map, selected, marker.latitude, marker.longitude]);
+
+  return (
+    <Marker
+      ref={ref}
+      position={[marker.latitude, marker.longitude]}
+      icon={icon}
+      title={name}
+      zIndexOffset={selected ? 1000 : 0}
+      eventHandlers={{
+        click: () => onSelect?.(marker.id),
+        popupclose: () => {
+          if (selected) onSelect?.(null);
+        },
+      }}
+    >
+      <Popup>
+        <p className="text-base font-semibold">{marker.title}</p>
+        <p className="text-ink/75">
+          {[category?.label, marker.subtitle].filter(Boolean).join(", ")}
+        </p>
+        {marker.description && <p className="pt-2">{marker.description}</p>}
+        {marker.link && (
+          <p className="pt-2">
+            <a href={marker.link.href}>{marker.link.label}</a>
+          </p>
+        )}
+      </Popup>
+    </Marker>
+  );
+}
+
+/** Browser-only Leaflet map. Import `MapView` instead, which loads this on the client. */
+export default function LeafletMap({
+  label,
+  markers,
+  categories,
+  selectedId = null,
+  onSelect,
+  className,
+}: MapViewProps) {
+  const [tilesFailed, setTilesFailed] = useState(false);
+
+  return (
+    <div role="region" aria-label={label} className={cn("relative isolate", className)}>
+      <MapContainer
+        center={WORLD_CENTER}
+        zoom={2}
+        minZoom={1}
+        worldCopyJump
+        className="voyage-map rounded-card h-full w-full"
+      >
+        <BaseMap onFailureChange={setTilesFailed} />
+        <FitToMarkers markers={markers} />
+        {markers.map((marker) => (
+          <Pin
+            key={marker.id}
+            marker={marker}
+            category={categories[marker.category]}
+            selected={marker.id === selectedId}
+            onSelect={onSelect}
+          />
+        ))}
+      </MapContainer>
+      {tilesFailed && (
+        <StatusMessage tone="warning" className="absolute inset-x-3 top-3 z-1000 ml-12">
+          The map background could not be loaded. The markers still work.
+        </StatusMessage>
+      )}
+    </div>
+  );
+}

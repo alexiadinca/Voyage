@@ -1,0 +1,53 @@
+/* Voyage look for Leaflet. Imported after leaflet.css, so these rules win. */
+.voyage-map.leaflet-container {
+  background-color: color-mix(in srgb, var(--color-sky) 45%, var(--color-ivory));
+  color: var(--color-ink);
+  font-family: inherit;
+}
+
+.voyage-map .map-pin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 2px rgb(22 54 68 / 0.3));
+}
+
+.voyage-map .map-pin:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.voyage-map .leaflet-popup-content-wrapper,
+.voyage-map .leaflet-popup-tip {
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
+}
+
+.voyage-map .leaflet-popup-content-wrapper {
+  border-radius: var(--radius-control);
+}
+
+.voyage-map .leaflet-popup-content p {
+  margin: 0;
+}
+
+.voyage-map.leaflet-container a {
+  color: var(--color-lagoon);
+  text-decoration: underline;
+}
+
+.voyage-map.leaflet-container .leaflet-bar a {
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.voyage-map .leaflet-control-attribution {
+  background-color: color-mix(in srgb, var(--color-ivory) 90%, transparent);
+  color: var(--color-ink);
+}
+
+.voyage-map.leaflet-container a.leaflet-popup-close-button {
+  color: var(--color-ink);
+  text-decoration: none;
+}
