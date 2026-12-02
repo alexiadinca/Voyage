@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useLayoutEffect, useState } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -21,9 +22,15 @@ const LeafletMap = dynamic(() => import("./LeafletMap"), {
 
 /** Reusable map with category markers and popups, for cities now and places later. */
 export function MapView({ className, ...props }: MapViewProps) {
+  const [generation, setGeneration] = useState(0);
+
+  // Next.js hides a page instead of unmounting it when you navigate away. That runs effect
+  // cleanups, which destroys the Leaflet map, so a new one is created for the next visit.
+  useLayoutEffect(() => () => setGeneration((current) => current + 1), []);
+
   return (
     <div className={cn("relative", className)}>
-      <LeafletMap {...props} className="h-full" />
+      <LeafletMap key={generation} {...props} className="h-full" />
     </div>
   );
 }

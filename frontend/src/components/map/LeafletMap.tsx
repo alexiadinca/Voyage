@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "./map.css";
 
 import { latLngBounds, type Marker as LeafletMarker } from "leaflet";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 
 import { StatusMessage } from "@/components/ui/StatusMessage";
@@ -63,10 +63,12 @@ type PinProps = {
   marker: MapMarker;
   category: MarkerCategory | undefined;
   selected: boolean;
+  /** The current selection, already up to date while popups open and close. */
+  selectedRef: RefObject<string | null>;
   onSelect?: (id: string | null) => void;
 };
 
-function Pin({ marker, category, selected, onSelect }: PinProps) {
+function Pin({ marker, category, selected, selectedRef, onSelect }: PinProps) {
   const map = useMap();
   const ref = useRef<LeafletMarker>(null);
   const color = category?.color ?? "lagoon";
@@ -75,7 +77,9 @@ function Pin({ marker, category, selected, onSelect }: PinProps) {
 
   useEffect(() => {
     if (!selected) return;
-    map.setView([marker.latitude, marker.longitude], Math.max(map.getZoom(), SELECTED_ZOOM));
+    map.setView([marker.latitude, marker.longitude], Math.max(map.getZoom(), SELECTED_ZOOM), {
+      animate: false,
+    });
     ref.current?.openPopup();
   }, [map, selected, marker.latitude, marker.longitude]);
 
@@ -87,9 +91,10 @@ function Pin({ marker, category, selected, onSelect }: PinProps) {
       title={name}
       zIndexOffset={selected ? 1000 : 0}
       eventHandlers={{
-        click: () => onSelect?.(marker.id),
+        popupopen: () => onSelect?.(marker.id),
+        // Ignore popups that close because another marker has just been selected.
         popupclose: () => {
-          if (selected) onSelect?.(null);
+          if (selectedRef.current === marker.id) onSelect?.(null);
         },
       }}
     >
@@ -119,6 +124,11 @@ export default function LeafletMap({
   className,
 }: MapViewProps) {
   const [tilesFailed, setTilesFailed] = useState(false);
+  const selectedRef = useRef(selectedId);
+
+  useLayoutEffect(() => {
+    selectedRef.current = selectedId;
+  }, [selectedId]);
 
   return (
     <div role="region" aria-label={label} className={cn("relative isolate", className)}>
@@ -137,6 +147,7 @@ export default function LeafletMap({
             marker={marker}
             category={categories[marker.category]}
             selected={marker.id === selectedId}
+            selectedRef={selectedRef}
             onSelect={onSelect}
           />
         ))}

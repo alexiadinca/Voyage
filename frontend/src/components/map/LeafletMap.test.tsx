@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import LeafletMap from "./LeafletMap";
@@ -72,6 +73,33 @@ describe("LeafletMap", () => {
       "https://example.com",
     );
     expect(screen.getByTitle("Ibiza, Beach")).toHaveClass("map-pin--selected");
+  });
+
+  it("keeps the new selection when the previous popup closes", async () => {
+    function Controlled() {
+      const [selected, setSelected] = useState<string | null>(null);
+      return (
+        <>
+          <button onClick={() => setSelected("paris")}>Pick Paris</button>
+          <button onClick={() => setSelected("ibiza")}>Pick Ibiza</button>
+          <output>{selected ?? "none"}</output>
+          <LeafletMap
+            label="Test map"
+            markers={markers}
+            categories={categories}
+            selectedId={selected}
+            onSelect={setSelected}
+          />
+        </>
+      );
+    }
+    const { container } = render(<Controlled />);
+    const current = () => container.querySelector("output");
+
+    for (const name of ["Paris", "Ibiza", "Paris"]) {
+      await userEvent.click(screen.getByRole("button", { name: `Pick ${name}` }));
+      await waitFor(() => expect(current()).toHaveTextContent(name.toLowerCase()));
+    }
   });
 
   it("renders with no markers", () => {

@@ -10,6 +10,11 @@ describe("SiteHeader", () => {
     expect(screen.getByRole("link", { name: "Voyage home" })).toHaveAttribute("href", "/");
   });
 
+  it.each([null, { firstName: "Ana" }])("links to the city map for everyone (%o)", (user) => {
+    render(<SiteHeader user={user} />);
+    expect(screen.getByRole("link", { name: "City map" })).toHaveAttribute("href", "/destinations");
+  });
+
   it("shows Log in and Register when signed out", () => {
     render(<SiteHeader user={null} />);
     const nav = screen.getByRole("navigation", { name: "Account" });
