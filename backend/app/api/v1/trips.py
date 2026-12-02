@@ -7,8 +7,15 @@ from sqlalchemy.orm import Session
 from app.api.deps import CurrentUser
 from app.api.v1.profile import ProfileRepo
 from app.core.database import get_db
+from app.repositories.shortlist_repository import ShortlistRepository, SQLAlchemyShortlistRepository
 from app.repositories.trip_repository import SQLAlchemyTripRepository, TripRepository
 from app.schemas.common import ErrorDetail, ErrorResponse
+from app.schemas.shortlist import (
+    TripShortlistItem,
+    TripShortlistItemInput,
+    TripShortlistResponse,
+    TripShortlistUpdateRequest,
+)
 from app.schemas.trip import (
     TripDestinationAssignRequest,
     TripDraftCreateRequest,
@@ -33,6 +40,16 @@ def get_trip_repository(
 
 
 TripRepo = Annotated[TripRepository, Depends(get_trip_repository)]
+
+
+def get_shortlist_repository(
+    db: Annotated[Session, Depends(get_db)],
+) -> ShortlistRepository:
+    """Provide the trip POI shortlist persistence implementation for request handlers."""
+    return SQLAlchemyShortlistRepository(db)
+
+
+ShortlistRepo = Annotated[ShortlistRepository, Depends(get_shortlist_repository)]
 
 
 def _build_draft_for_user(
@@ -268,3 +285,153 @@ def assign_trip_destination(
             detail="Only draft trips can change their destination.",
         )
     return updated
+
+
+def _validate_shortlist_items(
+    *,
+    items: list[TripShortlistItemInput],
+    destination_id: UUID,
+    destination_slug: str,
+    shortlist_repo: ShortlistRepository,
+) -> None:
+    if not items:
+        return
+
+    details: list[ErrorDetail] = []
+    seen_ids: set[UUID] = set()
+    for idx, item in enumerate(items):
+        if item.poi_id in seen_ids:
+            details.append(
+                ErrorDetail(
+                    field=f"items.{idx}.poi_id",
+                    message=f"Duplicate POI '{item.poi_id}' in shortlist.",
+                    type="duplicate_poi",
+                ),
+            )
+        seen_ids.add(item.poi_id)
+
+    pois_by_id = shortlist_repo.get_pois_by_ids([item.poi_id for item in items])
+    normalized_dest_slug = destination_slug.strip().lower()
+
+    for idx, item in enumerate(items):
+        poi = pois_by_id.get(item.poi_id)
+        if poi is None:
+            details.append(
+                ErrorDetail(
+                    field=f"items.{idx}.poi_id",
+                    message=f"POI '{item.poi_id}' was not found.",
+                    type="poi_not_found",
+                ),
+            )
+            continue
+
+        belongs = (
+            poi.destination_id == destination_id
+            if poi.destination_id is not None
+            else poi.destination_slug == normalized_dest_slug
+        )
+        if not belongs:
+            details.append(
+                ErrorDetail(
+                    field=f"items.{idx}.poi_id",
+                    message=(
+                        f"POI '{item.poi_id}' does not belong to the trip's selected destination."
+                    ),
+                    type="poi_destination_mismatch",
+                ),
+            )
+
+    if details:
+        raise TripValidationError("Trip shortlist validation failed.", details=details)
+
+
+def _build_shortlist_response(
+    trip_id: UUID,
+    destination_id: UUID | None,
+    items: list[TripShortlistItem],
+) -> TripShortlistResponse:
+    return TripShortlistResponse(
+        trip_id=trip_id,
+        destination_id=destination_id,
+        items=items,
+        total=len(items),
+        pinned_count=sum(1 for item in items if item.pinned),
+        selected_count=sum(1 for item in items if item.selected_by_user),
+    )
+
+
+@router.get(
+    "/{trip_id}/shortlist",
+    response_model=TripShortlistResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Get the owner-scoped POI shortlist for a trip",
+)
+def read_trip_shortlist(
+    trip_id: UUID,
+    user: CurrentUser,
+    trip_repo: TripRepo,
+    shortlist_repo: ShortlistRepo,
+) -> TripShortlistResponse:
+    """Return saved POI selections and pins for a trip owned by the authenticated user."""
+    trip = trip_repo.get_trip(trip_id, user.id)
+    if trip is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Trip not found.",
+        )
+    items = shortlist_repo.list_shortlist(trip_id)
+    return _build_shortlist_response(trip_id, trip.destination_id, items)
+
+
+@router.put(
+    "/{trip_id}/shortlist",
+    response_model=TripShortlistResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Replace the POI shortlist for a trip draft",
+)
+def replace_trip_shortlist(
+    trip_id: UUID,
+    payload: TripShortlistUpdateRequest,
+    user: CurrentUser,
+    trip_repo: TripRepo,
+    shortlist_repo: ShortlistRepo,
+) -> TripShortlistResponse:
+    """Validate destination ownership for every POI and replace the shortlist transactionally."""
+    trip = trip_repo.get_trip(trip_id, user.id)
+    if trip is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Trip not found.",
+        )
+    if trip.status != "draft":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Only draft trips can modify their POI shortlist.",
+        )
+    if trip.destination_id is None or trip.destination is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Associate an eligible destination with this trip draft "
+                "before saving a POI shortlist."
+            ),
+        )
+
+    _validate_shortlist_items(
+        items=payload.items,
+        destination_id=trip.destination_id,
+        destination_slug=trip.destination.slug,
+        shortlist_repo=shortlist_repo,
+    )
+    saved_items = shortlist_repo.replace_shortlist(trip_id, payload.items)
+    return _build_shortlist_response(trip_id, trip.destination_id, saved_items)

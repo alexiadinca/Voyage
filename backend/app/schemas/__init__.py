@@ -18,6 +18,12 @@ from app.schemas.profile import (
     TravelPreferences,
     UserProfileResponse,
 )
+from app.schemas.shortlist import (
+    TripShortlistItem,
+    TripShortlistItemInput,
+    TripShortlistResponse,
+    TripShortlistUpdateRequest,
+)
 from app.schemas.trip import (
     EffectiveTripPreferences,
     InterestScoreOverrides,
@@ -58,6 +64,10 @@ __all__ = [
     "TripDraftResponse",
     "TripDraftUpdateRequest",
     "TripPreferenceOverrides",
+    "TripShortlistItem",
+    "TripShortlistItemInput",
+    "TripShortlistResponse",
+    "TripShortlistUpdateRequest",
     "TripStatus",
     "UserProfileResponse",
 ]
