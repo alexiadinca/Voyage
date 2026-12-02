@@ -28,16 +28,21 @@ MIGRATION = (
 )
 
 THREE_TAGS = ["local_cuisine", "history", "hiking"]
-EIGHT_TAGS = [
+TWELVE_TAGS = [
     "local_cuisine",
     "street_food",
     "seafood",
     "wine_bars",
     "live_music",
+    "rooftop_views",
     "history",
     "street_art",
+    "markets_shopping",
+    "viewpoints",
     "hiking",
+    "water_sports",
 ]
+TEN_TAGS = TWELVE_TAGS[:10]
 
 
 @pytest.fixture
@@ -60,7 +65,7 @@ def _save(client, headers, tags, version=1):  # noqa: F811
 def test_tag_file_has_29_unique_tags_in_four_groups():
     definition = load_place_tags()
     assert definition.version == 1
-    assert (definition.max_per_group, definition.max_total, definition.min_total) == (3, 8, 3)
+    assert (definition.max_per_group, definition.max_total, definition.min_total) == (3, 12, 3)
     assert [group.label for group in definition.groups] == [
         "Food",
         "Drinks and night",
@@ -85,7 +90,7 @@ def _missing_hint(raw):
 
 
 def _bad_limit(raw):
-    raw["limits"]["min_total"] = 9
+    raw["limits"]["min_total"] = raw["limits"]["max_total"] + 1
 
 
 def _empty_group(raw):
@@ -111,13 +116,13 @@ def test_endpoints_require_authentication(client):  # noqa: F811
 def test_get_returns_tag_set_and_empty_selection(client):  # noqa: F811
     body = client.get(URL, headers=_auth_headers(str(uuid4()))).json()
     assert body["version"] == 1
-    assert body["limits"] == {"max_per_group": 3, "max_total": 8, "min_total": 3}
+    assert body["limits"] == {"max_per_group": 3, "max_total": 12, "min_total": 3}
     assert sum(len(group["tags"]) for group in body["groups"]) == 29
     assert body["selected"] == []
     assert body["onboarding_completed"] is False
 
 
-@pytest.mark.parametrize("tags", [[], THREE_TAGS, EIGHT_TAGS])
+@pytest.mark.parametrize("tags", [[], THREE_TAGS, TEN_TAGS, TWELVE_TAGS])
 def test_allowed_selections_persist(client, user, tags):  # noqa: F811
     response = _save(client, user, tags)
     assert response.status_code == 200
@@ -130,7 +135,7 @@ def test_allowed_selections_persist(client, user, tags):  # noqa: F811
 
 
 def test_selection_can_be_changed_and_cleared_and_survives_a_retake(client, user):  # noqa: F811
-    _save(client, user, EIGHT_TAGS)
+    _save(client, user, TWELVE_TAGS)
     assert _save(client, user, THREE_TAGS).json()["selected"] == THREE_TAGS
 
     retake = client.put(
@@ -153,7 +158,7 @@ def test_selection_is_isolated_between_users(client, user):  # noqa: F811
     [
         (["history"], 1, "too_few_tags"),
         (["history", "hiking"], 1, "too_few_tags"),
-        ([*EIGHT_TAGS, "viewpoints"], 1, "too_many_tags"),
+        ([*TWELVE_TAGS, "parks_gardens"], 1, "too_many_tags"),
         (["local_cuisine", "street_food", "seafood", "brunch"], 1, "too_many_tags_in_group"),
         (["history", "hiking", "nope"], 1, "unknown_tag"),
         (["history", "hiking", "hiking"], 1, "duplicate_tag"),

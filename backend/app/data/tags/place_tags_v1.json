@@ -3,7 +3,7 @@
   "place_tags_version": 1,
   "limits": {
     "max_per_group": 3,
-    "max_total": 8,
+    "max_total": 12,
     "min_total": 3
   },
   "groups": [
