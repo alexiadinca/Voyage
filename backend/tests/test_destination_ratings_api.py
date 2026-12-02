@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import settings
 from app.core.database import get_db
 from app.main import app
+from app.services.questionnaire import CURRENT_QUESTIONNAIRE_VERSION, load_questionnaire
 from tests.fixtures.destination_rating_test_data import (
     DESTINATION_IDS,
     create_rating_engine,
@@ -363,3 +364,121 @@ def test_database_failure_while_inserting_the_example_rolls_back(session_factory
         session.commit()
     assert traveler.put(A, {"answer": "want_to_go"}).status_code == 500
     assert traveler.get().json()["ratings"] == []
+
+
+def _submit_questionnaire(
+    user_id: str, interest_option: str, preference_option: str = "A02"
+) -> Any:
+    definition = load_questionnaire(CURRENT_QUESTIONNAIRE_VERSION)
+    return TestClient(app, raise_server_exceptions=False).put(
+        "/api/v1/profile",
+        json={
+            "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
+            "answers": {
+                q.id: interest_option if q.kind == "interest" else preference_option
+                for q in definition.questions
+            },
+        },
+        headers=_auth_headers(user_id),
+    )
+
+
+def _rate_every_answer(traveler: Traveler) -> None:
+    traveler.rate(A, "visited", stars=4, season="summer")
+    traveler.rate(B, "want_to_go")
+    traveler.rate(C, "not_for_me")
+    traveler.rate(D, "no_opinion")
+    traveler.top(B)
+
+
+def test_retake_appends_one_example_per_rating_with_the_new_profile(traveler) -> None:
+    assert _submit_questionnaire(traveler.user_id, "A01").status_code == 200
+    _rate_every_answer(traveler)
+    ratings = traveler.get().json()
+    earlier = traveler.examples()
+
+    response = _submit_questionnaire(traveler.user_id, "A05", "A03")
+    assert response.status_code == 200
+    profile = response.json()
+
+    examples = traveler.examples()
+    assert examples[: len(earlier)] == earlier
+    added = {row["destination_id"]: row for row in examples[len(earlier) :]}
+    assert len(examples) - len(earlier) == len(added) == len(ratings["ratings"]) == 4
+
+    for row in added.values():
+        assert row["profile_revision"] == profile["profile_revision"]
+        assert row["profile_revision"] > earlier[-1]["profile_revision"]
+        assert row["questionnaire_version"] == CURRENT_QUESTIONNAIRE_VERSION
+        for dimension, score in profile["interest_scores"].items():
+            assert row[f"user_{dimension}_score"] == pytest.approx(score)
+        for name, value in profile["travel_preferences"].items():
+            assert row[f"user_{name}"] == value
+    assert added[A]["user_culture_score"] != earlier[0]["user_culture_score"]
+    assert added[A]["user_travel_pace"] != earlier[0]["user_travel_pace"]
+
+    for rating in ratings["ratings"]:
+        row = added[rating["destination_id"]]
+        assert {key: row[key] for key in rating} == rating
+    assert added[A]["season_avg_temp_c"] == 8
+    assert {key: row["label"] for key, row in added.items()} == {A: 70, B: 100, C: 15, D: None}
+    # The retake does not touch the ratings themselves.
+    assert traveler.get().json() == ratings
+
+
+def test_every_retake_adds_a_new_set_of_examples(traveler) -> None:
+    _rate_every_answer(traveler)
+    count = len(traveler.examples())
+    for _ in range(2):
+        assert _submit_questionnaire(traveler.user_id, "A04").status_code == 200
+    added = traveler.examples()[count:]
+    assert [row["profile_revision"] for row in added] == [4] * 4 + [5] * 4
+
+
+def test_first_submission_and_retake_without_ratings_add_no_examples(session_factory) -> None:
+    traveler = Traveler(session_factory, completed=False)
+    for _ in range(2):
+        assert _submit_questionnaire(traveler.user_id, "A04").status_code == 200
+    assert traveler.examples() == []
+
+
+def test_retake_only_adds_examples_for_the_submitting_user(session_factory, traveler) -> None:
+    other = Traveler(session_factory)
+    other.rate(A, "want_to_go")
+    traveler.rate(B, "want_to_go")
+    assert _submit_questionnaire(traveler.user_id, "A04").status_code == 200
+    assert len(other.examples()) == 1
+    assert len(traveler.examples()) == 2
+
+
+def test_failed_example_rolls_back_the_retake(session_factory, traveler) -> None:
+    assert _submit_questionnaire(traveler.user_id, "A01").status_code == 200
+    _rate_every_answer(traveler)
+    examples = traveler.examples()
+
+    def stored_state() -> tuple[Any, Any]:
+        with session_factory() as session:
+            params = {"u": traveler.user_id}
+            return (
+                session.execute(
+                    text("select * from user_profiles where user_id = :u"), params
+                ).fetchall(),
+                session.execute(
+                    text(
+                        "select question_id, option_id from profile_answers "
+                        "where user_id = :u order by question_id"
+                    ),
+                    params,
+                ).fetchall(),
+            )
+
+    before = stored_state()
+    with session_factory() as session:
+        session.execute(
+            text("delete from destination_monthly_climate where destination_id = :id"), {"id": D}
+        )
+        session.commit()
+
+    assert _submit_questionnaire(traveler.user_id, "A05").status_code == 503
+    assert stored_state() == before
+    assert traveler.examples() == examples

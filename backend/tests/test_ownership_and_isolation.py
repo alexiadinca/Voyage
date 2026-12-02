@@ -64,6 +64,17 @@ create table profile_answers (
     updated_at text not null default current_timestamp,
     primary key (user_id, questionnaire_version, question_id)
 );
+
+create table destination_ratings (
+    user_id text not null references user_profiles (user_id) on delete cascade,
+    destination_id text not null,
+    answer text not null,
+    stars integer,
+    season text,
+    top_rank integer,
+    updated_at text not null default current_timestamp,
+    primary key (user_id, destination_id)
+);
 """
 
 
