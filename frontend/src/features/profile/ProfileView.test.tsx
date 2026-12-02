@@ -100,6 +100,8 @@ describe("ProfileView", () => {
     render(<ProfileView />);
 
     expect(await screen.findByText("Locked until you take the travel quiz")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add places tags" })).toBeDisabled();
+    expect(screen.getByText("Take the travel quiz first to add place tags.")).toBeVisible();
     expect(router.replace).not.toHaveBeenCalled();
   });
 
@@ -117,6 +119,20 @@ describe("ProfileView", () => {
         .getAllByRole("link")
         .find((link) => link.getAttribute("href") === "/onboarding?mode=edit&next=%2Fprofile"),
     ).toBeDefined();
+  });
+
+  it("links to the place tag picker and shows how many tags are saved", async () => {
+    mockApi.fetchUserProfile.mockResolvedValue({
+      ...COMPLETED_PROFILE,
+      place_tags: ["history", "hiking", "seafood"],
+    });
+    render(<ProfileView />);
+
+    expect(await screen.findByRole("link", { name: "Add places tags" })).toHaveAttribute(
+      "href",
+      "/profile/place-tags",
+    );
+    expect(screen.getByText("3 tags saved")).toBeVisible();
   });
 
   it("redirects to Log in when the backend returns 401", async () => {

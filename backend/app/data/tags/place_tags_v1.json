@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "place_tags_version": 1,
+  "limits": {
+    "max_per_group": 3,
+    "max_total": 8,
+    "min_total": 3
+  },
+  "groups": [
+    {
+      "id": "food",
+      "label": "Food"
+    },
+    {
+      "id": "drinks_night",
+      "label": "Drinks and night"
+    },
+    {
+      "id": "culture",
+      "label": "Culture"
+    },
+    {
+      "id": "outdoors",
+      "label": "Outdoors"
+    }
+  ],
+  "tags": [
+    {
+      "id": "local_cuisine",
+      "label": "Local cuisine",
+      "group": "food",
+      "hint": "Traditional dishes and regional specialties."
+    },
+    {
+      "id": "street_food",
+      "label": "Street food",
+      "group": "food",
+      "hint": "Food stalls, snack bars and quick local bites."
+    },
+    {
+      "id": "fine_dining",
+      "label": "Fine dining",
+      "group": "food",
+      "hint": "Tasting menus and special-occasion restaurants."
+    },
+    {
+      "id": "vegan_vegetarian",
+      "label": "Vegan & vegetarian",
+      "group": "food",
+      "hint": "Plant-based and meat-free places to eat."
+    },
+    {
+      "id": "seafood",
+      "label": "Seafood",
+      "group": "food",
+      "hint": "Fish and shellfish restaurants."
+    },
+    {
+      "id": "brunch",
+      "label": "Brunch",
+      "group": "food",
+      "hint": "Late breakfasts and relaxed weekend meals."
+    },
+    {
+      "id": "specialty_coffee",
+      "label": "Specialty coffee",
+      "group": "food",
+      "hint": "Independent cafés and coffee roasters."
+    },
+    {
+      "id": "bakery_dessert",
+      "label": "Bakeries & desserts",
+      "group": "food",
+      "hint": "Fresh bread, pastries, cakes and ice cream."
+    },
+    {
+      "id": "cocktail_bars",
+      "label": "Cocktail bars",
+      "group": "drinks_night",
+      "hint": "Bars known for their mixed drinks."
+    },
+    {
+      "id": "wine_bars",
+      "label": "Wine bars",
+      "group": "drinks_night",
+      "hint": "Wine by the glass, tastings and cellars."
+    },
+    {
+      "id": "craft_beer",
+      "label": "Craft beer",
+      "group": "drinks_night",
+      "hint": "Breweries, taprooms and beer bars."
+    },
+    {
+      "id": "live_music",
+      "label": "Live music",
+      "group": "drinks_night",
+      "hint": "Concert venues, jazz bars and live bands."
+    },
+    {
+      "id": "electronic_clubs",
+      "label": "Electronic & techno clubs",
+      "group": "drinks_night",
+      "hint": "Clubs playing house, techno and other electronic music."
+    },
+    {
+      "id": "mainstream_clubs",
+      "label": "Mainstream clubs",
+      "group": "drinks_night",
+      "hint": "Clubs playing pop, chart hits and dance music."
+    },
+    {
+      "id": "rooftop_views",
+      "label": "Rooftops with a view",
+      "group": "drinks_night",
+      "hint": "Rooftop bars and terraces above the city."
+    },
+    {
+      "id": "history",
+      "label": "History",
+      "group": "culture",
+      "hint": "History museums, monuments and historic districts."
+    },
+    {
+      "id": "ancient_archaeology",
+      "label": "Ancient sites & archaeology",
+      "group": "culture",
+      "hint": "Ruins, excavations and ancient cities."
+    },
+    {
+      "id": "castles_palaces",
+      "label": "Castles & palaces",
+      "group": "culture",
+      "hint": "Royal residences, fortresses and grand houses."
+    },
+    {
+      "id": "religious_sites",
+      "label": "Religious sites",
+      "group": "culture",
+      "hint": "Churches, mosques, temples and monasteries."
+    },
+    {
+      "id": "art_galleries",
+      "label": "Art museums & galleries",
+      "group": "culture",
+      "hint": "Painting, sculpture and classic collections."
+    },
+    {
+      "id": "modern_art",
+      "label": "Modern & contemporary art",
+      "group": "culture",
+      "hint": "Modern art museums and contemporary exhibitions."
+    },
+    {
+      "id": "science_nature_museums",
+      "label": "Science & natural history museums",
+      "group": "culture",
+      "hint": "Science centers, planetariums and natural history."
+    },
+    {
+      "id": "street_art",
+      "label": "Street art",
+      "group": "culture",
+      "hint": "Murals, graffiti and open-air art."
+    },
+    {
+      "id": "markets_shopping",
+      "label": "Markets & shopping",
+      "group": "culture",
+      "hint": "Local markets, shopping streets and boutiques."
+    },
+    {
+      "id": "viewpoints",
+      "label": "Viewpoints",
+      "group": "outdoors",
+      "hint": "Scenic lookouts and panoramas."
+    },
+    {
+      "id": "hiking",
+      "label": "Hiking",
+      "group": "outdoors",
+      "hint": "Trails, from easy walks to full-day routes."
+    },
+    {
+      "id": "water_sports",
+      "label": "Water sports",
+      "group": "outdoors",
+      "hint": "Surfing, diving, kayaking and sailing."
+    },
+    {
+      "id": "parks_gardens",
+      "label": "Parks & gardens",
+      "group": "outdoors",
+      "hint": "City parks, botanical gardens and green spaces."
+    },
+    {
+      "id": "zoos_theme_parks",
+      "label": "Zoos & theme parks",
+      "group": "outdoors",
+      "hint": "Zoos, aquariums and amusement parks."
+    }
+  ]
+}

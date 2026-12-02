@@ -8,6 +8,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { withNext } from "@/lib/auth/redirect";
 import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
+import { PLACE_TAGS_PATH } from "@/lib/profile/place-tags";
 import { useSession } from "@/lib/session/SessionProvider";
 import type { InterestScores, TravelPreferences, UserProfile } from "@/types/profile";
 
@@ -109,6 +110,7 @@ export function ProfileView() {
               Signed in as <span className="text-ink font-semibold">{user.email}</span>
             </p>
           )}
+          <PlaceTagsAction state={profileState} />
         </header>
 
         <div className="border-ink/12 border-y">
@@ -122,6 +124,44 @@ export function ProfileView() {
         </div>
       </div>
     </Container>
+  );
+}
+
+/** Opens the place tag picker. Stays disabled until the quiz is saved. */
+function PlaceTagsAction({ state }: { state: ProfileState }) {
+  const profile = state.status === "ready" ? state.profile : null;
+  const count = profile?.place_tags?.length ?? 0;
+
+  if (!profile?.onboarding_completed) {
+    return (
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <Button
+          variant="secondary"
+          disabled
+          aria-describedby={profile ? "place-tags-hint" : undefined}
+        >
+          Add places tags
+        </Button>
+        {profile && (
+          <p id="place-tags-hint" className="text-ink/75 text-sm">
+            Take the travel quiz first to add place tags.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-3">
+      <ButtonLink href={PLACE_TAGS_PATH} variant="secondary">
+        Add places tags
+      </ButtonLink>
+      {count > 0 && (
+        <p className="text-ink/75 text-sm">
+          {count} {count === 1 ? "tag" : "tags"} saved
+        </p>
+      )}
+    </div>
   );
 }
 

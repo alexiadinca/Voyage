@@ -57,6 +57,8 @@ export type UserProfile = {
   completed_at: string | null;
   interest_scores: InterestScores | null;
   travel_preferences: TravelPreferences | null;
+  /** Ids of the place tags the traveler enjoys. */
+  place_tags?: string[];
 };
 
 export type ProfileSubmissionPayload = {
