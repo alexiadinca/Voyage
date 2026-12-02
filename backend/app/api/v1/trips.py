@@ -9,6 +9,7 @@ from app.api.v1.profile import ProfileRepo
 from app.core.database import get_db
 from app.repositories.shortlist_repository import ShortlistRepository, SQLAlchemyShortlistRepository
 from app.repositories.trip_repository import SQLAlchemyTripRepository, TripRepository
+from app.repositories.trip_save_repository import SQLAlchemyTripSaveRepository, TripSaveRepository
 from app.schemas.common import ErrorDetail, ErrorResponse
 from app.schemas.shortlist import (
     TripShortlistItem,
@@ -22,11 +23,17 @@ from app.schemas.trip import (
     TripDraftResponse,
     TripDraftUpdateRequest,
 )
+from app.schemas.trip_save import SavedTripDetailResponse, TripSaveRequest
 from app.services.trip_draft import (
     TripProfileIncompleteError,
     TripValidationError,
     build_trip_draft,
     validate_destination_candidate,
+)
+from app.services.trip_schedule import (
+    compute_default_cost_estimate,
+    normalize_cost_estimate_input,
+    validate_and_normalize_schedule,
 )
 
 router = APIRouter(prefix="/trips", tags=["trips"])
@@ -50,6 +57,16 @@ def get_shortlist_repository(
 
 
 ShortlistRepo = Annotated[ShortlistRepository, Depends(get_shortlist_repository)]
+
+
+def get_trip_save_repository(
+    db: Annotated[Session, Depends(get_db)],
+) -> TripSaveRepository:
+    """Provide transactional trip save and itinerary persistence for request handlers."""
+    return SQLAlchemyTripSaveRepository(db)
+
+
+TripSaveRepo = Annotated[TripSaveRepository, Depends(get_trip_save_repository)]
 
 
 def _build_draft_for_user(
@@ -435,3 +452,113 @@ def replace_trip_shortlist(
     )
     saved_items = shortlist_repo.replace_shortlist(trip_id, payload.items)
     return _build_shortlist_response(trip_id, trip.destination_id, saved_items)
+
+
+@router.post(
+    "/{trip_id}/save",
+    response_model=SavedTripDetailResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Save a trip itinerary and cost breakdown transactionally",
+)
+def save_trip_itinerary(
+    trip_id: UUID,
+    payload: TripSaveRequest,
+    user: CurrentUser,
+    trip_repo: TripRepo,
+    shortlist_repo: ShortlistRepo,
+    trip_save_repo: TripSaveRepo,
+) -> SavedTripDetailResponse:
+    """Validate schedule and destination ownership, then persist the full trip atomically."""
+    trip = trip_repo.get_trip(trip_id, user.id)
+    if trip is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Trip not found.",
+        )
+    if trip.status == "archived":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Archived trips cannot be saved.",
+        )
+    if trip.destination_id is None or trip.destination is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Associate an eligible destination with this trip before saving an itinerary.",
+        )
+
+    if payload.shortlist is not None:
+        _validate_shortlist_items(
+            items=payload.shortlist,
+            destination_id=trip.destination_id,
+            destination_slug=trip.destination.slug,
+            shortlist_repo=shortlist_repo,
+        )
+
+    pois_by_id = trip_save_repo.get_pois_for_schedule([item.poi_id for item in payload.items])
+    normalized_items = validate_and_normalize_schedule(
+        items=payload.items,
+        start_date=trip.start_date,
+        end_date=trip.end_date,
+        destination_id=trip.destination_id,
+        destination_slug=trip.destination.slug,
+        pois_by_id=pois_by_id,
+    )
+
+    if payload.cost_estimate is not None:
+        cost_estimate = normalize_cost_estimate_input(payload.cost_estimate)
+    else:
+        affordability = trip_save_repo.get_destination_cost_reference(trip.destination_id)
+        scheduled_pois = [pois_by_id[item.poi_id] for item in normalized_items]
+        cost_estimate = compute_default_cost_estimate(
+            trip_days=trip.trip_days,
+            traveler_count=trip.traveler_count,
+            total_budget_eur=trip.total_budget_eur,
+            comfort_preference=trip.effective_preferences.comfort_preference,
+            affordability=affordability,
+            scheduled_pois=scheduled_pois,
+        )
+
+    saved = trip_save_repo.save_trip_transactionally(
+        trip_id=trip_id,
+        user_id=user.id,
+        items=normalized_items,
+        shortlist=payload.shortlist,
+        cost_estimate=cost_estimate,
+    )
+    if saved is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Trip cannot be saved in its current state.",
+        )
+    return saved
+
+
+@router.get(
+    "/{trip_id}/itinerary",
+    response_model=SavedTripDetailResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Reopen an owner-scoped trip with shortlist, ordered visits, and cost breakdown",
+)
+def read_saved_trip_itinerary(
+    trip_id: UUID,
+    user: CurrentUser,
+    trip_save_repo: TripSaveRepo,
+) -> SavedTripDetailResponse:
+    """Restore trip dates, shortlist, ordered itinerary items, and cost breakdown."""
+    detail = trip_save_repo.get_saved_trip_detail(trip_id, user.id)
+    if detail is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Trip not found.",
+        )
+    return detail
