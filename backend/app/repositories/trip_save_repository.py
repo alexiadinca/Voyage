@@ -22,6 +22,7 @@ from app.services.trip_schedule import (
     DestinationCostReference,
     NormalizedCostEstimate,
     NormalizedItineraryItem,
+    PersistedItineraryItemRecord,
     PoiScheduleRecord,
 )
 
@@ -92,6 +93,21 @@ class TripSaveRepository(Protocol):
         user_id: UUID,
     ) -> SavedTripDetailResponse | None: ...
 
+    def list_itinerary_items_for_edit(
+        self,
+        trip_id: UUID,
+    ) -> list[PersistedItineraryItemRecord]: ...
+
+    def update_itinerary_items_transactionally(
+        self,
+        *,
+        trip_id: UUID,
+        user_id: UUID,
+        items: list[NormalizedItineraryItem],
+        created_at_by_item_id: dict[UUID, datetime],
+        cost_estimate: NormalizedCostEstimate,
+    ) -> SavedTripDetailResponse | None: ...
+
 
 def _parse_date(value: Any) -> date:
     if isinstance(value, date) and not isinstance(value, datetime):
@@ -152,7 +168,7 @@ class SQLAlchemyTripSaveRepository:
         rows = self._session.execute(
             text(
                 f"select id, destination_id, destination_slug, category, "
-                f"admission_cost_eur, admission_fee_status "
+                f"admission_cost_eur, admission_fee_status, opening_hours "
                 f"from points_of_interest where id in ({placeholders})",
             ),
             params,
@@ -171,6 +187,7 @@ class SQLAlchemyTripSaveRepository:
                 category=str(m["category"]),
                 admission_cost_eur=_parse_decimal(raw_cost) if raw_cost is not None else None,
                 admission_fee_status=str(m["admission_fee_status"]),
+                opening_hours=(str(m["opening_hours"]) if m["opening_hours"] is not None else None),
             )
         return records
 
@@ -205,6 +222,139 @@ class SQLAlchemyTripSaveRepository:
             daily_local_transport_eur=_parse_decimal(m["daily_local_transport_eur"]),
         )
 
+    def _replace_itinerary_items_and_cost(
+        self,
+        *,
+        trip_id_str: str,
+        items: list[NormalizedItineraryItem],
+        cost_estimate: NormalizedCostEstimate,
+        ts_val: Any,
+        created_at_by_item_id: dict[UUID, datetime] | None = None,
+    ) -> None:
+        is_pg = self._is_postgres()
+        breakdown_json = json.dumps(cost_estimate.cost_breakdown)
+        warnings_json = json.dumps(cost_estimate.warnings)
+        exclusions_json = json.dumps(cost_estimate.exclusions)
+        breakdown_expr = "cast(:cost_breakdown as jsonb)" if is_pg else ":cost_breakdown"
+        warnings_expr = "cast(:warnings as jsonb)" if is_pg else ":warnings"
+        exclusions_expr = "cast(:exclusions as jsonb)" if is_pg else ":exclusions"
+
+        self._session.execute(
+            text("delete from itinerary_items where trip_id = :trip_id"),
+            {"trip_id": trip_id_str},
+        )
+        item_rows = []
+        for item in items:
+            created_val = ts_val
+            if created_at_by_item_id is not None and item.item_id in created_at_by_item_id:
+                orig_created = created_at_by_item_id[item.item_id]
+                created_val = orig_created if is_pg else orig_created.isoformat()
+            item_rows.append(
+                {
+                    "id": str(item.item_id) if item.item_id is not None else str(uuid4()),
+                    "trip_id": trip_id_str,
+                    "poi_id": str(item.poi_id),
+                    "scheduled_date": (
+                        item.scheduled_date if is_pg else item.scheduled_date.isoformat()
+                    ),
+                    "time_slot": item.time_slot,
+                    "start_time": item.start_time if is_pg else item.start_time.isoformat(),
+                    "end_time": item.end_time if is_pg else item.end_time.isoformat(),
+                    "position": item.position,
+                    "opening_hours_status": item.opening_hours_status,
+                    "opening_hours_warning": item.opening_hours_warning,
+                    "notes": item.notes,
+                    "created_at": created_val,
+                    "updated_at": ts_val,
+                },
+            )
+
+        self._session.execute(
+            text(
+                """
+                insert into itinerary_items (
+                    id,
+                    trip_id,
+                    poi_id,
+                    scheduled_date,
+                    time_slot,
+                    start_time,
+                    end_time,
+                    position,
+                    opening_hours_status,
+                    opening_hours_warning,
+                    notes,
+                    created_at,
+                    updated_at
+                ) values (
+                    :id,
+                    :trip_id,
+                    :poi_id,
+                    :scheduled_date,
+                    :time_slot,
+                    :start_time,
+                    :end_time,
+                    :position,
+                    :opening_hours_status,
+                    :opening_hours_warning,
+                    :notes,
+                    :created_at,
+                    :updated_at
+                )
+                """,
+            ),
+            item_rows,
+        )
+
+        self._session.execute(
+            text("delete from trip_cost_estimates where trip_id = :trip_id"),
+            {"trip_id": trip_id_str},
+        )
+        self._session.execute(
+            text(
+                f"""
+                insert into trip_cost_estimates (
+                    trip_id,
+                    estimated_total_eur,
+                    cost_breakdown,
+                    warnings,
+                    exclusions,
+                    is_indicative,
+                    calculated_at,
+                    created_at,
+                    updated_at
+                ) values (
+                    :trip_id,
+                    :estimated_total_eur,
+                    {breakdown_expr},
+                    {warnings_expr},
+                    {exclusions_expr},
+                    :is_indicative,
+                    :calculated_at,
+                    :created_at,
+                    :updated_at
+                )
+                """,
+            ),
+            {
+                "trip_id": trip_id_str,
+                "estimated_total_eur": (
+                    cost_estimate.estimated_total_eur
+                    if is_pg
+                    else float(cost_estimate.estimated_total_eur)
+                ),
+                "cost_breakdown": breakdown_json,
+                "warnings": warnings_json,
+                "exclusions": exclusions_json,
+                "is_indicative": (
+                    cost_estimate.is_indicative if is_pg else int(cost_estimate.is_indicative)
+                ),
+                "calculated_at": ts_val,
+                "created_at": ts_val,
+                "updated_at": ts_val,
+            },
+        )
+
     def save_trip_transactionally(
         self,
         *,
@@ -219,13 +369,6 @@ class SQLAlchemyTripSaveRepository:
         ts_val = now if is_pg else now.isoformat()
         trip_id_str = str(trip_id)
         user_id_str = str(user_id)
-
-        breakdown_json = json.dumps(cost_estimate.cost_breakdown)
-        warnings_json = json.dumps(cost_estimate.warnings)
-        exclusions_json = json.dumps(cost_estimate.exclusions)
-        breakdown_expr = "cast(:cost_breakdown as jsonb)" if is_pg else ":cost_breakdown"
-        warnings_expr = "cast(:warnings as jsonb)" if is_pg else ":warnings"
-        exclusions_expr = "cast(:exclusions as jsonb)" if is_pg else ":exclusions"
 
         try:
             if shortlist is not None:
@@ -270,114 +413,11 @@ class SQLAlchemyTripSaveRepository:
                         shortlist_rows,
                     )
 
-            self._session.execute(
-                text("delete from itinerary_items where trip_id = :trip_id"),
-                {"trip_id": trip_id_str},
-            )
-            item_rows = [
-                {
-                    "id": str(uuid4()),
-                    "trip_id": trip_id_str,
-                    "poi_id": str(item.poi_id),
-                    "scheduled_date": (
-                        item.scheduled_date if is_pg else item.scheduled_date.isoformat()
-                    ),
-                    "time_slot": item.time_slot,
-                    "start_time": item.start_time if is_pg else item.start_time.isoformat(),
-                    "end_time": item.end_time if is_pg else item.end_time.isoformat(),
-                    "position": item.position,
-                    "opening_hours_status": item.opening_hours_status,
-                    "opening_hours_warning": item.opening_hours_warning,
-                    "notes": item.notes,
-                    "created_at": ts_val,
-                    "updated_at": ts_val,
-                }
-                for item in items
-            ]
-            self._session.execute(
-                text(
-                    """
-                    insert into itinerary_items (
-                        id,
-                        trip_id,
-                        poi_id,
-                        scheduled_date,
-                        time_slot,
-                        start_time,
-                        end_time,
-                        position,
-                        opening_hours_status,
-                        opening_hours_warning,
-                        notes,
-                        created_at,
-                        updated_at
-                    ) values (
-                        :id,
-                        :trip_id,
-                        :poi_id,
-                        :scheduled_date,
-                        :time_slot,
-                        :start_time,
-                        :end_time,
-                        :position,
-                        :opening_hours_status,
-                        :opening_hours_warning,
-                        :notes,
-                        :created_at,
-                        :updated_at
-                    )
-                    """,
-                ),
-                item_rows,
-            )
-
-            self._session.execute(
-                text("delete from trip_cost_estimates where trip_id = :trip_id"),
-                {"trip_id": trip_id_str},
-            )
-            self._session.execute(
-                text(
-                    f"""
-                    insert into trip_cost_estimates (
-                        trip_id,
-                        estimated_total_eur,
-                        cost_breakdown,
-                        warnings,
-                        exclusions,
-                        is_indicative,
-                        calculated_at,
-                        created_at,
-                        updated_at
-                    ) values (
-                        :trip_id,
-                        :estimated_total_eur,
-                        {breakdown_expr},
-                        {warnings_expr},
-                        {exclusions_expr},
-                        :is_indicative,
-                        :calculated_at,
-                        :created_at,
-                        :updated_at
-                    )
-                    """,
-                ),
-                {
-                    "trip_id": trip_id_str,
-                    "estimated_total_eur": (
-                        cost_estimate.estimated_total_eur
-                        if is_pg
-                        else float(cost_estimate.estimated_total_eur)
-                    ),
-                    "cost_breakdown": breakdown_json,
-                    "warnings": warnings_json,
-                    "exclusions": exclusions_json,
-                    "is_indicative": (
-                        cost_estimate.is_indicative if is_pg else int(cost_estimate.is_indicative)
-                    ),
-                    "calculated_at": ts_val,
-                    "created_at": ts_val,
-                    "updated_at": ts_val,
-                },
+            self._replace_itinerary_items_and_cost(
+                trip_id_str=trip_id_str,
+                items=items,
+                cost_estimate=cost_estimate,
+                ts_val=ts_val,
             )
 
             result = self._session.execute(
@@ -397,6 +437,107 @@ class SQLAlchemyTripSaveRepository:
                     "trip_id": trip_id_str,
                     "user_id": user_id_str,
                     "saved_at": ts_val,
+                    "updated_at": ts_val,
+                },
+            )
+            if result.rowcount == 0:
+                self._session.rollback()
+                return None
+
+            self._session.commit()
+        except Exception:
+            self._session.rollback()
+            raise
+
+        return self.get_saved_trip_detail(trip_id, user_id)
+
+    def list_itinerary_items_for_edit(
+        self,
+        trip_id: UUID,
+    ) -> list[PersistedItineraryItemRecord]:
+        rows = self._session.execute(
+            text(
+                """
+                select
+                    id,
+                    poi_id,
+                    scheduled_date,
+                    time_slot,
+                    start_time,
+                    end_time,
+                    position,
+                    opening_hours_status,
+                    opening_hours_warning,
+                    notes,
+                    created_at
+                from itinerary_items
+                where trip_id = :trip_id
+                order by scheduled_date asc, position asc, start_time asc
+                """,
+            ),
+            {"trip_id": str(trip_id)},
+        ).fetchall()
+
+        records: list[PersistedItineraryItemRecord] = []
+        for row in rows:
+            m = row._mapping
+            records.append(
+                PersistedItineraryItemRecord(
+                    id=UUID(str(m["id"])),
+                    poi_id=UUID(str(m["poi_id"])),
+                    scheduled_date=_parse_date(m["scheduled_date"]),
+                    time_slot=m["time_slot"],
+                    start_time=_parse_time(m["start_time"]),
+                    end_time=_parse_time(m["end_time"]),
+                    position=int(m["position"]),
+                    opening_hours_status=m["opening_hours_status"],
+                    opening_hours_warning=(
+                        str(m["opening_hours_warning"])
+                        if m["opening_hours_warning"] is not None
+                        else None
+                    ),
+                    notes=str(m["notes"]) if m["notes"] is not None else None,
+                    created_at=_parse_datetime(m["created_at"]),
+                ),
+            )
+        return records
+
+    def update_itinerary_items_transactionally(
+        self,
+        *,
+        trip_id: UUID,
+        user_id: UUID,
+        items: list[NormalizedItineraryItem],
+        created_at_by_item_id: dict[UUID, datetime],
+        cost_estimate: NormalizedCostEstimate,
+    ) -> SavedTripDetailResponse | None:
+        now = datetime.now(UTC)
+        ts_val = now if self._is_postgres() else now.isoformat()
+        trip_id_str = str(trip_id)
+        user_id_str = str(user_id)
+
+        try:
+            self._replace_itinerary_items_and_cost(
+                trip_id_str=trip_id_str,
+                items=items,
+                cost_estimate=cost_estimate,
+                ts_val=ts_val,
+                created_at_by_item_id=created_at_by_item_id,
+            )
+
+            result = self._session.execute(
+                text(
+                    """
+                    update trips
+                    set updated_at = :updated_at
+                    where id = :trip_id
+                      and user_id = :user_id
+                      and status in ('draft', 'saved')
+                    """,
+                ),
+                {
+                    "trip_id": trip_id_str,
+                    "user_id": user_id_str,
                     "updated_at": ts_val,
                 },
             )

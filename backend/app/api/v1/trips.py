@@ -25,12 +25,22 @@ from app.schemas.trip import (
     TripListFilter,
     TripListResponse,
 )
-from app.schemas.trip_save import SavedTripDetailResponse, TripSaveRequest
+from app.schemas.trip_save import (
+    ItineraryItemPatchRequest,
+    SavedTripDetailResponse,
+    TripSaveRequest,
+)
 from app.services.trip_draft import (
     TripProfileIncompleteError,
     TripValidationError,
     build_trip_draft,
     validate_destination_candidate,
+)
+from app.services.trip_edit import (
+    ItineraryItemNotFoundError,
+    TripEditConflictError,
+    TripNotFoundError,
+    edit_itinerary_item,
 )
 from app.services.trip_schedule import (
     compute_default_cost_estimate,
@@ -600,3 +610,45 @@ def read_saved_trip_itinerary(
             detail="Trip not found.",
         )
     return detail
+
+
+@router.patch(
+    "/{trip_id}/items/{item_id}",
+    response_model=SavedTripDetailResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Edit a saved itinerary activity with shared validation and cost recalculation",
+)
+def patch_saved_itinerary_item(
+    trip_id: UUID,
+    item_id: UUID,
+    payload: ItineraryItemPatchRequest,
+    user: CurrentUser,
+    trip_repo: TripRepo,
+    trip_save_repo: TripSaveRepo,
+) -> SavedTripDetailResponse:
+    """Validate and atomically update a scheduled item, re-indexing days and cost breakdown."""
+    try:
+        return edit_itinerary_item(
+            trip_id=trip_id,
+            item_id=item_id,
+            user_id=user.id,
+            payload=payload,
+            trip_repo=trip_repo,
+            trip_save_repo=trip_save_repo,
+        )
+    except (TripNotFoundError, ItineraryItemNotFoundError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except TripEditConflictError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
