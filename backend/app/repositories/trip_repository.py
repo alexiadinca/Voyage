@@ -13,6 +13,8 @@ from app.schemas.trip import (
     EffectiveTripPreferences,
     TripDestinationSummary,
     TripDraftResponse,
+    TripListFilter,
+    TripListItem,
     TripPreferenceOverrides,
 )
 from app.services.trip_draft import ComputedTripDraft, DestinationCandidate
@@ -97,6 +99,15 @@ class TripRepository(Protocol):
         user_id: UUID,
         destination_id: UUID,
     ) -> TripDraftResponse | None: ...
+
+    def list_trips(
+        self,
+        user_id: UUID,
+        *,
+        status: TripListFilter = "saved",
+        limit: int = 20,
+        offset: int = 0,
+    ) -> tuple[list[TripListItem], int]: ...
 
 
 def _parse_date(value: Any) -> date:
@@ -423,3 +434,101 @@ class SQLAlchemyTripRepository:
             raise
 
         return self.get_trip(trip_id, user_id)
+
+    def list_trips(
+        self,
+        user_id: UUID,
+        *,
+        status: TripListFilter = "saved",
+        limit: int = 20,
+        offset: int = 0,
+    ) -> tuple[list[TripListItem], int]:
+        conditions = ["t.user_id = :user_id"]
+        params: dict[str, Any] = {"user_id": str(user_id), "limit": limit, "offset": offset}
+        if status != "all":
+            conditions.append("t.status = :status")
+            params["status"] = status
+
+        where_sql = f"where {' and '.join(conditions)}"
+
+        total = int(
+            self._session.execute(
+                text(f"select count(*) from trips t {where_sql}"),
+                params,
+            ).scalar_one(),
+        )
+        if total == 0:
+            return [], 0
+
+        rows = self._session.execute(
+            text(
+                f"""
+                select
+                    t.id,
+                    t.status,
+                    t.destination_id,
+                    d.slug as dest_slug,
+                    d.city as dest_city,
+                    d.country as dest_country,
+                    t.start_date,
+                    t.end_date,
+                    t.trip_days,
+                    (
+                        select count(*)
+                        from itinerary_items i
+                        where i.trip_id = t.id
+                    ) as stop_count,
+                    t.total_budget_eur,
+                    t.traveler_count,
+                    t.budget_per_person_eur,
+                    e.estimated_total_eur,
+                    t.saved_at,
+                    t.created_at,
+                    t.updated_at
+                from trips t
+                left join destinations d
+                    on d.id = t.destination_id
+                left join trip_cost_estimates e
+                    on e.trip_id = t.id
+                {where_sql}
+                order by coalesce(t.saved_at, t.updated_at) desc, t.created_at desc, t.id asc
+                limit :limit offset :offset
+                """,
+            ),
+            params,
+        ).fetchall()
+
+        items: list[TripListItem] = []
+        for row in rows:
+            m = row._mapping
+            trip_days = int(m["trip_days"])
+            items.append(
+                TripListItem(
+                    id=UUID(str(m["id"])),
+                    status=m["status"],
+                    destination_id=(
+                        UUID(str(m["destination_id"])) if m["destination_id"] is not None else None
+                    ),
+                    destination_slug=(str(m["dest_slug"]) if m["dest_slug"] is not None else None),
+                    destination=str(m["dest_city"]) if m["dest_city"] is not None else None,
+                    country=str(m["dest_country"]) if m["dest_country"] is not None else None,
+                    start_date=_parse_date(m["start_date"]),
+                    end_date=_parse_date(m["end_date"]),
+                    trip_days=trip_days,
+                    day_count=trip_days,
+                    stop_count=int(m["stop_count"] or 0),
+                    total_budget_eur=_parse_decimal(m["total_budget_eur"]),
+                    traveler_count=int(m["traveler_count"]),
+                    budget_per_person_eur=_parse_decimal(m["budget_per_person_eur"]),
+                    estimated_total_eur=(
+                        _parse_decimal(m["estimated_total_eur"])
+                        if m["estimated_total_eur"] is not None
+                        else None
+                    ),
+                    saved_at=_parse_datetime(m["saved_at"]) if m["saved_at"] is not None else None,
+                    created_at=_parse_datetime(m["created_at"]),
+                    updated_at=_parse_datetime(m["updated_at"]),
+                ),
+            )
+
+        return items, total

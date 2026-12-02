@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser
@@ -22,6 +22,8 @@ from app.schemas.trip import (
     TripDraftCreateRequest,
     TripDraftResponse,
     TripDraftUpdateRequest,
+    TripListFilter,
+    TripListResponse,
 )
 from app.schemas.trip_save import SavedTripDetailResponse, TripSaveRequest
 from app.services.trip_draft import (
@@ -101,6 +103,42 @@ def _build_draft_for_user(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
+
+
+@router.get(
+    "",
+    response_model=TripListResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="List the authenticated traveler's trips",
+)
+def list_trips(
+    user: CurrentUser,
+    trip_repo: TripRepo,
+    status_filter: Annotated[
+        TripListFilter,
+        Query(alias="status", description="Trip lifecycle filter; defaults to 'saved'."),
+    ] = "saved",
+    limit: Annotated[
+        int,
+        Query(ge=1, le=100, description="Maximum number of trips to return."),
+    ] = 20,
+    offset: Annotated[
+        int,
+        Query(ge=0, description="Zero-based pagination offset."),
+    ] = 0,
+) -> TripListResponse:
+    """Return owner-scoped trips ordered most recently saved or updated first."""
+    items, total = trip_repo.list_trips(
+        user.id,
+        status=status_filter,
+        limit=limit,
+        offset=offset,
+    )
+    return TripListResponse(items=items, total=total, limit=limit, offset=offset)
 
 
 @router.post(
