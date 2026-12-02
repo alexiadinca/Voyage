@@ -10,7 +10,7 @@ from uuid import uuid4
 
 import pytest
 from sqlalchemy import create_engine, text
-from sqlalchemy.exc import ProgrammingError
+from sqlalchemy.exc import IntegrityError, ProgrammingError
 from sqlalchemy.orm import sessionmaker
 
 from app.repositories.welcome_email_repository import (
@@ -314,3 +314,264 @@ def test_postgres_welcome_email_repository_enforces_one_time_send_for_verified_u
 
     repo.release(user_a)
     assert repo.reserve(user_a) == f"{user_a}@example.com"
+
+
+_RATINGS_MIGRATION = "20261202230000_create_destination_ratings_and_ml_examples.sql"
+
+
+def test_destination_ratings_are_owner_readable_and_have_no_client_writes() -> None:
+    migrations = _read_migrations()
+    assert (
+        "alter table public.destination_ratings enable row level security;"
+        in migrations[_RATINGS_MIGRATION]
+    )
+
+    policies = _extract_policies("\n".join(migrations.values()), "public.destination_ratings")
+    assert len(policies) == 1
+    _, op, body = policies[0]
+    assert op == "select"
+    assert "to authenticated" in body.lower()
+    assert "auth.uid()) = user_id" in body.lower()
+
+
+def test_ml_examples_have_rls_without_policies_and_only_the_destination_foreign_key() -> None:
+    migrations = _read_migrations()
+    sql = migrations[_RATINGS_MIGRATION]
+    assert "alter table public.ml_destination_examples enable row level security;" in sql
+    assert not _extract_policies("\n".join(migrations.values()), "public.ml_destination_examples")
+
+    table_match = re.search(
+        r"create table public\.ml_destination_examples \((.*?)\n\);", sql, re.DOTALL
+    )
+    assert table_match is not None
+    references = re.findall(r"references\s+(\S+)\s*\(id\)\s+on delete (\w+)", table_match.group(1))
+    assert references == [("public.destinations", "restrict")]
+
+
+@pytest.fixture
+def rating_session(pg_session):
+    """Live session with two users and six temporary catalog destinations."""
+    session, user_a, user_b = pg_session
+    destinations = [uuid4() for _ in range(6)]
+    for destination_id in destinations:
+        session.execute(
+            text(
+                "insert into public.destinations (id, slug, city, country, primary_category, "
+                "latitude, longitude, timezone, description) values (:id, :slug, 'Test', "
+                "'Testland', 'city_break_cultural', 0, 0, 'UTC', 'Test')"
+            ),
+            {"id": str(destination_id), "slug": f"test-{destination_id}"},
+        )
+    return session, user_a, user_b, destinations
+
+
+def _insert_rating(
+    session, user_id, destination_id, answer, stars=None, season=None, top_rank=None
+) -> None:
+    session.execute(
+        text(
+            "insert into public.destination_ratings "
+            "(user_id, destination_id, answer, stars, season, top_rank) "
+            "values (:user_id, :destination_id, :answer, :stars, :season, :top_rank)"
+        ),
+        {
+            "user_id": str(user_id),
+            "destination_id": str(destination_id),
+            "answer": answer,
+            "stars": stars,
+            "season": season,
+            "top_rank": top_rank,
+        },
+    )
+
+
+def _insert_example(session, user_id, destination_id, **overrides) -> None:
+    values: dict[str, object] = {
+        "user_id": str(user_id),
+        "destination_id": str(destination_id),
+        "destination_slug": "test",
+        "profile_revision": 1,
+        "questionnaire_version": 1,
+        "user_travel_pace": "balanced",
+        "user_climate_preference": "warm",
+        "user_comfort_preference": "standard",
+        "user_preferred_environment": "mixed",
+        "user_crowd_tolerance": "medium",
+        "user_planning_style": "flexible",
+        "dest_primary_category": "city_break_cultural",
+        "dest_crowding_index": 0.5,
+        "dest_indicative_daily_cost_eur": 100,
+        "dest_accommodation_economy_eur": 40,
+        "dest_accommodation_standard_eur": 60,
+        "dest_accommodation_premium_eur": 90,
+        "dest_daily_food_eur": 30,
+        "dest_daily_local_transport_eur": 10,
+        "dest_year_avg_temp_c": 15.1234,
+        "dest_year_avg_rainy_days": 8.5,
+        "answer": "no_opinion",
+        "label_version": 1,
+    }
+    for dimension in (
+        "culture",
+        "nature",
+        "adventure",
+        "relaxation",
+        "gastronomy",
+        "nightlife",
+        "beach",
+        "winter_sports",
+    ):
+        values[f"user_{dimension}_score"] = 0.5
+        values[f"dest_{dimension}_score"] = 0.5
+    values.update(overrides)
+    session.execute(
+        text(
+            f"insert into public.ml_destination_examples ({', '.join(values)}) "
+            f"values ({', '.join(f':{name}' for name in values)})"
+        ),
+        values,
+    )
+
+
+@pytest.mark.parametrize(
+    ("answer", "stars", "season", "top_rank"),
+    [
+        ("visited", 1, None, None),
+        ("visited", 5, "winter", 1),
+        ("want_to_go", None, None, 5),
+        ("not_for_me", None, None, None),
+        ("no_opinion", None, None, None),
+    ],
+)
+def test_postgres_destination_ratings_accept_valid_states(
+    rating_session, answer, stars, season, top_rank
+) -> None:
+    session, user_a, _, destinations = rating_session
+    _insert_rating(session, user_a, destinations[0], answer, stars, season, top_rank)
+
+
+@pytest.mark.parametrize(
+    ("answer", "stars", "season", "top_rank"),
+    [
+        ("loved_it", None, None, None),
+        ("visited", None, None, None),
+        ("visited", 0, None, None),
+        ("visited", 6, None, None),
+        ("visited", 4, "monsoon", None),
+        ("want_to_go", 4, None, None),
+        ("want_to_go", None, "summer", None),
+        ("no_opinion", 3, None, None),
+        ("want_to_go", None, None, 0),
+        ("want_to_go", None, None, 6),
+        ("not_for_me", None, None, 1),
+        ("no_opinion", None, None, 1),
+    ],
+)
+def test_postgres_destination_ratings_reject_invalid_states(
+    rating_session, answer, stars, season, top_rank
+) -> None:
+    session, user_a, _, destinations = rating_session
+    with pytest.raises(IntegrityError), session.begin_nested():
+        _insert_rating(session, user_a, destinations[0], answer, stars, season, top_rank)
+
+
+def test_postgres_top_ranks_are_unique_per_user_and_swappable(rating_session) -> None:
+    session, user_a, user_b, destinations = rating_session
+    for rank, destination_id in enumerate(destinations[:2], start=1):
+        _insert_rating(session, user_a, destination_id, "want_to_go", top_rank=rank)
+    _insert_rating(session, user_b, destinations[0], "want_to_go", top_rank=1)
+
+    # One row at a time, so both rows briefly hold the same rank.
+    for rank, destination_id in ((2, destinations[0]), (1, destinations[1])):
+        session.execute(
+            text(
+                "update public.destination_ratings set top_rank = :rank "
+                "where user_id = :user_id and destination_id = :destination_id"
+            ),
+            {"rank": rank, "user_id": str(user_a), "destination_id": str(destination_id)},
+        )
+    session.execute(text("set constraints all immediate"))
+
+    with pytest.raises(IntegrityError), session.begin_nested():
+        _insert_rating(session, user_a, destinations[2], "want_to_go", top_rank=1)
+
+
+def test_postgres_ratings_rls_isolates_users_and_blocks_client_writes(rating_session) -> None:
+    session, user_a, user_b, destinations = rating_session
+    _insert_rating(session, user_a, destinations[0], "want_to_go")
+    _insert_rating(session, user_b, destinations[1], "want_to_go")
+
+    with session.begin_nested() as savepoint:
+        _impersonate(session, "authenticated", str(user_a))
+        rows = session.execute(text("select user_id from public.destination_ratings")).fetchall()
+        assert [str(row[0]) for row in rows] == [str(user_a)]
+        # Even the user's own row cannot be written from the client.
+        with pytest.raises(ProgrammingError), session.begin_nested():
+            _insert_rating(session, user_a, destinations[2], "want_to_go")
+        updated = session.execute(
+            text("update public.destination_ratings set answer = 'no_opinion'")
+        )
+        assert updated.rowcount == 0
+        savepoint.rollback()
+
+
+@pytest.mark.parametrize("role", ["authenticated", "anon"])
+def test_postgres_ml_examples_are_hidden_from_clients(rating_session, role) -> None:
+    session, user_a, _, destinations = rating_session
+    _insert_example(session, user_a, destinations[0])
+
+    with session.begin_nested() as savepoint:
+        _impersonate(session, role, str(user_a))
+        with pytest.raises(ProgrammingError), session.begin_nested():
+            session.execute(text("select * from public.ml_destination_examples"))
+        savepoint.rollback()
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"answer": "no_opinion", "label": 15, "sample_weight": 0.5, "label_source": "wish"},
+        {"answer": "want_to_go", "label": 65},
+        {"answer": "want_to_go", "label": 101, "sample_weight": 0.5, "label_source": "wish"},
+        {"answer": "visited", "label": 50, "sample_weight": 1, "label_source": "visit"},
+        {"answer": "visited", "stars": 3, "season": "summer"},
+        {"answer": "visited", "stars": 3, "season_avg_temp_c": 20, "season_avg_rainy_days": 3},
+        {"answer": "not_for_me", "top_rank": 1},
+        {"label_version": None},
+        {"dest_year_avg_temp_c": None},
+    ],
+)
+def test_postgres_ml_examples_reject_inconsistent_rows(rating_session, overrides) -> None:
+    session, user_a, _, destinations = rating_session
+    with pytest.raises(IntegrityError), session.begin_nested():
+        _insert_example(session, user_a, destinations[0], **overrides)
+
+
+def test_postgres_deletes_cascade_to_ratings_but_not_to_examples(rating_session) -> None:
+    session, user_a, _, destinations = rating_session
+    _insert_rating(session, user_a, destinations[0], "want_to_go")
+    _insert_example(session, user_a, destinations[0])
+    _insert_rating(session, user_a, destinations[1], "want_to_go")
+
+    count_ratings = text("select count(*) from public.destination_ratings where user_id = :user_id")
+    params = {"user_id": str(user_a)}
+
+    # A destination that has examples cannot be deleted; one without them cascades.
+    with pytest.raises(IntegrityError), session.begin_nested():
+        session.execute(
+            text("delete from public.destinations where id = :id"), {"id": str(destinations[0])}
+        )
+    session.execute(
+        text("delete from public.destinations where id = :id"), {"id": str(destinations[1])}
+    )
+    assert session.execute(count_ratings, params).scalar_one() == 1
+
+    session.execute(text("delete from auth.users where id = :user_id"), params)
+    assert session.execute(count_ratings, params).scalar_one() == 0
+    assert (
+        session.execute(
+            text("select count(*) from public.ml_destination_examples where user_id = :user_id"),
+            params,
+        ).scalar_one()
+        == 1
+    )
