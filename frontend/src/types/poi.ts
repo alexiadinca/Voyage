@@ -10,11 +10,7 @@ export type POICategory =
   | "nightlife"
   | "other";
 
-export type AdmissionFeeStatus =
-  | "free"
-  | "known_amount"
-  | "paid_unknown_amount"
-  | "unknown";
+export type AdmissionFeeStatus = "free" | "known_amount" | "paid_unknown_amount" | "unknown";
 
 export type IndoorOutdoor = "indoor" | "outdoor" | "mixed" | "unknown";
 

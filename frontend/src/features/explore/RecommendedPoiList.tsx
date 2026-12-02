@@ -43,6 +43,15 @@ function formatCost(poi: RecommendedPOI): string {
   return "Cost unconfirmed";
 }
 
+function formatPoiMeta(poi: RecommendedPOI): string {
+  const duration = poi.estimated_duration_minutes
+    ? `${poi.estimated_duration_minutes} min`
+    : "Duration unconfirmed";
+  const parts = [duration, formatCost(poi)];
+  if (poi.opening_hours) parts.push(`Hours: ${poi.opening_hours}`);
+  return parts.join(" · ");
+}
+
 export function RecommendedPoiList({
   items,
   selectedPoiId = null,
@@ -84,11 +93,7 @@ export function RecommendedPoiList({
 
   if (error) {
     return (
-      <div
-        className={
-          "rounded-card border-ink/12 bg-ivory shadow-soft flex flex-col gap-4 border p-6"
-        }
-      >
+      <div className="rounded-card border-ink/12 bg-ivory shadow-soft flex flex-col gap-4 border p-6">
         <StatusMessage tone="error">{error}</StatusMessage>
         {onRetry && (
           <div>
@@ -164,30 +169,20 @@ export function RecommendedPoiList({
                 data-top-recommendation={poi.is_top_recommendation ? "true" : "false"}
                 className={cn(
                   "rounded-card bg-ivory shadow-soft border p-5 transition-colors",
-                  isSelected
-                    ? "border-lagoon ring-lagoon/30 ring-2"
-                    : poi.is_top_recommendation
-                      ? "border-lagoon/40"
-                      : "border-ink/12",
+                  isSelected && "border-lagoon ring-lagoon/30 ring-2",
+                  !isSelected && poi.is_top_recommendation && "border-lagoon/40",
+                  !isSelected && !poi.is_top_recommendation && "border-ink/12",
                 )}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       {poi.is_top_recommendation && (
-                        <span
-                          className={
-                            "rounded-control bg-sun/70 text-ink px-2.5 py-0.5 text-xs font-semibold"
-                          }
-                        >
+                        <span className="rounded-control bg-sun/70 text-ink px-2.5 py-0.5 text-xs font-semibold">
                           {poi.top_rank ? `Top #${poi.top_rank}` : "Top match"}
                         </span>
                       )}
-                      <span
-                        className={
-                          "rounded-control bg-sky/40 text-ink px-2.5 py-0.5 text-xs font-semibold"
-                        }
-                      >
+                      <span className="rounded-control bg-sky/40 text-ink px-2.5 py-0.5 text-xs font-semibold">
                         {CATEGORY_LABELS[poi.category]}
                       </span>
                       <span className="text-ink/75 text-xs font-semibold tabular-nums">
@@ -197,13 +192,7 @@ export function RecommendedPoiList({
 
                     <h3 className="text-ink text-lg font-semibold">{poi.name}</h3>
 
-                    <p className="text-ink/75 text-sm">
-                      {poi.estimated_duration_minutes
-                        ? `${poi.estimated_duration_minutes} min`
-                        : "Duration unconfirmed"}{" "}
-                      · {formatCost(poi)}
-                      {poi.opening_hours ? ` · Hours: ${poi.opening_hours}` : ""}
-                    </p>
+                    <p className="text-ink/75 text-sm">{formatPoiMeta(poi)}</p>
 
                     {poi.recommendation_reasons.length > 0 && (
                       <p className="text-ink/80 text-sm">

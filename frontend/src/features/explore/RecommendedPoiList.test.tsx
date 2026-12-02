@@ -94,9 +94,7 @@ describe("RecommendedPoiList", () => {
       />,
     );
 
-    expect(
-      screen.getByText("Top 2 balanced recommendations from 3 places."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Top 2 balanced recommendations from 3 places.")).toBeInTheDocument();
     expect(screen.getByText("Top #1")).toBeInTheDocument();
     expect(screen.getByText("Top #2")).toBeInTheDocument();
 

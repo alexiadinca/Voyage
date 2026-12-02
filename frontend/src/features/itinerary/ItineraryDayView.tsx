@@ -47,6 +47,10 @@ function formatVisitCost(item: ScheduledItineraryItem): string {
   return "Cost unconfirmed";
 }
 
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
 export function ItineraryDayView({
   itinerary,
   selectedPoiId = null,
@@ -67,11 +71,7 @@ export function ItineraryDayView({
 
   if (error) {
     return (
-      <div
-        className={
-          "rounded-card border-ink/12 bg-ivory shadow-soft flex flex-col gap-4 border p-6"
-        }
-      >
+      <div className="rounded-card border-ink/12 bg-ivory shadow-soft flex flex-col gap-4 border p-6">
         <StatusMessage tone="error">{error}</StatusMessage>
         {onRetry && (
           <div>
@@ -86,9 +86,7 @@ export function ItineraryDayView({
 
   if (!itinerary) {
     return (
-      <StatusMessage tone="info">
-        No itinerary has been generated yet for this trip.
-      </StatusMessage>
+      <StatusMessage tone="info">No itinerary has been generated yet for this trip.</StatusMessage>
     );
   }
 
@@ -99,19 +97,21 @@ export function ItineraryDayView({
       : itinerary.days.filter((day) => day.day_index === selectedDay);
 
   const displayedDays = visibleDays.length > 0 ? visibleDays : itinerary.days.slice(0, 1);
+  const dayCountLabel = plural(itinerary.day_count, "day", "days");
+  const summaryMeta = [
+    `${itinerary.start_date} to ${itinerary.end_date}`,
+    itinerary.timezone,
+    `${plural(totalScheduled, "visit", "visits")} scheduled`,
+  ].join(" · ");
 
   return (
     <section aria-labelledby="itinerary-heading" className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <p className="text-lagoon text-sm font-semibold">Day-by-day itinerary</p>
         <h2 id="itinerary-heading" className="text-ink font-serif text-2xl sm:text-3xl">
-          {formatDestinationTitle(itinerary.destination_slug)} ({itinerary.day_count}{" "}
-          {itinerary.day_count === 1 ? "day" : "days"})
+          {formatDestinationTitle(itinerary.destination_slug)} ({dayCountLabel})
         </h2>
-        <p className="text-ink/75 text-sm">
-          {itinerary.start_date} to {itinerary.end_date} · {itinerary.timezone} ·{" "}
-          {totalScheduled} {totalScheduled === 1 ? "visit" : "visits"} scheduled
-        </p>
+        <p className="text-ink/75 text-sm">{summaryMeta}</p>
       </header>
 
       {itinerary.warnings.map((warning) => (
@@ -151,18 +151,12 @@ export function ItineraryDayView({
             aria-label={`Day ${day.day_index}`}
             className="rounded-card border-ink/12 bg-ivory shadow-soft border p-6"
           >
-            <header
-              className={
-                "border-ink/10 mb-4 flex flex-wrap items-baseline " +
-                "justify-between gap-2 border-b pb-3"
-              }
-            >
+            <header className="border-ink/10 mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b pb-3">
               <h3 className="text-ink text-xl font-semibold">
                 Day {day.day_index} · {day.scheduled_date}
               </h3>
               <p className="text-ink/75 text-sm tabular-nums">
-                {day.items.length} {day.items.length === 1 ? "visit" : "visits"} ·{" "}
-                {day.free_minutes} min free
+                {plural(day.items.length, "visit", "visits")} · {day.free_minutes} min free
               </p>
             </header>
 
@@ -180,23 +174,13 @@ export function ItineraryDayView({
                       key={`${day.day_index}-${item.position}-${item.poi_id}`}
                       className={cn(
                         "rounded-control border p-4 transition-colors",
-                        isSelected
-                          ? "border-lagoon bg-sky/20"
-                          : "border-ink/12 bg-ivory",
+                        isSelected ? "border-lagoon bg-sky/20" : "border-ink/12 bg-ivory",
                       )}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex min-w-0 flex-1 flex-col gap-1">
-                          <div
-                            className={
-                              "flex flex-wrap items-center gap-2 text-xs font-semibold"
-                            }
-                          >
-                            <span
-                              className={
-                                "rounded-control bg-lagoon text-ivory px-2 py-0.5 tabular-nums"
-                              }
-                            >
+                          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                            <span className="rounded-control bg-lagoon text-ivory px-2 py-0.5 tabular-nums">
                               #{item.position}
                             </span>
                             <span className="text-ink tabular-nums">
@@ -225,10 +209,9 @@ export function ItineraryDayView({
 
                           {item.opening_hours_status !== "known" && (
                             <p className="text-ink/80 text-xs font-medium">
-                              Opening hours unconfirmed
                               {item.opening_hours_warning
-                                ? ` — ${item.opening_hours_warning}`
-                                : ""}
+                                ? `Opening hours unconfirmed — ${item.opening_hours_warning}`
+                                : "Opening hours unconfirmed"}
                             </p>
                           )}
                         </div>
