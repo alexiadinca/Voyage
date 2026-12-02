@@ -9,6 +9,7 @@ const groups = [
     title: "Start planning",
     links: [
       { href: "/onboarding", label: "Take the travel quiz" },
+      { href: "/destinations", label: "Explore the city map" },
       { href: "/plan", label: "Plan a trip" },
     ],
   },

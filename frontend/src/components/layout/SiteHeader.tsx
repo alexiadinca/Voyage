@@ -32,6 +32,12 @@ export function SiteHeader({ user: userProp, onLogout }: SiteHeaderProps) {
     <header className="glass-lagoon text-ivory sticky top-0 z-40">
       <Container className="relative flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
         <Logo />
+        {/* Narrow screens have no room for it here: see the account menu and the footer. */}
+        <nav aria-label="Explore" className="mr-auto hidden sm:block">
+          <ButtonLink href="/destinations" variant="ghost" surface="dark">
+            City map
+          </ButtonLink>
+        </nav>
         <nav aria-label="Account" className="flex items-center">
           {status === "loading" && (
             // Holds the space of the signed-out controls so the header does not jump.
@@ -169,6 +175,9 @@ function CompactAccountMenu({
         className="rounded-card border-ivory/15 bg-lagoon absolute inset-x-4 top-full mt-2 border p-2 shadow-[0_12px_32px_-12px_rgb(22_54_68/0.5)]"
       >
         <p className="text-ivory truncate px-4 pt-3 pb-2 text-[0.9375rem]">{greeting(firstName)}</p>
+        <Link href="/destinations" className={itemStyles} onClick={() => setOpen(false)}>
+          City map
+        </Link>
         <Link href="/profile" className={itemStyles} onClick={() => setOpen(false)}>
           Account
         </Link>
