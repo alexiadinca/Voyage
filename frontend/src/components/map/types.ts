@@ -15,11 +15,16 @@ export type MapMarker = {
   link?: { href: string; label: string };
 };
 
+/** South-west and north-east corners, each as [latitude, longitude]. */
+export type MapBounds = [[number, number], [number, number]];
+
 export type MapViewProps = {
   /** Accessible name of the map region. */
   label: string;
   markers: MapMarker[];
   categories: Record<string, MarkerCategory>;
+  /** Area to show. Without it, the map fits all the markers. */
+  focus?: MapBounds;
   /** Marker to bring into view with its popup open. */
   selectedId?: string | null;
   onSelect?: (id: string | null) => void;

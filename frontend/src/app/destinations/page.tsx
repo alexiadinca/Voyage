@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { Container } from "@/components/layout/Container";
 import { DestinationsExplorer } from "@/features/destinations/DestinationsExplorer";
 
 export const metadata: Metadata = {
@@ -10,14 +9,15 @@ export const metadata: Metadata = {
 
 export default function DestinationsPage() {
   return (
-    <Container className="py-10 sm:py-14">
-      <h1 className="text-ink text-[1.75rem] leading-tight font-semibold sm:text-4xl">
-        Where can you go?
-      </h1>
-      <p className="text-ink/75 mt-2 mb-8 max-w-prose">
-        Every city you can plan a trip to with Voyage. Pick one on the map or from the list.
-      </p>
+    // Wider than the other pages, so the map gets as much of the screen as possible.
+    <div className="w-full px-4 py-4 sm:px-6">
+      <div className="mb-4 flex flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-4">
+        <h1 className="text-ink text-[1.75rem] leading-tight font-semibold">Where can you go?</h1>
+        <p className="text-ink/75">
+          Every city you can plan a trip to with Voyage. Pick one on the map or from the list.
+        </p>
+      </div>
       <DestinationsExplorer />
-    </Container>
+    </div>
   );
 }

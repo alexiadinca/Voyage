@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { MapView } from "@/components/map/MapView";
-import type { MapMarker, MarkerColor } from "@/components/map/types";
+import type { MapBounds, MapMarker, MarkerColor } from "@/components/map/types";
 import { Button } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { cn } from "@/lib/cn";
@@ -27,6 +27,15 @@ const swatches: Record<MarkerColor, string> = {
   apricot: "bg-apricot",
   blush: "bg-blush",
 };
+
+// Most cities are in Europe, so the full catalog opens there. Zooming out shows the rest.
+const EUROPE: MapBounds = [
+  [35, -11],
+  [61, 32],
+];
+
+// On wide screens the map and the list fill what is left under the header and the filters.
+const PANEL_HEIGHT = "lg:h-[calc(100dvh-13rem)] lg:min-h-[34rem]";
 
 const focusStyles =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
@@ -111,35 +120,43 @@ export function DestinationsExplorer() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
-        <FilterButton pressed={filter === "all"} onClick={() => choose("all")}>
-          All cities
-        </FilterButton>
-        {Object.entries(DESTINATION_CATEGORIES).map(([key, category]) => (
-          <FilterButton
-            key={key}
-            pressed={filter === key}
-            onClick={() => choose(key as DestinationCategory)}
-          >
-            <Swatch color={category.color} />
-            {category.label}
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+        {/* One scrollable row on phones, so the filters do not push the map down. */}
+        <div
+          role="group"
+          aria-label="Filter by category"
+          className="-m-1 flex gap-2 overflow-x-auto p-1 sm:flex-wrap"
+        >
+          <FilterButton pressed={filter === "all"} onClick={() => choose("all")}>
+            All cities
           </FilterButton>
-        ))}
+          {Object.entries(DESTINATION_CATEGORIES).map(([key, category]) => (
+            <FilterButton
+              key={key}
+              pressed={filter === key}
+              onClick={() => choose(key as DestinationCategory)}
+            >
+              <Swatch color={category.color} />
+              {category.label}
+            </FilterButton>
+          ))}
+        </div>
+        <p role="status" className="text-ink/75 sm:ml-auto">
+          {visible.length === 1 ? "1 city" : `${visible.length} cities`}
+        </p>
       </div>
-      <p role="status" className="text-ink/75">
-        {visible.length === 1 ? "1 city" : `${visible.length} cities`}
-      </p>
 
-      <div className="grid gap-5 lg:grid-cols-[20rem_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_1fr]">
         <div ref={mapRef} className="scroll-mt-20 lg:order-2 lg:scroll-mt-24">
           <MapView
             label="Map of supported cities"
             markers={markers}
             categories={DESTINATION_CATEGORIES}
+            focus={filter === "all" ? EUROPE : undefined}
             selectedId={selectedId}
             onSelect={setSelectedId}
-            className="h-[60vh] min-h-80 lg:h-[40rem]"
+            className={cn("h-[75dvh] min-h-96", PANEL_HEIGHT)}
           />
         </div>
         <CityList cities={visible} selectedId={selectedId} onSelect={chooseFromList} />
@@ -173,7 +190,10 @@ function CityList({
     <ul
       ref={listRef}
       aria-label="Cities"
-      className="rounded-card border-ink/10 bg-ivory relative max-h-96 overflow-y-auto border p-2 lg:order-1 lg:max-h-[40rem]"
+      className={cn(
+        "rounded-card border-ink/10 bg-ivory relative max-h-96 overflow-y-auto border p-2 lg:order-1 lg:max-h-none",
+        PANEL_HEIGHT,
+      )}
     >
       {cities.map((city) => {
         const category = DESTINATION_CATEGORIES[city.primary_category];
@@ -221,7 +241,7 @@ function FilterButton({
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        "rounded-control border-ink/20 flex min-h-11 items-center gap-2 border px-4 text-[0.9375rem] font-semibold",
+        "rounded-control border-ink/20 flex min-h-11 shrink-0 items-center gap-2 border px-4 text-[0.9375rem] font-semibold",
         pressed ? "bg-sky border-ink/40" : "bg-ivory hover:bg-sky/25",
         focusStyles,
       )}

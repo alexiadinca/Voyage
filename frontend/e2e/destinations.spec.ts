@@ -58,13 +58,47 @@ test("keeps the city list and the map in step", async ({ page }) => {
   await page.getByRole("button", { name: "Beach and seaside", exact: true }).click();
   await page.getByRole("button", { name: "All cities" }).click();
   await expect(page.locator(".map-pin")).toHaveCount(3);
-  await page.locator('.map-pin[title^="Ibiza"]').click({ force: true });
+  const ibiza = page.locator('.map-pin[title^="Ibiza"]');
+  // Centre it first, so the sticky header cannot cover the marker.
+  await ibiza.evaluate((pin) => pin.scrollIntoView({ block: "center", behavior: "instant" }));
+  await ibiza.click();
   await expect(popup(page)).toContainText(["About Ibiza."]);
   await expect(listItem(page, "Ibiza")).toHaveAttribute("aria-pressed", "true");
 
   await expect(popup(page)).toHaveCount(1);
   await page.getByRole("button", { name: "Close popup" }).click();
   await expect(listItem(page, "Ibiza")).toHaveAttribute("aria-pressed", "false");
+});
+
+test("opens on Europe, also after a refresh and after coming back", async ({ page }) => {
+  const map = page.getByRole("region", { name: "Map of supported cities" });
+  const paris = map.getByRole("button", { name: /^Paris/ });
+  const tokyo = map.getByRole("button", { name: /^Tokyo/ });
+  const expectEurope = async () => {
+    await expect(paris).toBeInViewport();
+    await expect(tokyo).not.toBeInViewport();
+  };
+
+  await page.goto("/destinations");
+  await map.scrollIntoViewIfNeeded();
+  await expectEurope();
+
+  // A filter fits its own cities, and "All cities" returns to Europe.
+  await page.getByRole("button", { name: "City break", exact: true }).click();
+  await expect(tokyo).toBeInViewport();
+  await page.getByRole("button", { name: "All cities" }).click();
+  await map.scrollIntoViewIfNeeded();
+  await expectEurope();
+
+  await page.reload();
+  await map.scrollIntoViewIfNeeded();
+  await expectEurope();
+
+  await page.getByRole("link", { name: "Voyage home" }).click();
+  await expect(page).toHaveURL("/");
+  await page.getByRole("link", { name: "Explore the city map" }).click();
+  await map.scrollIntoViewIfNeeded();
+  await expectEurope();
 });
 
 test("brings the map into view when a city is picked from the list", async ({ page }) => {

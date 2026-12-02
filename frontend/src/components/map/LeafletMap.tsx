@@ -12,7 +12,7 @@ import { cn } from "@/lib/cn";
 
 import { TILE_ATTRIBUTION, TILE_URL } from "./map-config";
 import { markerIcon } from "./marker-icon";
-import type { MapMarker, MapViewProps, MarkerCategory } from "./types";
+import type { MapBounds, MapMarker, MapViewProps, MarkerCategory } from "./types";
 
 const WORLD_CENTER: [number, number] = [30, 10];
 const SELECTED_ZOOM = 6;
@@ -44,16 +44,19 @@ function BaseMap({ onFailureChange }: { onFailureChange: (failed: boolean) => vo
   return <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} eventHandlers={handlers} />;
 }
 
-/** Keeps every marker in view, and refits when the set of markers changes. */
-function FitToMarkers({ markers }: { markers: MapMarker[] }) {
+/** Shows `focus`, or else every marker, and refits when either of them changes. */
+function FitView({ markers, focus }: { markers: MapMarker[]; focus?: MapBounds }) {
   const map = useMap();
-  const key = markers.map((marker) => marker.id).join("|");
+  const key = focus ? focus.join() : markers.map((marker) => marker.id).join("|");
 
   useEffect(() => {
-    if (markers.length === 0) return;
-    const bounds = latLngBounds(markers.map((m) => [m.latitude, m.longitude]));
-    map.fitBounds(bounds, { padding: [24, 24], maxZoom: SELECTED_ZOOM, animate: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for the marker set
+    if (focus) {
+      map.fitBounds(focus, { animate: false });
+    } else if (markers.length > 0) {
+      const bounds = latLngBounds(markers.map((m) => [m.latitude, m.longitude]));
+      map.fitBounds(bounds, { padding: [24, 24], maxZoom: SELECTED_ZOOM, animate: false });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for what is shown
   }, [map, key]);
 
   return null;
@@ -119,6 +122,7 @@ export default function LeafletMap({
   label,
   markers,
   categories,
+  focus,
   selectedId = null,
   onSelect,
   className,
@@ -140,7 +144,7 @@ export default function LeafletMap({
         className="voyage-map rounded-card h-full w-full"
       >
         <BaseMap onFailureChange={setTilesFailed} />
-        <FitToMarkers markers={markers} />
+        <FitView markers={markers} focus={focus} />
         {markers.map((marker) => (
           <Pin
             key={marker.id}
