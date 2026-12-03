@@ -9,7 +9,7 @@ import { ItineraryIllustration, MatchIllustration, QuizIllustration } from "./il
 const steps = [
   {
     title: "Tell us how you like to travel",
-    body: "Nine quick questions cover your interests, pace, comfort, food, climate and how you feel about crowds. Your answers become a travel profile that you can update at any time.",
+    body: "Thirty quick questions cover your interests, pace, comfort, food, climate and how you feel about crowds. Your answers become a travel profile that you can update at any time.",
     points: [
       "Six interest scores, from culture to nightlife",
       "Pace, comfort and climate preferences",
