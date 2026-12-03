@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "place_tags_version": 1,
+  "local_cuisine_words_by_country": {
+    "Austria": ["Austrian", "Viennese"],
+    "Bulgaria": ["Bulgarian"],
+    "Czechia": ["Czech"],
+    "Dominican Republic": ["Dominican", "Caribbean"],
+    "France": ["French", "Bistro", "Brasserie", "Savoyard"],
+    "Greece": ["Greek", "Taverna", "Meze"],
+    "Hungary": ["Hungarian"],
+    "Italy": ["Italian", "Trattoria", "Osteria", "Tuscan", "Roman", "Venetian"],
+    "Japan": ["Japanese", "Sushi", "Ramen", "Izakaya", "Tempura", "Yakitori"],
+    "Morocco": ["Moroccan"],
+    "Netherlands": ["Dutch"],
+    "Norway": ["Norwegian", "Scandinavian"],
+    "Portugal": ["Portuguese"],
+    "Romania": ["Romanian"],
+    "Slovenia": ["Slovenian"],
+    "Spain": ["Spanish", "Tapas", "Catalan", "Basque", "Mallorcan", "Canarian", "Paella"],
+    "Switzerland": ["Swiss", "Fondue"],
+    "Türkiye": ["Turkish", "Kebab", "Meyhane"],
+    "United Arab Emirates": ["Emirati", "Middle Eastern", "Arab", "Lebanese"],
+    "United States": ["American", "Diner", "Barbecue", "Cuban", "Deli"]
+  },
+  "search_phrase_fallback_tags": {
+    "local_cuisine": "local_cuisine",
+    "street_food": "street_food",
+    "fine_dining": "fine_dining",
+    "vegan": "vegan_vegetarian",
+    "seafood": "seafood",
+    "brunch": "brunch",
+    "specialty_coffee": "specialty_coffee",
+    "bakery": "bakery_dessert",
+    "cocktail_bars": "cocktail_bars",
+    "wine_bars": "wine_bars",
+    "craft_beer": "craft_beer",
+    "live_music": "live_music",
+    "electronic": "electronic_clubs",
+    "nightclubs": "mainstream_clubs",
+    "rooftop": "rooftop_views"
+  },
+  "rules": {
+    "local_cuisine": {
+      "lane": "google",
+      "use_country_cuisine_words": true
+    },
+    "street_food": {
+      "lane": "google",
+      "google_category_any": [
+        "street food",
+        "food stand",
+        "food court",
+        "kebab shop",
+        "hot dog",
+        "falafel",
+        "snack bar"
+      ]
+    },
+    "fine_dining": {
+      "lane": "google",
+      "google_category_any": ["fine dining", "haute"],
+      "restaurant_price_level_min": 4
+    },
+    "vegan_vegetarian": {
+      "lane": "google",
+      "google_category_any": ["vegan", "vegetarian"]
+    },
+    "seafood": {
+      "lane": "google",
+      "google_category_any": ["seafood", "fish restaurant", "oyster"]
+    },
+    "brunch": {
+      "lane": "google",
+      "google_category_any": ["brunch", "breakfast"]
+    },
+    "specialty_coffee": {
+      "lane": "google",
+      "google_category_any": ["coffee roasters", "espresso bar"]
+    },
+    "bakery_dessert": {
+      "lane": "google",
+      "google_category_any": [
+        "bakery",
+        "pastry",
+        "patisserie",
+        "dessert",
+        "ice cream",
+        "chocolate",
+        "confectionery"
+      ]
+    },
+    "cocktail_bars": {
+      "lane": "google",
+      "google_category_any": ["cocktail bar", "speakeasy"]
+    },
+    "wine_bars": {
+      "lane": "google",
+      "google_category_any": ["wine bar", "wine cellar"]
+    },
+    "craft_beer": {
+      "lane": "google",
+      "google_category_any": ["brewpub", "brewery", "beer hall", "beer garden", "craft beer"]
+    },
+    "live_music": {
+      "lane": "google",
+      "google_category_any": ["live music", "jazz club", "blues club"]
+    },
+    "electronic_clubs": {
+      "lane": "google",
+      "google_category_require_any": ["night club", "nightclub", "dance club", "disco"],
+      "google_text_any": ["techno", "house", "electronic", "underground"]
+    },
+    "mainstream_clubs": {
+      "lane": "google",
+      "google_category_require_any": ["night club", "nightclub", "dance club", "disco"],
+      "exclude_if_tagged": ["electronic_clubs"]
+    },
+    "rooftop_views": {
+      "lane": "google",
+      "google_text_any": ["rooftop", "sky bar", "panoramic"],
+      "google_category_any": ["rooftop", "sky bar"]
+    },
+    "history": {
+      "lane": "osm",
+      "osm_tags_any": {
+        "historic": ["monument", "memorial", "castle", "palace", "fort", "ruins"]
+      },
+      "wikidata_type_any": ["history museum", "monument", "memorial"]
+    },
+    "ancient_archaeology": {
+      "lane": "osm",
+      "osm_tags_any": {
+        "historic": ["archaeological_site", "ruins"]
+      },
+      "wikidata_type_any": ["archaeological site", "ancient", "roman"]
+    },
+    "castles_palaces": {
+      "lane": "osm",
+      "osm_tags_any": {
+        "historic": ["castle", "palace", "fort"]
+      },
+      "wikidata_type_any": ["castle", "palace", "fortress"]
+    },
+    "religious_sites": {
+      "lane": "osm",
+      "osm_tags_any": {
+        "amenity": ["place_of_worship"],
+        "historic": ["cathedral"]
+      },
+      "wikidata_type_any": [
+        "church",
+        "cathedral",
+        "basilica",
+        "mosque",
+        "synagogue",
+        "temple",
+        "shrine",
+        "monastery"
+      ]
+    },
+    "art_galleries": {
+      "lane": "osm",
+      "osm_tags_any": {
+        "tourism": ["gallery"]
+      },
+      "osm_tags_all": [
+        {
+          "tourism": ["museum"],
+          "museum": ["art"]
+        }
+      ],
+      "wikidata_type_any": ["art museum", "art gallery"]
+    },
+    "modern_art": {
+      "lane": "osm",
+      "wikidata_type_any": ["modern art", "contemporary art"],
+      "implies": ["art_galleries"]
+    },
+    "science_nature_museums": {
+      "lane": "osm",
+      "osm_tags_any": {
+        "museum": ["science", "technology", "natural_history"]
+      },
+      "wikidata_type_any": [
+        "science museum",
+        "natural history museum",
+        "technology museum",
+        "planetarium"
+      ]
+    },
+    "street_art": {
+      "lane": "osm",
+      "osm_tags_all": [
+        {
+          "tourism": ["artwork"],
+          "artwork_type": ["mural", "graffiti", "street_art"]
+        }
+      ]
+    },
+    "markets_shopping": {
+      "lane": "osm",
+      "osm_tags_any": {
+        "amenity": ["marketplace"]
+      },
+      "wikidata_type_any": ["market", "bazaar", "shopping street"]
+    },
+    "viewpoints": {
+      "lane": "osm",
+      "osm_tags_any": {
+        "tourism": ["viewpoint"]
+      }
+    },
+    "hiking": {
+      "lane": "osm",
+      "osm_tags_any": {
+        "natural": ["peak", "waterfall", "glacier", "cave_entrance"],
+        "leisure": ["nature_reserve"],
+        "sport": ["hiking", "climbing"]
+      }
+    },
+    "water_sports": {
+      "lane": "osm",
+      "osm_tags_any": {
+        "sport": ["surfing", "scuba_diving", "kayaking"],
+        "leisure": ["marina"]
+      }
+    },
+    "parks_gardens": {
+      "lane": "osm",
+      "osm_tags_any": {
+        "leisure": ["park", "garden"]
+      },
+      "wikidata_type_any": ["botanical garden", "urban park"]
+    },
+    "zoos_theme_parks": {
+      "lane": "osm",
+      "osm_tags_any": {
+        "tourism": ["zoo", "aquarium", "theme_park"],
+        "leisure": ["water_park"]
+      }
+    }
+  }
+}
