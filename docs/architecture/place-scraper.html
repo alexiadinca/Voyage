@@ -1,0 +1,2510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body style="margin:0">
+<title>Voyage Place Scraper</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=DM+Serif+Text&display=swap">
+<style>
+/* Layout: one reading column beside a sticky section index. Tables, the diagram and code scroll inside their own frames. Colours and typefaces are Voyage's own (frontend/src/app/globals.css). */
+:root {
+  --bg: #faf5e9;
+  --surface: #fffdf6;
+  --ink: #163644;
+  --muted: #4f6873;
+  --line: #ddd5c0;
+  --accent: #174f59;
+  --code-bg: #f1ead6;
+  --chip-ink: #163644;
+  --sky: #acd9ef;
+  --aqua: #a5ddd6;
+  --sun: #f6d98d;
+  --sage: #caddbb;
+  --apricot: #f5c5a3;
+  --blush: #efcbd2;
+  --heat: #8fd0c8;
+  --font-display: "DM Serif Text", ui-serif, Georgia, serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f2a33; --surface: #153842; --ink: #f2ecda; --muted: #a8bcc1; --line: #2b525d;
+    --accent: #a5ddd6; --code-bg: #0b2029; --chip-ink: #f2ecda;
+    --sky: #2a5f78; --aqua: #256b66; --sun: #76611f; --sage: #3f5a37; --apricot: #7d4f30; --blush: #70404a;
+    --heat: #2c8a82;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f2a33; --surface: #153842; --ink: #f2ecda; --muted: #a8bcc1; --line: #2b525d;
+  --accent: #a5ddd6; --code-bg: #0b2029; --chip-ink: #f2ecda;
+  --sky: #2a5f78; --aqua: #256b66; --sun: #76611f; --sage: #3f5a37; --apricot: #7d4f30; --blush: #70404a;
+  --heat: #2c8a82;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.shell {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 56px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-block: 40px 96px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { min-width: 0; display: flex; flex-direction: column; gap: 64px; }
+section { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+section > *, .masthead > * { margin: 0; }
+.prose { max-width: 70ch; }
+
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 28px); align-self: start; font-size: 0.9rem; }
+.toc p { margin: 0 0 10px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.toc a { display: block; padding: 5px 0; color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover { color: var(--accent); border-bottom-color: var(--line); }
+
+.masthead { display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.1rem, 5vw, 3.1rem); line-height: 1.08; text-wrap: balance; color: var(--accent); }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; line-height: 1.2; text-wrap: balance; color: var(--accent); scroll-margin-top: 24px; }
+h3 { font-size: 1.05rem; font-weight: 700; line-height: 1.35; margin-top: 10px; }
+h4 { font-size: 0.95rem; font-weight: 700; }
+.lead { font-size: 1.15rem; line-height: 1.55; max-width: 62ch; }
+p, li { text-wrap: pretty; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ul, ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+code, pre, .num { font-family: var(--font-mono); }
+code { font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font-size: 0.82rem; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 28px; margin: 0; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.facts div { min-width: 0; }
+.facts dt { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-weight: 500; }
+
+.chip { display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; padding: 5px 9px; border-radius: 999px; color: var(--chip-ink); white-space: nowrap; vertical-align: middle; }
+.decided { background: var(--sage); }
+.proposed { background: var(--sun); }
+.unverified { background: var(--apricot); }
+.key { list-style: none; padding: 0; gap: 10px; }
+.key li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: 0.9rem; }
+
+.note { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 14px 16px; max-width: 70ch; }
+.note strong { color: var(--accent); }
+
+.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.compare > div { border: 1px solid var(--line); border-radius: 16px; padding: 18px; background: var(--surface); min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.compare .big { font-family: var(--font-display); font-size: 2.2rem; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.compare .cap { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.compare p { margin: 0; font-size: 0.93rem; }
+
+.frame { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 700; white-space: nowrap; background: var(--surface); }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+tbody th { font-weight: 700; }
+.sub { display: block; font-weight: 400; color: var(--muted); font-size: 0.82rem; }
+.num { font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.num, th.num { text-align: right; }
+.heat { background: color-mix(in srgb, var(--heat) calc(var(--v) * 100%), transparent); }
+.wide table { min-width: 720px; }
+.wider table { min-width: 900px; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+figcaption { font-size: 0.9rem; color: var(--muted); max-width: 70ch; }
+
+.dg { display: block; min-width: 780px; width: 100%; height: auto; color: var(--ink); }
+.dg text { font-family: var(--font-body); fill: currentColor; }
+.dg .t { font-size: 13px; font-weight: 700; }
+.dg .s { font-size: 11.5px; fill: var(--muted); }
+.dg .lane { font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); font-weight: 700; }
+.dg .lbl { font-size: 11px; fill: var(--muted); }
+.dg .box { fill: var(--bg); stroke: currentColor; stroke-width: 1.2; }
+.dg .cache { fill: var(--code-bg); stroke: currentColor; stroke-width: 1.2; }
+.dg .store { fill: var(--sky); stroke: currentColor; stroke-width: 1.2; }
+.dg .flow { stroke: currentColor; stroke-width: 1.4; fill: none; }
+.dg .zone { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4; }
+
+.bars { display: flex; flex-direction: column; gap: 22px; }
+.bar-block { display: flex; flex-direction: column; gap: 8px; }
+.bar-block h4 { margin: 0; }
+.bar { display: flex; height: 38px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.seg { display: flex; align-items: center; justify-content: center; min-width: 0; font-family: var(--font-mono); font-size: 0.82rem; font-weight: 500; color: var(--chip-ink); }
+.seg + .seg { border-left: 1px solid var(--bg); }
+.c-sky { background: var(--sky); } .c-aqua { background: var(--aqua); } .c-sun { background: var(--sun); }
+.c-apricot { background: var(--apricot); } .c-sage { background: var(--sage); } .c-blush { background: var(--blush); }
+.legend { list-style: none; padding: 0; flex-direction: row; flex-wrap: wrap; gap: 6px 18px; font-size: 0.86rem; }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); flex: none; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; gap: 12px; max-width: 70ch; }
+.steps > li { counter-increment: step; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; }
+.steps > li::before { content: counter(step); font-family: var(--font-mono); font-size: 0.8rem; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+
+details { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+summary { cursor: pointer; padding: 12px 16px; font-weight: 700; }
+details > .inner { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.copy-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+button.copy { font: 500 0.85rem var(--font-body); color: var(--bg); background: var(--accent); border: 0; border-radius: 12px; padding: 8px 14px; cursor: pointer; }
+button.copy:hover { filter: brightness(1.1); }
+footer { border-top: 1px solid var(--line); padding-top: 20px; color: var(--muted); font-size: 0.86rem; display: flex; flex-direction: column; gap: 6px; }
+footer p { margin: 0; max-width: 78ch; }
+
+@media (max-width: 980px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 24px 64px; }
+  .toc { position: static; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+  .toc ol { flex-direction: row; flex-wrap: wrap; gap: 4px 16px; }
+  main { gap: 52px; }
+}
+@media (max-width: 520px) {
+  .key li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  h2 { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="shell">
+<nav class="toc" aria-label="Sections">
+  <p>On this page</p>
+  <ol>
+    <li><a href="#why">Why this exists</a></li>
+    <li><a href="#pipeline">The pipeline</a></li>
+    <li><a href="#inputs">What it reads from main</a></li>
+    <li><a href="#quotas">Quotas</a></li>
+    <li><a href="#sights">Sights lane</a></li>
+    <li><a href="#food-night">Food and night lane</a></li>
+    <li><a href="#stored-row">The stored row</a></li>
+    <li><a href="#images">Images</a></li>
+    <li><a href="#running">Running it</a></li>
+    <li><a href="#code-changes">Code changes on main</a></li>
+    <li><a href="#open-points">Open points</a></li>
+    <li><a href="#agent-brief">Brief for a coding agent</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="masthead">
+  <p class="eyebrow">Voyage · offline data pipeline · rework of VOY-18</p>
+  <h1>Voyage Place Scraper</h1>
+  <p class="lead">How Voyage fills each of its 35 destinations with at most 200 places worth recommending: where the places come from, the rules that decide which ones are kept, and what is stored for the app and for the place-ranking model.</p>
+  <dl class="facts">
+    <div><dt>Status</dt><dd>Designed, not built</dd></div>
+    <div><dt>Agreed</dt><dd>2 December 2026</dd></div>
+    <div><dt>Checked against</dt><dd>main at <code>ffd05ec</code> and the live database, 3 December</dd></div>
+    <div><dt>Project deadline</dt><dd>8 December 2026</dd></div>
+  </dl>
+  <ul class="key">
+    <li><span><span class="chip decided">Decided</span></span><span>Agreed in the planning session. Build it as written.</span></li>
+    <li><span><span class="chip proposed">Proposed</span></span><span>A recommendation that fills a gap the session did not cover. It needs a yes from the team before it is treated as fixed.</span></li>
+    <li><span><span class="chip unverified">Unverified</span></span><span>Depends on something nobody on the team has run yet. Treat the number or behaviour as a guess until the first test city.</span></li>
+  </ul>
+</header>
+
+<section id="why">
+  <h2>Why this exists</h2>
+  <div class="prose">
+    <p>The first import (VOY-18, PR #12) took every named OpenStreetMap element that matched a tag list. It had no rating, no popularity and no price, so nothing could tell a landmark from an untitled sculpture, or a good restaurant from a closed one. The coverage report's own Paris samples were "13 novembre 2015" and "(sans titre)".</p>
+  </div>
+  <div class="compare">
+    <div>
+      <span class="cap">First import</span>
+      <span class="big">121,150</span>
+      <p>places for 30 destinations. Paris alone had 21,194, of which 10,731 were restaurants. Kept if it had a name.</p>
+    </div>
+    <div>
+      <span class="cap">This pipeline</span>
+      <span class="big">≤ 7,000</span>
+      <p>places for 35 destinations, at most 200 each. Kept if it passes a quality floor and fills a quota.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p>The live table <code>points_of_interest</code> holds 0 rows today, and nothing points at a place yet: 0 shortlist rows, 0 itinerary items, 0 trips. The new pipeline starts from an empty table, so there is nothing to migrate or protect on the live database.</p>
+    <p>Two things consume the result. The app shows places on the map and puts them into itineraries. The place-ranking model (model 2) learns "this kind of person likes this kind of place", so every stored place needs attributes the model can match against a traveler: tags, a price level, and how well known it is.</p>
+  </div>
+</section>
+
+<section id="pipeline">
+  <h2>The pipeline</h2>
+  <p class="status"><span class="chip decided">Decided</span> Two sources, one per kind of place. <span class="chip proposed">Proposed</span> The stage breakdown and file names.</p>
+  <div class="prose">
+    <p>Sights come from OpenStreetMap and are ranked with Wikidata. Restaurants, cafes and nightlife come from Google Maps, through the open-source <a href="https://github.com/gosom/google-maps-scraper">gosom/google-maps-scraper</a>. Both lanes save their raw output to disk first, and everything after that works from those files.</p>
+  </div>
+  <figure>
+    <div class="frame">
+      <svg class="dg" viewBox="0 0 980 540" role="img" aria-label="Two fetch lanes write raw files to a cache on disk. Sights come from the Overpass API and Wikidata. Food and nightlife come from a search plan run through the Google Maps scraper. From the cache, each lane builds candidates, which are then tagged, picked by quota, given an image and upserted. Images go to a Supabase storage bucket and rows to the points_of_interest table.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        </defs>
+        <text class="lane" x="40" y="30">SIGHTS LANE</text>
+        <text class="lane" x="520" y="30">FOOD AND NIGHT LANE</text>
+
+        <rect class="box" x="40" y="42" width="195" height="58" rx="10"/>
+        <text class="t" x="137.5" y="67" text-anchor="middle">Overpass API</text>
+        <text class="s" x="137.5" y="85" text-anchor="middle">named places inside the box</text>
+        <rect class="box" x="265" y="42" width="195" height="58" rx="10"/>
+        <text class="t" x="362.5" y="67" text-anchor="middle">Wikidata API</text>
+        <text class="s" x="362.5" y="85" text-anchor="middle">editions, type, image</text>
+        <rect class="box" x="520" y="42" width="195" height="58" rx="10"/>
+        <text class="t" x="617.5" y="67" text-anchor="middle">Search plan</text>
+        <text class="s" x="617.5" y="85" text-anchor="middle">18 phrases per destination</text>
+        <rect class="box" x="745" y="42" width="195" height="58" rx="10"/>
+        <text class="t" x="842.5" y="67" text-anchor="middle">Google Maps scraper</text>
+        <text class="s" x="842.5" y="85" text-anchor="middle">one run per destination</text>
+
+        <line class="flow" x1="235" y1="71" x2="263" y2="71" marker-end="url(#ah)"/>
+        <line class="flow" x1="715" y1="71" x2="743" y2="71" marker-end="url(#ah)"/>
+        <line class="flow" x1="137.5" y1="100" x2="137.5" y2="146" marker-end="url(#ah)"/>
+        <line class="flow" x1="362.5" y1="100" x2="362.5" y2="146" marker-end="url(#ah)"/>
+        <line class="flow" x1="842.5" y1="100" x2="842.5" y2="146" marker-end="url(#ah)"/>
+        <text class="lbl" x="145" y="127">JSON</text>
+        <text class="lbl" x="370" y="127">JSON</text>
+        <text class="lbl" x="850" y="127">JSON Lines</text>
+
+        <rect class="cache" x="40" y="148" width="900" height="52" rx="10"/>
+        <text class="t" x="490" y="170" text-anchor="middle">Raw cache on disk</text>
+        <text class="s" x="490" y="188" text-anchor="middle">one file per destination and lane, so selection can be re-run without fetching again</text>
+
+        <line class="flow" x1="250" y1="200" x2="250" y2="238" marker-end="url(#ah)"/>
+        <line class="flow" x1="730" y1="200" x2="730" y2="238" marker-end="url(#ah)"/>
+        <text class="lbl" x="258" y="224">replayed offline</text>
+        <text class="lbl" x="738" y="224">replayed offline</text>
+
+        <rect class="box" x="40" y="240" width="420" height="58" rx="10"/>
+        <text class="t" x="250" y="265" text-anchor="middle">Sight candidates</text>
+        <text class="s" x="250" y="283" text-anchor="middle">wiki-linked · typed · ranked by Wikipedia editions</text>
+        <rect class="box" x="520" y="240" width="420" height="58" rx="10"/>
+        <text class="t" x="730" y="265" text-anchor="middle">Food and night candidates</text>
+        <text class="s" x="730" y="283" text-anchor="middle">pass the floor · bucketed · price level set</text>
+
+        <line class="flow" x1="137.5" y1="298" x2="137.5" y2="348" marker-end="url(#ah)"/>
+        <polyline class="flow" points="730,298 730,322 175,322 175,348" marker-end="url(#ah)"/>
+
+        <rect class="box" x="40" y="350" width="195" height="58" rx="10"/>
+        <text class="t" x="137.5" y="375" text-anchor="middle">Tag</text>
+        <text class="s" x="137.5" y="393" text-anchor="middle">29 tags, own categories first</text>
+        <rect class="box" x="275" y="350" width="195" height="58" rx="10"/>
+        <text class="t" x="372.5" y="375" text-anchor="middle">Pick by quota</text>
+        <text class="s" x="372.5" y="393" text-anchor="middle">caps 85 · 60 · 25 · 30</text>
+        <rect class="box" x="510" y="350" width="195" height="58" rx="10"/>
+        <text class="t" x="607.5" y="375" text-anchor="middle">Fetch images</text>
+        <text class="s" x="607.5" y="393" text-anchor="middle">640 px WebP, picked rows only</text>
+        <rect class="box" x="745" y="350" width="195" height="58" rx="10"/>
+        <text class="t" x="842.5" y="375" text-anchor="middle">Upsert</text>
+        <text class="s" x="842.5" y="393" text-anchor="middle">keyed by source and source id</text>
+
+        <line class="flow" x1="235" y1="379" x2="273" y2="379" marker-end="url(#ah)"/>
+        <line class="flow" x1="470" y1="379" x2="508" y2="379" marker-end="url(#ah)"/>
+        <line class="flow" x1="705" y1="379" x2="743" y2="379" marker-end="url(#ah)"/>
+
+        <rect class="zone" x="496" y="444" width="458" height="84" rx="12"/>
+        <rect class="store" x="510" y="456" width="195" height="50" rx="10"/>
+        <text class="t" x="607.5" y="478" text-anchor="middle">poi-images</text>
+        <text class="s" x="607.5" y="495" text-anchor="middle">storage bucket</text>
+        <rect class="store" x="745" y="456" width="195" height="50" rx="10"/>
+        <text class="t" x="842.5" y="478" text-anchor="middle">points_of_interest</text>
+        <text class="s" x="842.5" y="495" text-anchor="middle">≤ 200 rows per destination</text>
+        <line class="flow" x1="607.5" y1="408" x2="607.5" y2="454" marker-end="url(#ah)"/>
+        <line class="flow" x1="842.5" y1="408" x2="842.5" y2="454" marker-end="url(#ah)"/>
+        <text class="lbl" x="615" y="433">uploads</text>
+        <text class="lbl" x="850" y="433">inserts or updates</text>
+        <text class="lbl" x="504" y="522">Supabase, shared with the live app</text>
+
+        <text class="lbl" x="40" y="470">Every box outside the dashed frame</text>
+        <text class="lbl" x="40" y="486">runs offline on a laptop. The live</text>
+        <text class="lbl" x="40" y="502">app never calls any of them.</text>
+      </svg>
+    </div>
+    <figcaption>Fetching and selecting are separate. The slow, fragile part (calling Overpass, Wikidata and Google) runs once per destination and is saved. The rules in this document then run on the saved files, so a changed threshold or quota never needs a new scrape.</figcaption>
+  </figure>
+
+  <div class="frame wide">
+    <table>
+      <thead><tr><th>Stage</th><th>What it does</th><th>Writes</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1. Fetch sights</th><td>One Overpass query per destination box, then a Wikidata lookup for every element that carries a wiki link.</td><td><code>raw/osm/{slug}.json</code>, <code>raw/wikidata/{slug}.json</code></td></tr>
+        <tr><th scope="row">2. Fetch food and night</th><td>Writes the 18 search phrases for a destination to a query file and runs the Google Maps scraper on it.</td><td><code>queries/{slug}.txt</code>, <code>raw/gmaps/{slug}.jsonl</code></td></tr>
+        <tr><th scope="row">3. Build candidates</th><td>Each lane parses its raw file, applies its own filter and turns every place into one common record.</td><td>In memory</td></tr>
+        <tr><th scope="row">4. Tag</th><td>Assigns tags from the 29-tag set, using the place's own categories and types first.</td><td>In memory</td></tr>
+        <tr><th scope="row">5. Pick by quota</th><td>Fills the four buckets up to their caps, keeping the price, popularity and tag mixes.</td><td><code>output/{slug}.json</code></td></tr>
+        <tr><th scope="row">6. Fetch images</th><td>Downloads one image for each picked place, shrinks it and uploads it.</td><td>Storage bucket <code>poi-images</code></td></tr>
+        <tr><th scope="row">7. Upsert</th><td>Inserts new rows and updates existing ones in place. Never deletes and re-creates.</td><td>Table <code>points_of_interest</code></td></tr>
+        <tr><th scope="row">8. Report</th><td>Prints what each destination ended up with, and flags buckets and tags that came up short.</td><td><code>data/validation/</code> report</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="inputs">
+  <h2>What it reads from main</h2>
+  <p class="status">All three inputs already exist. The pipeline changes none of them.</p>
+
+  <h3>Destinations and their search boxes</h3>
+  <div class="prose">
+    <p>From <code>data/importers/destination_bounds.py</code> and the <code>destinations</code> table. The centre is where each Google search is anchored. The box is the hard limit: a place outside it is dropped, with the existing tolerance of 0.02 degrees. The review floor is 50, or 20 for the 7 mountain and nature destinations, which would otherwise lose most of their food places.</p>
+  </div>
+  <div class="frame wider">
+    <table>
+      <thead><tr><th>Destination</th><th>Slug</th><th>Type</th><th class="num">Centre (lat, lon)</th><th class="num">Box (south, west, north, east)</th><th class="num">Review floor</th></tr></thead>
+      <tbody>
+<tr><th scope="row">Amsterdam<span class="sub">Netherlands</span></th><td><code>amsterdam</code></td><td>City break</td><td class="num">52.3676, 4.9041</td><td class="num">52.330, 4.830, 52.405, 4.960</td><td class="num">50</td></tr>
+<tr><th scope="row">Athens<span class="sub">Greece</span></th><td><code>athens</code></td><td>City break</td><td class="num">37.9838, 23.7275</td><td class="num">37.945, 23.695, 38.015, 23.775</td><td class="num">50</td></tr>
+<tr><th scope="row">Barcelona<span class="sub">Spain</span></th><td><code>barcelona</code></td><td>City break</td><td class="num">41.3874, 2.1686</td><td class="num">41.350, 2.110, 41.440, 2.230</td><td class="num">50</td></tr>
+<tr><th scope="row">Bucharest<span class="sub">Romania</span></th><td><code>bucharest</code></td><td>City break</td><td class="num">44.4268, 26.1025</td><td class="num">44.395, 26.040, 44.490, 26.165</td><td class="num">50</td></tr>
+<tr><th scope="row">Budapest<span class="sub">Hungary</span></th><td><code>budapest</code></td><td>City break</td><td class="num">47.4979, 19.0402</td><td class="num">47.465, 19.010, 47.535, 19.105</td><td class="num">50</td></tr>
+<tr><th scope="row">Florence<span class="sub">Italy</span></th><td><code>florence</code></td><td>City break</td><td class="num">43.7696, 11.2558</td><td class="num">43.745, 11.215, 43.800, 11.295</td><td class="num">50</td></tr>
+<tr><th scope="row">Istanbul<span class="sub">Türkiye</span></th><td><code>istanbul</code></td><td>City break</td><td class="num">41.0082, 28.9784</td><td class="num">40.985, 28.920, 41.075, 29.060</td><td class="num">50</td></tr>
+<tr><th scope="row">Lisbon<span class="sub">Portugal</span></th><td><code>lisbon</code></td><td>City break</td><td class="num">38.7223, -9.1393</td><td class="num">38.690, -9.230, 38.775, -9.090</td><td class="num">50</td></tr>
+<tr><th scope="row">Madrid<span class="sub">Spain</span></th><td><code>madrid</code></td><td>City break</td><td class="num">40.4168, -3.7038</td><td class="num">40.380, -3.745, 40.465, -3.655</td><td class="num">50</td></tr>
+<tr><th scope="row">Marrakech<span class="sub">Morocco</span></th><td><code>marrakech</code></td><td>City break</td><td class="num">31.6295, -7.9811</td><td class="num">31.595, -8.035, 31.665, -7.955</td><td class="num">50</td></tr>
+<tr><th scope="row">New York City<span class="sub">United States</span></th><td><code>new-york-city</code></td><td>City break</td><td class="num">40.7128, -74.0060</td><td class="num">40.680, -74.030, 40.805, -73.920</td><td class="num">50</td></tr>
+<tr><th scope="row">Paris<span class="sub">France</span></th><td><code>paris</code></td><td>City break</td><td class="num">48.8566, 2.3522</td><td class="num">48.816, 2.224, 48.902, 2.470</td><td class="num">50</td></tr>
+<tr><th scope="row">Prague<span class="sub">Czechia</span></th><td><code>prague</code></td><td>City break</td><td class="num">50.0755, 14.4378</td><td class="num">50.055, 14.370, 50.115, 14.480</td><td class="num">50</td></tr>
+<tr><th scope="row">Rome<span class="sub">Italy</span></th><td><code>rome</code></td><td>City break</td><td class="num">41.9028, 12.4964</td><td class="num">41.840, 12.420, 41.950, 12.560</td><td class="num">50</td></tr>
+<tr><th scope="row">Tokyo<span class="sub">Japan</span></th><td><code>tokyo</code></td><td>City break</td><td class="num">35.6762, 139.6503</td><td class="num">35.630, 139.685, 35.735, 139.815</td><td class="num">50</td></tr>
+<tr><th scope="row">Venice<span class="sub">Italy</span></th><td><code>venice</code></td><td>City break</td><td class="num">45.4408, 12.3155</td><td class="num">45.415, 12.295, 45.465, 12.385</td><td class="num">50</td></tr>
+<tr><th scope="row">Vienna<span class="sub">Austria</span></th><td><code>vienna</code></td><td>City break</td><td class="num">48.2082, 16.3738</td><td class="num">48.165, 16.300, 48.240, 16.430</td><td class="num">50</td></tr>
+<tr><th scope="row">Antalya<span class="sub">Türkiye</span></th><td><code>antalya</code></td><td>Beach and seaside</td><td class="num">36.8969, 30.7133</td><td class="num">36.830, 30.600, 36.935, 30.820</td><td class="num">50</td></tr>
+<tr><th scope="row">Dubai<span class="sub">United Arab Emirates</span></th><td><code>dubai</code></td><td>Beach and seaside</td><td class="num">25.2048, 55.2708</td><td class="num">25.050, 55.100, 25.290, 55.340</td><td class="num">50</td></tr>
+<tr><th scope="row">Ibiza<span class="sub">Spain</span></th><td><code>ibiza</code></td><td>Beach and seaside</td><td class="num">38.9067, 1.4206</td><td class="num">38.840, 1.185, 39.125, 1.655</td><td class="num">50</td></tr>
+<tr><th scope="row">Mamaia<span class="sub">Romania</span></th><td><code>mamaia</code></td><td>Beach and seaside</td><td class="num">44.2440, 28.6227</td><td class="num">44.170, 28.600, 44.300, 28.670</td><td class="num">50</td></tr>
+<tr><th scope="row">Miami<span class="sub">United States</span></th><td><code>miami</code></td><td>Beach and seaside</td><td class="num">25.7617, -80.1918</td><td class="num">25.690, -80.290, 25.890, -80.110</td><td class="num">50</td></tr>
+<tr><th scope="row">Mykonos<span class="sub">Greece</span></th><td><code>mykonos</code></td><td>Beach and seaside</td><td class="num">37.4467, 25.3289</td><td class="num">37.380, 25.255, 37.495, 25.495</td><td class="num">50</td></tr>
+<tr><th scope="row">Palma de Mallorca<span class="sub">Spain</span></th><td><code>palma-de-mallorca</code></td><td>Beach and seaside</td><td class="num">39.5696, 2.6502</td><td class="num">39.515, 2.575, 39.610, 2.765</td><td class="num">50</td></tr>
+<tr><th scope="row">Punta Cana<span class="sub">Dominican Republic</span></th><td><code>punta-cana</code></td><td>Beach and seaside</td><td class="num">18.5601, -68.3725</td><td class="num">18.430, -68.560, 18.785, -68.300</td><td class="num">50</td></tr>
+<tr><th scope="row">Santorini<span class="sub">Greece</span></th><td><code>santorini</code></td><td>Beach and seaside</td><td class="num">36.3932, 25.4615</td><td class="num">36.325, 25.350, 36.485, 25.505</td><td class="num">50</td></tr>
+<tr><th scope="row">Tenerife<span class="sub">Spain</span></th><td><code>tenerife</code></td><td>Beach and seaside</td><td class="num">28.2916, -16.6291</td><td class="num">27.990, -16.930, 28.600, -16.110</td><td class="num">50</td></tr>
+<tr><th scope="row">Zakynthos<span class="sub">Greece</span></th><td><code>zakynthos</code></td><td>Beach and seaside</td><td class="num">37.7870, 20.8999</td><td class="num">37.630, 20.610, 37.940, 21.010</td><td class="num">50</td></tr>
+<tr><th scope="row">Bansko<span class="sub">Bulgaria</span></th><td><code>bansko</code></td><td>Mountain and ski</td><td class="num">41.8383, 23.4885</td><td class="num">41.760, 23.400, 41.860, 23.540</td><td class="num">20</td></tr>
+<tr><th scope="row">Cortina d&#x27;Ampezzo<span class="sub">Italy</span></th><td><code>cortina-dampezzo</code></td><td>Mountain and ski</td><td class="num">46.5405, 12.1357</td><td class="num">46.480, 12.040, 46.595, 12.230</td><td class="num">20</td></tr>
+<tr><th scope="row">Poiana Brașov<span class="sub">Romania</span></th><td><code>poiana-brasov</code></td><td>Mountain and ski</td><td class="num">45.5955, 25.5535</td><td class="num">45.555, 25.505, 45.660, 25.630</td><td class="num">20</td></tr>
+<tr><th scope="row">Val Thorens<span class="sub">France</span></th><td><code>val-thorens</code></td><td>Mountain and ski</td><td class="num">45.2980, 6.5800</td><td class="num">45.260, 6.510, 45.345, 6.645</td><td class="num">20</td></tr>
+<tr><th scope="row">Bled<span class="sub">Slovenia</span></th><td><code>bled</code></td><td>Nature and adventure</td><td class="num">46.3683, 14.1146</td><td class="num">46.330, 14.040, 46.410, 14.160</td><td class="num">20</td></tr>
+<tr><th scope="row">Interlaken<span class="sub">Switzerland</span></th><td><code>interlaken</code></td><td>Nature and adventure</td><td class="num">46.6863, 7.8632</td><td class="num">46.630, 7.780, 46.720, 7.940</td><td class="num">20</td></tr>
+<tr><th scope="row">Tromsø<span class="sub">Norway</span></th><td><code>tromso</code></td><td>Nature and adventure</td><td class="num">69.6492, 18.9553</td><td class="num">69.610, 18.850, 69.710, 19.060</td><td class="num">20</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Catalog scores on the live database</h3>
+  <div class="prose">
+    <p>Read on 3 December 2026, after the hand review from VOY-134: 112 logged corrections across 35 destinations. The pipeline uses two things from this table. The daily food cost sets what counts as cheap or expensive in that destination. The nightlife and gastronomy scores are compared with what the scrape found, as a sanity check in the report.</p>
+  </div>
+  <div class="frame wider">
+    <table>
+      <thead><tr><th>Destination</th><th class="num">Culture</th><th class="num">Nature</th><th class="num">Adventure</th><th class="num">Relax</th><th class="num">Food</th><th class="num">Night</th><th class="num">Beach</th><th class="num">Winter</th><th class="num">Daily food €</th><th class="num">Meal ref €</th><th class="num">Crowding</th></tr></thead>
+      <tbody>
+<tr><th scope="row">Amsterdam</th><td class="num heat" style="--v:0.81">0.81</td><td class="num heat" style="--v:0.42">0.42</td><td class="num heat" style="--v:0.38">0.38</td><td class="num heat" style="--v:0.58">0.58</td><td class="num heat" style="--v:0.64">0.64</td><td class="num heat" style="--v:0.84">0.84</td><td class="num heat" style="--v:0.05">0.05</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">52</td><td class="num">20.8</td><td class="num">0.84</td></tr>
+<tr><th scope="row">Athens</th><td class="num heat" style="--v:0.94">0.94</td><td class="num heat" style="--v:0.40">0.40</td><td class="num heat" style="--v:0.36">0.36</td><td class="num heat" style="--v:0.56">0.56</td><td class="num heat" style="--v:0.84">0.84</td><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.48">0.48</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">38</td><td class="num">15.2</td><td class="num">0.76</td></tr>
+<tr><th scope="row">Barcelona</th><td class="num heat" style="--v:0.80">0.80</td><td class="num heat" style="--v:0.45">0.45</td><td class="num heat" style="--v:0.48">0.48</td><td class="num heat" style="--v:0.65">0.65</td><td class="num heat" style="--v:0.88">0.88</td><td class="num heat" style="--v:0.88">0.88</td><td class="num heat" style="--v:0.68">0.68</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">48</td><td class="num">19.2</td><td class="num">0.86</td></tr>
+<tr><th scope="row">Bucharest</th><td class="num heat" style="--v:0.66">0.66</td><td class="num heat" style="--v:0.42">0.42</td><td class="num heat" style="--v:0.34">0.34</td><td class="num heat" style="--v:0.56">0.56</td><td class="num heat" style="--v:0.70">0.70</td><td class="num heat" style="--v:0.84">0.84</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">28</td><td class="num">11.2</td><td class="num">0.54</td></tr>
+<tr><th scope="row">Budapest</th><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.40">0.40</td><td class="num heat" style="--v:0.34">0.34</td><td class="num heat" style="--v:0.74">0.74</td><td class="num heat" style="--v:0.74">0.74</td><td class="num heat" style="--v:0.84">0.84</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">32</td><td class="num">12.8</td><td class="num">0.72</td></tr>
+<tr><th scope="row">Florence</th><td class="num heat" style="--v:0.97">0.97</td><td class="num heat" style="--v:0.42">0.42</td><td class="num heat" style="--v:0.28">0.28</td><td class="num heat" style="--v:0.60">0.60</td><td class="num heat" style="--v:0.87">0.87</td><td class="num heat" style="--v:0.54">0.54</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">48</td><td class="num">19.2</td><td class="num">0.85</td></tr>
+<tr><th scope="row">Istanbul</th><td class="num heat" style="--v:0.93">0.93</td><td class="num heat" style="--v:0.36">0.36</td><td class="num heat" style="--v:0.38">0.38</td><td class="num heat" style="--v:0.50">0.50</td><td class="num heat" style="--v:0.92">0.92</td><td class="num heat" style="--v:0.74">0.74</td><td class="num heat" style="--v:0.12">0.12</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">26</td><td class="num">10.4</td><td class="num">0.82</td></tr>
+<tr><th scope="row">Lisbon</th><td class="num heat" style="--v:0.74">0.74</td><td class="num heat" style="--v:0.52">0.52</td><td class="num heat" style="--v:0.45">0.45</td><td class="num heat" style="--v:0.68">0.68</td><td class="num heat" style="--v:0.84">0.84</td><td class="num heat" style="--v:0.80">0.80</td><td class="num heat" style="--v:0.52">0.52</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">40</td><td class="num">16.0</td><td class="num">0.76</td></tr>
+<tr><th scope="row">Madrid</th><td class="num heat" style="--v:0.86">0.86</td><td class="num heat" style="--v:0.35">0.35</td><td class="num heat" style="--v:0.30">0.30</td><td class="num heat" style="--v:0.52">0.52</td><td class="num heat" style="--v:0.88">0.88</td><td class="num heat" style="--v:0.90">0.90</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">44</td><td class="num">17.6</td><td class="num">0.75</td></tr>
+<tr><th scope="row">Marrakech</th><td class="num heat" style="--v:0.80">0.80</td><td class="num heat" style="--v:0.46">0.46</td><td class="num heat" style="--v:0.56">0.56</td><td class="num heat" style="--v:0.62">0.62</td><td class="num heat" style="--v:0.80">0.80</td><td class="num heat" style="--v:0.44">0.44</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">22</td><td class="num">8.8</td><td class="num">0.74</td></tr>
+<tr><th scope="row">New York City</th><td class="num heat" style="--v:0.82">0.82</td><td class="num heat" style="--v:0.34">0.34</td><td class="num heat" style="--v:0.46">0.46</td><td class="num heat" style="--v:0.36">0.36</td><td class="num heat" style="--v:0.90">0.90</td><td class="num heat" style="--v:0.92">0.92</td><td class="num heat" style="--v:0.15">0.15</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">70</td><td class="num">28.0</td><td class="num">0.92</td></tr>
+<tr><th scope="row">Paris</th><td class="num heat" style="--v:0.96">0.96</td><td class="num heat" style="--v:0.35">0.35</td><td class="num heat" style="--v:0.30">0.30</td><td class="num heat" style="--v:0.55">0.55</td><td class="num heat" style="--v:0.94">0.94</td><td class="num heat" style="--v:0.80">0.80</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">58</td><td class="num">23.2</td><td class="num">0.88</td></tr>
+<tr><th scope="row">Prague</th><td class="num heat" style="--v:0.84">0.84</td><td class="num heat" style="--v:0.38">0.38</td><td class="num heat" style="--v:0.32">0.32</td><td class="num heat" style="--v:0.52">0.52</td><td class="num heat" style="--v:0.66">0.66</td><td class="num heat" style="--v:0.84">0.84</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">34</td><td class="num">13.6</td><td class="num">0.82</td></tr>
+<tr><th scope="row">Rome</th><td class="num heat" style="--v:0.98">0.98</td><td class="num heat" style="--v:0.32">0.32</td><td class="num heat" style="--v:0.28">0.28</td><td class="num heat" style="--v:0.52">0.52</td><td class="num heat" style="--v:0.94">0.94</td><td class="num heat" style="--v:0.72">0.72</td><td class="num heat" style="--v:0.15">0.15</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">50</td><td class="num">20.0</td><td class="num">0.90</td></tr>
+<tr><th scope="row">Tokyo</th><td class="num heat" style="--v:0.85">0.85</td><td class="num heat" style="--v:0.42">0.42</td><td class="num heat" style="--v:0.50">0.50</td><td class="num heat" style="--v:0.52">0.52</td><td class="num heat" style="--v:0.96">0.96</td><td class="num heat" style="--v:0.86">0.86</td><td class="num heat" style="--v:0.05">0.05</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">38</td><td class="num">15.2</td><td class="num">0.88</td></tr>
+<tr><th scope="row">Venice</th><td class="num heat" style="--v:0.89">0.89</td><td class="num heat" style="--v:0.36">0.36</td><td class="num heat" style="--v:0.22">0.22</td><td class="num heat" style="--v:0.64">0.64</td><td class="num heat" style="--v:0.76">0.76</td><td class="num heat" style="--v:0.38">0.38</td><td class="num heat" style="--v:0.25">0.25</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">52</td><td class="num">20.8</td><td class="num">0.95</td></tr>
+<tr><th scope="row">Vienna</th><td class="num heat" style="--v:0.90">0.90</td><td class="num heat" style="--v:0.42">0.42</td><td class="num heat" style="--v:0.25">0.25</td><td class="num heat" style="--v:0.65">0.65</td><td class="num heat" style="--v:0.74">0.74</td><td class="num heat" style="--v:0.62">0.62</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">46</td><td class="num">18.4</td><td class="num">0.72</td></tr>
+<tr><th scope="row">Antalya</th><td class="num heat" style="--v:0.66">0.66</td><td class="num heat" style="--v:0.64">0.64</td><td class="num heat" style="--v:0.52">0.52</td><td class="num heat" style="--v:0.86">0.86</td><td class="num heat" style="--v:0.76">0.76</td><td class="num heat" style="--v:0.58">0.58</td><td class="num heat" style="--v:0.88">0.88</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">28</td><td class="num">11.2</td><td class="num">0.70</td></tr>
+<tr><th scope="row">Dubai</th><td class="num heat" style="--v:0.44">0.44</td><td class="num heat" style="--v:0.28">0.28</td><td class="num heat" style="--v:0.58">0.58</td><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.82">0.82</td><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">52</td><td class="num">20.8</td><td class="num">0.84</td></tr>
+<tr><th scope="row">Ibiza</th><td class="num heat" style="--v:0.46">0.46</td><td class="num heat" style="--v:0.62">0.62</td><td class="num heat" style="--v:0.48">0.48</td><td class="num heat" style="--v:0.68">0.68</td><td class="num heat" style="--v:0.70">0.70</td><td class="num heat" style="--v:0.98">0.98</td><td class="num heat" style="--v:0.94">0.94</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">48</td><td class="num">19.2</td><td class="num">0.88</td></tr>
+<tr><th scope="row">Mamaia</th><td class="num heat" style="--v:0.28">0.28</td><td class="num heat" style="--v:0.34">0.34</td><td class="num heat" style="--v:0.36">0.36</td><td class="num heat" style="--v:0.68">0.68</td><td class="num heat" style="--v:0.55">0.55</td><td class="num heat" style="--v:0.84">0.84</td><td class="num heat" style="--v:0.82">0.82</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">28</td><td class="num">11.2</td><td class="num">0.66</td></tr>
+<tr><th scope="row">Miami</th><td class="num heat" style="--v:0.58">0.58</td><td class="num heat" style="--v:0.48">0.48</td><td class="num heat" style="--v:0.46">0.46</td><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.82">0.82</td><td class="num heat" style="--v:0.90">0.90</td><td class="num heat" style="--v:0.88">0.88</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">62</td><td class="num">24.8</td><td class="num">0.82</td></tr>
+<tr><th scope="row">Mykonos</th><td class="num heat" style="--v:0.45">0.45</td><td class="num heat" style="--v:0.46">0.46</td><td class="num heat" style="--v:0.40">0.40</td><td class="num heat" style="--v:0.66">0.66</td><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.95">0.95</td><td class="num heat" style="--v:0.90">0.90</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">56</td><td class="num">22.4</td><td class="num">0.92</td></tr>
+<tr><th scope="row">Palma de Mallorca</th><td class="num heat" style="--v:0.68">0.68</td><td class="num heat" style="--v:0.68">0.68</td><td class="num heat" style="--v:0.54">0.54</td><td class="num heat" style="--v:0.84">0.84</td><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.72">0.72</td><td class="num heat" style="--v:0.88">0.88</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">44</td><td class="num">17.6</td><td class="num">0.78</td></tr>
+<tr><th scope="row">Punta Cana</th><td class="num heat" style="--v:0.20">0.20</td><td class="num heat" style="--v:0.68">0.68</td><td class="num heat" style="--v:0.56">0.56</td><td class="num heat" style="--v:0.96">0.96</td><td class="num heat" style="--v:0.56">0.56</td><td class="num heat" style="--v:0.54">0.54</td><td class="num heat" style="--v:0.98">0.98</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">38</td><td class="num">15.2</td><td class="num">0.74</td></tr>
+<tr><th scope="row">Santorini</th><td class="num heat" style="--v:0.68">0.68</td><td class="num heat" style="--v:0.60">0.60</td><td class="num heat" style="--v:0.44">0.44</td><td class="num heat" style="--v:0.88">0.88</td><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.56">0.56</td><td class="num heat" style="--v:0.68">0.68</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">52</td><td class="num">20.8</td><td class="num">0.94</td></tr>
+<tr><th scope="row">Tenerife</th><td class="num heat" style="--v:0.42">0.42</td><td class="num heat" style="--v:0.88">0.88</td><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.86">0.86</td><td class="num heat" style="--v:0.68">0.68</td><td class="num heat" style="--v:0.56">0.56</td><td class="num heat" style="--v:0.82">0.82</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">36</td><td class="num">14.4</td><td class="num">0.72</td></tr>
+<tr><th scope="row">Zakynthos</th><td class="num heat" style="--v:0.42">0.42</td><td class="num heat" style="--v:0.74">0.74</td><td class="num heat" style="--v:0.56">0.56</td><td class="num heat" style="--v:0.88">0.88</td><td class="num heat" style="--v:0.66">0.66</td><td class="num heat" style="--v:0.58">0.58</td><td class="num heat" style="--v:0.94">0.94</td><td class="num heat" style="--v:0.00">0.00</td><td class="num">36</td><td class="num">14.4</td><td class="num">0.68</td></tr>
+<tr><th scope="row">Bansko</th><td class="num heat" style="--v:0.38">0.38</td><td class="num heat" style="--v:0.82">0.82</td><td class="num heat" style="--v:0.80">0.80</td><td class="num heat" style="--v:0.66">0.66</td><td class="num heat" style="--v:0.60">0.60</td><td class="num heat" style="--v:0.66">0.66</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.84">0.84</td><td class="num">22</td><td class="num">8.8</td><td class="num">0.56</td></tr>
+<tr><th scope="row">Cortina d&#x27;Ampezzo</th><td class="num heat" style="--v:0.36">0.36</td><td class="num heat" style="--v:0.92">0.92</td><td class="num heat" style="--v:0.86">0.86</td><td class="num heat" style="--v:0.70">0.70</td><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.44">0.44</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.94">0.94</td><td class="num">54</td><td class="num">21.6</td><td class="num">0.68</td></tr>
+<tr><th scope="row">Poiana Brașov</th><td class="num heat" style="--v:0.48">0.48</td><td class="num heat" style="--v:0.86">0.86</td><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.72">0.72</td><td class="num heat" style="--v:0.62">0.62</td><td class="num heat" style="--v:0.48">0.48</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.76">0.76</td><td class="num">30</td><td class="num">12.0</td><td class="num">0.58</td></tr>
+<tr><th scope="row">Val Thorens</th><td class="num heat" style="--v:0.18">0.18</td><td class="num heat" style="--v:0.84">0.84</td><td class="num heat" style="--v:0.88">0.88</td><td class="num heat" style="--v:0.56">0.56</td><td class="num heat" style="--v:0.58">0.58</td><td class="num heat" style="--v:0.74">0.74</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.98">0.98</td><td class="num">52</td><td class="num">20.8</td><td class="num">0.74</td></tr>
+<tr><th scope="row">Bled</th><td class="num heat" style="--v:0.52">0.52</td><td class="num heat" style="--v:0.96">0.96</td><td class="num heat" style="--v:0.78">0.78</td><td class="num heat" style="--v:0.86">0.86</td><td class="num heat" style="--v:0.60">0.60</td><td class="num heat" style="--v:0.28">0.28</td><td class="num heat" style="--v:0.05">0.05</td><td class="num heat" style="--v:0.36">0.36</td><td class="num">34</td><td class="num">13.6</td><td class="num">0.68</td></tr>
+<tr><th scope="row">Interlaken</th><td class="num heat" style="--v:0.36">0.36</td><td class="num heat" style="--v:0.98">0.98</td><td class="num heat" style="--v:0.94">0.94</td><td class="num heat" style="--v:0.76">0.76</td><td class="num heat" style="--v:0.58">0.58</td><td class="num heat" style="--v:0.34">0.34</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.76">0.76</td><td class="num">64</td><td class="num">25.6</td><td class="num">0.72</td></tr>
+<tr><th scope="row">Tromsø</th><td class="num heat" style="--v:0.48">0.48</td><td class="num heat" style="--v:0.96">0.96</td><td class="num heat" style="--v:0.86">0.86</td><td class="num heat" style="--v:0.66">0.66</td><td class="num heat" style="--v:0.56">0.56</td><td class="num heat" style="--v:0.46">0.46</td><td class="num heat" style="--v:0.00">0.00</td><td class="num heat" style="--v:0.62">0.62</td><td class="num">58</td><td class="num">23.2</td><td class="num">0.48</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose" style="color: var(--muted); font-size: 0.9rem;">"Meal ref" is 0.4 × the daily food cost. It is the reference price of one meal used by the price-level rule.</p>
+
+  <h3>The tag set</h3>
+  <div class="prose">
+    <p>From <code>backend/app/data/tags/place_tags_v1.json</code>, version 1: 29 tags in four groups. Users pick from the same set on their profile (at most 3 per group and 12 in total, at least 3 if they pick any). 2 of 8 accounts have picked tags so far. The last two columns are this pipeline's side of the contract: where each tag is assigned from, and the rule.</p>
+  </div>
+  <div class="frame wider">
+    <table>
+      <thead><tr><th>Group</th><th>Tag</th><th>Assigned from</th><th>Rule <span class="chip proposed">Proposed</span></th></tr></thead>
+      <tbody>
+<tr><td>Food</td><th scope="row"><code>local_cuisine</code><span class="sub">Local cuisine</span></th><td>Google</td><td>A category contains one of the destination country&#x27;s cuisine words, listed below the table.</td></tr>
+<tr><td>Food</td><th scope="row"><code>street_food</code><span class="sub">Street food</span></th><td>Google</td><td>A category contains street food, food stand, food court, kebab shop, hot dog, falafel or snack bar.</td></tr>
+<tr><td>Food</td><th scope="row"><code>fine_dining</code><span class="sub">Fine dining</span></th><td>Google</td><td>A category contains fine dining or haute, or the place is a restaurant with price level 4.</td></tr>
+<tr><td>Food</td><th scope="row"><code>vegan_vegetarian</code><span class="sub">Vegan &amp; vegetarian</span></th><td>Google</td><td>A category contains vegan or vegetarian.</td></tr>
+<tr><td>Food</td><th scope="row"><code>seafood</code><span class="sub">Seafood</span></th><td>Google</td><td>A category contains seafood, fish restaurant or oyster.</td></tr>
+<tr><td>Food</td><th scope="row"><code>brunch</code><span class="sub">Brunch</span></th><td>Google</td><td>A category contains brunch or breakfast.</td></tr>
+<tr><td>Food</td><th scope="row"><code>specialty_coffee</code><span class="sub">Specialty coffee</span></th><td>Google</td><td>A category contains coffee roasters or espresso bar. A plain coffee shop gets the tag only through the search fallback.</td></tr>
+<tr><td>Food</td><th scope="row"><code>bakery_dessert</code><span class="sub">Bakeries &amp; desserts</span></th><td>Google</td><td>A category contains bakery, pastry, patisserie, dessert, ice cream, chocolate or confectionery.</td></tr>
+<tr><td>Drinks and night</td><th scope="row"><code>cocktail_bars</code><span class="sub">Cocktail bars</span></th><td>Google</td><td>A category contains cocktail bar or speakeasy.</td></tr>
+<tr><td>Drinks and night</td><th scope="row"><code>wine_bars</code><span class="sub">Wine bars</span></th><td>Google</td><td>A category contains wine bar or wine cellar.</td></tr>
+<tr><td>Drinks and night</td><th scope="row"><code>craft_beer</code><span class="sub">Craft beer</span></th><td>Google</td><td>A category contains brewpub, brewery, beer hall, beer garden or craft beer.</td></tr>
+<tr><td>Drinks and night</td><th scope="row"><code>live_music</code><span class="sub">Live music</span></th><td>Google</td><td>A category contains live music, jazz club or blues club.</td></tr>
+<tr><td>Drinks and night</td><th scope="row"><code>electronic_clubs</code><span class="sub">Electronic &amp; techno clubs</span></th><td>Google</td><td>A night club, dance club or disco whose name, description or attributes mention techno, house, electronic or underground.</td></tr>
+<tr><td>Drinks and night</td><th scope="row"><code>mainstream_clubs</code><span class="sub">Mainstream clubs</span></th><td>Google</td><td>A night club, dance club or disco that did not get the electronic tag.</td></tr>
+<tr><td>Drinks and night</td><th scope="row"><code>rooftop_views</code><span class="sub">Rooftops with a view</span></th><td>Google</td><td>The name, description or attributes mention rooftop, sky bar or panoramic.</td></tr>
+<tr><td>Culture</td><th scope="row"><code>history</code><span class="sub">History</span></th><td>OSM, Wikidata</td><td>OSM historic=monument, memorial, castle, palace, fort or ruins, or the Wikidata type contains history museum, monument or memorial.</td></tr>
+<tr><td>Culture</td><th scope="row"><code>ancient_archaeology</code><span class="sub">Ancient sites &amp; archaeology</span></th><td>OSM, Wikidata</td><td>OSM historic=archaeological_site or ruins, or the Wikidata type contains archaeological site, ancient or Roman.</td></tr>
+<tr><td>Culture</td><th scope="row"><code>castles_palaces</code><span class="sub">Castles &amp; palaces</span></th><td>OSM, Wikidata</td><td>OSM historic=castle, palace or fort, or the Wikidata type contains castle, palace or fortress.</td></tr>
+<tr><td>Culture</td><th scope="row"><code>religious_sites</code><span class="sub">Religious sites</span></th><td>OSM, Wikidata</td><td>OSM amenity=place_of_worship or historic=cathedral, or the Wikidata type contains church, cathedral, basilica, mosque, synagogue, temple, shrine or monastery.</td></tr>
+<tr><td>Culture</td><th scope="row"><code>art_galleries</code><span class="sub">Art museums &amp; galleries</span></th><td>OSM, Wikidata</td><td>OSM tourism=gallery, or tourism=museum with museum=art, or the Wikidata type contains art museum or art gallery.</td></tr>
+<tr><td>Culture</td><th scope="row"><code>modern_art</code><span class="sub">Modern &amp; contemporary art</span></th><td>Wikidata</td><td>The Wikidata type contains modern art or contemporary art. Added on top of art_galleries.</td></tr>
+<tr><td>Culture</td><th scope="row"><code>science_nature_museums</code><span class="sub">Science &amp; natural history museums</span></th><td>OSM, Wikidata</td><td>OSM museum=science, technology or natural_history, or the Wikidata type contains science museum, natural history museum, technology museum or planetarium.</td></tr>
+<tr><td>Culture</td><th scope="row"><code>street_art</code><span class="sub">Street art</span></th><td>OSM</td><td>OSM tourism=artwork with artwork_type=mural, graffiti or street_art.</td></tr>
+<tr><td>Culture</td><th scope="row"><code>markets_shopping</code><span class="sub">Markets &amp; shopping</span></th><td>OSM, Wikidata</td><td>OSM amenity=marketplace, or the Wikidata type contains market, bazaar or shopping street.</td></tr>
+<tr><td>Outdoors</td><th scope="row"><code>viewpoints</code><span class="sub">Viewpoints</span></th><td>OSM</td><td>OSM tourism=viewpoint.</td></tr>
+<tr><td>Outdoors</td><th scope="row"><code>hiking</code><span class="sub">Hiking</span></th><td>OSM</td><td>OSM natural=peak, waterfall, glacier or cave_entrance, leisure=nature_reserve, or sport=hiking or climbing.</td></tr>
+<tr><td>Outdoors</td><th scope="row"><code>water_sports</code><span class="sub">Water sports</span></th><td>OSM</td><td>OSM sport=surfing, scuba_diving or kayaking, or leisure=marina.</td></tr>
+<tr><td>Outdoors</td><th scope="row"><code>parks_gardens</code><span class="sub">Parks &amp; gardens</span></th><td>OSM, Wikidata</td><td>OSM leisure=park or garden, or the Wikidata type contains botanical garden or urban park.</td></tr>
+<tr><td>Outdoors</td><th scope="row"><code>zoos_theme_parks</code><span class="sub">Zoos &amp; theme parks</span></th><td>OSM</td><td>OSM tourism=zoo, aquarium or theme_park, or leisure=water_park.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>Beach and skiing are not tags, because the questionnaire already scores them. Family-friendly and LGBTQ-friendly were left out because neither source can assign them reliably. Cuisine by country is covered by <code>local_cuisine</code>.</p>
+  </div>
+  <details>
+    <summary>Cuisine words per country, used by <code>local_cuisine</code></summary>
+    <div class="inner">
+      <div class="frame"><table><thead><tr><th>Country</th><th>A Google category containing one of these counts as local</th></tr></thead><tbody><tr><th scope="row">Austria</th><td>Austrian, Viennese</td></tr><tr><th scope="row">Bulgaria</th><td>Bulgarian</td></tr><tr><th scope="row">Czechia</th><td>Czech</td></tr><tr><th scope="row">Dominican Republic</th><td>Dominican, Caribbean</td></tr><tr><th scope="row">France</th><td>French, Bistro, Brasserie, Savoyard</td></tr><tr><th scope="row">Greece</th><td>Greek, Taverna, Meze</td></tr><tr><th scope="row">Hungary</th><td>Hungarian</td></tr><tr><th scope="row">Italy</th><td>Italian, Trattoria, Osteria, Tuscan, Roman, Venetian</td></tr><tr><th scope="row">Japan</th><td>Japanese, Sushi, Ramen, Izakaya, Tempura, Yakitori</td></tr><tr><th scope="row">Morocco</th><td>Moroccan</td></tr><tr><th scope="row">Netherlands</th><td>Dutch</td></tr><tr><th scope="row">Norway</th><td>Norwegian, Scandinavian</td></tr><tr><th scope="row">Portugal</th><td>Portuguese</td></tr><tr><th scope="row">Romania</th><td>Romanian</td></tr><tr><th scope="row">Slovenia</th><td>Slovenian</td></tr><tr><th scope="row">Spain</th><td>Spanish, Tapas, Catalan, Basque, Mallorcan, Canarian, Paella</td></tr><tr><th scope="row">Switzerland</th><td>Swiss, Fondue</td></tr><tr><th scope="row">Türkiye</th><td>Turkish, Kebab, Meyhane</td></tr><tr><th scope="row">United Arab Emirates</th><td>Emirati, Middle Eastern, Arab, Lebanese</td></tr><tr><th scope="row">United States</th><td>American, Diner, Barbecue, Cuban, Deli</td></tr></tbody></table></div>
+    </div>
+  </details>
+</section>
+
+<section id="quotas">
+  <h2>Quotas</h2>
+  <p class="status"><span class="chip decided">Decided</span> The caps, the floor and the three mixes.</p>
+  <div class="prose">
+    <p>A seven-day trip at the active pace uses at most 35 places. Two hundred per destination leaves about six candidates per slot after filtering. The same split applies to all 35 destinations. Beach and mountain destinations differ through what ends up in the sights bucket.</p>
+  </div>
+  <div class="bars">
+    <div class="bar-block">
+      <h4>The 200 places of one destination</h4>
+      <div class="bar" role="img" aria-label="85 sights, 60 restaurants, 25 cafes, 30 nightlife">
+        <div class="seg c-sky" style="flex: 85">85</div><div class="seg c-sun" style="flex: 60">60</div><div class="seg c-apricot" style="flex: 25">25</div><div class="seg c-blush" style="flex: 30">30</div>
+      </div>
+      <ul class="legend">
+        <li><span class="sw c-sky"></span>Sights, from OpenStreetMap</li>
+        <li><span class="sw c-sun"></span>Restaurants, from Google</li>
+        <li><span class="sw c-apricot"></span>Cafes and bakeries, from Google</li>
+        <li><span class="sw c-blush"></span>Nightlife, from Google</li>
+      </ul>
+    </div>
+    <div class="bar-block">
+      <h4>Inside every bucket: well known and less known</h4>
+      <div class="bar" role="img" aria-label="70 percent mainstream, 30 percent hidden gems">
+        <div class="seg c-aqua" style="flex: 70">70%</div><div class="seg c-sage" style="flex: 30">30%</div>
+      </div>
+      <ul class="legend">
+        <li><span class="sw c-aqua"></span>Mainstream: the highest review counts in that destination and bucket</li>
+        <li><span class="sw c-sage"></span>Hidden gems: rating 4.5 or more, with fewer reviews than the bucket's median</li>
+      </ul>
+    </div>
+    <div class="bar-block">
+      <h4>Inside the three Google buckets: price, counted over places that have one</h4>
+      <div class="bar" role="img" aria-label="25 percent level 1, 50 percent level 2, 25 percent levels 3 and 4">
+        <div class="seg c-sage" style="flex: 25">25%</div><div class="seg c-sun" style="flex: 50">50%</div><div class="seg c-apricot" style="flex: 25">25%</div>
+      </div>
+      <ul class="legend">
+        <li><span class="sw c-sage"></span>Level 1, cheap</li>
+        <li><span class="sw c-sun"></span>Level 2, mid</li>
+        <li><span class="sw c-apricot"></span>Levels 3 and 4, upscale</li>
+      </ul>
+    </div>
+  </div>
+  <div class="prose">
+    <h3>Four rules that hold everywhere</h3>
+    <ul>
+      <li><strong>The floor for Google places.</strong> Rating at least 4.0, at least 50 reviews (20 in mountain and nature destinations), not marked closed, and inside the destination box.</li>
+      <li><strong>Tag coverage.</strong> At least 3 places per tag, where the destination has that many.</li>
+      <li><strong>A cap is not a target.</strong> If a bucket cannot reach its cap with places that pass the floor, it stays short. Bansko will not have 30 nightlife venues.</li>
+      <li><strong>Unknown price is kept.</strong> Google often gives no price. Those places stay, with the price level empty, and the 25/50/25 mix is counted only over places that have one.</li>
+    </ul>
+    <p>Picking by quota matters more than it looks. Taking the 60 best-rated restaurants of a city gives 60 mid-priced tourist favourites, and a budget traveler or one who avoids crowds then has nothing to be matched with.</p>
+  </div>
+</section>
+
+<section id="sights">
+  <h2>Sights lane</h2>
+  <p class="status"><span class="chip decided">Decided</span> OpenStreetMap, wiki link required, ranked by Wikipedia editions. <span class="chip proposed">Proposed</span> The details of each step. <span class="chip unverified">Unverified</span> How many places survive in small destinations.</p>
+  <ol class="steps">
+    <li><div><strong>Query Overpass for the destination box.</strong> Reuse the existing importer and its tag filters for tourism, historic, leisure, natural, sport and aerialway. Two changes: remove <code>restaurant</code>, <code>cafe</code>, <code>bar</code>, <code>pub</code> and <code>nightclub</code> from the <code>amenity</code> filter, since those now come from Google, and add <code>amenity=place_of_worship</code> so cathedrals, mosques and temples are found.</div></li>
+    <li><div><strong>Keep only elements with a <code>wikidata</code> or <code>wikipedia</code> tag.</strong> This is what removes the untitled sculptures and minor memorials. Both tags are already kept in <code>source_tags</code> by the current normalizer.</div></li>
+    <li><div><strong>Look each one up on Wikidata.</strong> Call <code>wbgetentities</code> with up to 50 ids per request and read three things: the sitelinks, the "instance of" claims (P31) and the image claim (P18). An element that has only a <code>wikipedia</code> tag such as <code>en:Louvre</code> is first resolved to its Wikidata id through the Wikipedia API's page properties. Then fetch the English labels of the distinct P31 values, so the type rules can match on words like "art museum" and "castle".</div></li>
+    <li><div><strong>Count Wikipedia language editions.</strong> Count the sitelinks whose key ends in <code>wiki</code>, leaving out project wikis such as <code>commonswiki</code>. The Louvre has an article in well over a hundred languages; a neighbourhood fountain has one or two. This count is the popularity of a sight.</div></li>
+    <li><div><strong>Set the category and the tags.</strong> The category comes from the existing <code>map_osm_tags</code> function (museum, landmark, park, nature, adventure, entertainment). The tags come from the rules in the tag table above.</div></li>
+    <li><div><strong>Pick 85.</strong> Take the 60 with the most editions. Then take 25 from the rest that have at least one edition and an image, spreading them across tags that are still under 3 places. Those 25 are stored with <code>is_hidden_gem = true</code>. No single category may take more than 35 of the 85, so Vienna's sights are not 60 memorials.</div></li>
+    <li><div><strong>Store popularity.</strong> <code>popularity_score</code> is the place's percentile by edition count among the destination's sight candidates, from 0 to 1.</div></li>
+  </ol>
+  <div class="note">
+    <strong>Top-up for small destinations.</strong> <span class="chip proposed">Proposed</span> A ski resort has few places with a Wikipedia article: lifts, pistes and viewpoints rarely have one. If fewer than 40 sights survive step 2, run two more Google searches for that destination ("tourist attractions in …" and "things to do in …"), apply the same floor, and let them fill the bucket. Those rows carry <code>source = google_maps</code> and a sight category. This was not discussed in the session and needs a decision.
+  </div>
+</section>
+
+<section id="food-night">
+  <h2>Food and night lane</h2>
+  <p class="status"><span class="chip decided">Decided</span> Google finds the places, one search per stratum. <span class="chip proposed">Proposed</span> The phrases and the parsing rules. <span class="chip unverified">Unverified</span> Everything about how the scraper behaves at this volume.</p>
+
+  <h3>The search plan</h3>
+  <div class="prose">
+    <p>Each destination gets the same 18 searches, 630 in total. A search is a stratum: it exists so that one kind of place is certain to be among the candidates. Google's own ranking does the first quality cut. In each phrase, <code>{place}</code> is the city and country from the catalog, for example "Palma de Mallorca, Spain".</p>
+  </div>
+  <div class="frame wide">
+    <table>
+      <thead><tr><th>Key</th><th>Phrase</th><th>Bucket it feeds</th><th>Tag it stands for</th><th>Note</th></tr></thead>
+      <tbody>
+<tr><td><code>local_cuisine</code></td><td>traditional restaurants in {place}</td><td>Restaurants</td><td><code>local_cuisine</code></td><td>Finds regional cooking</td></tr>
+<tr><td><code>street_food</code></td><td>street food in {place}</td><td>Restaurants</td><td><code>street_food</code></td><td>Usually the cheapest places</td></tr>
+<tr><td><code>fine_dining</code></td><td>fine dining restaurants in {place}</td><td>Restaurants</td><td><code>fine_dining</code></td><td>Fills the upscale price share</td></tr>
+<tr><td><code>vegan</code></td><td>vegan restaurants in {place}</td><td>Restaurants</td><td><code>vegan_vegetarian</code></td><td></td></tr>
+<tr><td><code>seafood</code></td><td>seafood restaurants in {place}</td><td>Restaurants</td><td><code>seafood</code></td><td></td></tr>
+<tr><td><code>brunch</code></td><td>brunch in {place}</td><td>Restaurants</td><td><code>brunch</code></td><td>Returns cafes too; the category decides the bucket</td></tr>
+<tr><td><code>cheap_eats</code></td><td>cheap eats in {place}</td><td>Restaurants</td><td>none</td><td>Fills the cheap price share</td></tr>
+<tr><td><code>best_restaurants</code></td><td>best restaurants in {place}</td><td>Restaurants</td><td>none</td><td>The mainstream pool</td></tr>
+<tr><td><code>specialty_coffee</code></td><td>specialty coffee in {place}</td><td>Cafes</td><td><code>specialty_coffee</code></td><td></td></tr>
+<tr><td><code>bakery</code></td><td>bakeries and pastry shops in {place}</td><td>Cafes</td><td><code>bakery_dessert</code></td><td></td></tr>
+<tr><td><code>best_cafes</code></td><td>best cafes in {place}</td><td>Cafes</td><td>none</td><td>The mainstream pool</td></tr>
+<tr><td><code>cocktail_bars</code></td><td>cocktail bars in {place}</td><td>Nightlife</td><td><code>cocktail_bars</code></td><td></td></tr>
+<tr><td><code>wine_bars</code></td><td>wine bars in {place}</td><td>Nightlife</td><td><code>wine_bars</code></td><td></td></tr>
+<tr><td><code>craft_beer</code></td><td>craft beer bars in {place}</td><td>Nightlife</td><td><code>craft_beer</code></td><td></td></tr>
+<tr><td><code>live_music</code></td><td>live music venues in {place}</td><td>Nightlife</td><td><code>live_music</code></td><td></td></tr>
+<tr><td><code>electronic</code></td><td>techno and electronic music clubs in {place}</td><td>Nightlife</td><td><code>electronic_clubs</code></td><td>Weakest signal, see the tag rules</td></tr>
+<tr><td><code>nightclubs</code></td><td>nightclubs in {place}</td><td>Nightlife</td><td><code>mainstream_clubs</code></td><td></td></tr>
+<tr><td><code>rooftop</code></td><td>rooftop bars in {place}</td><td>Nightlife</td><td><code>rooftop_views</code></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Running the scraper</h3>
+  <div class="prose">
+    <p>One run per destination, because the search is anchored on one centre point. The query file holds one phrase per line. The text after <code>#!#</code> becomes the <code>input_id</code> of every place that search returns, which is how a place is traced back to the phrase that found it.</p>
+  </div>
+<pre><code># data/importers/queries/lisbon.txt
+traditional restaurants in Lisbon, Portugal #!#lisbon|local_cuisine
+street food in Lisbon, Portugal #!#lisbon|street_food
+cocktail bars in Lisbon, Portugal #!#lisbon|cocktail_bars
+...</code></pre>
+<pre><code>docker run --rm \
+  -v gmaps-playwright-cache:/opt \
+  -v "$PWD/data/importers/queries/lisbon.txt:/queries.txt:ro" \
+  -v "$PWD/data/importers/raw/gmaps:/out" \
+  gosom/google-maps-scraper \
+  -input /queries.txt \
+  -results /out/lisbon.jsonl -json \
+  -lang en \
+  -geo "38.7223,-9.1393" -zoom 13 \
+  -depth 3 -c 2 \
+  -exit-on-inactivity 3m</code></pre>
+  <div class="frame wide">
+    <table>
+      <thead><tr><th>Flag</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>-json</code></th><td>One JSON object per line. It includes the full <code>categories</code> list, which the tag rules need.</td></tr>
+        <tr><th scope="row"><code>-lang en</code></th><td>Categories come back in English. The bucket and tag rules match English words, so a run in another language silently tags nothing.</td></tr>
+        <tr><th scope="row"><code>-geo</code>, <code>-zoom</code></th><td>Anchor the search on the destination centre from the table above. Zoom 13 is a starting value. <span class="chip unverified">Unverified</span></td></tr>
+        <tr><th scope="row"><code>-depth</code></th><td>How far each result list is scrolled. Tune it on the first city so a search returns 40 to 60 places, about twice what a bucket needs. <span class="chip unverified">Unverified</span></td></tr>
+        <tr><th scope="row"><code>-c</code></th><td>Parallel pages. Keep it low; this is a one-off job and being blocked costs more than waiting.</td></tr>
+        <tr><th scope="row"><code>-resume</code></th><td>Add it to continue an interrupted run. It works with file output only.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">
+    <strong>Which mode.</strong> The default mode opens each listing in a browser and returns price, hours and images. Fast mode fetches result lists over plain HTTP, about 20 places per batch, and needs <code>-geo</code>. It returns ratings and review totals, but the README does not say whether it returns the price range. Start with the default mode and try fast mode on the test city. <span class="chip unverified">Unverified</span>
+  </div>
+
+  <h3>From a scraper line to a candidate</h3>
+  <ol class="steps">
+    <li><div><strong>Drop what fails the floor.</strong> No name or coordinates, outside the destination box, rating under 4.0, fewer reviews than the floor, or a status saying it is closed permanently or temporarily.</div></li>
+    <li><div><strong>Merge duplicates.</strong> The same place is found by several searches. Group by <code>place_id</code> (or <code>cid</code> when it is missing) and keep one record with the list of phrase keys that found it.</div></li>
+    <li><div><strong>Assign the bucket from the place's category.</strong> Match whole words, the primary category first and then the others. The first rule that matches wins: a restaurant word (restaurant, bistro, brasserie, trattoria, taverna, pizzeria, grill, tapas, sushi, gastropub, snack) makes it a restaurant; then a cafe word (cafe, coffee, espresso, bakery, pastry, dessert, ice cream, juice) makes it a cafe; then a bar word (bar, pub, night club, disco, lounge, brewery, live music, cocktail, wine) makes it nightlife. Anything else is dropped. The order is what puts "Wine bar" in nightlife and "Bar &amp; grill" in restaurants.</div></li>
+    <li><div><strong>Set the price level.</strong> See the rule below.</div></li>
+    <li><div><strong>Assign tags.</strong> Apply the rules from the tag table to the place's own categories, name and description. Only if a place ends up with no tag does it take the tag of the phrases that found it, at most two, and that fallback is recorded.</div></li>
+    <li><div><strong>Compute popularity.</strong> <code>popularity_score</code> is the percentile of the review count among that destination's candidates in the same bucket. A place is a hidden gem when its rating is 4.5 or more and its review count is below the bucket's median.</div></li>
+  </ol>
+
+  <h3>Price level</h3>
+  <p class="status"><span class="chip proposed">Proposed</span> The thresholds. <span class="chip unverified">Unverified</span> How often Google returns a price at all.</p>
+  <div class="prose">
+    <p>Google gives a price in one of two shapes, or nothing.</p>
+    <ul>
+      <li><strong>Symbols</strong>, such as <code>$$</code> or <code>€€€</code>: the level is the number of symbols, at most 4.</li>
+      <li><strong>A range per person</strong>, such as <code>€10–20</code> or <code>RON 50–100</code>: take the midpoint, convert it to euros with a fixed rate table set on the day of the run, and divide it by the destination's meal reference (0.4 × daily food cost). Under 0.7 is level 1, under 1.4 is level 2, under 2.5 is level 3, anything above is level 4.</li>
+      <li><strong>Nothing</strong>: the level stays empty.</li>
+    </ul>
+    <p>Dividing by the destination's own food cost is what makes "cheap" mean cheap for that place. In Paris the meal reference is €23.20, so €10–20 is level 1, €20–30 is level 2 and €40–60 is level 3. In Bucharest it is €11.20, so a €15 meal is already level 2.</p>
+  </div>
+
+  <h3>Picking a bucket</h3>
+  <p class="status"><span class="chip decided">Decided</span> What the mix must be. <span class="chip proposed">Proposed</span> The order of the steps and the ordering score.</p>
+  <div class="prose">
+    <p>The same procedure runs for restaurants (cap 60), cafes (cap 25) and nightlife (cap 30). Candidates are ordered by a score that stops a place with 50 reviews and a 5.0 from outranking one with 4,000 reviews and a 4.7.</p>
+  </div>
+<pre><code>quality(place) = (n × r + m × mean_r) / (n + m)
+    n       review count of the place
+    r       rating of the place
+    m       median review count of the bucket's candidates
+    mean_r  mean rating of the bucket's candidates
+
+pick(candidates, cap):
+    picked = []
+
+    # 1. Tag coverage: no tag of this bucket is left empty.
+    for tag in tags_of_this_bucket:
+        add the 3 highest-quality candidates carrying tag, if not picked yet
+
+    # 2. Hidden gems: 30% of the cap.
+    hidden_target = round(0.30 × cap)
+    add hidden gems by quality, highest first,
+        until picked contains hidden_target hidden gems
+
+    # 3. Mainstream: the rest of the cap.
+    add remaining candidates by review count, highest first,
+        until len(picked) == cap
+
+    # Price guard, applied in steps 2 and 3:
+    # skip a candidate if, among picked places that have a price,
+    # its level would exceed its target share by more than 10 points
+    # while another level still has candidates left.
+
+    # 4. Stop when the cap is reached or the candidates run out.
+    #    Never lower the floor to fill the cap.
+    return picked</code></pre>
+</section>
+
+<section id="stored-row">
+  <h2>The stored row</h2>
+  <p class="status"><span class="chip decided">Decided</span> The new columns and the identity rule. <span class="chip proposed">Proposed</span> Exact types and names.</p>
+  <div class="prose">
+    <p>The table keeps all 25 of its current columns. A new migration file adds the ones below and loosens two. Pushed migrations are never edited.</p>
+  </div>
+  <div class="frame wide">
+    <table>
+      <thead><tr><th>Column</th><th>Type</th><th>Sights</th><th>Food and night</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>source_id</code> <span class="sub">new, required</span></th><td>text</td><td><code>way/5013364</code></td><td>Google <code>place_id</code>, or <code>cid</code> if missing</td></tr>
+        <tr><th scope="row"><code>osm_type</code>, <code>osm_id</code> <span class="sub">become optional</span></th><td>text, bigint</td><td>Filled</td><td>Empty</td></tr>
+        <tr><th scope="row"><code>source</code> <span class="sub">existing</span></th><td>text</td><td><code>openstreetmap_overpass</code></td><td><code>google_maps</code></td></tr>
+        <tr><th scope="row"><code>price_level</code> <span class="sub">new</span></th><td>smallint 1–4, optional</td><td>Empty</td><td>From the price rule, or empty</td></tr>
+        <tr><th scope="row"><code>rating</code> <span class="sub">new</span></th><td>numeric(2,1), optional</td><td>Empty</td><td><code>review_rating</code></td></tr>
+        <tr><th scope="row"><code>review_count</code> <span class="sub">new</span></th><td>integer, optional</td><td>Empty</td><td><code>review_count</code></td></tr>
+        <tr><th scope="row"><code>popularity_score</code> <span class="sub">new</span></th><td>numeric(5,4), 0–1</td><td>Percentile by Wikipedia editions</td><td>Percentile by review count in the bucket</td></tr>
+        <tr><th scope="row"><code>is_hidden_gem</code> <span class="sub">new</span></th><td>boolean</td><td>True for the 25 less-known picks</td><td>True by the 4.5 and median rule</td></tr>
+        <tr><th scope="row"><code>wikidata_id</code>, <code>wikipedia_url</code> <span class="sub">new</span></th><td>text, optional</td><td>Filled</td><td>Empty</td></tr>
+        <tr><th scope="row"><code>google_maps_url</code> <span class="sub">new</span></th><td>text, optional</td><td>Empty</td><td>The scraper's <code>link</code></td></tr>
+        <tr><th scope="row"><code>image_url</code>, <code>image_attribution</code> <span class="sub">new</span></th><td>text, optional</td><td>Wikimedia Commons, with author and licence</td><td>Google thumbnail</td></tr>
+        <tr><th scope="row"><code>interest_tags</code> <span class="sub">existing, new meaning</span></th><td>text[]</td><td colspan="2">Only ids from the 29-tag set. The old free-form values such as <code>culture</code> and <code>cuisine:italian</code> are gone.</td></tr>
+        <tr><th scope="row"><code>category</code> <span class="sub">existing</span></th><td>text</td><td>museum, landmark, park, nature, adventure, entertainment</td><td>restaurant, cafe, nightlife</td></tr>
+        <tr><th scope="row"><code>opening_hours</code> <span class="sub">existing</span></th><td>text</td><td>The OSM tag, unchanged</td><td>Google's hours converted to OSM format</td></tr>
+        <tr><th scope="row"><code>source_tags</code> <span class="sub">existing</span></th><td>jsonb</td><td>Raw OSM tags and the Wikidata type labels</td><td>Raw Google categories, the raw price text, the phrases that found it, and which tags came from the search fallback</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <h3>Identity and re-runs</h3>
+    <ul>
+      <li>The unique key becomes destination slug + <code>source</code> + <code>source_id</code>. It replaces the key on OSM type and id, which a Google row cannot satisfy.</li>
+      <li>A re-run updates rows in place and keeps their database ids. Shortlists, itinerary items and, later, the labels for model 2 all point at those ids. An itinerary item even blocks the deletion of its place.</li>
+      <li>A place that is no longer picked on a re-run is left in the table. Removing places is a separate, deliberate step.</li>
+      <li>Fill <code>destination_id</code> from the slug on every row. It is optional today and the current loader leaves it empty.</li>
+    </ul>
+
+    <h3>Opening hours</h3>
+    <p>The itinerary scheduler parses a subset of the OSM format, so every row uses it. It understands <code>24/7</code>, rules separated by semicolons, day ranges and lists, time spans separated by commas, and <code>off</code>.</p>
+  </div>
+  <div class="frame wide">
+    <table>
+      <thead><tr><th>Google says</th><th>Stored as</th></tr></thead>
+      <tbody>
+        <tr><td>Monday to Friday 9 AM–5 PM, Saturday 10 AM–2 PM, Sunday closed</td><td><code>Mo-Fr 09:00-17:00; Sa 10:00-14:00; Su off</code></td></tr>
+        <tr><td>Every day 12–3 PM and 7–11 PM</td><td><code>Mo-Su 12:00-15:00,19:00-23:00</code></td></tr>
+        <tr><td>Open 24 hours, every day</td><td><code>24/7</code></td></tr>
+        <tr><td>Thursday to Saturday 10 PM–4 AM</td><td><code>Th-Sa 22:00-04:00</code></td></tr>
+        <tr><td>No hours given</td><td>Empty. Never invent hours.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>The exact shape of the scraper's <code>open_hours</code> field has to be read from the first real output before the converter is written. <span class="chip unverified">Unverified</span></p>
+    <h3>Defaults kept from the current normalizer</h3>
+    <p>Visit duration by category, in minutes: museum 90, landmark 45, park 60, restaurant 75, cafe 40, nature 120, adventure 150, entertainment 90, nightlife 120. Indoor or outdoor by category, unless OSM says otherwise. For Google rows the admission status stays <code>unknown</code>: a meal is covered by the daily food allowance and must not be counted as an entry fee.</p>
+
+    <h3>Who reads these rows</h3>
+    <ul>
+      <li><code>GET /api/v1/destinations/{slug}/pois</code>, which serves the map.</li>
+      <li>The trip shortlist and the itinerary scheduler, which use the id, coordinates, duration and opening hours.</li>
+      <li>The place labelling page (not built yet), where teammates like or dislike place cards for Rome, Palma de Mallorca and Interlaken.</li>
+      <li>Model 2, which will be trained on those labels. Its place-side inputs are the category, the tags, the price level, the popularity score, the hidden-gem flag and the rating. An 8-score interest vector per place is computed in code from the category and tags, and is deliberately not stored.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="images">
+  <h2>Images</h2>
+  <p class="status"><span class="chip decided">Decided</span> Copies in a Supabase bucket, shrunk. <span class="chip unverified">Unverified</span> The storage allowance and the quality of Google thumbnails.</p>
+  <div class="prose">
+    <p>Links to Google's images expire, so each picked place gets its own copy. Only picked places get an image; candidates do not.</p>
+    <ul>
+      <li><strong>Sights:</strong> the Wikidata image claim (P18) names a file on Wikimedia Commons. Download it at 640 pixels wide through Commons' file path address, and read the author and licence from the Commons image information. Both go into <code>image_attribution</code>, because the licences require credit.</li>
+      <li><strong>Food and night:</strong> the scraper's <code>thumbnail</code>, or the first entry of <code>images</code>. Attribution is "Photo via Google Maps".</li>
+      <li><strong>Processing:</strong> at most 640 pixels wide, WebP, metadata removed, aiming for about 60 KB. This needs Pillow, which is not in <code>requirements.txt</code> yet.</li>
+      <li><strong>Where:</strong> a public bucket named <code>poi-images</code>, at <code>{destination_slug}/{source}-{source_id}.webp</code> with any slash in the id replaced by a dash. The project has no storage bucket today, so it has to be created once.</li>
+      <li><strong>Failure:</strong> a missing or broken image leaves <code>image_url</code> empty. It never blocks the row.</li>
+    </ul>
+    <p>Seven thousand images at 60 KB is about 420 MB. Uploading needs the service-role key. It is read from <code>backend/.env</code> by the offline script only, and it is not set on the deployed backend.</p>
+  </div>
+</section>
+
+<section id="running">
+  <h2>Running it</h2>
+  <p class="status"><span class="chip proposed">Proposed</span> The order and the checks.</p>
+  <ol class="steps">
+    <li><div><strong>Bucharest, end to end.</strong> It is the test city because the team can spot a wrong row by eye. Time the scrape, look at the dropped list, and settle every unverified item in this document.</div></li>
+    <li><div><strong>Rome, Palma de Mallorca and Interlaken.</strong> One destination of each kind. The place labelling for model 2 runs on these three, so they come before the rest.</div></li>
+    <li><div><strong>The other 31.</strong> One destination at a time. Keep every raw file.</div></li>
+  </ol>
+  <div class="prose">
+    <h3>The report for each destination</h3>
+    <ul>
+      <li>Places per bucket against the cap.</li>
+      <li>The price mix over places that have a price, and the share that have none.</li>
+      <li>The hidden-gem share.</li>
+      <li>Places per tag, flagging any tag under 3.</li>
+      <li>Places without an image, and places without opening hours.</li>
+      <li>How many candidates were dropped, and why.</li>
+    </ul>
+    <h3>A cross-check against the catalog</h3>
+    <p><span class="chip proposed">Proposed</span> The catalog says how strong a destination is for nightlife and food. If a destination scores 0.80 or more for nightlife and its nightlife bucket is under half full, or 0.80 or more for gastronomy and its restaurant bucket is under half full, the report flags it. Either the scrape failed for that destination or the score is wrong, and both are worth knowing.</p>
+    <h3>Checks before a destination counts as done</h3>
+    <ul>
+      <li>Running the selection twice on the same raw files gives the same places, and loading twice changes no row count and no id.</li>
+      <li>No bucket is over its cap, and every tag on every row is one of the 29.</li>
+      <li>Every place is inside the destination box and none is marked closed.</li>
+      <li>No two rows of a destination share a <code>source</code> and <code>source_id</code>.</li>
+    </ul>
+    <h3>Once labelling has started</h3>
+    <p>Labels point at a place's database id. From the first labelling session on, places are only updated in place. Nothing is deleted and re-created.</p>
+  </div>
+</section>
+
+<section id="code-changes">
+  <h2>Code changes on main</h2>
+  <p class="status"><span class="chip proposed">Proposed</span> File names for new modules. Existing paths are as on main.</p>
+  <div class="frame wide">
+    <table>
+      <thead><tr><th>File</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>supabase/migrations/</code> <span class="sub">new file</span></th><td>Add the new columns, make <code>osm_type</code> and <code>osm_id</code> optional (still required for OSM rows through a check), and replace the unique key.</td></tr>
+        <tr><th scope="row"><code>backend/app/schemas/poi.py</code></th><td><code>POIItem</code> requires <code>osm_type</code> and <code>osm_id</code> today. Make them optional and add the new fields.</td></tr>
+        <tr><th scope="row"><code>backend/app/repositories/poi_repository.py</code></th><td>Select the new columns and stop converting an empty <code>osm_id</code> to a number. It orders by category name today; ordering by popularity is more useful once that exists.</td></tr>
+        <tr><th scope="row"><code>data/importers/overpass_importer.py</code></th><td>Remove the food and bar values from the <code>amenity</code> filter and add <code>place_of_worship</code>.</td></tr>
+        <tr><th scope="row"><code>data/importers/wikidata_enricher.py</code> <span class="sub">new</span></th><td>Editions, type labels and image for each wiki-linked element, with a cache file per destination.</td></tr>
+        <tr><th scope="row"><code>data/importers/google_maps_importer.py</code> <span class="sub">new</span></th><td>Writes the query file, reads the scraper's JSON Lines, applies the floor, merges duplicates, assigns bucket and price level.</td></tr>
+        <tr><th scope="row"><code>data/normalization/place_tagger.py</code> <span class="sub">new</span></th><td>The tag rules for both lanes, reading the tag ids from the tag file so an unknown id cannot be written.</td></tr>
+        <tr><th scope="row"><code>data/selection/quota_selector.py</code> <span class="sub">new</span></th><td>The picking procedure. A pure function, with no network and no database.</td></tr>
+        <tr><th scope="row"><code>data/images/image_store.py</code> <span class="sub">new</span></th><td>Download, shrink, upload, and return the public address and attribution.</td></tr>
+        <tr><th scope="row"><code>data/importers/db_loader.py</code></th><td>Upsert on destination slug, <code>source</code> and <code>source_id</code>, and fill <code>destination_id</code>.</td></tr>
+        <tr><th scope="row"><code>data/importers/run_pipeline.py</code></th><td>Keep its flags (<code>--destination</code>, <code>--all</code>, <code>--skip-fetch</code>, <code>--load-db</code>) and run the new stages.</td></tr>
+        <tr><th scope="row"><code>data/validation/coverage_report.py</code></th><td>Replace the "at least 30 places" check with the report described above.</td></tr>
+        <tr><th scope="row"><code>requirements.txt</code></th><td>Add Pillow, pinned, in the data section.</td></tr>
+        <tr><th scope="row"><code>backend/app/services/poi_recommender.py</code> <span class="sub">open PR #33</span></th><td>Its tag map expects the old free-form tags (<code>art</code>, <code>food</code>, <code>ski</code>). With the new tags almost nothing matches, so that part of its score goes dead until it is updated.</td></tr>
+        <tr><th scope="row"><code>backend/app/services/itinerary_scheduler.py</code></th><td>A time span that ends after midnight is cut at midnight, so <code>22:00-04:00</code> is read as 22:00 to 24:00. Nightlife places need this looked at before they are scheduled.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>The assignment rules for the tags are best kept in a file of their own next to the tag file, for example <code>place_tag_rules_v1.json</code>. The loader in <code>backend/app/services/place_tags.py</code> validates the tag file's structure, and the profile page receives it, so extra keys there are a risk.</p>
+  </div>
+</section>
+
+<section id="open-points">
+  <h2>Open points</h2>
+  <p class="status">Settle these on the first test city, before running the other 34.</p>
+  <div class="frame wide">
+    <table>
+      <thead><tr><th>Question</th><th>Why it matters</th><th>How to settle it</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">How fast is the scraper, and does Google block it?</th><td>630 searches is the whole plan. Nobody on the team has run the tool.</td><td>Time the 18 Bucharest searches. Note empty results and captchas.</td></tr>
+        <tr><th scope="row">Does fast mode return the price?</th><td>If it does, the run is far lighter. If not, the default mode is required.</td><td>Run the same query file in both modes and compare the fields.</td></tr>
+        <tr><th scope="row">How many places have a price?</th><td>The 25/50/25 mix only means something if most do.</td><td>Read the share from the first report. If it is under half, relax the mix and say so.</td></tr>
+        <tr><th scope="row">What does <code>open_hours</code> look like?</th><td>The converter is written against it.</td><td>Read it from the first output file.</td></tr>
+        <tr><th scope="row">How many sights have a wiki link in small destinations?</th><td>It decides whether the Google top-up is needed.</td><td>Count them for Bansko, Val Thorens and Interlaken.</td></tr>
+        <tr><th scope="row">Do Wikidata's type labels separate modern art, science museums and markets?</th><td>Nine of the fourteen sight tags use them, and <code>modern_art</code> depends on them entirely.</td><td>Print the type labels for Rome's candidates and check them against the rules.</td></tr>
+        <tr><th scope="row">Is the top-up for small destinations accepted?</th><td>It puts Google rows into the sights bucket, which the session did not cover.</td><td>A decision from the team.</td></tr>
+        <tr><th scope="row">Can the electronic and mainstream club tags be told apart?</th><td>Google calls both "Night club". This is the weakest rule in the table.</td><td>Check Bucharest's clubs by hand. If it fails, merge the two tags in the importer and keep both in the picker.</td></tr>
+        <tr><th scope="row">How much storage does the Supabase plan allow?</th><td>The images need about 420 MB.</td><td>Read it in the dashboard before the full run.</td></tr>
+        <tr><th scope="row">Are Google's thumbnails good enough at 640 pixels?</th><td>They are the only image for 115 of each destination's 200 places.</td><td>Look at twenty of them.</td></tr>
+        <tr><th scope="row">The tag picker allows 12 tags in total</th><td>The ticket (VOY-136) said 8. The file on main says 12. It does not affect the scraper, but it changes how sharply tags describe a user.</td><td>Confirm which one is intended.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">
+    <strong>Terms of use.</strong> Scraping Google Maps is against Google's terms. The team accepted that for a university project whose data is deleted when the project ends. Run each destination once, keep the raw files so nothing is fetched twice, and do not publish the collected data. OpenStreetMap data needs its attribution shown, which the map already does, and Wikimedia images need the author and licence stored with them.
+  </div>
+</section>
+
+<section id="agent-brief">
+  <h2>Brief for a coding agent</h2>
+  <p class="status">Paste this, together with the specification below it, into the agent that will write the code.</p>
+  <div class="copy-row"><h3 style="margin: 0;">The task</h3><button class="copy" type="button" data-copy="brief-text">Copy the brief</button></div>
+<pre id="brief-text"><code>You are working in the Voyage repository: a FastAPI backend in backend/, a Next.js
+frontend in frontend/, offline data scripts in data/, and SQL migrations for a
+Supabase Postgres database in supabase/migrations/.
+
+Build the offline place pipeline described in the "Voyage Place Scraper" document.
+It fills the table public.points_of_interest with at most 200 curated places for
+each of the 35 destinations: sights from OpenStreetMap ranked with Wikidata, and
+restaurants, cafes and nightlife from the output of gosom/google-maps-scraper.
+
+Rules of this repository
+- Never edit an existing migration. Add a new file in supabase/migrations/ named
+  with the next timestamp.
+- Python dependencies are pinned in requirements.txt. Add new ones pinned.
+- "ruff check ." and "pytest" must pass from the repository root.
+- No secrets in code. Offline scripts read DATABASE_URL and the Supabase keys
+  from backend/.env.
+- Do not run git commands that change the repository. Propose a branch name
+  (type/VOY-number-description) and a Conventional Commits message instead.
+- Keep comments short and plain, with no decorative separators.
+
+Hard requirements
+- Tag ids written to interest_tags must come from
+  backend/app/data/tags/place_tags_v1.json. Reject any other value.
+- Rows are identified by destination_slug + source + source_id and are upserted
+  in place. Never delete and re-insert rows.
+- Fetching and selecting are separate steps. Selection reads only the raw files
+  saved on disk, so it can be re-run without any network call.
+- Unknown price and unknown opening hours stay empty. Never invent a value.
+- Tests must not call the network. Use small saved samples of Overpass, Wikidata
+  and scraper output as fixtures.
+
+Build order
+1. Migration: new columns, optional osm_type and osm_id, new unique key.
+2. backend/app/schemas/poi.py and backend/app/repositories/poi_repository.py:
+   optional OSM fields and the new columns.
+3. Tag rules file and data/normalization/place_tagger.py, with unit tests.
+4. Sights lane: Overpass filter change, wiki-link filter, Wikidata lookup,
+   ranking by Wikipedia editions.
+5. Food and night lane: query file writer, JSON Lines parser, floor filter,
+   duplicate merge, bucket rule, price level. Unit-test each rule.
+6. data/selection/quota_selector.py as a pure function, with tests for the caps,
+   the 70/30 split, the price mix, tag coverage and the no-backfill rule.
+7. Opening hours conversion to the OSM subset the itinerary scheduler parses.
+8. Image download, resize to 640 px WebP and upload to the poi-images bucket.
+9. Loader and per-destination report.
+10. Run Bucharest end to end and report the open points listed in the document.
+
+Marked "Unverified" in the document means: do not assume it. Read the real
+output first, then write the code that depends on it.</code></pre>
+
+  <div class="copy-row"><h3 style="margin: 0;">The specification as data</h3><button class="copy" type="button" data-copy="spec-text">Copy the JSON</button></div>
+  <div class="prose"><p>Every threshold, phrase, tag rule and destination box from this page in one object, so code can be written against it without retyping numbers.</p></div>
+  <details>
+    <summary>Show the JSON</summary>
+    <div class="inner">
+<pre id="spec-text"><code>{
+  &quot;spec_version&quot;: 1,
+  &quot;generated_from&quot;: {
+    &quot;repository&quot;: &quot;alexiadinca/Voyage, branch main at commit ffd05ec&quot;,
+    &quot;live_database_read_at&quot;: &quot;2026-12-03&quot;,
+    &quot;tag_file&quot;: &quot;backend/app/data/tags/place_tags_v1.json&quot;,
+    &quot;bounds_file&quot;: &quot;data/importers/destination_bounds.py&quot;
+  },
+  &quot;buckets&quot;: {
+    &quot;sights&quot;: {
+      &quot;cap&quot;: 85,
+      &quot;source&quot;: &quot;openstreetmap_overpass&quot;,
+      &quot;categories&quot;: [
+        &quot;museum&quot;,
+        &quot;landmark&quot;,
+        &quot;park&quot;,
+        &quot;nature&quot;,
+        &quot;adventure&quot;,
+        &quot;entertainment&quot;
+      ]
+    },
+    &quot;restaurants&quot;: {
+      &quot;cap&quot;: 60,
+      &quot;source&quot;: &quot;google_maps&quot;,
+      &quot;categories&quot;: [
+        &quot;restaurant&quot;
+      ]
+    },
+    &quot;cafes&quot;: {
+      &quot;cap&quot;: 25,
+      &quot;source&quot;: &quot;google_maps&quot;,
+      &quot;categories&quot;: [
+        &quot;cafe&quot;
+      ]
+    },
+    &quot;nightlife&quot;: {
+      &quot;cap&quot;: 30,
+      &quot;source&quot;: &quot;google_maps&quot;,
+      &quot;categories&quot;: [
+        &quot;nightlife&quot;
+      ]
+    }
+  },
+  &quot;google_floor&quot;: {
+    &quot;min_rating&quot;: 4.0,
+    &quot;min_reviews_default&quot;: 50,
+    &quot;min_reviews_small_destinations&quot;: 20,
+    &quot;small_destination_types&quot;: [
+      &quot;mountain_ski&quot;,
+      &quot;nature_adventure&quot;
+    ],
+    &quot;reject_status&quot;: [
+      &quot;permanently closed&quot;,
+      &quot;temporarily closed&quot;
+    ],
+    &quot;must_be_inside_bounds&quot;: true
+  },
+  &quot;mix&quot;: {
+    &quot;mainstream_share&quot;: 0.7,
+    &quot;hidden_gem_share&quot;: 0.3,
+    &quot;hidden_gem_rule&quot;: &quot;rating &gt;= 4.5 and review_count &lt; median review_count of the bucket&#x27;s candidates&quot;,
+    &quot;price_shares_over_priced_rows&quot;: {
+      &quot;level_1&quot;: 0.25,
+      &quot;level_2&quot;: 0.5,
+      &quot;level_3_or_4&quot;: 0.25
+    },
+    &quot;price_tolerance_points&quot;: 10,
+    &quot;min_per_tag&quot;: 3,
+    &quot;backfill_below_floor&quot;: false
+  },
+  &quot;price_level&quot;: {
+    &quot;symbols&quot;: &quot;level = number of currency symbols, at most 4&quot;,
+    &quot;numeric_range&quot;: &quot;midpoint in EUR divided by (0.4 * destination daily_food_eur): &lt; 0.7 -&gt; 1, &lt; 1.4 -&gt; 2, &lt; 2.5 -&gt; 3, otherwise 4&quot;,
+    &quot;missing&quot;: null
+  },
+  &quot;sights&quot;: {
+    &quot;require_one_of_osm_tags&quot;: [
+      &quot;wikidata&quot;,
+      &quot;wikipedia&quot;
+    ],
+    &quot;rank_by&quot;: &quot;number of Wikipedia language editions (Wikidata sitelinks ending in &#x27;wiki&#x27;, project wikis excluded)&quot;,
+    &quot;top_share&quot;: 0.7,
+    &quot;less_known_share&quot;: 0.3,
+    &quot;max_from_one_category&quot;: 35,
+    &quot;google_top_up_when_fewer_than&quot;: 40
+  },
+  &quot;search_phrases&quot;: [
+    {
+      &quot;key&quot;: &quot;local_cuisine&quot;,
+      &quot;phrase&quot;: &quot;traditional restaurants in {place}&quot;,
+      &quot;bucket&quot;: &quot;restaurant&quot;,
+      &quot;tag&quot;: &quot;local_cuisine&quot;
+    },
+    {
+      &quot;key&quot;: &quot;street_food&quot;,
+      &quot;phrase&quot;: &quot;street food in {place}&quot;,
+      &quot;bucket&quot;: &quot;restaurant&quot;,
+      &quot;tag&quot;: &quot;street_food&quot;
+    },
+    {
+      &quot;key&quot;: &quot;fine_dining&quot;,
+      &quot;phrase&quot;: &quot;fine dining restaurants in {place}&quot;,
+      &quot;bucket&quot;: &quot;restaurant&quot;,
+      &quot;tag&quot;: &quot;fine_dining&quot;
+    },
+    {
+      &quot;key&quot;: &quot;vegan&quot;,
+      &quot;phrase&quot;: &quot;vegan restaurants in {place}&quot;,
+      &quot;bucket&quot;: &quot;restaurant&quot;,
+      &quot;tag&quot;: &quot;vegan_vegetarian&quot;
+    },
+    {
+      &quot;key&quot;: &quot;seafood&quot;,
+      &quot;phrase&quot;: &quot;seafood restaurants in {place}&quot;,
+      &quot;bucket&quot;: &quot;restaurant&quot;,
+      &quot;tag&quot;: &quot;seafood&quot;
+    },
+    {
+      &quot;key&quot;: &quot;brunch&quot;,
+      &quot;phrase&quot;: &quot;brunch in {place}&quot;,
+      &quot;bucket&quot;: &quot;restaurant&quot;,
+      &quot;tag&quot;: &quot;brunch&quot;
+    },
+    {
+      &quot;key&quot;: &quot;cheap_eats&quot;,
+      &quot;phrase&quot;: &quot;cheap eats in {place}&quot;,
+      &quot;bucket&quot;: &quot;restaurant&quot;,
+      &quot;tag&quot;: null
+    },
+    {
+      &quot;key&quot;: &quot;best_restaurants&quot;,
+      &quot;phrase&quot;: &quot;best restaurants in {place}&quot;,
+      &quot;bucket&quot;: &quot;restaurant&quot;,
+      &quot;tag&quot;: null
+    },
+    {
+      &quot;key&quot;: &quot;specialty_coffee&quot;,
+      &quot;phrase&quot;: &quot;specialty coffee in {place}&quot;,
+      &quot;bucket&quot;: &quot;cafe&quot;,
+      &quot;tag&quot;: &quot;specialty_coffee&quot;
+    },
+    {
+      &quot;key&quot;: &quot;bakery&quot;,
+      &quot;phrase&quot;: &quot;bakeries and pastry shops in {place}&quot;,
+      &quot;bucket&quot;: &quot;cafe&quot;,
+      &quot;tag&quot;: &quot;bakery_dessert&quot;
+    },
+    {
+      &quot;key&quot;: &quot;best_cafes&quot;,
+      &quot;phrase&quot;: &quot;best cafes in {place}&quot;,
+      &quot;bucket&quot;: &quot;cafe&quot;,
+      &quot;tag&quot;: null
+    },
+    {
+      &quot;key&quot;: &quot;cocktail_bars&quot;,
+      &quot;phrase&quot;: &quot;cocktail bars in {place}&quot;,
+      &quot;bucket&quot;: &quot;nightlife&quot;,
+      &quot;tag&quot;: &quot;cocktail_bars&quot;
+    },
+    {
+      &quot;key&quot;: &quot;wine_bars&quot;,
+      &quot;phrase&quot;: &quot;wine bars in {place}&quot;,
+      &quot;bucket&quot;: &quot;nightlife&quot;,
+      &quot;tag&quot;: &quot;wine_bars&quot;
+    },
+    {
+      &quot;key&quot;: &quot;craft_beer&quot;,
+      &quot;phrase&quot;: &quot;craft beer bars in {place}&quot;,
+      &quot;bucket&quot;: &quot;nightlife&quot;,
+      &quot;tag&quot;: &quot;craft_beer&quot;
+    },
+    {
+      &quot;key&quot;: &quot;live_music&quot;,
+      &quot;phrase&quot;: &quot;live music venues in {place}&quot;,
+      &quot;bucket&quot;: &quot;nightlife&quot;,
+      &quot;tag&quot;: &quot;live_music&quot;
+    },
+    {
+      &quot;key&quot;: &quot;electronic&quot;,
+      &quot;phrase&quot;: &quot;techno and electronic music clubs in {place}&quot;,
+      &quot;bucket&quot;: &quot;nightlife&quot;,
+      &quot;tag&quot;: &quot;electronic_clubs&quot;
+    },
+    {
+      &quot;key&quot;: &quot;nightclubs&quot;,
+      &quot;phrase&quot;: &quot;nightclubs in {place}&quot;,
+      &quot;bucket&quot;: &quot;nightlife&quot;,
+      &quot;tag&quot;: &quot;mainstream_clubs&quot;
+    },
+    {
+      &quot;key&quot;: &quot;rooftop&quot;,
+      &quot;phrase&quot;: &quot;rooftop bars in {place}&quot;,
+      &quot;bucket&quot;: &quot;nightlife&quot;,
+      &quot;tag&quot;: &quot;rooftop_views&quot;
+    }
+  ],
+  &quot;bucket_from_google_category&quot;: [
+    {
+      &quot;match&quot;: &quot;whole words, case-insensitive, checked against the primary category first and then the other categories; the first rule that matches wins&quot;
+    },
+    {
+      &quot;bucket&quot;: &quot;restaurant&quot;,
+      &quot;if_category_contains_any&quot;: [
+        &quot;restaurant&quot;,
+        &quot;bistro&quot;,
+        &quot;brasserie&quot;,
+        &quot;trattoria&quot;,
+        &quot;osteria&quot;,
+        &quot;taverna&quot;,
+        &quot;pizzeria&quot;,
+        &quot;steak house&quot;,
+        &quot;diner&quot;,
+        &quot;grill&quot;,
+        &quot;tapas&quot;,
+        &quot;sushi&quot;,
+        &quot;oyster&quot;,
+        &quot;gastropub&quot;,
+        &quot;food court&quot;,
+        &quot;eatery&quot;,
+        &quot;kebab&quot;,
+        &quot;snack&quot;
+      ]
+    },
+    {
+      &quot;bucket&quot;: &quot;cafe&quot;,
+      &quot;if_category_contains_any&quot;: [
+        &quot;cafe&quot;,
+        &quot;café&quot;,
+        &quot;coffee&quot;,
+        &quot;espresso&quot;,
+        &quot;tea house&quot;,
+        &quot;bakery&quot;,
+        &quot;pastry&quot;,
+        &quot;patisserie&quot;,
+        &quot;dessert&quot;,
+        &quot;ice cream&quot;,
+        &quot;chocolate&quot;,
+        &quot;juice&quot;,
+        &quot;smoothie&quot;
+      ]
+    },
+    {
+      &quot;bucket&quot;: &quot;nightlife&quot;,
+      &quot;if_category_contains_any&quot;: [
+        &quot;bar&quot;,
+        &quot;pub&quot;,
+        &quot;night club&quot;,
+        &quot;nightclub&quot;,
+        &quot;dance club&quot;,
+        &quot;disco&quot;,
+        &quot;jazz club&quot;,
+        &quot;lounge&quot;,
+        &quot;brewery&quot;,
+        &quot;brewpub&quot;,
+        &quot;beer&quot;,
+        &quot;live music&quot;,
+        &quot;karaoke&quot;,
+        &quot;cocktail&quot;,
+        &quot;wine&quot;
+      ]
+    },
+    {
+      &quot;bucket&quot;: null,
+      &quot;otherwise&quot;: &quot;drop the place&quot;
+    }
+  ],
+  &quot;tags&quot;: [
+    {
+      &quot;id&quot;: &quot;local_cuisine&quot;,
+      &quot;label&quot;: &quot;Local cuisine&quot;,
+      &quot;group&quot;: &quot;food&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A category contains one of the destination country&#x27;s cuisine words, listed below the table.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;street_food&quot;,
+      &quot;label&quot;: &quot;Street food&quot;,
+      &quot;group&quot;: &quot;food&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A category contains street food, food stand, food court, kebab shop, hot dog, falafel or snack bar.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;fine_dining&quot;,
+      &quot;label&quot;: &quot;Fine dining&quot;,
+      &quot;group&quot;: &quot;food&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A category contains fine dining or haute, or the place is a restaurant with price level 4.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;vegan_vegetarian&quot;,
+      &quot;label&quot;: &quot;Vegan &amp; vegetarian&quot;,
+      &quot;group&quot;: &quot;food&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A category contains vegan or vegetarian.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;seafood&quot;,
+      &quot;label&quot;: &quot;Seafood&quot;,
+      &quot;group&quot;: &quot;food&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A category contains seafood, fish restaurant or oyster.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;brunch&quot;,
+      &quot;label&quot;: &quot;Brunch&quot;,
+      &quot;group&quot;: &quot;food&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A category contains brunch or breakfast.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;specialty_coffee&quot;,
+      &quot;label&quot;: &quot;Specialty coffee&quot;,
+      &quot;group&quot;: &quot;food&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A category contains coffee roasters or espresso bar. A plain coffee shop gets the tag only through the search fallback.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;bakery_dessert&quot;,
+      &quot;label&quot;: &quot;Bakeries &amp; desserts&quot;,
+      &quot;group&quot;: &quot;food&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A category contains bakery, pastry, patisserie, dessert, ice cream, chocolate or confectionery.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;cocktail_bars&quot;,
+      &quot;label&quot;: &quot;Cocktail bars&quot;,
+      &quot;group&quot;: &quot;drinks_night&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A category contains cocktail bar or speakeasy.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;wine_bars&quot;,
+      &quot;label&quot;: &quot;Wine bars&quot;,
+      &quot;group&quot;: &quot;drinks_night&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A category contains wine bar or wine cellar.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;craft_beer&quot;,
+      &quot;label&quot;: &quot;Craft beer&quot;,
+      &quot;group&quot;: &quot;drinks_night&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A category contains brewpub, brewery, beer hall, beer garden or craft beer.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;live_music&quot;,
+      &quot;label&quot;: &quot;Live music&quot;,
+      &quot;group&quot;: &quot;drinks_night&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A category contains live music, jazz club or blues club.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;electronic_clubs&quot;,
+      &quot;label&quot;: &quot;Electronic &amp; techno clubs&quot;,
+      &quot;group&quot;: &quot;drinks_night&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A night club, dance club or disco whose name, description or attributes mention techno, house, electronic or underground.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;mainstream_clubs&quot;,
+      &quot;label&quot;: &quot;Mainstream clubs&quot;,
+      &quot;group&quot;: &quot;drinks_night&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;A night club, dance club or disco that did not get the electronic tag.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;rooftop_views&quot;,
+      &quot;label&quot;: &quot;Rooftops with a view&quot;,
+      &quot;group&quot;: &quot;drinks_night&quot;,
+      &quot;assigned_from&quot;: &quot;Google&quot;,
+      &quot;rule&quot;: &quot;The name, description or attributes mention rooftop, sky bar or panoramic.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;history&quot;,
+      &quot;label&quot;: &quot;History&quot;,
+      &quot;group&quot;: &quot;culture&quot;,
+      &quot;assigned_from&quot;: &quot;OSM, Wikidata&quot;,
+      &quot;rule&quot;: &quot;OSM historic=monument, memorial, castle, palace, fort or ruins, or the Wikidata type contains history museum, monument or memorial.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ancient_archaeology&quot;,
+      &quot;label&quot;: &quot;Ancient sites &amp; archaeology&quot;,
+      &quot;group&quot;: &quot;culture&quot;,
+      &quot;assigned_from&quot;: &quot;OSM, Wikidata&quot;,
+      &quot;rule&quot;: &quot;OSM historic=archaeological_site or ruins, or the Wikidata type contains archaeological site, ancient or Roman.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;castles_palaces&quot;,
+      &quot;label&quot;: &quot;Castles &amp; palaces&quot;,
+      &quot;group&quot;: &quot;culture&quot;,
+      &quot;assigned_from&quot;: &quot;OSM, Wikidata&quot;,
+      &quot;rule&quot;: &quot;OSM historic=castle, palace or fort, or the Wikidata type contains castle, palace or fortress.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;religious_sites&quot;,
+      &quot;label&quot;: &quot;Religious sites&quot;,
+      &quot;group&quot;: &quot;culture&quot;,
+      &quot;assigned_from&quot;: &quot;OSM, Wikidata&quot;,
+      &quot;rule&quot;: &quot;OSM amenity=place_of_worship or historic=cathedral, or the Wikidata type contains church, cathedral, basilica, mosque, synagogue, temple, shrine or monastery.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;art_galleries&quot;,
+      &quot;label&quot;: &quot;Art museums &amp; galleries&quot;,
+      &quot;group&quot;: &quot;culture&quot;,
+      &quot;assigned_from&quot;: &quot;OSM, Wikidata&quot;,
+      &quot;rule&quot;: &quot;OSM tourism=gallery, or tourism=museum with museum=art, or the Wikidata type contains art museum or art gallery.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;modern_art&quot;,
+      &quot;label&quot;: &quot;Modern &amp; contemporary art&quot;,
+      &quot;group&quot;: &quot;culture&quot;,
+      &quot;assigned_from&quot;: &quot;Wikidata&quot;,
+      &quot;rule&quot;: &quot;The Wikidata type contains modern art or contemporary art. Added on top of art_galleries.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;science_nature_museums&quot;,
+      &quot;label&quot;: &quot;Science &amp; natural history museums&quot;,
+      &quot;group&quot;: &quot;culture&quot;,
+      &quot;assigned_from&quot;: &quot;OSM, Wikidata&quot;,
+      &quot;rule&quot;: &quot;OSM museum=science, technology or natural_history, or the Wikidata type contains science museum, natural history museum, technology museum or planetarium.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;street_art&quot;,
+      &quot;label&quot;: &quot;Street art&quot;,
+      &quot;group&quot;: &quot;culture&quot;,
+      &quot;assigned_from&quot;: &quot;OSM&quot;,
+      &quot;rule&quot;: &quot;OSM tourism=artwork with artwork_type=mural, graffiti or street_art.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;markets_shopping&quot;,
+      &quot;label&quot;: &quot;Markets &amp; shopping&quot;,
+      &quot;group&quot;: &quot;culture&quot;,
+      &quot;assigned_from&quot;: &quot;OSM, Wikidata&quot;,
+      &quot;rule&quot;: &quot;OSM amenity=marketplace, or the Wikidata type contains market, bazaar or shopping street.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;viewpoints&quot;,
+      &quot;label&quot;: &quot;Viewpoints&quot;,
+      &quot;group&quot;: &quot;outdoors&quot;,
+      &quot;assigned_from&quot;: &quot;OSM&quot;,
+      &quot;rule&quot;: &quot;OSM tourism=viewpoint.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;hiking&quot;,
+      &quot;label&quot;: &quot;Hiking&quot;,
+      &quot;group&quot;: &quot;outdoors&quot;,
+      &quot;assigned_from&quot;: &quot;OSM&quot;,
+      &quot;rule&quot;: &quot;OSM natural=peak, waterfall, glacier or cave_entrance, leisure=nature_reserve, or sport=hiking or climbing.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;water_sports&quot;,
+      &quot;label&quot;: &quot;Water sports&quot;,
+      &quot;group&quot;: &quot;outdoors&quot;,
+      &quot;assigned_from&quot;: &quot;OSM&quot;,
+      &quot;rule&quot;: &quot;OSM sport=surfing, scuba_diving or kayaking, or leisure=marina.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;parks_gardens&quot;,
+      &quot;label&quot;: &quot;Parks &amp; gardens&quot;,
+      &quot;group&quot;: &quot;outdoors&quot;,
+      &quot;assigned_from&quot;: &quot;OSM, Wikidata&quot;,
+      &quot;rule&quot;: &quot;OSM leisure=park or garden, or the Wikidata type contains botanical garden or urban park.&quot;
+    },
+    {
+      &quot;id&quot;: &quot;zoos_theme_parks&quot;,
+      &quot;label&quot;: &quot;Zoos &amp; theme parks&quot;,
+      &quot;group&quot;: &quot;outdoors&quot;,
+      &quot;assigned_from&quot;: &quot;OSM&quot;,
+      &quot;rule&quot;: &quot;OSM tourism=zoo, aquarium or theme_park, or leisure=water_park.&quot;
+    }
+  ],
+  &quot;user_tag_limits_on_main&quot;: {
+    &quot;max_per_group&quot;: 3,
+    &quot;max_total&quot;: 12,
+    &quot;min_total&quot;: 3
+  },
+  &quot;local_cuisine_words_by_country&quot;: {
+    &quot;France&quot;: [
+      &quot;French&quot;,
+      &quot;Bistro&quot;,
+      &quot;Brasserie&quot;,
+      &quot;Savoyard&quot;
+    ],
+    &quot;Italy&quot;: [
+      &quot;Italian&quot;,
+      &quot;Trattoria&quot;,
+      &quot;Osteria&quot;,
+      &quot;Tuscan&quot;,
+      &quot;Roman&quot;,
+      &quot;Venetian&quot;
+    ],
+    &quot;Spain&quot;: [
+      &quot;Spanish&quot;,
+      &quot;Tapas&quot;,
+      &quot;Catalan&quot;,
+      &quot;Basque&quot;,
+      &quot;Mallorcan&quot;,
+      &quot;Canarian&quot;,
+      &quot;Paella&quot;
+    ],
+    &quot;Portugal&quot;: [
+      &quot;Portuguese&quot;
+    ],
+    &quot;Netherlands&quot;: [
+      &quot;Dutch&quot;
+    ],
+    &quot;Czechia&quot;: [
+      &quot;Czech&quot;
+    ],
+    &quot;Austria&quot;: [
+      &quot;Austrian&quot;,
+      &quot;Viennese&quot;
+    ],
+    &quot;Greece&quot;: [
+      &quot;Greek&quot;,
+      &quot;Taverna&quot;,
+      &quot;Meze&quot;
+    ],
+    &quot;Türkiye&quot;: [
+      &quot;Turkish&quot;,
+      &quot;Kebab&quot;,
+      &quot;Meyhane&quot;
+    ],
+    &quot;Japan&quot;: [
+      &quot;Japanese&quot;,
+      &quot;Sushi&quot;,
+      &quot;Ramen&quot;,
+      &quot;Izakaya&quot;,
+      &quot;Tempura&quot;,
+      &quot;Yakitori&quot;
+    ],
+    &quot;United States&quot;: [
+      &quot;American&quot;,
+      &quot;Diner&quot;,
+      &quot;Barbecue&quot;,
+      &quot;Cuban&quot;,
+      &quot;Deli&quot;
+    ],
+    &quot;Morocco&quot;: [
+      &quot;Moroccan&quot;
+    ],
+    &quot;Hungary&quot;: [
+      &quot;Hungarian&quot;
+    ],
+    &quot;Romania&quot;: [
+      &quot;Romanian&quot;
+    ],
+    &quot;United Arab Emirates&quot;: [
+      &quot;Emirati&quot;,
+      &quot;Middle Eastern&quot;,
+      &quot;Arab&quot;,
+      &quot;Lebanese&quot;
+    ],
+    &quot;Dominican Republic&quot;: [
+      &quot;Dominican&quot;,
+      &quot;Caribbean&quot;
+    ],
+    &quot;Bulgaria&quot;: [
+      &quot;Bulgarian&quot;
+    ],
+    &quot;Switzerland&quot;: [
+      &quot;Swiss&quot;,
+      &quot;Fondue&quot;
+    ],
+    &quot;Slovenia&quot;: [
+      &quot;Slovenian&quot;
+    ],
+    &quot;Norway&quot;: [
+      &quot;Norwegian&quot;,
+      &quot;Scandinavian&quot;
+    ]
+  },
+  &quot;images&quot;: {
+    &quot;bucket&quot;: &quot;poi-images&quot;,
+    &quot;max_width_px&quot;: 640,
+    &quot;format&quot;: &quot;webp&quot;,
+    &quot;path&quot;: &quot;{destination_slug}/{source}-{source_id with / replaced by -}.webp&quot;
+  },
+  &quot;identity&quot;: {
+    &quot;unique_key&quot;: [
+      &quot;destination_slug&quot;,
+      &quot;source&quot;,
+      &quot;source_id&quot;
+    ],
+    &quot;osm_source_id&quot;: &quot;{osm_type}/{osm_id}&quot;,
+    &quot;google_source_id&quot;: &quot;place_id, or cid when place_id is missing&quot;
+  },
+  &quot;destinations&quot;: [
+    {
+      &quot;slug&quot;: &quot;amsterdam&quot;,
+      &quot;search_place&quot;: &quot;Amsterdam, Netherlands&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        52.3676,
+        4.9041
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        52.33,
+        4.83,
+        52.405,
+        4.96
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 52.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.81,
+        &quot;nature&quot;: 0.42,
+        &quot;adventure&quot;: 0.38,
+        &quot;relaxation&quot;: 0.58,
+        &quot;gastronomy&quot;: 0.64,
+        &quot;nightlife&quot;: 0.84,
+        &quot;beach&quot;: 0.05,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;athens&quot;,
+      &quot;search_place&quot;: &quot;Athens, Greece&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        37.9838,
+        23.7275
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        37.945,
+        23.695,
+        38.015,
+        23.775
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 38.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.94,
+        &quot;nature&quot;: 0.4,
+        &quot;adventure&quot;: 0.36,
+        &quot;relaxation&quot;: 0.56,
+        &quot;gastronomy&quot;: 0.84,
+        &quot;nightlife&quot;: 0.78,
+        &quot;beach&quot;: 0.48,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;barcelona&quot;,
+      &quot;search_place&quot;: &quot;Barcelona, Spain&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        41.3874,
+        2.1686
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        41.35,
+        2.11,
+        41.44,
+        2.23
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 48.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.8,
+        &quot;nature&quot;: 0.45,
+        &quot;adventure&quot;: 0.48,
+        &quot;relaxation&quot;: 0.65,
+        &quot;gastronomy&quot;: 0.88,
+        &quot;nightlife&quot;: 0.88,
+        &quot;beach&quot;: 0.68,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;bucharest&quot;,
+      &quot;search_place&quot;: &quot;Bucharest, Romania&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        44.4268,
+        26.1025
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        44.395,
+        26.04,
+        44.49,
+        26.165
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 28.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.66,
+        &quot;nature&quot;: 0.42,
+        &quot;adventure&quot;: 0.34,
+        &quot;relaxation&quot;: 0.56,
+        &quot;gastronomy&quot;: 0.7,
+        &quot;nightlife&quot;: 0.84,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;budapest&quot;,
+      &quot;search_place&quot;: &quot;Budapest, Hungary&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        47.4979,
+        19.0402
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        47.465,
+        19.01,
+        47.535,
+        19.105
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 32.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.78,
+        &quot;nature&quot;: 0.4,
+        &quot;adventure&quot;: 0.34,
+        &quot;relaxation&quot;: 0.74,
+        &quot;gastronomy&quot;: 0.74,
+        &quot;nightlife&quot;: 0.84,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;florence&quot;,
+      &quot;search_place&quot;: &quot;Florence, Italy&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        43.7696,
+        11.2558
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        43.745,
+        11.215,
+        43.8,
+        11.295
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 48.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.97,
+        &quot;nature&quot;: 0.42,
+        &quot;adventure&quot;: 0.28,
+        &quot;relaxation&quot;: 0.6,
+        &quot;gastronomy&quot;: 0.87,
+        &quot;nightlife&quot;: 0.54,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;istanbul&quot;,
+      &quot;search_place&quot;: &quot;Istanbul, Türkiye&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        41.0082,
+        28.9784
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        40.985,
+        28.92,
+        41.075,
+        29.06
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 26.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.93,
+        &quot;nature&quot;: 0.36,
+        &quot;adventure&quot;: 0.38,
+        &quot;relaxation&quot;: 0.5,
+        &quot;gastronomy&quot;: 0.92,
+        &quot;nightlife&quot;: 0.74,
+        &quot;beach&quot;: 0.12,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;lisbon&quot;,
+      &quot;search_place&quot;: &quot;Lisbon, Portugal&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        38.7223,
+        -9.1393
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        38.69,
+        -9.23,
+        38.775,
+        -9.09
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 40.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.74,
+        &quot;nature&quot;: 0.52,
+        &quot;adventure&quot;: 0.45,
+        &quot;relaxation&quot;: 0.68,
+        &quot;gastronomy&quot;: 0.84,
+        &quot;nightlife&quot;: 0.8,
+        &quot;beach&quot;: 0.52,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;madrid&quot;,
+      &quot;search_place&quot;: &quot;Madrid, Spain&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        40.4168,
+        -3.7038
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        40.38,
+        -3.745,
+        40.465,
+        -3.655
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 44.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.86,
+        &quot;nature&quot;: 0.35,
+        &quot;adventure&quot;: 0.3,
+        &quot;relaxation&quot;: 0.52,
+        &quot;gastronomy&quot;: 0.88,
+        &quot;nightlife&quot;: 0.9,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;marrakech&quot;,
+      &quot;search_place&quot;: &quot;Marrakech, Morocco&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        31.6295,
+        -7.9811
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        31.595,
+        -8.035,
+        31.665,
+        -7.955
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 22.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.8,
+        &quot;nature&quot;: 0.46,
+        &quot;adventure&quot;: 0.56,
+        &quot;relaxation&quot;: 0.62,
+        &quot;gastronomy&quot;: 0.8,
+        &quot;nightlife&quot;: 0.44,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;new-york-city&quot;,
+      &quot;search_place&quot;: &quot;New York City, United States&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        40.7128,
+        -74.006
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        40.68,
+        -74.03,
+        40.805,
+        -73.92
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 70.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.82,
+        &quot;nature&quot;: 0.34,
+        &quot;adventure&quot;: 0.46,
+        &quot;relaxation&quot;: 0.36,
+        &quot;gastronomy&quot;: 0.9,
+        &quot;nightlife&quot;: 0.92,
+        &quot;beach&quot;: 0.15,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;paris&quot;,
+      &quot;search_place&quot;: &quot;Paris, France&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        48.8566,
+        2.3522
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        48.8156,
+        2.2241,
+        48.9022,
+        2.4699
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 58.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.96,
+        &quot;nature&quot;: 0.35,
+        &quot;adventure&quot;: 0.3,
+        &quot;relaxation&quot;: 0.55,
+        &quot;gastronomy&quot;: 0.94,
+        &quot;nightlife&quot;: 0.8,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;prague&quot;,
+      &quot;search_place&quot;: &quot;Prague, Czechia&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        50.0755,
+        14.4378
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        50.055,
+        14.37,
+        50.115,
+        14.48
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 34.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.84,
+        &quot;nature&quot;: 0.38,
+        &quot;adventure&quot;: 0.32,
+        &quot;relaxation&quot;: 0.52,
+        &quot;gastronomy&quot;: 0.66,
+        &quot;nightlife&quot;: 0.84,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;rome&quot;,
+      &quot;search_place&quot;: &quot;Rome, Italy&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        41.9028,
+        12.4964
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        41.84,
+        12.42,
+        41.95,
+        12.56
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 50.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.98,
+        &quot;nature&quot;: 0.32,
+        &quot;adventure&quot;: 0.28,
+        &quot;relaxation&quot;: 0.52,
+        &quot;gastronomy&quot;: 0.94,
+        &quot;nightlife&quot;: 0.72,
+        &quot;beach&quot;: 0.15,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;tokyo&quot;,
+      &quot;search_place&quot;: &quot;Tokyo, Japan&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        35.6762,
+        139.6503
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        35.63,
+        139.685,
+        35.735,
+        139.815
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 38.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.85,
+        &quot;nature&quot;: 0.42,
+        &quot;adventure&quot;: 0.5,
+        &quot;relaxation&quot;: 0.52,
+        &quot;gastronomy&quot;: 0.96,
+        &quot;nightlife&quot;: 0.86,
+        &quot;beach&quot;: 0.05,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;venice&quot;,
+      &quot;search_place&quot;: &quot;Venice, Italy&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        45.4408,
+        12.3155
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        45.415,
+        12.295,
+        45.465,
+        12.385
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 52.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.89,
+        &quot;nature&quot;: 0.36,
+        &quot;adventure&quot;: 0.22,
+        &quot;relaxation&quot;: 0.64,
+        &quot;gastronomy&quot;: 0.76,
+        &quot;nightlife&quot;: 0.38,
+        &quot;beach&quot;: 0.25,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;vienna&quot;,
+      &quot;search_place&quot;: &quot;Vienna, Austria&quot;,
+      &quot;type&quot;: &quot;city_break_cultural&quot;,
+      &quot;center&quot;: [
+        48.2082,
+        16.3738
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        48.165,
+        16.3,
+        48.24,
+        16.43
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 46.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.9,
+        &quot;nature&quot;: 0.42,
+        &quot;adventure&quot;: 0.25,
+        &quot;relaxation&quot;: 0.65,
+        &quot;gastronomy&quot;: 0.74,
+        &quot;nightlife&quot;: 0.62,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;antalya&quot;,
+      &quot;search_place&quot;: &quot;Antalya, Türkiye&quot;,
+      &quot;type&quot;: &quot;beach_seaside&quot;,
+      &quot;center&quot;: [
+        36.8969,
+        30.7133
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        36.83,
+        30.6,
+        36.935,
+        30.82
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 28.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.66,
+        &quot;nature&quot;: 0.64,
+        &quot;adventure&quot;: 0.52,
+        &quot;relaxation&quot;: 0.86,
+        &quot;gastronomy&quot;: 0.76,
+        &quot;nightlife&quot;: 0.58,
+        &quot;beach&quot;: 0.88,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;dubai&quot;,
+      &quot;search_place&quot;: &quot;Dubai, United Arab Emirates&quot;,
+      &quot;type&quot;: &quot;beach_seaside&quot;,
+      &quot;center&quot;: [
+        25.2048,
+        55.2708
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        25.05,
+        55.1,
+        25.29,
+        55.34
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 52.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.44,
+        &quot;nature&quot;: 0.28,
+        &quot;adventure&quot;: 0.58,
+        &quot;relaxation&quot;: 0.78,
+        &quot;gastronomy&quot;: 0.82,
+        &quot;nightlife&quot;: 0.78,
+        &quot;beach&quot;: 0.78,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;ibiza&quot;,
+      &quot;search_place&quot;: &quot;Ibiza, Spain&quot;,
+      &quot;type&quot;: &quot;beach_seaside&quot;,
+      &quot;center&quot;: [
+        38.9067,
+        1.4206
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        38.84,
+        1.185,
+        39.125,
+        1.655
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 48.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.46,
+        &quot;nature&quot;: 0.62,
+        &quot;adventure&quot;: 0.48,
+        &quot;relaxation&quot;: 0.68,
+        &quot;gastronomy&quot;: 0.7,
+        &quot;nightlife&quot;: 0.98,
+        &quot;beach&quot;: 0.94,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;mamaia&quot;,
+      &quot;search_place&quot;: &quot;Mamaia, Romania&quot;,
+      &quot;type&quot;: &quot;beach_seaside&quot;,
+      &quot;center&quot;: [
+        44.244,
+        28.6227
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        44.17,
+        28.6,
+        44.3,
+        28.67
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 28.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.28,
+        &quot;nature&quot;: 0.34,
+        &quot;adventure&quot;: 0.36,
+        &quot;relaxation&quot;: 0.68,
+        &quot;gastronomy&quot;: 0.55,
+        &quot;nightlife&quot;: 0.84,
+        &quot;beach&quot;: 0.82,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;miami&quot;,
+      &quot;search_place&quot;: &quot;Miami, United States&quot;,
+      &quot;type&quot;: &quot;beach_seaside&quot;,
+      &quot;center&quot;: [
+        25.7617,
+        -80.1918
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        25.69,
+        -80.29,
+        25.89,
+        -80.11
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 62.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.58,
+        &quot;nature&quot;: 0.48,
+        &quot;adventure&quot;: 0.46,
+        &quot;relaxation&quot;: 0.78,
+        &quot;gastronomy&quot;: 0.82,
+        &quot;nightlife&quot;: 0.9,
+        &quot;beach&quot;: 0.88,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;mykonos&quot;,
+      &quot;search_place&quot;: &quot;Mykonos, Greece&quot;,
+      &quot;type&quot;: &quot;beach_seaside&quot;,
+      &quot;center&quot;: [
+        37.4467,
+        25.3289
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        37.38,
+        25.255,
+        37.495,
+        25.495
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 56.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.45,
+        &quot;nature&quot;: 0.46,
+        &quot;adventure&quot;: 0.4,
+        &quot;relaxation&quot;: 0.66,
+        &quot;gastronomy&quot;: 0.78,
+        &quot;nightlife&quot;: 0.95,
+        &quot;beach&quot;: 0.9,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;palma-de-mallorca&quot;,
+      &quot;search_place&quot;: &quot;Palma de Mallorca, Spain&quot;,
+      &quot;type&quot;: &quot;beach_seaside&quot;,
+      &quot;center&quot;: [
+        39.5696,
+        2.6502
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        39.515,
+        2.575,
+        39.61,
+        2.765
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 44.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.68,
+        &quot;nature&quot;: 0.68,
+        &quot;adventure&quot;: 0.54,
+        &quot;relaxation&quot;: 0.84,
+        &quot;gastronomy&quot;: 0.78,
+        &quot;nightlife&quot;: 0.72,
+        &quot;beach&quot;: 0.88,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;punta-cana&quot;,
+      &quot;search_place&quot;: &quot;Punta Cana, Dominican Republic&quot;,
+      &quot;type&quot;: &quot;beach_seaside&quot;,
+      &quot;center&quot;: [
+        18.5601,
+        -68.3725
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        18.43,
+        -68.56,
+        18.785,
+        -68.3
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 38.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.2,
+        &quot;nature&quot;: 0.68,
+        &quot;adventure&quot;: 0.56,
+        &quot;relaxation&quot;: 0.96,
+        &quot;gastronomy&quot;: 0.56,
+        &quot;nightlife&quot;: 0.54,
+        &quot;beach&quot;: 0.98,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;santorini&quot;,
+      &quot;search_place&quot;: &quot;Santorini, Greece&quot;,
+      &quot;type&quot;: &quot;beach_seaside&quot;,
+      &quot;center&quot;: [
+        36.3932,
+        25.4615
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        36.325,
+        25.35,
+        36.485,
+        25.505
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 52.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.68,
+        &quot;nature&quot;: 0.6,
+        &quot;adventure&quot;: 0.44,
+        &quot;relaxation&quot;: 0.88,
+        &quot;gastronomy&quot;: 0.78,
+        &quot;nightlife&quot;: 0.56,
+        &quot;beach&quot;: 0.68,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;tenerife&quot;,
+      &quot;search_place&quot;: &quot;Tenerife, Spain&quot;,
+      &quot;type&quot;: &quot;beach_seaside&quot;,
+      &quot;center&quot;: [
+        28.2916,
+        -16.6291
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        27.99,
+        -16.93,
+        28.6,
+        -16.11
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 36.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.42,
+        &quot;nature&quot;: 0.88,
+        &quot;adventure&quot;: 0.78,
+        &quot;relaxation&quot;: 0.86,
+        &quot;gastronomy&quot;: 0.68,
+        &quot;nightlife&quot;: 0.56,
+        &quot;beach&quot;: 0.82,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;zakynthos&quot;,
+      &quot;search_place&quot;: &quot;Zakynthos, Greece&quot;,
+      &quot;type&quot;: &quot;beach_seaside&quot;,
+      &quot;center&quot;: [
+        37.787,
+        20.8999
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        37.63,
+        20.61,
+        37.94,
+        21.01
+      ],
+      &quot;min_reviews&quot;: 50,
+      &quot;daily_food_eur&quot;: 36.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.42,
+        &quot;nature&quot;: 0.74,
+        &quot;adventure&quot;: 0.56,
+        &quot;relaxation&quot;: 0.88,
+        &quot;gastronomy&quot;: 0.66,
+        &quot;nightlife&quot;: 0.58,
+        &quot;beach&quot;: 0.94,
+        &quot;winter_sports&quot;: 0.0
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;bansko&quot;,
+      &quot;search_place&quot;: &quot;Bansko, Bulgaria&quot;,
+      &quot;type&quot;: &quot;mountain_ski&quot;,
+      &quot;center&quot;: [
+        41.8383,
+        23.4885
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        41.76,
+        23.4,
+        41.86,
+        23.54
+      ],
+      &quot;min_reviews&quot;: 20,
+      &quot;daily_food_eur&quot;: 22.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.38,
+        &quot;nature&quot;: 0.82,
+        &quot;adventure&quot;: 0.8,
+        &quot;relaxation&quot;: 0.66,
+        &quot;gastronomy&quot;: 0.6,
+        &quot;nightlife&quot;: 0.66,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.84
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;cortina-dampezzo&quot;,
+      &quot;search_place&quot;: &quot;Cortina d&#x27;Ampezzo, Italy&quot;,
+      &quot;type&quot;: &quot;mountain_ski&quot;,
+      &quot;center&quot;: [
+        46.5405,
+        12.1357
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        46.48,
+        12.04,
+        46.595,
+        12.23
+      ],
+      &quot;min_reviews&quot;: 20,
+      &quot;daily_food_eur&quot;: 54.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.36,
+        &quot;nature&quot;: 0.92,
+        &quot;adventure&quot;: 0.86,
+        &quot;relaxation&quot;: 0.7,
+        &quot;gastronomy&quot;: 0.78,
+        &quot;nightlife&quot;: 0.44,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.94
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;poiana-brasov&quot;,
+      &quot;search_place&quot;: &quot;Poiana Brașov, Romania&quot;,
+      &quot;type&quot;: &quot;mountain_ski&quot;,
+      &quot;center&quot;: [
+        45.5955,
+        25.5535
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        45.555,
+        25.505,
+        45.66,
+        25.63
+      ],
+      &quot;min_reviews&quot;: 20,
+      &quot;daily_food_eur&quot;: 30.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.48,
+        &quot;nature&quot;: 0.86,
+        &quot;adventure&quot;: 0.78,
+        &quot;relaxation&quot;: 0.72,
+        &quot;gastronomy&quot;: 0.62,
+        &quot;nightlife&quot;: 0.48,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.76
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;val-thorens&quot;,
+      &quot;search_place&quot;: &quot;Val Thorens, France&quot;,
+      &quot;type&quot;: &quot;mountain_ski&quot;,
+      &quot;center&quot;: [
+        45.298,
+        6.58
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        45.26,
+        6.51,
+        45.345,
+        6.645
+      ],
+      &quot;min_reviews&quot;: 20,
+      &quot;daily_food_eur&quot;: 52.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.18,
+        &quot;nature&quot;: 0.84,
+        &quot;adventure&quot;: 0.88,
+        &quot;relaxation&quot;: 0.56,
+        &quot;gastronomy&quot;: 0.58,
+        &quot;nightlife&quot;: 0.74,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.98
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;bled&quot;,
+      &quot;search_place&quot;: &quot;Bled, Slovenia&quot;,
+      &quot;type&quot;: &quot;nature_adventure&quot;,
+      &quot;center&quot;: [
+        46.3683,
+        14.1146
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        46.33,
+        14.04,
+        46.41,
+        14.16
+      ],
+      &quot;min_reviews&quot;: 20,
+      &quot;daily_food_eur&quot;: 34.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.52,
+        &quot;nature&quot;: 0.96,
+        &quot;adventure&quot;: 0.78,
+        &quot;relaxation&quot;: 0.86,
+        &quot;gastronomy&quot;: 0.6,
+        &quot;nightlife&quot;: 0.28,
+        &quot;beach&quot;: 0.05,
+        &quot;winter_sports&quot;: 0.36
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;interlaken&quot;,
+      &quot;search_place&quot;: &quot;Interlaken, Switzerland&quot;,
+      &quot;type&quot;: &quot;nature_adventure&quot;,
+      &quot;center&quot;: [
+        46.6863,
+        7.8632
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        46.63,
+        7.78,
+        46.72,
+        7.94
+      ],
+      &quot;min_reviews&quot;: 20,
+      &quot;daily_food_eur&quot;: 64.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.36,
+        &quot;nature&quot;: 0.98,
+        &quot;adventure&quot;: 0.94,
+        &quot;relaxation&quot;: 0.76,
+        &quot;gastronomy&quot;: 0.58,
+        &quot;nightlife&quot;: 0.34,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.76
+      }
+    },
+    {
+      &quot;slug&quot;: &quot;tromso&quot;,
+      &quot;search_place&quot;: &quot;Tromsø, Norway&quot;,
+      &quot;type&quot;: &quot;nature_adventure&quot;,
+      &quot;center&quot;: [
+        69.6492,
+        18.9553
+      ],
+      &quot;bbox_south_west_north_east&quot;: [
+        69.61,
+        18.85,
+        69.71,
+        19.06
+      ],
+      &quot;min_reviews&quot;: 20,
+      &quot;daily_food_eur&quot;: 58.0,
+      &quot;scores&quot;: {
+        &quot;culture&quot;: 0.48,
+        &quot;nature&quot;: 0.96,
+        &quot;adventure&quot;: 0.86,
+        &quot;relaxation&quot;: 0.66,
+        &quot;gastronomy&quot;: 0.56,
+        &quot;nightlife&quot;: 0.46,
+        &quot;beach&quot;: 0.0,
+        &quot;winter_sports&quot;: 0.62
+      }
+    }
+  ]
+}</code></pre>
+    </div>
+  </details>
+</section>
+
+<footer>
+  <p>Place data © OpenStreetMap contributors (ODbL). Types, edition counts and images from Wikidata and Wikimedia Commons. Food and nightlife listings collected with gosom/google-maps-scraper (MIT licence).</p>
+  <p>Written for the Voyage team, University of Craiova. Catalog values read from the live database on 3 December 2026. All collected data is deleted when the project ends.</p>
+</footer>
+</main>
+</div>
+
+<script>
+document.querySelectorAll("button.copy").forEach(function (button) {
+  var label = button.textContent;
+  button.addEventListener("click", function () {
+    var target = document.getElementById(button.getAttribute("data-copy"));
+    if (!target) return;
+    var holder = target.closest("details");
+    if (holder) holder.open = true;
+    var text = target.textContent;
+    function done(message) {
+      button.textContent = message;
+      setTimeout(function () { button.textContent = label; }, 1800);
+    }
+    function selectInstead() {
+      var range = document.createRange();
+      range.selectNodeContents(target);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      done("Selected, press Ctrl+C");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done("Copied"); }, selectInstead);
+    } else {
+      selectInstead();
+    }
+  });
+});
+</script>
+
+</body>
+</html>
