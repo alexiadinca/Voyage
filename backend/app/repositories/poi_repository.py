@@ -8,7 +8,13 @@ from sqlalchemy import bindparam, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.schemas.poi import DEFAULT_OSM_ATTRIBUTION, DestinationPOIsResponse, POIItem
+from app.schemas.poi import (
+    COMBINED_POI_ATTRIBUTION,
+    DEFAULT_GOOGLE_MAPS_ATTRIBUTION,
+    DEFAULT_OSM_ATTRIBUTION,
+    DestinationPOIsResponse,
+    POIItem,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -102,6 +108,18 @@ def _parse_json_dict(raw: Any) -> dict[str, Any]:
     return {}
 
 
+def _build_source_attribution(sources: set[str], items: list[POIItem]) -> str:
+    has_osm = "openstreetmap_overpass" in sources
+    has_google = "google_maps" in sources
+    if has_osm and has_google:
+        return COMBINED_POI_ATTRIBUTION
+    if has_google:
+        return items[0].source_attribution if items else DEFAULT_GOOGLE_MAPS_ATTRIBUTION
+    if items:
+        return items[0].source_attribution
+    return DEFAULT_OSM_ATTRIBUTION
+
+
 class SQLAlchemyPOIRepository:
     """PostgreSQL (and SQLite test) repository for stored destination POIs."""
 
@@ -192,11 +210,15 @@ class SQLAlchemyPOIRepository:
             where_sql = " and ".join(conditions)
 
             count_stmt = text(f"select count(*) from points_of_interest where {where_sql}")
+            sources_stmt = text(
+                f"select distinct source from points_of_interest where {where_sql}"
+            )
             items_stmt = text(
                 f"""
                 select
                     cast(id as text) as id,
                     destination_slug,
+                    source_id,
                     osm_type,
                     osm_id,
                     name,
@@ -211,6 +233,16 @@ class SQLAlchemyPOIRepository:
                     website,
                     visit_duration_minutes,
                     indoor_outdoor,
+                    price_level,
+                    rating,
+                    review_count,
+                    popularity_score,
+                    is_hidden_gem,
+                    wikidata_id,
+                    wikipedia_url,
+                    google_maps_url,
+                    image_url,
+                    image_attribution,
                     source,
                     source_attribution,
                     verification_status,
@@ -223,7 +255,8 @@ class SQLAlchemyPOIRepository:
                         when 'auto_validated' then 1
                         else 2
                     end,
-                    category asc,
+                    case when popularity_score is null then 1 else 0 end asc,
+                    popularity_score desc,
                     name asc,
                     id asc
                 limit :limit
@@ -233,9 +266,15 @@ class SQLAlchemyPOIRepository:
 
             if categories:
                 count_stmt = count_stmt.bindparams(bindparam("categories", expanding=True))
+                sources_stmt = sources_stmt.bindparams(bindparam("categories", expanding=True))
                 items_stmt = items_stmt.bindparams(bindparam("categories", expanding=True))
 
             total = int(self._session.execute(count_stmt, params).scalar_one())
+            sources = {
+                str(row[0])
+                for row in self._session.execute(sources_stmt, params).fetchall()
+                if row[0] is not None
+            }
             rows = self._session.execute(
                 items_stmt,
                 {**params, "limit": limit, "offset": offset},
@@ -248,12 +287,18 @@ class SQLAlchemyPOIRepository:
         for row in rows:
             m = row._mapping
             raw_cost = m["admission_cost_eur"]
+            raw_osm_id = m["osm_id"]
+            raw_price_level = m["price_level"]
+            raw_rating = m["rating"]
+            raw_review_count = m["review_count"]
+            raw_popularity = m["popularity_score"]
             items.append(
                 POIItem(
                     id=str(m["id"]),
                     destination_slug=str(m["destination_slug"]),
+                    source_id=str(m["source_id"]) if m["source_id"] is not None else None,
                     osm_type=m["osm_type"],
-                    osm_id=int(m["osm_id"]),
+                    osm_id=int(raw_osm_id) if raw_osm_id is not None else None,
                     name=str(m["name"]),
                     category=m["category"],
                     interest_tags=_parse_json_list(m["interest_tags"]),
@@ -266,6 +311,18 @@ class SQLAlchemyPOIRepository:
                     website=m["website"],
                     visit_duration_minutes=int(m["visit_duration_minutes"]),
                     indoor_outdoor=m["indoor_outdoor"],
+                    price_level=int(raw_price_level) if raw_price_level is not None else None,
+                    rating=float(raw_rating) if raw_rating is not None else None,
+                    review_count=int(raw_review_count) if raw_review_count is not None else None,
+                    popularity_score=(
+                        float(raw_popularity) if raw_popularity is not None else None
+                    ),
+                    is_hidden_gem=bool(m["is_hidden_gem"]),
+                    wikidata_id=m["wikidata_id"],
+                    wikipedia_url=m["wikipedia_url"],
+                    google_maps_url=m["google_maps_url"],
+                    image_url=m["image_url"],
+                    image_attribution=m["image_attribution"],
                     source=str(m["source"]),
                     source_attribution=str(m["source_attribution"]),
                     verification_status=m["verification_status"],
@@ -273,7 +330,7 @@ class SQLAlchemyPOIRepository:
                 )
             )
 
-        attribution = items[0].source_attribution if items else DEFAULT_OSM_ATTRIBUTION
+        attribution = _build_source_attribution(sources, items)
         return DestinationPOIsResponse(
             destination_slug=slug,
             items=items,

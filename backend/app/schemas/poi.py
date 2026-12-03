@@ -36,6 +36,10 @@ VerificationStatus = Literal["unverified", "auto_validated", "manually_verified"
 OSMType = Literal["node", "way", "relation"]
 
 DEFAULT_OSM_ATTRIBUTION = "Data © OpenStreetMap contributors (ODbL)"
+DEFAULT_GOOGLE_MAPS_ATTRIBUTION = "Food and nightlife listings via Google Maps"
+COMBINED_POI_ATTRIBUTION = (
+    "Data © OpenStreetMap contributors (ODbL); food and nightlife via Google Maps"
+)
 
 
 class POIItem(APIModel):
@@ -43,13 +47,23 @@ class POIItem(APIModel):
 
     id: str = Field(description="Internal unique POI identifier.")
     destination_slug: str = Field(description="Confirmed destination slug.")
-    osm_type: OSMType = Field(description="OpenStreetMap element type.")
-    osm_id: int = Field(description="OpenStreetMap numeric element identifier.")
+    source_id: str | None = Field(
+        default=None,
+        description="Stable source-scoped place identifier.",
+    )
+    osm_type: OSMType | None = Field(
+        default=None,
+        description="OpenStreetMap element type when sourced from OpenStreetMap.",
+    )
+    osm_id: int | None = Field(
+        default=None,
+        description="OpenStreetMap numeric element identifier when sourced from OpenStreetMap.",
+    )
     name: str = Field(description="Display name of the point of interest.")
     category: POICategory = Field(description="Primary Voyage POI category.")
     interest_tags: list[str] = Field(
         default_factory=list,
-        description="Secondary interest and attribute tags.",
+        description="Canonical place tags from place_tags_v1.json.",
     )
     latitude: float = Field(description="WGS84 latitude.")
     longitude: float = Field(description="WGS84 longitude.")
@@ -78,6 +92,53 @@ class POIItem(APIModel):
         default="unknown",
         description="Indoor/outdoor classification.",
     )
+    price_level: int | None = Field(
+        default=None,
+        ge=1,
+        le=4,
+        description="Relative price tier (1-4) when known; null when unavailable.",
+    )
+    rating: float | None = Field(
+        default=None,
+        ge=0.0,
+        le=5.0,
+        description="Source rating (0-5) when available.",
+    )
+    review_count: int | None = Field(
+        default=None,
+        ge=0,
+        description="Source review count when available.",
+    )
+    popularity_score: float | None = Field(
+        default=None,
+        ge=0.0,
+        le=1.0,
+        description="Within-destination percentile popularity score (0-1).",
+    )
+    is_hidden_gem: bool = Field(
+        default=False,
+        description="Whether the place is flagged as a hidden gem.",
+    )
+    wikidata_id: str | None = Field(
+        default=None,
+        description="Wikidata entity identifier when linked.",
+    )
+    wikipedia_url: str | None = Field(
+        default=None,
+        description="Wikipedia article URL when available.",
+    )
+    google_maps_url: str | None = Field(
+        default=None,
+        description="Google Maps listing URL when available.",
+    )
+    image_url: str | None = Field(
+        default=None,
+        description="Public URL of the stored place image, when available.",
+    )
+    image_attribution: str | None = Field(
+        default=None,
+        description="Author and licence or source credit for the stored image.",
+    )
     source: str = Field(description="Data import source identifier.")
     source_attribution: str = Field(description="Required data attribution notice.")
     verification_status: VerificationStatus = Field(
@@ -86,7 +147,7 @@ class POIItem(APIModel):
     )
     curated_estimates: dict[str, Any] = Field(
         default_factory=dict,
-        description="Curated application estimates kept separate from imported OSM facts.",
+        description="Curated application estimates kept separate from imported facts.",
     )
 
 

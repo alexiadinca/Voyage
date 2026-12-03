@@ -98,8 +98,8 @@ class NormalizedPOI:
     """Normalized POI record with imported facts separated from curated estimates."""
 
     destination_slug: str
-    osm_type: str
-    osm_id: int
+    osm_type: str | None
+    osm_id: int | None
     name: str
     category: str
     interest_tags: list[str]
@@ -115,14 +115,36 @@ class NormalizedPOI:
     source: str
     source_attribution: str
     source_imported_at: str
-    source_tags: dict[str, str]
+    source_tags: dict[str, Any]
     curated_estimates: dict[str, Any]
     verification_status: str = "auto_validated"
+    source_id: str = ""
+    price_level: int | None = None
+    rating: float | None = None
+    review_count: int | None = None
+    popularity_score: float | None = None
+    is_hidden_gem: bool = False
+    wikidata_id: str | None = None
+    wikipedia_url: str | None = None
+    google_maps_url: str | None = None
+    image_url: str | None = None
+    image_attribution: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.source_id.strip():
+            if self.osm_type is not None and self.osm_id is not None:
+                self.source_id = f"{self.osm_type}/{self.osm_id}"
+            else:
+                raise ValueError("NormalizedPOI requires source_id (or osm_type and osm_id).")
+        if self.source == "openstreetmap_overpass" and (
+            self.osm_type is None or self.osm_id is None
+        ):
+            raise ValueError("OpenStreetMap POIs require both osm_type and osm_id.")
 
     @property
     def source_key(self) -> str:
-        """Stable composite OSM source key used for idempotent upserts."""
-        return f"{self.osm_type}/{self.osm_id}"
+        """Stable source identifier within a destination and source."""
+        return self.source_id
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize record to a JSON-compatible dictionary."""
@@ -428,6 +450,7 @@ def normalize_elements(
             source_tags=source_tags,
             curated_estimates=curated_estimates,
             verification_status="auto_validated",
+            source_id=f"{osm_type}/{osm_id}",
         )
 
         key = poi.source_key
@@ -443,7 +466,7 @@ def normalize_elements(
     buckets: dict[tuple[str, str], list[int]] = {}
     ordered_candidates = sorted(
         by_source_key.values(),
-        key=lambda item: (-_richness_score(item), item.osm_type, item.osm_id),
+        key=lambda item: (-_richness_score(item), item.source, item.source_id),
     )
 
     for candidate in ordered_candidates:
@@ -465,7 +488,7 @@ def normalize_elements(
         buckets.setdefault(bucket_key, []).append(len(deduped))
         deduped.append(candidate)
 
-    deduped.sort(key=lambda item: (item.category, item.name.lower(), item.osm_type, item.osm_id))
+    deduped.sort(key=lambda item: (item.category, item.name.lower(), item.source, item.source_id))
     result.usable_pois = deduped
     result.rejected_counts = rejected
     return result

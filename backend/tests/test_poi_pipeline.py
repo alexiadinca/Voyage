@@ -6,11 +6,18 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from data.importers.db_loader import InMemoryPOIStore  # noqa: E402
+from data.importers.db_loader import (  # noqa: E402
+    UPSERT_POI_SQL,
+    InMemoryPOIStore,
+    _normalize_psycopg_url,
+    _poi_to_sql_params,
+)
 from data.importers.destination_bounds import (  # noqa: E402
     ALL_DESTINATIONS,
     get_destination_bounds,
@@ -19,6 +26,7 @@ from data.importers.destination_bounds import (  # noqa: E402
 from data.importers.overpass_importer import build_overpass_query  # noqa: E402
 from data.normalization.poi_normalizer import (  # noqa: E402
     PRIMARY_CATEGORIES,
+    NormalizedPOI,
     map_osm_tags,
     normalize_elements,
 )
@@ -197,21 +205,136 @@ def test_normalization_deduplicates_and_separates_provenance_from_estimates() ->
     assert park.opening_hours is None
 
 
-def test_reimporting_same_destination_preserves_counts() -> None:
+def _sample_google_poi(
+    source_id: str = "ChIJcarucubere123",
+    name: str = "Caru cu Bere",
+    *,
+    price_level: int | None = 2,
+    rating: float | None = 4.6,
+    review_count: int | None = 32400,
+) -> NormalizedPOI:
+    return NormalizedPOI(
+        destination_slug="bucharest",
+        osm_type=None,
+        osm_id=None,
+        source_id=source_id,
+        name=name,
+        category="restaurant",
+        interest_tags=["local_cuisine"],
+        latitude=44.4321,
+        longitude=26.0981,
+        description="Historic Romanian restaurant.",
+        admission_cost_eur=None,
+        admission_fee_status="unknown",
+        opening_hours=None,
+        website="https://carucubere.ro",
+        visit_duration_minutes=75,
+        indoor_outdoor="indoor",
+        source="google_maps",
+        source_attribution="Food and nightlife listings via Google Maps",
+        source_imported_at="2026-12-03T12:00:00+00:00",
+        source_tags={
+            "google_categories": ["Romanian restaurant"],
+            "raw_price": "RON 50-100",
+            "search_phrases": ["local_cuisine", "best_restaurants"],
+            "fallback_tags": [],
+        },
+        curated_estimates={"visit_duration_minutes": {"value": 75, "basis": "category_default"}},
+        price_level=price_level,
+        rating=rating,
+        review_count=review_count,
+        popularity_score=0.95,
+        is_hidden_gem=False,
+        google_maps_url="https://maps.google.com/?cid=123456",
+    )
+
+
+def test_reimporting_same_destination_preserves_counts_and_ids() -> None:
     bounds = get_destination_bounds("bucharest")
     first_norm = normalize_elements(bounds, _sample_bucharest_elements())
     second_norm = normalize_elements(bounds, _sample_bucharest_elements())
+    google_poi = _sample_google_poi()
 
     store = InMemoryPOIStore()
-    first_stats = store.upsert_destination_pois(bounds.slug, first_norm.usable_pois)
-    second_stats = store.upsert_destination_pois(bounds.slug, second_norm.usable_pois)
+    first_stats = store.upsert_destination_pois(
+        bounds.slug,
+        [*first_norm.usable_pois, google_poi],
+    )
+    ids_after_first = {
+        (row["source"], row["source_id"]): row["id"]
+        for row in store.rows_for_destination(bounds.slug)
+    }
 
-    assert first_stats.inserted == 3
+    second_stats = store.upsert_destination_pois(
+        bounds.slug,
+        [*second_norm.usable_pois, google_poi],
+    )
+    ids_after_second = {
+        (row["source"], row["source_id"]): row["id"]
+        for row in store.rows_for_destination(bounds.slug)
+    }
+
+    assert first_stats.inserted == 4
     assert first_stats.updated == 0
-    assert first_stats.total_after_upsert == 3
+    assert first_stats.total_after_upsert == 4
     assert second_stats.inserted == 0
-    assert second_stats.updated == 3
+    assert second_stats.updated == 4
     assert second_stats.total_after_upsert == first_stats.total_after_upsert
+    assert ids_after_second == ids_after_first
+
+    # Re-importing a subset updates matching rows in place and never deletes omitted rows.
+    partial_stats = store.upsert_destination_pois(bounds.slug, [google_poi])
+    assert partial_stats.inserted == 0
+    assert partial_stats.updated == 1
+    assert partial_stats.total_after_upsert == 4
+
+
+def test_normalized_poi_enforces_source_identity_rules_and_keeps_unknowns_empty() -> None:
+    google_poi = _sample_google_poi(price_level=None, rating=None, review_count=None)
+    assert google_poi.osm_type is None
+    assert google_poi.osm_id is None
+    assert google_poi.source_id == "ChIJcarucubere123"
+
+    sql_params = _poi_to_sql_params(google_poi, destination_id="dest-uuid-1")
+    assert sql_params["destination_id"] == "dest-uuid-1"
+    assert sql_params["source_id"] == "ChIJcarucubere123"
+    assert sql_params["osm_type"] is None
+    assert sql_params["osm_id"] is None
+    assert sql_params["price_level"] is None
+    assert sql_params["rating"] is None
+    assert sql_params["review_count"] is None
+    assert sql_params["opening_hours"] is None
+    assert json.loads(sql_params["source_tags"])["google_categories"] == ["Romanian restaurant"]
+    assert "on conflict (destination_slug, source, source_id)" in UPSERT_POI_SQL.lower()
+    assert (
+        _normalize_psycopg_url("postgresql+psycopg://user:pw@host:5432/db")
+        == "postgresql://user:pw@host:5432/db"
+    )
+
+    with pytest.raises(ValueError, match="OpenStreetMap POIs require both osm_type and osm_id"):
+        NormalizedPOI(
+            destination_slug="bucharest",
+            osm_type=None,
+            osm_id=None,
+            source_id="way/999",
+            name="Broken Sight",
+            category="landmark",
+            interest_tags=[],
+            latitude=44.43,
+            longitude=26.10,
+            description=None,
+            admission_cost_eur=None,
+            admission_fee_status="unknown",
+            opening_hours=None,
+            website=None,
+            visit_duration_minutes=45,
+            indoor_outdoor="outdoor",
+            source="openstreetmap_overpass",
+            source_attribution="Data © OpenStreetMap contributors (ODbL)",
+            source_imported_at="2026-12-03T12:00:00+00:00",
+            source_tags={},
+            curated_estimates={},
+        )
 
 
 def test_eligibility_requires_at_least_30_usable_pois() -> None:
