@@ -24,7 +24,7 @@ from data.importers.destination_bounds import (
 
 LOGGER = logging.getLogger(__name__)
 
-DEFAULT_RAW_DIR = Path(__file__).resolve().parent / "raw"
+DEFAULT_RAW_DIR = Path(__file__).resolve().parent / "raw" / "osm"
 OVERPASS_ENDPOINTS: tuple[str, ...] = (
     "https://overpass-api.de/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
@@ -33,13 +33,13 @@ OVERPASS_ENDPOINTS: tuple[str, ...] = (
 USER_AGENT = "VoyageTravelPlanner-POIImporter/1.0 (educational project; OpenStreetMap ODbL)"
 OSM_ATTRIBUTION = "Data © OpenStreetMap contributors (ODbL)"
 
-# Selected OSM tag filters aligned with Voyage's 10 primary POI categories.
+# Selected OSM tag filters for sights (food and nightlife come from Google Maps).
 OVERPASS_TAG_FILTERS: tuple[str, ...] = (
     '["tourism"~"^(museum|gallery|attraction|viewpoint|artwork|theme_park|zoo|aquarium)$"]',
     '["historic"~"^(monument|memorial|castle|ruins|archaeological_site|palace|fort|cathedral)$"]',
     '["leisure"~"^(park|garden|nature_reserve|beach_resort|water_park|stadium|marina)$"]',
     '["natural"~"^(beach|peak|waterfall|glacier|cave_entrance|hot_spring|cliff|bay)$"]',
-    '["amenity"~"^(restaurant|cafe|bar|pub|nightclub|theatre|cinema|arts_centre|marketplace)$"]',
+    '["amenity"~"^(theatre|cinema|arts_centre|marketplace|place_of_worship)$"]',
     '["sport"~"^(skiing|climbing|hiking|surfing|scuba_diving|kayaking|paragliding)$"]',
     '["aerialway"~"^(gondola|cable_car|chair_lift)$"]',
 )

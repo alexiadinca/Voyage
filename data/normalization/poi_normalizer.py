@@ -77,6 +77,8 @@ PROVENANCE_TAG_KEYS: tuple[str, ...] = (
     "amenity",
     "sport",
     "aerialway",
+    "museum",
+    "artwork_type",
     "cuisine",
     "wikidata",
     "wikipedia",
@@ -319,6 +321,9 @@ def map_osm_tags(tags: dict[str, str]) -> tuple[str, list[str]]:
     elif amenity == "marketplace":
         category = "landmark"
         interest_tags.update({"culture", "food", "shopping"})
+    elif amenity == "place_of_worship":
+        category = "landmark"
+        interest_tags.update({"culture", "history"})
 
     if not interest_tags:
         interest_tags.add(category)
