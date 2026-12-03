@@ -257,6 +257,10 @@ _TIME_RANGE_RE = re.compile(
     r"^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*[–—\-to]+\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$",
     re.I,
 )
+_ADULT_VENUE_RE = re.compile(
+    r"\b(?:strip\s*club|stripclub|gentlem[ae]n'?s\s+club|adult\s+entertainment|lap\s+dance)\b",
+    re.I,
+)
 
 
 @dataclass(slots=True)
@@ -545,6 +549,8 @@ def _parse_single_google_span(raw_span: str) -> str | None:
     end_hhmm = _to_24h_hhmm(end_h, end_m, end_mer)
     if start_hhmm is None or end_hhmm is None:
         return None
+    if end_hhmm == "00:00" and start_hhmm != "00:00":
+        end_hhmm = "24:00"
     return f"{start_hhmm}-{end_hhmm}"
 
 
@@ -691,6 +697,17 @@ def _extract_coordinates(record: dict[str, Any]) -> tuple[float, float] | None:
     if not (-90.0 <= lat_f <= 90.0 and -180.0 <= lon_f <= 180.0):
         return None
     return round(lat_f, 6), round(lon_f, 6)
+
+
+def _is_excluded_adult_venue(
+    name: str,
+    categories: list[str],
+    description: str | None,
+) -> bool:
+    texts = [name, *categories]
+    if description:
+        texts.append(description)
+    return any(_ADULT_VENUE_RE.search(text) for text in texts)
 
 
 def _is_closed(record: dict[str, Any]) -> bool:
@@ -895,12 +912,17 @@ def parse_google_maps_records(
         review_count = int(raw_reviews)
 
         primary_cat, other_cats = _extract_categories(record)
+        all_categories = [c for c in [primary_cat, *other_cats] if c]
+        description = _clean_text(record.get("description"))
+        if _is_excluded_adult_venue(name, all_categories, description):
+            record_drop("excluded_adult_venue")
+            continue
+
         bucket = classify_google_bucket(primary_cat, other_cats)
         if bucket is None:
             record_drop("no_matching_bucket")
             continue
 
-        all_categories = [c for c in [primary_cat, *other_cats] if c]
         raw_price = _clean_text(record.get("price_range"))
         price_level = parse_price_level(
             raw_price,
@@ -909,7 +931,6 @@ def parse_google_maps_records(
         )
         opening_hours = convert_google_open_hours_to_osm(record.get("open_hours"))
         website = _normalize_website(record.get("web_site") or record.get("website"))
-        description = _clean_text(record.get("description"))
         google_maps_url = _clean_text(record.get("link"))
         thumbnail_url = _extract_thumbnail(record)
         attributes = _extract_attributes(record)
@@ -986,7 +1007,7 @@ def parse_google_maps_records(
 
 
 def load_jsonl_file(jsonl_path: Path) -> list[dict[str, Any]]:
-    """Read newline-delimited JSON objects written by gosom/google-maps-scraper."""
+    """Read JSON Lines or JSON arrays written by gosom/google-maps-scraper."""
     records: list[dict[str, Any]] = []
     for line in jsonl_path.read_text(encoding="utf-8").splitlines():
         stripped = line.strip()
@@ -995,6 +1016,8 @@ def load_jsonl_file(jsonl_path: Path) -> list[dict[str, Any]]:
         parsed = json.loads(stripped)
         if isinstance(parsed, dict):
             records.append(parsed)
+        elif isinstance(parsed, list):
+            records.extend(item for item in parsed if isinstance(item, dict))
     return records
 
 

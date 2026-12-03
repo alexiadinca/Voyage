@@ -297,3 +297,86 @@ def test_wikidata_enrichment_fetches_once_caches_and_builds_sight_candidates(
         assert candidate.poi.source == "openstreetmap_overpass"
         assert candidate.poi.source_id == f"{candidate.poi.osm_type}/{candidate.poi.osm_id}"
         assert json.dumps(candidate.poi.source_tags)
+
+
+def test_build_sight_candidates_drops_non_place_exhibits_and_dedupes_wikidata_id() -> None:
+    bounds = get_destination_bounds("bucharest")
+    overpass = {
+        "destination_slug": "bucharest",
+        "elements": [
+            {
+                "type": "node",
+                "id": 10,
+                "lat": 44.47,
+                "lon": 26.10,
+                "tags": {
+                    "name": "MiG-29 SNIPER",
+                    "tourism": "attraction",
+                    "historic": "aircraft",
+                    "wikidata": "Q167277",
+                },
+            },
+            {
+                "type": "node",
+                "id": 11,
+                "lat": 44.45,
+                "lon": 26.10,
+                "tags": {
+                    "name": "Bust of Writer",
+                    "tourism": "artwork",
+                    "wikidata": "Q999",
+                },
+            },
+            {
+                "type": "way",
+                "id": 20,
+                "center": {"lat": 44.4317, "lon": 26.0992},
+                "tags": {
+                    "name": "Stavropoleos Monastery",
+                    "tourism": "attraction",
+                    "wikidata": "Q914184",
+                },
+            },
+            {
+                "type": "way",
+                "id": 21,
+                "center": {"lat": 44.4318, "lon": 26.0993},
+                "tags": {
+                    "name": "Biserica Stavropoleos",
+                    "amenity": "place_of_worship",
+                    "wikidata": "Q914184",
+                },
+            },
+        ],
+    }
+    wikidata = {
+        "resolved_wikipedia_qids": {},
+        "entities": {
+            "Q167277": {
+                "sitelinks": {"enwiki": {"title": "MiG-29"}},
+                "edition_count": 71,
+                "p31_ids": ["Q15056993"],
+            },
+            "Q999": {
+                "sitelinks": {"enwiki": {"title": "Writer"}},
+                "edition_count": 50,
+                "p31_ids": ["Q5"],
+            },
+            "Q914184": {
+                "sitelinks": {"enwiki": {"title": "Stavropoleos Monastery"}},
+                "edition_count": 16,
+                "p31_ids": ["Q44613"],
+            },
+        },
+        "p31_labels": {
+            "Q15056993": "aircraft family",
+            "Q5": "human",
+            "Q44613": "monastery",
+        },
+    }
+
+    res = build_sight_candidates(bounds, overpass, wikidata)
+    assert len(res.candidates) == 1
+    assert res.candidates[0].poi.wikidata_id == "Q914184"
+    assert res.dropped_counts["excluded_non_place"] == 2
+    assert res.dropped_counts["duplicate_wikidata_id"] == 1

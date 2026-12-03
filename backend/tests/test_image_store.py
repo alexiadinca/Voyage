@@ -55,6 +55,14 @@ class _FakeStorageBucket:
     def get_public_url(self, path: str) -> str:
         return f"https://example.supabase.co/storage/v1/object/public/{self._bucket}/{path}"
 
+    def list(self, prefix: str, _options: dict[str, Any] | None = None) -> list[dict[str, str]]:
+        prefix_slash = f"{prefix}/"
+        return [
+            {"name": key[len(prefix_slash) :]}
+            for key in self._store
+            if key.startswith(prefix_slash)
+        ]
+
 
 class _FakeSupabaseStorage:
     def __init__(self) -> None:
@@ -155,6 +163,7 @@ def test_populate_picked_poi_images_handles_commons_google_failures_and_idempote
                     "query": {
                         "pages": {
                             "42": {
+                                "title": "File:Palace.jpg",
                                 "imageinfo": [
                                     {
                                         "thumburl": "https://upload.wikimedia.org/thumb/Palace.jpg",
@@ -168,7 +177,7 @@ def test_populate_picked_poi_images_handles_commons_google_failures_and_idempote
                                             "LicenseShortName": {"value": "CC BY-SA 4.0"},
                                         },
                                     }
-                                ]
+                                ],
                             }
                         }
                     }
@@ -225,7 +234,8 @@ def test_populate_picked_poi_images_handles_commons_google_failures_and_idempote
     assert stats1.uploaded == 2
     assert stats1.failed == 1
     assert stats1.skipped_no_source == 1
-    assert stats2.uploaded == 2
+    assert stats2.uploaded == 0
+    assert stats2.reused_existing == 2
     assert fake_sb.storage.create_calls == 1
     assert sorted(fake_sb.storage.buckets["poi-images"]) == [
         "bucharest/google_maps-ChIJgood.webp",

@@ -41,6 +41,23 @@ WIKIDATA_BATCH_SIZE = 50
 EXCLUDED_OSM_FOOD_NIGHT_AMENITIES: frozenset[str] = frozenset(
     {"restaurant", "cafe", "bar", "pub", "nightclub"}
 )
+EXCLUDED_OSM_HISTORIC_VALUES: frozenset[str] = frozenset({"aircraft", "locomotive", "tank"})
+NON_PLACE_WIKIDATA_TYPES: frozenset[str] = frozenset(
+    {
+        "aircraft family",
+        "aircraft model",
+        "armored fighting vehicle",
+        "combat vehicle",
+        "fighter aircraft",
+        "helicopter",
+        "human",
+        "locomotive",
+        "military aircraft",
+        "steam locomotive",
+        "tank",
+        "trainer aircraft",
+    }
+)
 SIGHT_CATEGORIES: frozenset[str] = frozenset(
     {"museum", "landmark", "park", "nature", "adventure", "entertainment"}
 )
@@ -210,6 +227,11 @@ def filter_wiki_linked_elements(
         amenity = str(tags.get("amenity", "")).strip().lower()
         if amenity in EXCLUDED_OSM_FOOD_NIGHT_AMENITIES:
             record("excluded_food_night_amenity")
+            continue
+
+        historic = str(tags.get("historic", "")).strip().lower()
+        if historic in EXCLUDED_OSM_HISTORIC_VALUES:
+            record("excluded_non_place")
             continue
 
         qid = parse_wikidata_id(tags.get("wikidata"))
@@ -551,6 +573,36 @@ def load_or_fetch_wikidata(
     return payload
 
 
+def _is_non_place_wikidata_types(type_labels: list[str]) -> bool:
+    if not type_labels:
+        return False
+    lowered = [label.strip().lower() for label in type_labels if label.strip()]
+    if not lowered:
+        return False
+    return all(
+        label in NON_PLACE_WIKIDATA_TYPES or "aircraft" in label for label in lowered
+    )
+
+
+def _sight_candidate_priority(candidate: SightCandidate) -> tuple[int, int, int, str]:
+    poi = candidate.poi
+    richness = 0
+    if poi.description:
+        richness += 3
+    if poi.opening_hours:
+        richness += 2
+    if poi.website:
+        richness += 2
+    if poi.admission_cost_eur is not None:
+        richness += 2
+    if poi.osm_type in {"way", "relation"}:
+        richness += 1
+    richness += len(candidate.raw_osm_tags)
+    has_ascii_name = 1 if poi.name.isascii() else 0
+    is_primary_cat = 1 if poi.category in {"museum", "park", "nature", "entertainment"} else 0
+    return (is_primary_cat, richness, has_ascii_name, poi.source_id)
+
+
 def build_sight_candidates(
     bounds: DestinationBounds,
     overpass_payload: dict[str, Any],
@@ -574,7 +626,7 @@ def build_sight_candidates(
     entities = wikidata_payload.get("entities", {})
     p31_labels_map = wikidata_payload.get("p31_labels", {})
 
-    candidates: list[SightCandidate] = []
+    raw_candidates: list[SightCandidate] = []
     for poi in norm_result.usable_pois:
         if poi.category not in SIGHT_CATEGORIES:
             dropped["non_sight_category"] = dropped.get("non_sight_category", 0) + 1
@@ -601,6 +653,10 @@ def build_sight_candidates(
             for p31 in p31_ids
             if p31 in p31_labels_map and str(p31_labels_map[p31]).strip()
         ]
+        if _is_non_place_wikidata_types(type_labels):
+            dropped["excluded_non_place"] = dropped.get("excluded_non_place", 0) + 1
+            continue
+
         commons_image = entity.get("image_filename") if isinstance(entity, dict) else None
         if not isinstance(commons_image, str) or not commons_image.strip():
             commons_image = None
@@ -620,7 +676,7 @@ def build_sight_candidates(
             "commons_image_filename": commons_image,
         }
 
-        candidates.append(
+        raw_candidates.append(
             SightCandidate(
                 poi=poi,
                 edition_count=edition_count,
@@ -630,6 +686,23 @@ def build_sight_candidates(
             )
         )
 
+    # Deduplicate OSM elements that resolve to the exact same Wikidata entity.
+    by_qid: dict[str, SightCandidate] = {}
+    candidates: list[SightCandidate] = []
+    for candidate in raw_candidates:
+        qid = candidate.poi.wikidata_id
+        if qid is None:
+            candidates.append(candidate)
+            continue
+        existing = by_qid.get(qid)
+        if existing is None:
+            by_qid[qid] = candidate
+        else:
+            dropped["duplicate_wikidata_id"] = dropped.get("duplicate_wikidata_id", 0) + 1
+            if _sight_candidate_priority(candidate) > _sight_candidate_priority(existing):
+                by_qid[qid] = candidate
+
+    candidates.extend(by_qid.values())
     candidates.sort(key=lambda item: (-item.edition_count, item.poi.source_id))
     return SightBuildResult(
         destination_slug=bounds.slug,

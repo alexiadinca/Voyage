@@ -153,6 +153,15 @@ def test_convert_google_open_hours_to_osm_and_scheduler_compatibility() -> None:
     }
     assert convert_google_open_hours_to_osm(overnight) == "Th-Sa 22:00-04:00"
 
+    midnight_close = {
+        day: ["10\u202fam–12\u202fam"]
+        for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    }
+    osm_midnight = convert_google_open_hours_to_osm(midnight_close)
+    assert osm_midnight == "Mo-Su 10:00-24:00"
+    status_mid, intervals_mid = evaluate_opening_hours_for_date(osm_midnight, date(2026, 12, 7))
+    assert status_mid == "known" and intervals_mid == [(600, 1440)]
+
     assert convert_google_open_hours_to_osm(None) is None
     assert convert_google_open_hours_to_osm({}) is None
 
@@ -349,3 +358,45 @@ def test_small_mountain_destination_uses_20_review_floor() -> None:
     result = parse_google_maps_records(bansko, records)
     assert [c.poi.source_id for c in result.candidates] == ["ChIJbansko25"]
     assert result.dropped_counts == {"low_reviews": 1}
+
+
+def test_adult_venues_are_dropped_and_json_array_files_load(tmp_path: Path) -> None:
+    bucharest = get_destination_bounds("bucharest")
+    records = [
+        {
+            "input_id": "bucharest|nightclubs",
+            "place_id": "ChIJstrip1",
+            "title": "Lucky Love stripclub & nightclub",
+            "category": "Night club",
+            "latitude": 44.4321,
+            "longitude": 26.0981,
+            "review_rating": 4.4,
+            "review_count": 200,
+        },
+        {
+            "input_id": "bucharest|nightclubs",
+            "place_id": "ChIJgent1",
+            "title": "Sing Sing Gentleman's Club",
+            "category": "Night club",
+            "latitude": 44.4321,
+            "longitude": 26.0981,
+            "review_rating": 4.5,
+            "review_count": 300,
+        },
+        {
+            "input_id": "bucharest|nightclubs",
+            "place_id": "ChIJclub1",
+            "title": "Control Club",
+            "category": "Night club",
+            "latitude": 44.4360,
+            "longitude": 26.0990,
+            "review_rating": 4.6,
+            "review_count": 4500,
+        },
+    ]
+    json_array_path = tmp_path / "fast_array.jsonl"
+    json_array_path.write_text(json.dumps(records), encoding="utf-8")
+
+    result = parse_google_maps_file(bucharest, json_array_path)
+    assert [c.poi.source_id for c in result.candidates] == ["ChIJclub1"]
+    assert result.dropped_counts == {"excluded_adult_venue": 2}
