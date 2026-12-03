@@ -84,6 +84,10 @@ describe("DestinationsExplorer", () => {
 
     await userEvent.click(within(cities).getByRole("button", { name: /Paris/ }));
     expect(screen.getByTestId("map")).toHaveAttribute("data-selected", "paris");
+    expect(screen.getByRole("link", { name: /Explore Paris places/ })).toHaveAttribute(
+      "href",
+      "/destinations/paris",
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "Marker Bled" }));
     expect(within(cities).getByRole("button", { name: /Bled/ })).toHaveAttribute(
