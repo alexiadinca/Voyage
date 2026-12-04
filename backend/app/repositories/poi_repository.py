@@ -233,7 +233,6 @@ class SQLAlchemyPOIRepository:
                     website,
                     visit_duration_minutes,
                     indoor_outdoor,
-                    price_level,
                     rating,
                     review_count,
                     popularity_score,
@@ -288,7 +287,6 @@ class SQLAlchemyPOIRepository:
             m = row._mapping
             raw_cost = m["admission_cost_eur"]
             raw_osm_id = m["osm_id"]
-            raw_price_level = m["price_level"]
             raw_rating = m["rating"]
             raw_review_count = m["review_count"]
             raw_popularity = m["popularity_score"]
@@ -311,7 +309,6 @@ class SQLAlchemyPOIRepository:
                     website=m["website"],
                     visit_duration_minutes=int(m["visit_duration_minutes"]),
                     indoor_outdoor=m["indoor_outdoor"],
-                    price_level=int(raw_price_level) if raw_price_level is not None else None,
                     rating=float(raw_rating) if raw_rating is not None else None,
                     review_count=int(raw_review_count) if raw_review_count is not None else None,
                     popularity_score=(

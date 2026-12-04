@@ -168,8 +168,6 @@ def _evaluate_google_rule(
     *,
     categories: list[str],
     text_fields: list[str],
-    bucket: str,
-    price_level: int | None,
     country: str | None,
     cuisine_map: dict[str, tuple[str, ...]],
     matched_so_far: set[str],
@@ -198,15 +196,6 @@ def _evaluate_google_rule(
 
     text_terms = spec.get("google_text_any")
     if text_terms and _matches_any_term(text_fields, text_terms):
-        return True
-
-    price_min = spec.get("restaurant_price_level_min")
-    if (
-        isinstance(price_min, int)
-        and bucket == "restaurant"
-        and price_level is not None
-        and price_level >= price_min
-    ):
         return True
 
     return False
@@ -322,8 +311,6 @@ def tag_place(
                 spec,
                 categories=google_cats,
                 text_fields=text_fields,
-                bucket=poi.category,
-                price_level=poi.price_level,
                 country=resolved_country,
                 cuisine_map=active_rules.local_cuisine_words_by_country,
                 matched_so_far=matched,

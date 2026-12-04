@@ -41,7 +41,6 @@ create table points_of_interest (
     website text,
     visit_duration_minutes integer not null,
     indoor_outdoor text not null default 'unknown',
-    price_level integer,
     rating real,
     review_count integer,
     popularity_score real,
@@ -82,7 +81,7 @@ def _insert_rows(session_factory, rows: list[dict], coverage: dict | None = None
                         id, destination_slug, source_id, osm_type, osm_id, name, category,
                         interest_tags, latitude, longitude, description,
                         admission_cost_eur, admission_fee_status, opening_hours, website,
-                        visit_duration_minutes, indoor_outdoor, price_level, rating,
+                        visit_duration_minutes, indoor_outdoor, rating,
                         review_count, popularity_score, is_hidden_gem, wikidata_id,
                         wikipedia_url, google_maps_url, image_url, image_attribution,
                         source, source_attribution, curated_estimates, verification_status
@@ -90,7 +89,7 @@ def _insert_rows(session_factory, rows: list[dict], coverage: dict | None = None
                         :id, :destination_slug, :source_id, :osm_type, :osm_id, :name, :category,
                         :interest_tags, :latitude, :longitude, :description,
                         :admission_cost_eur, :admission_fee_status, :opening_hours, :website,
-                        :visit_duration_minutes, :indoor_outdoor, :price_level, :rating,
+                        :visit_duration_minutes, :indoor_outdoor, :rating,
                         :review_count, :popularity_score, :is_hidden_gem, :wikidata_id,
                         :wikipedia_url, :google_maps_url, :image_url, :image_attribution,
                         :source, :source_attribution, :curated_estimates, :verification_status
@@ -136,7 +135,6 @@ def _insert_sample_bucharest_pois(session_factory) -> None:
             "website": "https://mnar.arts.ro",
             "visit_duration_minutes": 90,
             "indoor_outdoor": "indoor",
-            "price_level": None,
             "rating": None,
             "review_count": None,
             "popularity_score": 0.72,
@@ -171,7 +169,6 @@ def _insert_sample_bucharest_pois(session_factory) -> None:
             "website": None,
             "visit_duration_minutes": 45,
             "indoor_outdoor": "outdoor",
-            "price_level": None,
             "rating": None,
             "review_count": None,
             "popularity_score": 0.99,
@@ -206,7 +203,6 @@ def _insert_sample_bucharest_pois(session_factory) -> None:
             "website": "https://example.org/park",
             "visit_duration_minutes": 60,
             "indoor_outdoor": "outdoor",
-            "price_level": None,
             "rating": None,
             "review_count": None,
             "popularity_score": None,
@@ -241,7 +237,6 @@ def _insert_sample_bucharest_pois(session_factory) -> None:
             "website": "https://carucubere.ro",
             "visit_duration_minutes": 75,
             "indoor_outdoor": "indoor",
-            "price_level": 2,
             "rating": 4.6,
             "review_count": 32400,
             "popularity_score": 0.95,
@@ -276,7 +271,6 @@ def _insert_sample_bucharest_pois(session_factory) -> None:
             "website": None,
             "visit_duration_minutes": 40,
             "indoor_outdoor": "indoor",
-            "price_level": None,
             "rating": 4.8,
             "review_count": 120,
             "popularity_score": 0.35,
@@ -399,7 +393,7 @@ def test_get_destination_pois_returns_mixed_osm_and_google_items_with_curated_fi
     assert museum["website"] == "https://mnar.arts.ro"
     assert museum["wikidata_id"] == "Q1260679"
     assert museum["wikipedia_url"] is not None
-    assert museum["price_level"] is None
+    assert "price_level" not in museum
     assert museum["rating"] is None
     assert museum["review_count"] is None
     assert museum["popularity_score"] == 0.72
@@ -412,7 +406,6 @@ def test_get_destination_pois_returns_mixed_osm_and_google_items_with_curated_fi
     assert restaurant["source_id"] == "ChIJcarucubere123"
     assert restaurant["osm_type"] is None
     assert restaurant["osm_id"] is None
-    assert restaurant["price_level"] == 2
     assert restaurant["rating"] == 4.6
     assert restaurant["review_count"] == 32400
     assert restaurant["popularity_score"] == 0.95
@@ -423,7 +416,6 @@ def test_get_destination_pois_returns_mixed_osm_and_google_items_with_curated_fi
     bistro = items_by_name["Hidden Courtyard Bistro"]
     assert bistro["osm_type"] is None
     assert bistro["osm_id"] is None
-    assert bistro["price_level"] is None
     assert bistro["image_url"] is None
     assert bistro["opening_hours"] is None
     assert bistro["is_hidden_gem"] is True
@@ -460,7 +452,6 @@ def test_get_destination_pois_attribution_reflects_osm_only_destination(
                 "website": None,
                 "visit_duration_minutes": 45,
                 "indoor_outdoor": "outdoor",
-                "price_level": None,
                 "rating": None,
                 "review_count": None,
                 "popularity_score": 0.9,
@@ -631,7 +622,6 @@ def test_get_destination_pois_is_documented_in_openapi_with_curated_fields(clien
         "source_id",
         "osm_type",
         "osm_id",
-        "price_level",
         "rating",
         "review_count",
         "popularity_score",

@@ -16,11 +16,12 @@ from pathlib import Path
 from typing import Any
 
 from data.importers.destination_bounds import ALL_DESTINATIONS
-from data.importers.google_maps_importer import DEFAULT_SEED_DESTINATIONS_PATH
 from data.normalization.place_tagger import load_canonical_tag_ids
 from data.normalization.poi_normalizer import DEFAULT_OUTPUT_DIR, PRIMARY_CATEGORIES
-from data.selection.quota_selector import DEFAULT_BUCKET_CAPS, MIN_PER_TAG, price_tier
+from data.selection.quota_selector import DEFAULT_BUCKET_CAPS, MIN_PER_TAG
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_SEED_DESTINATIONS_PATH = REPO_ROOT / "data" / "seed" / "destinations_v1.json"
 DEFAULT_REPORT_DIR = Path(__file__).resolve().parent
 MIN_USABLE_POIS_FOR_ELIGIBILITY = 30
 MIN_CATEGORIES_FOR_ELIGIBILITY = 3
@@ -124,37 +125,6 @@ def _compute_bucket_stats(pois: list[dict[str, Any]]) -> dict[str, dict[str, Any
     return stats
 
 
-def _compute_price_mix(pois: list[dict[str, Any]]) -> dict[str, Any]:
-    food_night = [poi for poi in pois if _bucket_for_poi(poi) in GOOGLE_BUCKET_NAMES]
-    total_fn = len(food_night)
-    tier_counts: Counter[str] = Counter()
-    for poi in food_night:
-        raw_level = poi.get("price_level")
-        level = int(raw_level) if isinstance(raw_level, (int, float)) else None
-        tier = price_tier(level)
-        if tier is not None:
-            tier_counts[tier] += 1
-
-    priced_count = sum(tier_counts.values())
-    unpriced_count = total_fn - priced_count
-    return {
-        "total_google_bucket_pois": total_fn,
-        "priced_count": priced_count,
-        "unpriced_count": unpriced_count,
-        "unpriced_share": round(unpriced_count / total_fn, 4) if total_fn > 0 else 0.0,
-        "level_1_count": int(tier_counts["low"]),
-        "level_2_count": int(tier_counts["mid"]),
-        "level_3_or_4_count": int(tier_counts["high"]),
-        "shares": {
-            "level_1": round(tier_counts["low"] / priced_count, 4) if priced_count > 0 else 0.0,
-            "level_2": round(tier_counts["mid"] / priced_count, 4) if priced_count > 0 else 0.0,
-            "level_3_or_4": (
-                round(tier_counts["high"] / priced_count, 4) if priced_count > 0 else 0.0
-            ),
-        },
-    }
-
-
 def _compute_catalog_warnings(
     destination_slug: str,
     buckets: dict[str, dict[str, Any]],
@@ -225,7 +195,6 @@ def evaluate_destination_coverage(
     without_opening_hours = usable_count - with_opening_hours
 
     buckets = _compute_bucket_stats(pois)
-    price_mix = _compute_price_mix(pois)
 
     canonical_tags = load_canonical_tag_ids()
     tag_counter: Counter[str] = Counter()
@@ -278,7 +247,6 @@ def evaluate_destination_coverage(
         "category_counts": category_counts,
         "buckets": buckets,
         "short_buckets": [name for name in ALL_BUCKET_NAMES if buckets[name]["short"]],
-        "price_mix": price_mix,
         "tag_counts": tag_counts,
         "short_tags": short_tags,
         "missing_fields": {
@@ -438,11 +406,11 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         f"- **Total curated POIs:** {summary['total_usable_pois']}",
         f"- **Catalog cross-check warnings:** {summary.get('catalog_warning_count', 0)}",
         "",
-        "## Bucket Fill, Price Mix & Completeness by Destination",
+        "## Bucket Fill & Completeness by Destination",
         "",
         "| Destination | Total | Eligible | Sights /85 | Rest /60 | Cafes /25 | Night /30 | "
-        "Price L1/L2/L3-4 | No Price | No Image | No Hours | Short Tags |",
-        "|---|---:|:---:|---:|---:|---:|---:|---|---:|---:|---:|---:|",
+        "No Image | No Hours | Short Tags |",
+        "|---|---:|:---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
 
     for row in report["destinations"]:
@@ -460,17 +428,6 @@ def render_markdown_report(report: dict[str, Any]) -> str:
             c_cnt = cats.get("cafe", 0)
             n_cnt = cats.get("nightlife", 0)
 
-        pm = row.get("price_mix")
-        if pm and pm.get("priced_count", 0) > 0:
-            sh = pm["shares"]
-            price_str = (
-                f"{_fmt_pct(sh['level_1'])}/{_fmt_pct(sh['level_2'])}/{_fmt_pct(sh['level_3_or_4'])}"
-            )
-            unpriced_str = _fmt_pct(pm["unpriced_share"])
-        else:
-            price_str = "—"
-            unpriced_str = "—"
-
         missing = row.get("missing_fields", {})
         no_img = missing.get("without_image", "—")
         no_hrs = missing.get("without_opening_hours", "—")
@@ -479,7 +436,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         lines.append(
             f"| {row['destination_name']} | {row['usable_poi_count']} | {eligible_label} "
             f"| {s_cnt} | {r_cnt} | {c_cnt} | {n_cnt} "
-            f"| {price_str} | {unpriced_str} | {no_img} | {no_hrs} | {short_tags_cnt} |"
+            f"| {no_img} | {no_hrs} | {short_tags_cnt} |"
         )
 
     warnings = report.get("catalog_warnings", [])

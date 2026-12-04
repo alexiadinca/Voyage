@@ -274,7 +274,6 @@ def test_rollout_single_destination_end_to_end_from_cache(tmp_path: Path) -> Non
             "review_count": 250 + idx,
             "latitude": 41.89 + idx * 0.001,
             "longitude": 12.49 + idx * 0.001,
-            "price_range": "€€",
             "link": f"https://maps.google.com/?cid={idx}",
         }
         for idx in range(25)
@@ -303,7 +302,6 @@ def test_rollout_single_destination_end_to_end_from_cache(tmp_path: Path) -> Non
     assert result.bucket_counts["sights"] == 1
     assert result.bucket_counts["restaurant"] == 25
     assert result.selected_total == 26
-    assert result.priced_count == 25
-    assert any(w.startswith("low_sights") for w in result.warnings)
+    assert result.warnings == []
     assert (report_dir / "poi_coverage_report.json").exists()
 

@@ -38,7 +38,6 @@ def _make_google_candidate(
     name: str = "Test Place",
     description: str | None = None,
     attributes: list[str] | None = None,
-    price_level: int | None = 2,
     search_phrases: list[str] | None = None,
     source_id: str = "ChIJtest",
 ) -> GoogleMapsCandidate:
@@ -72,7 +71,6 @@ def _make_google_candidate(
             "fallback_tags": [],
         },
         curated_estimates={},
-        price_level=price_level,
         rating=4.6,
         review_count=200,
     )
@@ -80,7 +78,6 @@ def _make_google_candidate(
         poi=poi,
         bucket=category,
         google_categories=cats,
-        raw_price=None,
         search_phrases=phrases,
         thumbnail_url=None,
         attributes=attrs,
@@ -300,11 +297,10 @@ def test_combined_rules_castle_modern_art_fine_dining_and_clubs() -> None:
     )
     assert tag_place(modern_museum).tags == ["art_galleries", "modern_art"]
 
-    price_4_restaurant = _make_google_candidate(
-        google_categories=["Restaurant"],
-        price_level=4,
+    fine_dining_restaurant = _make_google_candidate(
+        google_categories=["Fine dining restaurant"],
     )
-    assert tag_place(price_4_restaurant).tags == ["fine_dining"]
+    assert tag_place(fine_dining_restaurant).tags == ["fine_dining"]
 
     electronic = _make_google_candidate(
         category="nightlife",

@@ -121,7 +121,6 @@ class NormalizedPOI:
     curated_estimates: dict[str, Any]
     verification_status: str = "auto_validated"
     source_id: str = ""
-    price_level: int | None = None
     rating: float | None = None
     review_count: int | None = None
     popularity_score: float | None = None

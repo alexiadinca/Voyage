@@ -60,7 +60,6 @@ PRIORITY_SLUGS: tuple[str, ...] = ("rome", "palma-de-mallorca", "interlaken")
 DEFAULT_MIN_GMAPS_ROWS = 20
 DEFAULT_COOLDOWN_SECONDS = 60.0
 DEFAULT_DOCKER_TIMEOUT_SECONDS = 900
-LOW_SIGHTS_WARNING_THRESHOLD = 40
 
 _BLOCK_SIGNAL_RE = re.compile(
     r"(?:captcha|sorry/index|unusual traffic|too many requests|http\s*429|access denied|blocked)",
@@ -99,7 +98,6 @@ class CityRolloutResult:
     selected_total: int
     bucket_counts: dict[str, int] = field(default_factory=dict)
     photos_present: int = 0
-    priced_count: int = 0
     hidden_gem_count: int = 0
     db_inserted: int = 0
     db_updated: int = 0
@@ -393,18 +391,9 @@ def rollout_single_destination(
     picked = selection.picked_pois
     bucket_counts = {bucket: len(items) for bucket, items in selection.by_bucket.items()}
     photos_present = sum(1 for poi in picked if poi.image_url)
-    priced_count = sum(1 for poi in picked if poi.price_level is not None)
     hidden_gem_count = sum(1 for poi in picked if poi.is_hidden_gem)
 
     warnings: list[str] = []
-    sights_count = bucket_counts.get("sights", 0)
-    if sights_count < LOW_SIGHTS_WARNING_THRESHOLD:
-        warnings.append(
-            f"low_sights ({sights_count} < {LOW_SIGHTS_WARNING_THRESHOLD}; "
-            "review whether Google sights top-up is needed)"
-        )
-    if priced_count == 0:
-        warnings.append("no_price_levels (0% price_range returned by Google Maps)")
     if not skip_images and photos_present < len(picked):
         warnings.append(f"missing_photos ({len(picked) - photos_present}/{len(picked)})")
 
@@ -420,7 +409,6 @@ def rollout_single_destination(
         selected_total=len(picked),
         bucket_counts=bucket_counts,
         photos_present=photos_present,
-        priced_count=priced_count,
         hidden_gem_count=hidden_gem_count,
         db_inserted=db_inserted,
         db_updated=db_updated,
@@ -730,7 +718,7 @@ def main(argv: list[str] | None = None) -> int:
         b = result.bucket_counts
         LOGGER.info(
             "DONE %s: picked=%s (sights=%s rest=%s cafes=%s night=%s) "
-            "photos=%s/%s priced=%s gems=%s db=+%s/~%s (scrape=%.0fs pipe=%.0fs)",
+            "photos=%s/%s gems=%s db=+%s/~%s (scrape=%.0fs pipe=%.0fs)",
             dest.slug,
             result.selected_total,
             b.get("sights", 0),
@@ -739,7 +727,6 @@ def main(argv: list[str] | None = None) -> int:
             b.get("nightlife", 0),
             result.photos_present,
             result.selected_total,
-            result.priced_count,
             result.hidden_gem_count,
             result.db_inserted,
             result.db_updated,

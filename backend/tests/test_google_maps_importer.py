@@ -22,20 +22,16 @@ from data.importers.google_maps_importer import (  # noqa: E402
     classify_google_bucket,
     convert_google_open_hours_to_osm,
     generate_query_lines,
-    load_daily_food_eur_map,
     parse_google_maps_file,
     parse_google_maps_records,
-    parse_price_level,
     write_query_file,
 )
 
 
 def test_query_generation_covers_all_35_destinations_with_18_lines(tmp_path: Path) -> None:
-    daily_food = load_daily_food_eur_map()
     assert len(ALL_DESTINATIONS) == 35
 
     for bounds in ALL_DESTINATIONS:
-        assert bounds.slug in daily_food and daily_food[bounds.slug] > 0
         lines = generate_query_lines(bounds)
         assert len(lines) == 18
         for line in lines:
@@ -77,41 +73,6 @@ def test_bucket_classification_uses_whole_words_and_primary_category_first(
     expected: str | None,
 ) -> None:
     assert classify_google_bucket(primary, others) == expected
-
-
-@pytest.mark.parametrize(
-    ("raw_price", "daily_food_eur", "country", "expected"),
-    [
-        # Paris daily_food_eur = 58.0 -> meal_ref = 23.2
-        ("€10–20", 58.0, "France", 1),
-        ("€20–30", 58.0, "France", 2),
-        ("€40–60", 58.0, "France", 3),
-        ("€70–100", 58.0, "France", 4),
-        # Bucharest daily_food_eur = 28.0 -> meal_ref = 11.2
-        ("RON 50–100", 28.0, "Romania", 2),
-        ("€15", 28.0, "Romania", 2),
-        # Currency symbols
-        ("$", 58.0, "France", 1),
-        ("$$", 58.0, "France", 2),
-        ("€€€", 58.0, "France", 3),
-        ("$$$$$", 58.0, "France", 4),
-        # Japanese yen with comma separator (Tokyo daily_food_eur = 38.0 -> meal_ref = 15.2)
-        ("¥1,000–2,000", 38.0, "Japan", 1),
-        # Missing or empty stays None
-        (None, 58.0, "France", None),
-        ("", 58.0, "France", None),
-        ("   ", 58.0, "France", None),
-    ],
-)
-def test_parse_price_level(
-    raw_price: str | None,
-    daily_food_eur: float,
-    country: str,
-    expected: int | None,
-) -> None:
-    assert (
-        parse_price_level(raw_price, daily_food_eur=daily_food_eur, country=country) == expected
-    )
 
 
 def test_convert_google_open_hours_to_osm_and_scheduler_compatibility() -> None:
@@ -308,7 +269,6 @@ def test_parse_google_maps_file_dedupes_applies_floor_and_preserves_nulls(
     assert caru.bucket == "restaurant"
     assert caru.search_phrases == ["best_restaurants", "cheap_eats", "local_cuisine"]
     assert caru.poi.review_count == 32450
-    assert caru.poi.price_level == 2
     assert caru.poi.rating == 4.6
     assert caru.poi.osm_type is None
     assert caru.poi.osm_id is None
@@ -320,11 +280,9 @@ def test_parse_google_maps_file_dedupes_applies_floor_and_preserves_nulls(
         "cheap_eats",
         "local_cuisine",
     ]
-    assert caru.poi.source_tags["raw_price"] == "RON 50–100"
 
     cork = by_id["99887766"]
     assert cork.bucket == "nightlife"
-    assert cork.poi.price_level is None
     assert cork.poi.opening_hours is None
     assert cork.poi.osm_type is None
     assert cork.poi.osm_id is None

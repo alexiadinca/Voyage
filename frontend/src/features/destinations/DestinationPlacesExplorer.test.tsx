@@ -49,7 +49,6 @@ const parliament: POIItem = {
   website: "http://cic.cdep.ro",
   visit_duration_minutes: 45,
   indoor_outdoor: "outdoor",
-  price_level: null,
   rating: null,
   review_count: null,
   popularity_score: 0.99,
@@ -94,7 +93,6 @@ const slowRestaurant: POIItem = {
   website: "https://slowrestaurant.ro/",
   visit_duration_minutes: 75,
   indoor_outdoor: "indoor",
-  price_level: 2,
   rating: 4.9,
   review_count: 1601,
   popularity_score: 0.78,
@@ -172,7 +170,7 @@ describe("DestinationPlacesExplorer", () => {
     expect(within(detail).getByText(parliament.image_attribution!)).toBeInTheDocument();
   });
 
-  it("filters by category, search, hidden gems, and setting, with reset", async () => {
+  it("filters by category, search, and hidden gems, with reset", async () => {
     render(<DestinationPlacesExplorer slug="bucharest" />);
     await placesList();
 
@@ -184,7 +182,7 @@ describe("DestinationPlacesExplorer", () => {
     await userEvent.click(screen.getByRole("button", { name: "Hidden gems only" }));
     expect(await listedNames()).toEqual([expect.stringContaining("Restaurant Slow")]);
 
-    await userEvent.click(screen.getByRole("button", { name: "Outdoor" }));
+    await userEvent.type(screen.getByLabelText("Search places or tags"), "nonexistent");
     expect(screen.getByText("No places match those filters.")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Reset filters" }));
@@ -206,7 +204,6 @@ describe("DestinationPlacesExplorer", () => {
 
     const detail = screen.getByRole("region", { name: /Details for Restaurant Slow/ });
     expect(within(detail).getByText(/4\.9/)).toBeInTheDocument();
-    expect(within(detail).getByText("€€")).toBeInTheDocument();
     expect(within(detail).getByRole("link", { name: /Google Maps/ })).toHaveAttribute(
       "href",
       slowRestaurant.google_maps_url,

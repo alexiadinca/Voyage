@@ -59,8 +59,7 @@
     },
     "fine_dining": {
       "lane": "google",
-      "google_category_any": ["fine dining", "haute"],
-      "restaurant_price_level_min": 4
+      "google_category_any": ["fine dining", "haute"]
     },
     "vegan_vegetarian": {
       "lane": "google",

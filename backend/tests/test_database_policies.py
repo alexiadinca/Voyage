@@ -578,6 +578,14 @@ def test_postgres_deletes_cascade_to_ratings_but_not_to_examples(rating_session)
 
 
 _CURATED_POI_MIGRATION = "20261203231500_extend_points_of_interest_curated.sql"
+_DROP_PRICE_LEVEL_MIGRATION = "20261204024000_drop_poi_price_level.sql"
+
+
+def test_drop_poi_price_level_migration_removes_column() -> None:
+    migrations = _read_migrations()
+    sql = migrations[_DROP_PRICE_LEVEL_MIGRATION].lower()
+    assert "alter table public.points_of_interest" in sql
+    assert "drop column if exists price_level" in sql
 
 
 def test_curated_poi_migration_adds_columns_relaxes_osm_and_updates_unique_key() -> None:
@@ -626,11 +634,11 @@ def test_postgres_curated_poi_constraints_and_idempotent_upsert(pg_session) -> N
         text(
             "insert into public.points_of_interest ("
             "destination_id, destination_slug, source, source_id, name, category, "
-            "latitude, longitude, visit_duration_minutes, price_level, rating, "
+            "latitude, longitude, visit_duration_minutes, rating, "
             "review_count, popularity_score, is_hidden_gem, google_maps_url"
             ") values ("
             ":dest_id, :slug, 'google_maps', 'ChIJtest1', 'Test Bistro', 'restaurant', "
-            "44.43, 26.10, 75, 2, 4.6, 120, 0.8250, true, 'https://maps.google.com/?cid=1'"
+            "44.43, 26.10, 75, 4.6, 120, 0.8250, true, 'https://maps.google.com/?cid=1'"
             ") returning id::text"
         ),
         {"dest_id": str(dest_id), "slug": slug},

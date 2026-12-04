@@ -92,12 +92,6 @@ class POIItem(APIModel):
         default="unknown",
         description="Indoor/outdoor classification.",
     )
-    price_level: int | None = Field(
-        default=None,
-        ge=1,
-        le=4,
-        description="Relative price tier (1-4) when known; null when unavailable.",
-    )
     rating: float | None = Field(
         default=None,
         ge=0.0,

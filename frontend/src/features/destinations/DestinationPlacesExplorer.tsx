@@ -25,7 +25,6 @@ type ExplorerState =
   | { status: "ready"; destination: Destination; catalog: DestinationPOIsResponse };
 
 type CategoryFilter = POICategory | "all";
-type SettingFilter = "all" | "indoor" | "outdoor";
 
 const swatches: Record<MarkerColor, string> = {
   lagoon: "bg-lagoon",
@@ -72,11 +71,6 @@ function formatReviewCount(count: number): string {
   return String(count);
 }
 
-function formatPriceLevel(level: number | null): string | null {
-  if (level === null || level < 1 || level > 4) return null;
-  return "€".repeat(level);
-}
-
 function toMarker(poi: POIItem): MapMarker {
   const parts: string[] = [];
   if (poi.rating !== null) {
@@ -86,8 +80,6 @@ function toMarker(poi: POIItem): MapMarker {
         : `★ ${poi.rating.toFixed(1)}`,
     );
   }
-  const price = formatPriceLevel(poi.price_level);
-  if (price) parts.push(price);
   if (poi.is_hidden_gem) parts.push("Hidden gem");
 
   return {
@@ -108,7 +100,6 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [search, setSearch] = useState("");
   const [hiddenGemsOnly, setHiddenGemsOnly] = useState(false);
-  const [setting, setSetting] = useState<SettingFilter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
 
@@ -141,7 +132,6 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
     return allItems.filter((poi) => {
       if (category !== "all" && poi.category !== category) return false;
       if (hiddenGemsOnly && !poi.is_hidden_gem) return false;
-      if (setting !== "all" && poi.indoor_outdoor !== setting) return false;
       if (query.length > 0) {
         const haystack = [
           poi.name,
@@ -155,7 +145,7 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
       }
       return true;
     });
-  }, [allItems, category, hiddenGemsOnly, setting, search]);
+  }, [allItems, category, hiddenGemsOnly, search]);
 
   const activeSelectedId = useMemo(() => {
     if (selectedId && visible.some((poi) => poi.id === selectedId)) return selectedId;
@@ -197,7 +187,6 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
     setCategory("all");
     setSearch("");
     setHiddenGemsOnly(false);
-    setSetting("all");
   }
 
   function chooseFromList(id: string) {
@@ -330,35 +319,6 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
                 Hidden gems only
               </button>
 
-              <div
-                role="group"
-                aria-label="Filter by setting"
-                className="rounded-control border-ink/20 bg-ivory inline-flex min-h-11 overflow-hidden border text-sm"
-              >
-                {(
-                  [
-                    { value: "all", label: "Any setting" },
-                    { value: "indoor", label: "Indoor" },
-                    { value: "outdoor", label: "Outdoor" },
-                  ] as const
-                ).map((option, index) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={setting === option.value}
-                    onClick={() => setSetting(option.value)}
-                    className={cn(
-                      "px-3 font-medium",
-                      index > 0 && "border-ink/15 border-l",
-                      setting === option.value ? "bg-sky font-semibold" : "hover:bg-sky/25",
-                      focusStyles,
-                    )}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-
               <p role="status" className="text-ink/75 text-sm sm:ml-auto">
                 {visible.length === 1
                   ? `1 of ${allItems.length} places`
@@ -448,7 +408,6 @@ function PlacesList({
       {pois.map((poi) => {
         const meta = POI_CATEGORIES[poi.category];
         const selected = poi.id === selectedId;
-        const price = formatPriceLevel(poi.price_level);
 
         return (
           <li key={poi.id}>
@@ -510,14 +469,6 @@ function PlacesList({
                         </>
                       )
                     )}
-                    {price && (
-                      <>
-                        <span aria-hidden="true" className="text-ink/35">
-                          ·
-                        </span>
-                        <span className="text-lagoon font-semibold">{price}</span>
-                      </>
-                    )}
                   </span>
                 </span>
 
@@ -533,7 +484,7 @@ function PlacesList({
                     ))}
                   </span>
                   <span className="text-ink/65 text-xs whitespace-nowrap">
-                    {formatDuration(poi.visit_duration_minutes)} · {poi.indoor_outdoor}
+                    {formatDuration(poi.visit_duration_minutes)}
                   </span>
                 </span>
               </span>
@@ -547,7 +498,6 @@ function PlacesList({
 
 function SelectedPlaceCard({ poi }: { poi: POIItem }) {
   const meta = POI_CATEGORIES[poi.category];
-  const price = formatPriceLevel(poi.price_level);
 
   return (
     <section
@@ -584,7 +534,6 @@ function SelectedPlaceCard({ poi }: { poi: POIItem }) {
                   )}
                 </span>
               )}
-              {price && <span className="text-lagoon font-semibold">{price}</span>}
             </div>
 
             <h2 className="text-ink text-lg leading-snug font-semibold">{poi.name}</h2>
@@ -595,9 +544,7 @@ function SelectedPlaceCard({ poi }: { poi: POIItem }) {
           <dl className="text-ink/80 flex flex-wrap gap-x-5 gap-y-1 text-xs">
             <div className="flex gap-1">
               <dt className="font-semibold">Typical visit:</dt>
-              <dd>
-                ~{formatDuration(poi.visit_duration_minutes)} ({poi.indoor_outdoor})
-              </dd>
+              <dd>~{formatDuration(poi.visit_duration_minutes)}</dd>
             </div>
             <div className="flex gap-1">
               <dt className="font-semibold">Hours:</dt>

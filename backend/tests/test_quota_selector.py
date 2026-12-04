@@ -33,7 +33,6 @@ def _google_cand(
     bucket: str = "restaurant",
     rating: float = 4.6,
     reviews: int = 300,
-    price_level: int | None = 2,
     tags: list[str] | None = None,
 ) -> GoogleMapsCandidate:
     sid = f"gm-{bucket}-{idx:04d}"
@@ -59,7 +58,6 @@ def _google_cand(
         source_imported_at="2026-12-03T12:00:00+00:00",
         source_tags={},
         curated_estimates={},
-        price_level=price_level,
         rating=rating,
         review_count=reviews,
     )
@@ -67,7 +65,6 @@ def _google_cand(
         poi=poi,
         bucket=bucket,
         google_categories=[],
-        raw_price=None,
         search_phrases=[],
         thumbnail_url=None,
         attributes=[],
@@ -122,14 +119,13 @@ def test_bayesian_quality_prefers_high_volume_over_small_sample_perfect_rating()
     assert big_47 > small_5
 
 
-def test_google_bucket_holds_cap_tag_coverage_hidden_gem_split_and_price_mix() -> None:
+def test_google_bucket_holds_cap_tag_coverage_and_hidden_gem_split() -> None:
     tags = BUCKET_TAGS["restaurant"]
     candidates: list[GoogleMapsCandidate] = []
     idx = 0
 
-    # 60 mainstream candidates (reviews 500..2000) across price levels 1, 2, 3, 4
+    # 60 mainstream candidates (reviews 500..2000)
     for i in range(60):
-        price = [1, 2, 2, 3, 4][i % 5]
         tag = [tags[i % len(tags)]]
         candidates.append(
             _google_cand(
@@ -137,15 +133,13 @@ def test_google_bucket_holds_cap_tag_coverage_hidden_gem_split_and_price_mix() -
                 bucket="restaurant",
                 rating=4.3 + (i % 5) * 0.1,
                 reviews=600 + i * 25,
-                price_level=price,
                 tags=tag,
             )
         )
         idx += 1
 
-    # 60 hidden-gem candidates (rating >= 4.5, reviews 60..250 < median) across price levels
+    # 60 hidden-gem candidates (rating >= 4.5, reviews 60..250 < median)
     for i in range(60):
-        price = [1, 2, 2, 3][i % 4]
         tag = [tags[i % len(tags)]]
         candidates.append(
             _google_cand(
@@ -153,7 +147,6 @@ def test_google_bucket_holds_cap_tag_coverage_hidden_gem_split_and_price_mix() -
                 bucket="restaurant",
                 rating=4.6 + (i % 4) * 0.1,
                 reviews=60 + i * 3,
-                price_level=price,
                 tags=tag,
             )
         )
@@ -166,52 +159,12 @@ def test_google_bucket_holds_cap_tag_coverage_hidden_gem_split_and_price_mix() -
     assert summary["hidden_gem_count"] == 18
     assert summary["hidden_gem_share"] == 0.30
 
-    shares = summary["price_shares"]
-    assert 0.15 <= shares["low"] <= 0.35
-    assert 0.40 <= shares["mid"] <= 0.60
-    assert 0.15 <= shares["high"] <= 0.35
-
     for tag in tags:
         assert sum(1 for p in picked if tag in p.interest_tags) >= 3
 
     for p in picked:
         assert p.popularity_score is not None
         assert 0.0 <= p.popularity_score <= 1.0
-
-
-def test_google_bucket_keeps_unpriced_places_without_distorting_price_mix() -> None:
-    candidates: list[GoogleMapsCandidate] = []
-    for i in range(20):
-        candidates.append(
-            _google_cand(
-                i,
-                bucket="cafe",
-                rating=4.7,
-                reviews=100 + i * 20,
-                price_level=None,
-                tags=["specialty_coffee"],
-            )
-        )
-    for i in range(20, 50):
-        candidates.append(
-            _google_cand(
-                i,
-                bucket="cafe",
-                rating=4.5,
-                reviews=200 + i * 10,
-                price_level=[1, 2, 2, 3][i % 4],
-                tags=["bakery_dessert"],
-            )
-        )
-
-    picked = pick_google_bucket(candidates, cap=25, bucket_tags=BUCKET_TAGS["cafe"])
-    assert len(picked) == 25
-    summary = summarize_bucket_mix(picked)
-    assert summary["unpriced_count"] > 0
-    assert summary["priced_count"] > 0
-    assert 0.15 <= summary["price_shares"]["low"] <= 0.35
-    assert 0.40 <= summary["price_shares"]["mid"] <= 0.60
-    assert 0.15 <= summary["price_shares"]["high"] <= 0.35
 
 
 def test_short_bucket_stays_short_with_no_backfill() -> None:

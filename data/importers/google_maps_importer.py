@@ -14,7 +14,6 @@ import re
 import shlex
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -31,10 +30,8 @@ from data.normalization.poi_normalizer import (
 
 LOGGER = logging.getLogger(__name__)
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_QUERIES_DIR = Path(__file__).resolve().parent / "queries"
 DEFAULT_GMAPS_RAW_DIR = Path(__file__).resolve().parent / "raw" / "gmaps"
-DEFAULT_SEED_DESTINATIONS_PATH = REPO_ROOT / "data" / "seed" / "destinations_v1.json"
 
 GOOGLE_MAPS_SOURCE = "google_maps"
 GOOGLE_MAPS_ATTRIBUTION = "Food and nightlife listings via Google Maps"
@@ -43,69 +40,6 @@ MIN_RATING = 4.0
 MIN_REVIEWS_DEFAULT = 50
 MIN_REVIEWS_SMALL_DESTINATIONS = 20
 SMALL_DESTINATION_TYPES: frozenset[str] = frozenset({"mountain_ski", "nature_adventure"})
-
-# Fixed FX rates to EUR used for numeric Google Maps price ranges (set 2026-12-03).
-FX_TO_EUR: dict[str, float] = {
-    "EUR": 1.0,
-    "USD": 0.92,
-    "GBP": 1.19,
-    "RON": 0.20,
-    "HUF": 0.0025,
-    "CZK": 0.040,
-    "CHF": 1.06,
-    "TRY": 0.027,
-    "JPY": 0.0061,
-    "MAD": 0.093,
-    "AED": 0.25,
-    "DOP": 0.015,
-    "BGN": 0.5113,
-    "NOK": 0.086,
-}
-
-COUNTRY_DEFAULT_CURRENCY: dict[str, str] = {
-    "Austria": "EUR",
-    "Bulgaria": "BGN",
-    "Czechia": "CZK",
-    "Dominican Republic": "DOP",
-    "France": "EUR",
-    "Greece": "EUR",
-    "Hungary": "HUF",
-    "Italy": "EUR",
-    "Japan": "JPY",
-    "Morocco": "MAD",
-    "Netherlands": "EUR",
-    "Norway": "NOK",
-    "Portugal": "EUR",
-    "Romania": "RON",
-    "Slovenia": "EUR",
-    "Spain": "EUR",
-    "Switzerland": "CHF",
-    "Türkiye": "TRY",
-    "United Arab Emirates": "AED",
-    "United States": "USD",
-}
-
-# Ordered longest/most-specific token first so multi-char codes match before single symbols.
-_CURRENCY_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"\bRD\$|\bDOP\b", re.I), "DOP"),
-    (re.compile(r"\bUS\$|\bUSD\b", re.I), "USD"),
-    (re.compile(r"\bEUR\b|€", re.I), "EUR"),
-    (re.compile(r"\bRON\b|\blei\b|\bleu\b", re.I), "RON"),
-    (re.compile(r"\bHUF\b|\bFt\b", re.I), "HUF"),
-    (re.compile(r"\bCZK\b|Kč|\bKc\b", re.I), "CZK"),
-    (re.compile(r"\bCHF\b|\bFr\.", re.I), "CHF"),
-    (re.compile(r"\bTRY\b|₺|\bTL\b", re.I), "TRY"),
-    (re.compile(r"\bJPY\b|[¥￥]", re.I), "JPY"),
-    (re.compile(r"\bMAD\b|\bDH\b", re.I), "MAD"),
-    (re.compile(r"\bAED\b|د\.إ", re.I), "AED"),
-    (re.compile(r"\bBGN\b|лв\.?", re.I), "BGN"),
-    (re.compile(r"\bNOK\b|\bkr\b", re.I), "NOK"),
-    (re.compile(r"\bGBP\b|£", re.I), "GBP"),
-    (re.compile(r"\$"), "USD"),
-)
-
-_SYMBOL_PRICE_RE = re.compile(r"^[\s]*([€$£¥￥₺])\1{0,5}[\s]*$")
-_NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
 
 
 @dataclass(frozen=True, slots=True)
@@ -270,7 +204,6 @@ class GoogleMapsCandidate:
     poi: NormalizedPOI
     bucket: str
     google_categories: list[str]
-    raw_price: str | None
     search_phrases: list[str]
     thumbnail_url: str | None
     attributes: list[str]
@@ -371,26 +304,6 @@ def build_docker_command(
     return cmd
 
 
-@lru_cache(maxsize=2)
-def load_daily_food_eur_map(
-    seed_path: Path = DEFAULT_SEED_DESTINATIONS_PATH,
-) -> dict[str, float]:
-    """Read per-destination daily_food_eur from the seeded catalog file."""
-    raw = json.loads(seed_path.read_text(encoding="utf-8"))
-    entries = raw["destinations"] if isinstance(raw, dict) else raw
-    result: dict[str, float] = {}
-    for entry in entries:
-        if not isinstance(entry, dict):
-            continue
-        slug = entry.get("slug")
-        features = entry.get("features")
-        if isinstance(slug, str) and isinstance(features, dict):
-            daily_food = features.get("daily_food_eur")
-            if isinstance(daily_food, (int, float)) and daily_food > 0:
-                result[slug] = float(daily_food)
-    return result
-
-
 def classify_google_bucket(
     primary_category: str | None,
     other_categories: list[str] | None = None,
@@ -409,81 +322,6 @@ def classify_google_bucket(
         for bucket, patterns in _COMPILED_BUCKET_PATTERNS:
             if any(pattern.search(cleaned) for pattern in patterns):
                 return bucket
-
-    return None
-
-
-def _parse_numeric_token(token: str) -> float | None:
-    cleaned = token.strip()
-    if not cleaned:
-        return None
-    # Treat comma or dot followed by exactly 3 digits as a thousands separator (e.g. 1,000).
-    if re.match(r"^\d{1,3}(?:,\d{3})+$", cleaned):
-        cleaned = cleaned.replace(",", "")
-    elif re.match(r"^\d{1,3}(?:\.\d{3})+$", cleaned):
-        cleaned = cleaned.replace(".", "")
-    else:
-        cleaned = cleaned.replace(",", ".")
-    try:
-        return float(cleaned)
-    except ValueError:
-        return None
-
-
-def _detect_currency(text: str, country: str | None = None) -> str | None:
-    for pattern, code in _CURRENCY_PATTERNS:
-        if pattern.search(text):
-            return code
-    if country and country in COUNTRY_DEFAULT_CURRENCY:
-        return COUNTRY_DEFAULT_CURRENCY[country]
-    return None
-
-
-def parse_price_level(
-    raw_price: Any,
-    *,
-    daily_food_eur: float,
-    country: str | None = None,
-) -> int | None:
-    """Convert Google Maps price_range (symbols or numeric range) into level 1-4 or None."""
-    if not isinstance(raw_price, str):
-        return None
-    text = " ".join(raw_price.replace("\u202f", " ").replace("\u00a0", " ").split()).strip()
-    if not text:
-        return None
-
-    # 1. Numeric range or single bound (check before symbol counting because '€10-20' has '€').
-    raw_numbers = _NUMBER_RE.findall(text)
-    if raw_numbers:
-        numbers = [val for tok in raw_numbers if (val := _parse_numeric_token(tok)) is not None]
-        if not numbers or daily_food_eur <= 0:
-            return None
-        currency = _detect_currency(text, country=country)
-        if currency is None or currency not in FX_TO_EUR:
-            return None
-
-        if len(numbers) >= 2:
-            midpoint_local = (numbers[0] + numbers[1]) / 2.0
-        elif "+" in text:
-            midpoint_local = numbers[0] * 1.15
-        else:
-            midpoint_local = numbers[0]
-
-        midpoint_eur = midpoint_local * FX_TO_EUR[currency]
-        meal_ref_eur = 0.4 * daily_food_eur
-        ratio = midpoint_eur / meal_ref_eur
-        if ratio < 0.7:
-            return 1
-        if ratio < 1.4:
-            return 2
-        if ratio < 2.5:
-            return 3
-        return 4
-
-    # 2. Repeated currency symbols such as '$$', '€€€'.
-    symbol_match = _SYMBOL_PRICE_RE.match(text)
-    if symbol_match:
-        return min(4, len(text.strip()))
 
     return None
 
@@ -785,7 +623,6 @@ def _merge_records(base: dict[str, Any], incoming: dict[str, Any]) -> dict[str, 
         "title",
         "name",
         "category",
-        "price_range",
         "open_hours",
         "description",
         "web_site",
@@ -833,16 +670,10 @@ def parse_google_maps_records(
     bounds: DestinationBounds,
     records: list[dict[str, Any]],
     *,
-    daily_food_eur: float | None = None,
     imported_at: str | None = None,
 ) -> GoogleMapsBuildResult:
     """Filter, deduplicate, bucket, and normalize Google Maps scraper records."""
     timestamp = imported_at or datetime.now(UTC).isoformat()
-    resolved_daily_food = (
-        daily_food_eur
-        if daily_food_eur is not None
-        else load_daily_food_eur_map().get(bounds.slug, 40.0)
-    )
     review_floor = min_reviews_for_destination(bounds)
 
     dropped: dict[str, int] = {}
@@ -873,7 +704,7 @@ def parse_google_maps_records(
         if phrase_key:
             phrases_by_id[source_id].add(phrase_key)
 
-    # Step 2: Apply floor, bucket assignment, price level, and opening hours rules.
+    # Step 2: Apply floor, bucket assignment, and opening hours rules.
     candidates: list[GoogleMapsCandidate] = []
     for source_id in sorted(merged_by_id):
         record = merged_by_id[source_id]
@@ -923,12 +754,6 @@ def parse_google_maps_records(
             record_drop("no_matching_bucket")
             continue
 
-        raw_price = _clean_text(record.get("price_range"))
-        price_level = parse_price_level(
-            raw_price,
-            daily_food_eur=resolved_daily_food,
-            country=bounds.country,
-        )
         opening_hours = convert_google_open_hours_to_osm(record.get("open_hours"))
         website = _normalize_website(record.get("web_site") or record.get("website"))
         google_maps_url = _clean_text(record.get("link"))
@@ -950,7 +775,6 @@ def parse_google_maps_records(
         }
         source_tags: dict[str, Any] = {
             "google_categories": all_categories,
-            "raw_price": raw_price,
             "search_phrases": phrase_keys,
             "thumbnail": thumbnail_url,
             "attributes": attributes,
@@ -980,7 +804,6 @@ def parse_google_maps_records(
             source_tags=source_tags,
             curated_estimates=curated_estimates,
             verification_status="auto_validated",
-            price_level=price_level,
             rating=rating,
             review_count=review_count,
             google_maps_url=google_maps_url,
@@ -990,7 +813,6 @@ def parse_google_maps_records(
                 poi=poi,
                 bucket=bucket,
                 google_categories=all_categories,
-                raw_price=raw_price,
                 search_phrases=phrase_keys,
                 thumbnail_url=thumbnail_url,
                 attributes=attributes,
@@ -1024,16 +846,10 @@ def load_jsonl_file(jsonl_path: Path) -> list[dict[str, Any]]:
 def parse_google_maps_file(
     bounds: DestinationBounds,
     jsonl_path: Path,
-    *,
-    daily_food_eur: float | None = None,
 ) -> GoogleMapsBuildResult:
     """Parse a destination's saved JSONL scraper output into candidates."""
     records = load_jsonl_file(jsonl_path)
-    return parse_google_maps_records(
-        bounds,
-        records,
-        daily_food_eur=daily_food_eur,
-    )
+    return parse_google_maps_records(bounds, records)
 
 
 def main() -> None:

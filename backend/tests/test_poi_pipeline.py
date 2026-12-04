@@ -209,7 +209,6 @@ def _sample_google_poi(
     source_id: str = "ChIJcarucubere123",
     name: str = "Caru cu Bere",
     *,
-    price_level: int | None = 2,
     rating: float | None = 4.6,
     review_count: int | None = 32400,
 ) -> NormalizedPOI:
@@ -235,12 +234,10 @@ def _sample_google_poi(
         source_imported_at="2026-12-03T12:00:00+00:00",
         source_tags={
             "google_categories": ["Romanian restaurant"],
-            "raw_price": "RON 50-100",
             "search_phrases": ["local_cuisine", "best_restaurants"],
             "fallback_tags": [],
         },
         curated_estimates={"visit_duration_minutes": {"value": 75, "basis": "category_default"}},
-        price_level=price_level,
         rating=rating,
         review_count=review_count,
         popularity_score=0.95,
@@ -290,7 +287,7 @@ def test_reimporting_same_destination_preserves_counts_and_ids() -> None:
 
 
 def test_normalized_poi_enforces_source_identity_rules_and_keeps_unknowns_empty() -> None:
-    google_poi = _sample_google_poi(price_level=None, rating=None, review_count=None)
+    google_poi = _sample_google_poi(rating=None, review_count=None)
     assert google_poi.osm_type is None
     assert google_poi.osm_id is None
     assert google_poi.source_id == "ChIJcarucubere123"
@@ -300,7 +297,7 @@ def test_normalized_poi_enforces_source_identity_rules_and_keeps_unknowns_empty(
     assert sql_params["source_id"] == "ChIJcarucubere123"
     assert sql_params["osm_type"] is None
     assert sql_params["osm_id"] is None
-    assert sql_params["price_level"] is None
+    assert "price_level" not in sql_params
     assert sql_params["rating"] is None
     assert sql_params["review_count"] is None
     assert sql_params["opening_hours"] is None

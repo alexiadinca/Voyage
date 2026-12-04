@@ -71,13 +71,6 @@ HIDDEN_GEM_MIN_RATING = 4.5
 SIGHTS_TOP_SHARE = 0.70
 SIGHTS_MAX_PER_CATEGORY = 35
 
-PRICE_TIER_TARGETS: dict[str, float] = {
-    "low": 0.25,
-    "mid": 0.50,
-    "high": 0.25,
-}
-PRICE_TOLERANCE = 0.10
-
 
 @dataclass(slots=True)
 class SelectionResult:
@@ -123,17 +116,6 @@ def compute_percentiles(values_by_id: dict[str, float]) -> dict[str, float]:
     return percentiles
 
 
-def price_tier(price_level: int | None) -> str | None:
-    """Map price_level 1..4 into low / mid / high tier, or None when unpriced."""
-    if price_level == 1:
-        return "low"
-    if price_level == 2:
-        return "mid"
-    if price_level in (3, 4):
-        return "high"
-    return None
-
-
 def bayesian_quality(
     review_count: int,
     rating: float,
@@ -147,71 +129,24 @@ def bayesian_quality(
     return (review_count * rating + median_reviews * mean_rating) / denom
 
 
-def _price_guard_allows(
-    tier: str | None,
-    tier_counts: Counter[str],
-    available_tiers: set[str],
-) -> bool:
-    if tier is None:
-        return True
-    other_tiers = available_tiers - {tier}
-    if not other_tiers:
-        return True
-    new_total = sum(tier_counts.values()) + 1
-    projected_share = (tier_counts[tier] + 1) / new_total
-    return projected_share <= PRICE_TIER_TARGETS[tier] + PRICE_TOLERANCE + 1e-9
-
-
-def _pick_from_pool_with_price_guard(
+def _pick_from_pool(
     pool: list[GoogleMapsCandidate],
     *,
     max_to_add: int,
     cap: int,
     picked: list[GoogleMapsCandidate],
     picked_ids: set[str],
-    tier_counts: Counter[str],
 ) -> int:
-    """Greedily add up to max_to_add candidates from pool while honoring the price guard."""
-    remaining = [c for c in pool if c.poi.source_id not in picked_ids]
+    """Add up to max_to_add unseen candidates from pool in order."""
     added = 0
-
-    while added < max_to_add and len(picked) < cap and remaining:
-        available_tiers = {
-            t for c in remaining if (t := price_tier(c.poi.price_level)) is not None
-        }
-        chosen_idx: int | None = None
-
-        for idx, candidate in enumerate(remaining):
-            tier = price_tier(candidate.poi.price_level)
-            if _price_guard_allows(tier, tier_counts, available_tiers):
-                chosen_idx = idx
-                break
-
-        if chosen_idx is None:
-            # Happens only when total_priced is very small (e.g. 0 or 1) or all remaining
-            # tiers exceed target+tolerance. Pick the tier with the largest deficit to target.
-            total_priced = sum(tier_counts.values())
-            best_deficit = float("-inf")
-            for idx, candidate in enumerate(remaining):
-                tier = price_tier(candidate.poi.price_level)
-                if tier is None:
-                    chosen_idx = idx
-                    break
-                current_share = tier_counts[tier] / total_priced if total_priced > 0 else 0.0
-                deficit = PRICE_TIER_TARGETS[tier] - current_share
-                if deficit > best_deficit:
-                    best_deficit = deficit
-                    chosen_idx = idx
-
-        assert chosen_idx is not None
-        chosen = remaining.pop(chosen_idx)
-        picked.append(chosen)
-        picked_ids.add(chosen.poi.source_id)
-        chosen_tier = price_tier(chosen.poi.price_level)
-        if chosen_tier is not None:
-            tier_counts[chosen_tier] += 1
+    for candidate in pool:
+        if added >= max_to_add or len(picked) >= cap:
+            break
+        if candidate.poi.source_id in picked_ids:
+            continue
+        picked.append(candidate)
+        picked_ids.add(candidate.poi.source_id)
         added += 1
-
     return added
 
 
@@ -261,14 +196,10 @@ def pick_google_bucket(
 
     picked: list[GoogleMapsCandidate] = []
     picked_ids: set[str] = set()
-    tier_counts: Counter[str] = Counter()
 
     def add_candidate(candidate: GoogleMapsCandidate) -> None:
         picked.append(candidate)
         picked_ids.add(candidate.poi.source_id)
-        tier = price_tier(candidate.poi.price_level)
-        if tier is not None:
-            tier_counts[tier] += 1
 
     # 1. Tag coverage: at least 3 highest-quality places per bucket tag where available.
     for tag in bucket_tags:
@@ -287,43 +218,40 @@ def pick_google_bucket(
                 add_candidate(candidate)
                 needed -= 1
 
-    # 2. Hidden gems: fill up to 30% of cap by quality, respecting price guard.
+    # 2. Hidden gems: fill up to 30% of cap by quality.
     hidden_target = math.floor(HIDDEN_GEM_SHARE * cap + 0.5 + 1e-9)
     current_hidden = sum(1 for item in picked if hidden_flags[item.poi.source_id])
     hidden_needed = max(0, hidden_target - current_hidden)
     if hidden_needed > 0 and len(picked) < cap:
         hidden_pool = [c for c in by_quality if hidden_flags[c.poi.source_id]]
-        _pick_from_pool_with_price_guard(
+        _pick_from_pool(
             hidden_pool,
             max_to_add=hidden_needed,
             cap=cap,
             picked=picked,
             picked_ids=picked_ids,
-            tier_counts=tier_counts,
         )
 
     # 3. Mainstream: fill remaining slots by review count (non-hidden first to hold 70/30).
     if len(picked) < cap:
         mainstream_pool = [c for c in by_reviews if not hidden_flags[c.poi.source_id]]
-        _pick_from_pool_with_price_guard(
+        _pick_from_pool(
             mainstream_pool,
             max_to_add=cap - len(picked),
             cap=cap,
             picked=picked,
             picked_ids=picked_ids,
-            tier_counts=tier_counts,
         )
 
     # If mainstream pool ran out before cap, fill from any remaining hidden gems.
     if len(picked) < cap:
         leftover_pool = [c for c in by_reviews if c.poi.source_id not in picked_ids]
-        _pick_from_pool_with_price_guard(
+        _pick_from_pool(
             leftover_pool,
             max_to_add=cap - len(picked),
             cap=cap,
             picked=picked,
             picked_ids=picked_ids,
-            tier_counts=tier_counts,
         )
 
     return [
@@ -486,20 +414,11 @@ def select_destination_places(
 
 
 def summarize_bucket_mix(pois: list[NormalizedPOI]) -> dict[str, Any]:
-    """Compute hidden-gem share and priced-tier shares for verification and reporting."""
+    """Compute hidden-gem share for verification and reporting."""
     total = len(pois)
     hidden = sum(1 for p in pois if p.is_hidden_gem)
-    priced = [t for p in pois if (t := price_tier(p.price_level)) is not None]
-    priced_counts = Counter(priced)
-    priced_total = len(priced)
     return {
         "count": total,
         "hidden_gem_count": hidden,
         "hidden_gem_share": round(hidden / total, 4) if total else 0.0,
-        "priced_count": priced_total,
-        "unpriced_count": total - priced_total,
-        "price_shares": {
-            tier: round(priced_counts[tier] / priced_total, 4) if priced_total else 0.0
-            for tier in ("low", "mid", "high")
-        },
     }

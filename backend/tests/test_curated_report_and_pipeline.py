@@ -41,7 +41,6 @@ def test_evaluate_destination_coverage_reports_buckets_price_tags_and_catalog_wa
                 "name": f"Rest {i}",
                 "category": "restaurant",
                 "interest_tags": ["local_cuisine"],
-                "price_level": [1, 2, 2, 3, None][i % 5],
                 "is_hidden_gem": i < 3,
                 "image_url": "https://example.org/r.webp",
                 "opening_hours": "Mo-Su 12:00-23:00",
@@ -54,7 +53,6 @@ def test_evaluate_destination_coverage_reports_buckets_price_tags_and_catalog_wa
                 "name": f"Bar {i}",
                 "category": "nightlife",
                 "interest_tags": ["cocktail_bars"],
-                "price_level": 2,
                 "is_hidden_gem": i == 0,
                 "image_url": None,
                 "opening_hours": None,
@@ -80,13 +78,7 @@ def test_evaluate_destination_coverage_reports_buckets_price_tags_and_catalog_wa
     assert entry["buckets"]["restaurant"]["count"] == 10
     assert entry["buckets"]["nightlife"]["count"] == 4
     assert entry["buckets"]["cafe"]["count"] == 0
-
-    # Price mix over 14 Google POIs: 12 priced (2 L1, 8 L2, 2 L3), 2 unpriced.
-    assert entry["price_mix"]["priced_count"] == 12
-    assert entry["price_mix"]["unpriced_count"] == 2
-    assert entry["price_mix"]["level_1_count"] == 2
-    assert entry["price_mix"]["level_2_count"] == 8
-    assert entry["price_mix"]["level_3_or_4_count"] == 2
+    assert "price_mix" not in entry
 
     # Tag coverage: history (20), art_galleries (5), local_cuisine (10), cocktail_bars (4) >= 3.
     assert entry["tag_counts"]["history"] == 20
@@ -197,6 +189,6 @@ def test_end_to_end_offline_cache_pipeline_and_report_files(tmp_path: Path) -> N
     assert json_path.exists() and md_path.exists()
 
     md = render_markdown_report(report)
-    assert "Bucket Fill, Price Mix & Completeness" in md
+    assert "Bucket Fill & Completeness" in md
     assert "Catalog Cross-Check Warnings" in md
     assert "Bucharest" in md

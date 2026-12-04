@@ -34,7 +34,6 @@ export type POIItem = {
   website: string | null;
   visit_duration_minutes: number;
   indoor_outdoor: IndoorOutdoor;
-  price_level: number | null;
   rating: number | null;
   review_count: number | null;
   popularity_score: number | null;
