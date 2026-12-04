@@ -249,20 +249,36 @@ def _chunked(items: list[str], size: int = WIKIDATA_BATCH_SIZE) -> list[list[str
     return [items[idx : idx + size] for idx in range(0, len(items), size)]
 
 
+def _parse_retry_after(header_value: str | None) -> float | None:
+    if not header_value:
+        return None
+    try:
+        parsed = float(header_value.strip())
+    except ValueError:
+        return None
+    return max(0.0, min(120.0, parsed))
+
+
 def _get_json_with_retry(
     client: httpx.Client,
     url: str,
     params: dict[str, str],
     *,
-    max_retries: int = 4,
-    delay_seconds: float = 0.5,
+    max_retries: int = 6,
+    delay_seconds: float = 1.2,
 ) -> dict[str, Any]:
     last_error: Exception | None = None
     for attempt in range(1, max_retries + 1):
         try:
             response = client.get(url, params=params, headers={"User-Agent": USER_AGENT})
             if response.status_code in {429, 502, 503, 504}:
-                wait = min(20.0, max(1.0, delay_seconds * 2 * attempt))
+                retry_after = _parse_retry_after(response.headers.get("Retry-After"))
+                base_wait = (
+                    min(60.0, 5.0 * (2 ** (attempt - 1)))
+                    if response.status_code == 429
+                    else min(30.0, max(2.0, delay_seconds * (2**attempt)))
+                )
+                wait = max(base_wait, retry_after or 0.0)
                 LOGGER.warning(
                     "Wikimedia HTTP %s for %s (attempt %s/%s). Retrying in %.1fs.",
                     response.status_code,
@@ -271,7 +287,8 @@ def _get_json_with_retry(
                     max_retries,
                     wait,
                 )
-                time.sleep(wait)
+                if attempt < max_retries:
+                    time.sleep(wait)
                 continue
             response.raise_for_status()
             payload = response.json()
@@ -281,7 +298,7 @@ def _get_json_with_retry(
         except (httpx.HTTPError, ValueError) as exc:
             last_error = exc
             if attempt < max_retries:
-                time.sleep(min(20.0, max(1.0, delay_seconds * 2 * attempt)))
+                time.sleep(min(30.0, max(1.0, delay_seconds * (2**attempt))))
     raise RuntimeError(f"Wikimedia request failed after {max_retries} attempts: {url}") from (
         last_error
     )
@@ -491,7 +508,7 @@ def fetch_destination_wikidata(
     overpass_elements: list[dict[str, Any]],
     *,
     client: httpx.Client | None = None,
-    delay_seconds: float = 0.5,
+    delay_seconds: float = 1.2,
 ) -> dict[str, Any]:
     """Resolve and fetch Wikidata metadata for all wiki-linked Overpass elements."""
     wiki_elements, _ = filter_wiki_linked_elements(overpass_elements)
@@ -554,7 +571,7 @@ def load_or_fetch_wikidata(
     cache_dir: Path = DEFAULT_WIKIDATA_RAW_DIR,
     force: bool = False,
     client: httpx.Client | None = None,
-    delay_seconds: float = 0.5,
+    delay_seconds: float = 1.2,
 ) -> dict[str, Any]:
     """Load cached Wikidata payload for a destination, or fetch and save it once."""
     cache_path = cache_dir / f"{destination_slug}.json"
