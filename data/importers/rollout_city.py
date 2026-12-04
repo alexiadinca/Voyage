@@ -391,7 +391,7 @@ def rollout_single_destination(
 
     pipeline_seconds = round(time.monotonic() - pipeline_started, 2)
     picked = selection.picked_pois
-    bucket_counts = dict(selection.bucket_counts)
+    bucket_counts = {bucket: len(items) for bucket, items in selection.by_bucket.items()}
     photos_present = sum(1 for poi in picked if poi.image_url)
     priced_count = sum(1 for poi in picked if poi.price_level is not None)
     hidden_gem_count = sum(1 for poi in picked if poi.is_hidden_gem)

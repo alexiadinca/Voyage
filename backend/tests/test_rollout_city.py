@@ -24,6 +24,7 @@ from data.importers.rollout_city import (  # noqa: E402
     load_progress,
     main,
     resolve_targets,
+    rollout_single_destination,
     run_docker_scrape,
     save_progress,
 )
@@ -212,3 +213,97 @@ def test_progress_roundtrip_and_cli_status_and_dry_run(
     assert "rome" in out
     assert "palma-de-mallorca" in out
     assert "interlaken" in out
+
+
+def test_rollout_single_destination_end_to_end_from_cache(tmp_path: Path) -> None:
+    bounds = get_destination_bounds("rome")
+    osm_dir = tmp_path / "osm"
+    wd_dir = tmp_path / "wd"
+    queries_dir = tmp_path / "queries"
+    gmaps_dir = tmp_path / "gmaps"
+    norm_dir = tmp_path / "out"
+    report_dir = tmp_path / "report"
+
+    osm_dir.mkdir(parents=True)
+    wd_dir.mkdir(parents=True)
+    (osm_dir / "rome.json").write_text(
+        json.dumps(
+            {
+                "destination_slug": "rome",
+                "elements": [
+                    {
+                        "type": "way",
+                        "id": 1001,
+                        "center": {"lat": 41.8902, "lon": 12.4922},
+                        "tags": {
+                            "name": "Colosseum",
+                            "historic": "monument",
+                            "wikidata": "Q10285",
+                        },
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (wd_dir / "rome.json").write_text(
+        json.dumps(
+            {
+                "resolved_wikipedia_qids": {},
+                "entities": {
+                    "Q10285": {
+                        "sitelinks": {"enwiki": {"title": "Colosseum"}},
+                        "edition_count": 120,
+                        "p31_ids": ["Q4989906"],
+                        "image_filename": None,
+                    }
+                },
+                "p31_labels": {"Q4989906": "monument"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    gmaps_dir.mkdir(parents=True)
+    rows = [
+        {
+            "title": f"Trattoria {idx}",
+            "cid": f"cid-{idx}",
+            "category": "Italian restaurant",
+            "categories": ["Italian restaurant"],
+            "review_rating": 4.7,
+            "review_count": 250 + idx,
+            "latitude": 41.89 + idx * 0.001,
+            "longitude": 12.49 + idx * 0.001,
+            "price_range": "€€",
+            "link": f"https://maps.google.com/?cid={idx}",
+        }
+        for idx in range(25)
+    ]
+    (gmaps_dir / "rome.jsonl").write_text(
+        "\n".join(json.dumps(r) for r in rows) + "\n",
+        encoding="utf-8",
+    )
+
+    result = rollout_single_destination(
+        bounds,
+        osm_dir=osm_dir,
+        wikidata_dir=wd_dir,
+        queries_dir=queries_dir,
+        gmaps_dir=gmaps_dir,
+        normalized_dir=norm_dir,
+        report_dir=report_dir,
+        skip_fetch=True,
+        skip_images=True,
+        load_db=False,
+        min_gmaps_rows=20,
+    )
+
+    assert result.status == "completed"
+    assert result.ran_docker is False
+    assert result.bucket_counts["sights"] == 1
+    assert result.bucket_counts["restaurant"] == 25
+    assert result.selected_total == 26
+    assert result.priced_count == 25
+    assert any(w.startswith("low_sights") for w in result.warnings)
+    assert (report_dir / "poi_coverage_report.json").exists()
+
