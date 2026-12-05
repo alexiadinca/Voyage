@@ -76,7 +76,8 @@ TEAM_BATCHES: dict[int, tuple[str, ...]] = {
 }
 DEFAULT_MIN_GMAPS_ROWS = 20
 DEFAULT_COOLDOWN_SECONDS = 60.0
-DEFAULT_DOCKER_TIMEOUT_SECONDS = 900
+DEFAULT_DOCKER_TIMEOUT_SECONDS = 1800
+SCRAPE_HEARTBEAT_SECONDS = 30.0
 
 _BLOCK_SIGNAL_RE = re.compile(
     r"(?:captcha|sorry/index|unusual traffic|too many requests|http\s*429|access denied|blocked)",
@@ -210,6 +211,44 @@ def check_docker_ready(
         raise RolloutBlockedError(f"Docker is not ready: {msg}")
 
 
+def _run_docker_with_heartbeat(
+    cmd: list[str],
+    *,
+    jsonl_path: Path,
+    slug: str,
+    timeout_seconds: int,
+    heartbeat_seconds: float = SCRAPE_HEARTBEAT_SECONDS,
+) -> subprocess.CompletedProcess[str]:
+    """Run Docker scrape while logging periodic row-count heartbeats."""
+    started = time.monotonic()
+    process = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    while True:
+        elapsed = time.monotonic() - started
+        remaining = timeout_seconds - elapsed
+        if remaining <= 0:
+            process.kill()
+            stdout, stderr = process.communicate()
+            raise subprocess.TimeoutExpired(cmd, timeout_seconds, output=stdout, stderr=stderr)
+        try:
+            stdout, stderr = process.communicate(timeout=min(heartbeat_seconds, remaining))
+            return subprocess.CompletedProcess(cmd, process.returncode, stdout, stderr)
+        except subprocess.TimeoutExpired:
+            rows_so_far = count_gmaps_rows(jsonl_path)
+            LOGGER.info(
+                "Still scraping %s... %s rows saved so far (%.0fs elapsed)",
+                slug,
+                rows_so_far,
+                time.monotonic() - started,
+            )
+
+
 def run_docker_scrape(
     bounds: DestinationBounds,
     *,
@@ -260,15 +299,23 @@ def run_docker_scrape(
 
     started = time.monotonic()
     try:
-        proc = run_fn(
-            cmd,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout_seconds,
-            check=False,
-        )
+        if run_fn is subprocess.run:
+            proc = _run_docker_with_heartbeat(
+                cmd,
+                jsonl_path=jsonl_path,
+                slug=bounds.slug,
+                timeout_seconds=timeout_seconds,
+            )
+        else:
+            proc = run_fn(
+                cmd,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=timeout_seconds,
+                check=False,
+            )
     except subprocess.TimeoutExpired as exc:
         elapsed = time.monotonic() - started
         raise RolloutBlockedError(
