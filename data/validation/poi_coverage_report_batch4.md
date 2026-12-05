@@ -1,11 +1,11 @@
 # Voyage Curated POI Coverage & Quality Report (VOY-18 / VOY-66)
 
-- **Generated at:** `2026-12-05T15:32:40.974440+00:00`
+- **Generated at:** `2026-12-05T16:41:41.978389+00:00`
 - **Attribution:** Data © OpenStreetMap contributors (ODbL); food and nightlife via Google Maps
 - **Eligibility threshold:** >= 30 usable POIs across >= 3 categories
-- **Imported destinations:** 1 / 35
-- **Eligible for full planning:** 1 / 35
-- **Total curated POIs:** 200
+- **Imported destinations:** 7 / 35
+- **Eligible for full planning:** 7 / 35
+- **Total curated POIs:** 1141
 - **Catalog cross-check warnings:** 0
 
 ## Bucket Fill & Completeness by Destination
@@ -17,7 +17,7 @@
 | Barcelona | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Madrid | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Lisbon | 200 | Yes | 85 | 60 | 25 | 30 | 0 | 50 | 8 |
-| Amsterdam | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
+| Amsterdam | 200 | Yes | 85 | 60 | 25 | 30 | 1 | 49 | 8 |
 | Prague | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Vienna | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Florence | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
@@ -25,7 +25,7 @@
 | Athens | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Istanbul | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Tokyo | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
-| New York City | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
+| New York City | 200 | Yes | 85 | 60 | 25 | 30 | 0 | 61 | 10 |
 | Marrakech | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Budapest | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Bucharest | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
@@ -36,17 +36,17 @@
 | Dubai | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Mamaia | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Ibiza | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
-| Tenerife | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
+| Tenerife | 200 | Yes | 85 | 60 | 25 | 30 | 0 | 74 | 8 |
 | Mykonos | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Miami | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
-| Punta Cana | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
+| Punta Cana | 109 | Yes | 3 | 60 | 23 | 23 | 0 | 9 | 16 |
 | Val Thorens | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
-| Cortina d'Ampezzo | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
+| Cortina d'Ampezzo | 94 | Yes | 30 | 43 | 6 | 15 | 12 | 37 | 17 |
 | Bansko | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Poiana Brașov | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Interlaken | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
 | Bled | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
-| Tromsø | 0 | No | 0 | 0 | 0 | 0 | 0 | 0 | 29 |
+| Tromsø | 138 | Yes | 37 | 58 | 24 | 19 | 3 | 39 | 14 |
 
 ## Catalog Cross-Check Warnings
 
