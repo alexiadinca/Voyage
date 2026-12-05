@@ -27,7 +27,7 @@ const paths: Path[] = [
     question: "Still deciding?",
     title: "Find a destination that fits you",
     steps: [
-      "Take the nine-question travel quiz",
+      "Take the 30-question travel quiz",
       "Set your dates, budget and number of travelers",
       "Compare destinations ranked for your profile",
       "Choose one and build your itinerary",
