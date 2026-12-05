@@ -1,10 +1,10 @@
-# Voyage POI Rollout — 5-Person Team Guide (`VOY-140`)
+# Voyage POI Rollout — 4-Person Team Guide (`VOY-140`)
 
-We are populating the remaining **31 of 35** destinations in parallel across 5 machines (4 cities are already live in Supabase: `bucharest`, `rome`, `palma-de-mallorca`, `interlaken`).
+We are populating the remaining **31 of 35** destinations in parallel across 4 machines (4 cities are already live in Supabase: `bucharest`, `rome`, `palma-de-mallorca`, `interlaken`).
 
-Running on 5 separate IPs finishes everything in **~30–40 minutes** instead of 3+ hours and keeps each person well below Google Maps rate limits.
+Running on 4 separate IPs finishes everything in **~35–45 minutes** instead of 3+ hours and keeps each person well below Google Maps rate limits.
 
-Each batch writes to its own Supabase Storage folder (`poi-images/<slug>/`), its own PostgreSQL rows (`points_of_interest` / `destination_poi_coverage`), and its **own named report file** (`data/validation/poi_coverage_report_batchN.{json,md}`), so all 5 people can run simultaneously with **zero database or git conflicts**.
+Each batch writes to its own Supabase Storage folder (`poi-images/<slug>/`), its own PostgreSQL rows (`points_of_interest` / `destination_poi_coverage`), and its **own named report file** (`data/validation/poi_coverage_report_batchN.{json,md}`), so all 4 people can run simultaneously with **zero database or git conflicts**.
 
 ---
 
@@ -46,17 +46,16 @@ docker pull gosom/google-maps-scraper
 
 ---
 
-## 2. Batch assignments (31 remaining cities)
+## 2. Batch assignments (31 remaining cities — 8, 8, 8, 7)
 
-Each batch is balanced with **3 large cities + 3–4 medium/small cities** (~25–40 min total per person, including a 60s cooldown between Google Maps scrapes):
+Each batch is balanced with **3–4 large cities + 4 medium/small cities** (~35–45 min total per person, including a 60s cooldown between Google Maps scrapes):
 
 | Batch | Cities | Count | Report files written |
 |---|---|---:|---|
-| **Batch 1** *(Adrian)* | `paris`, `florence`, `budapest`, `santorini`, `zakynthos`, `bled`, `poiana-brasov` | 7 | `poi_coverage_report_batch1.{json,md}` |
-| **Batch 2** | `barcelona`, `prague`, `athens`, `dubai`, `ibiza`, `bansko` | 6 | `poi_coverage_report_batch2.{json,md}` |
-| **Batch 3** | `madrid`, `vienna`, `istanbul`, `miami`, `mykonos`, `val-thorens` | 6 | `poi_coverage_report_batch3.{json,md}` |
-| **Batch 4** | `lisbon`, `venice`, `tokyo`, `antalya`, `punta-cana`, `cortina-dampezzo` | 6 | `poi_coverage_report_batch4.{json,md}` |
-| **Batch 5** | `amsterdam`, `new-york-city`, `marrakech`, `tenerife`, `mamaia`, `tromso` | 6 | `poi_coverage_report_batch5.{json,md}` |
+| **Batch 1** *(Adrian)* | `paris`, `florence`, `athens`, `budapest`, `santorini`, `dubai`, `bled`, `poiana-brasov` | 8 | `poi_coverage_report_batch1.{json,md}` |
+| **Batch 2** | `barcelona`, `prague`, `venice`, `tokyo`, `ibiza`, `antalya`, `bansko`, `zakynthos` | 8 | `poi_coverage_report_batch2.{json,md}` |
+| **Batch 3** | `madrid`, `vienna`, `istanbul`, `marrakech`, `miami`, `mykonos`, `val-thorens`, `mamaia` | 8 | `poi_coverage_report_batch3.{json,md}` |
+| **Batch 4** | `lisbon`, `amsterdam`, `new-york-city`, `tenerife`, `punta-cana`, `cortina-dampezzo`, `tromso` | 7 | `poi_coverage_report_batch4.{json,md}` |
 
 *(Already live in Supabase: `bucharest`, `rome`, `palma-de-mallorca`, `interlaken`.)*
 
@@ -64,7 +63,7 @@ Each batch is balanced with **3 large cities + 3–4 medium/small cities** (~25�
 
 ## 3. Run your batch
 
-Replace `N` with your batch number (`1`–`5`).
+Replace `N` with your batch number (`1`–`4`).
 
 **Preview first (optional — zero scraping / zero DB writes):**
 ```powershell
@@ -116,7 +115,7 @@ You can also inspect any of your cities live immediately by starting the backend
 
 ---
 
-## 5. Final merge (once all 5 batches are pushed)
+## 5. Final merge (once all 4 batches are pushed)
 
 One person runs the merge command to combine all `poi_coverage_report*.json` files into the single unified 35-city `data/validation/poi_coverage_report.{json,md}`:
 

@@ -318,6 +318,7 @@ def test_team_batches_partition_remaining_31_destinations_cleanly() -> None:
     all_batch_slugs = [slug for batch in TEAM_BATCHES.values() for slug in batch]
 
     # Zero duplicates across batches and zero overlap with already-live destinations.
+    assert [len(TEAM_BATCHES[k]) for k in sorted(TEAM_BATCHES)] == [8, 8, 8, 7]
     assert len(all_batch_slugs) == len(set(all_batch_slugs)) == 31
     assert set(all_batch_slugs).isdisjoint(already_live)
     assert set(all_batch_slugs) | already_live == {d.slug for d in ALL_DESTINATIONS}

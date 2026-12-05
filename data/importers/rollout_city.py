@@ -59,13 +59,20 @@ LOGGER = logging.getLogger(__name__)
 
 DEFAULT_PROGRESS_PATH = Path(__file__).resolve().parent / "raw" / "rollout_progress.json"
 PRIORITY_SLUGS: tuple[str, ...] = ("rome", "palma-de-mallorca", "interlaken")
-# Balanced 5-person split of the 31 remaining destinations (3 large + 3-4 medium/small each).
+# Balanced 4-person split of the 31 remaining destinations (8, 8, 8, 7; 3-4 large + 4 med/small).
 TEAM_BATCHES: dict[int, tuple[str, ...]] = {
-    1: ("paris", "florence", "budapest", "santorini", "zakynthos", "bled", "poiana-brasov"),
-    2: ("barcelona", "prague", "athens", "dubai", "ibiza", "bansko"),
-    3: ("madrid", "vienna", "istanbul", "miami", "mykonos", "val-thorens"),
-    4: ("lisbon", "venice", "tokyo", "antalya", "punta-cana", "cortina-dampezzo"),
-    5: ("amsterdam", "new-york-city", "marrakech", "tenerife", "mamaia", "tromso"),
+    1: ("paris", "florence", "athens", "budapest", "santorini", "dubai", "bled", "poiana-brasov"),
+    2: ("barcelona", "prague", "venice", "tokyo", "ibiza", "antalya", "bansko", "zakynthos"),
+    3: ("madrid", "vienna", "istanbul", "marrakech", "miami", "mykonos", "val-thorens", "mamaia"),
+    4: (
+        "lisbon",
+        "amsterdam",
+        "new-york-city",
+        "tenerife",
+        "punta-cana",
+        "cortina-dampezzo",
+        "tromso",
+    ),
 }
 DEFAULT_MIN_GMAPS_ROWS = 20
 DEFAULT_COOLDOWN_SECONDS = 60.0
@@ -558,7 +565,7 @@ def main(argv: list[str] | None = None) -> int:
         type=int,
         choices=sorted(TEAM_BATCHES),
         help=(
-            "Run one of the 5 balanced teammate batches (1-5). "
+            "Run one of the 4 balanced teammate batches (1-4). "
             "Automatically writes a separate report poi_coverage_report_batchN.{json,md}."
         ),
     )
