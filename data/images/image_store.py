@@ -38,7 +38,10 @@ COMMONS_BATCH_SIZE = 50
 COMMONS_API_URL = "https://commons.wikimedia.org/w/api.php"
 COMMONS_FILEPATH_TEMPLATE = "https://commons.wikimedia.org/wiki/Special:FilePath/{filename}?width=640"
 GOOGLE_IMAGE_ATTRIBUTION = "Photo via Google Maps"
-USER_AGENT = "VoyageTravelPlanner-ImageStore/1.0 (educational project; OpenStreetMap ODbL)"
+USER_AGENT = (
+    "VoyageTravelPlanner-ImageStore/1.0 "
+    "(https://github.com/alexiadinca/Voyage; adrian_gecala@yahoo.com; educational project)"
+)
 
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 _UNSAFE_PATH_RE = re.compile(r"[^A-Za-z0-9._-]+")

@@ -30,7 +30,10 @@ OVERPASS_ENDPOINTS: tuple[str, ...] = (
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
 )
-USER_AGENT = "VoyageTravelPlanner-POIImporter/1.0 (educational project; OpenStreetMap ODbL)"
+USER_AGENT = (
+    "VoyageTravelPlanner-POIImporter/1.0 "
+    "(https://github.com/alexiadinca/Voyage; adrian_gecala@yahoo.com; educational project)"
+)
 OSM_ATTRIBUTION = "Data © OpenStreetMap contributors (ODbL)"
 
 # Selected OSM tag filters for sights (food and nightlife come from Google Maps).

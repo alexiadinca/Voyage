@@ -35,7 +35,10 @@ LOGGER = logging.getLogger(__name__)
 DEFAULT_WIKIDATA_RAW_DIR = Path(__file__).resolve().parent / "raw" / "wikidata"
 WIKIDATA_API_URL = "https://www.wikidata.org/w/api.php"
 WIKIPEDIA_API_TEMPLATE = "https://{lang}.wikipedia.org/w/api.php"
-USER_AGENT = "VoyageTravelPlanner-WikidataEnricher/1.0 (educational project; OpenStreetMap ODbL)"
+USER_AGENT = (
+    "VoyageTravelPlanner-WikidataEnricher/1.0 "
+    "(https://github.com/alexiadinca/Voyage; adrian_gecala@yahoo.com; educational project)"
+)
 WIKIDATA_BATCH_SIZE = 50
 
 EXCLUDED_OSM_FOOD_NIGHT_AMENITIES: frozenset[str] = frozenset(
