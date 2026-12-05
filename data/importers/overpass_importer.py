@@ -27,8 +27,8 @@ LOGGER = logging.getLogger(__name__)
 DEFAULT_RAW_DIR = Path(__file__).resolve().parent / "raw" / "osm"
 OVERPASS_ENDPOINTS: tuple[str, ...] = (
     "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
 )
 USER_AGENT = (
     "VoyageTravelPlanner-POIImporter/1.0 "
@@ -48,20 +48,22 @@ OVERPASS_TAG_FILTERS: tuple[str, ...] = (
 )
 
 
-def build_overpass_query(bounds: DestinationBounds, timeout_seconds: int = 60) -> str:
-    """Build an Overpass QL query returning named candidate POIs inside the bounding box."""
+def build_overpass_query(bounds: DestinationBounds, timeout_seconds: int = 90) -> str:
+    """Build an Overpass QL query returning named, wiki-linked candidate sights inside the bbox."""
     bbox = bounds.as_overpass_bbox()
-    clauses = "\n".join(
-        f'  nwr{tag_filter}["name"]({bbox});' for tag_filter in OVERPASS_TAG_FILTERS
-    )
-    return f"[out:json][timeout:{timeout_seconds}];\n(\n{clauses}\n);\nout center tags;\n"
+    clauses: list[str] = []
+    for tag_filter in OVERPASS_TAG_FILTERS:
+        clauses.append(f'  nwr{tag_filter}["name"]["wikidata"]({bbox});')
+        clauses.append(f'  nwr{tag_filter}["name"]["wikipedia"]({bbox});')
+    joined = "\n".join(clauses)
+    return f"[out:json][timeout:{timeout_seconds}];\n(\n{joined}\n);\nout center tags;\n"
 
 
 def fetch_destination_raw(
     bounds: DestinationBounds,
     *,
-    timeout_seconds: int = 60,
-    max_retries: int = 6,
+    timeout_seconds: int = 90,
+    max_retries: int = 8,
     client: httpx.Client | None = None,
     endpoints: tuple[str, ...] | None = None,
 ) -> dict[str, Any]:
@@ -69,7 +71,7 @@ def fetch_destination_raw(
     query = build_overpass_query(bounds, timeout_seconds=timeout_seconds)
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     owns_client = client is None
-    active_client = client or httpx.Client(timeout=timeout_seconds + 15, headers=headers)
+    active_client = client or httpx.Client(timeout=timeout_seconds + 20, headers=headers)
     active_endpoints = endpoints or OVERPASS_ENDPOINTS
 
     last_error: Exception | None = None
@@ -152,7 +154,7 @@ def import_destinations(
 ) -> list[Path]:
     """Import one or more destinations sequentially with polite Overpass throttling."""
     written_paths: list[Path] = []
-    with httpx.Client(timeout=75, headers={"User-Agent": USER_AGENT}) as client:
+    with httpx.Client(timeout=110, headers={"User-Agent": USER_AGENT}) as client:
         for index, bounds in enumerate(destinations):
             target = output_dir / f"{bounds.slug}.json"
             if target.exists() and not force:
