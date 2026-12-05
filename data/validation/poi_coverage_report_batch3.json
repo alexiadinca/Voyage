@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T15:31:17.338067+00:00",
+  "generated_at": "2026-12-05T16:34:20.952029+00:00",
   "source_attribution": "Data © OpenStreetMap contributors (ODbL); food and nightlife via Google Maps",
   "eligibility_rules": {
     "min_usable_pois": 30,
@@ -13,10 +13,10 @@
   },
   "summary": {
     "total_destinations": 35,
-    "imported_destinations": 1,
-    "eligible_destinations": 1,
-    "ineligible_destinations": 34,
-    "total_usable_pois": 200,
+    "imported_destinations": 8,
+    "eligible_destinations": 8,
+    "ineligible_destinations": 27,
+    "total_usable_pois": 1279,
     "catalog_warning_count": 0,
     "demo_destinations_count": 3,
     "demo_destinations_verified": 3
@@ -172,7 +172,7 @@
         "status": "verified",
         "notes": "Spot-checked 2026-12-01: verified Louvre Museum (relation/7515426), Eiffel Tower (way/5013364), Arc de Triomphe (way/226413508), and Museum of Orsay (way/63178753), plus 710 museums and 1,088 parks."
       },
-      "last_imported_at": "2026-12-05T15:31:17.308320+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.892779+00:00"
     },
     {
       "destination_slug": "rome",
@@ -323,7 +323,7 @@
         "status": "verified",
         "notes": "Spot-checked 2026-12-01: verified Colosseum (relation/1834818), Pantheon (relation/3374342), and Trevi Fountain (relation/13448560), plus 171 museums, 346 parks, and 2,457 restaurants."
       },
-      "last_imported_at": "2026-12-05T15:31:17.308320+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.892779+00:00"
     },
     {
       "destination_slug": "barcelona",
@@ -474,7 +474,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.308320+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.893777+00:00"
     },
     {
       "destination_slug": "madrid",
@@ -576,8 +576,8 @@
         "zoos_theme_parks"
       ],
       "missing_fields": {
-        "without_image": 85,
-        "without_image_share": 0.425,
+        "without_image": 0,
+        "without_image_share": 0.0,
         "without_opening_hours": 55,
         "without_opening_hours_share": 0.275
       },
@@ -611,7 +611,7 @@
         "with_website": 154,
         "with_description": 68,
         "with_known_admission_cost": 5,
-        "with_image": 115
+        "with_image": 200
       },
       "sample_pois": [
         "Catedral de la Almudena",
@@ -625,7 +625,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:15.864978+00:00"
+      "last_imported_at": "2026-12-05T16:14:36.350877+00:00"
     },
     {
       "destination_slug": "lisbon",
@@ -776,7 +776,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.328039+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.900801+00:00"
     },
     {
       "destination_slug": "amsterdam",
@@ -927,7 +927,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.328039+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.900801+00:00"
     },
     {
       "destination_slug": "prague",
@@ -1078,158 +1078,155 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.329037+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.900801+00:00"
     },
     {
       "destination_slug": "vienna",
       "destination_name": "Vienna",
       "country": "Austria",
       "primary_category": "city_break_cultural",
-      "raw_count": 0,
-      "usable_poi_count": 0,
-      "distinct_category_count": 0,
-      "eligible_for_full_planning": false,
+      "raw_count": 3702,
+      "usable_poi_count": 200,
+      "distinct_category_count": 8,
+      "eligible_for_full_planning": true,
       "category_counts": {
-        "museum": 0,
-        "landmark": 0,
-        "park": 0,
-        "restaurant": 0,
-        "cafe": 0,
-        "nature": 0,
+        "museum": 26,
+        "landmark": 35,
+        "park": 7,
+        "restaurant": 60,
+        "cafe": 25,
+        "nature": 4,
         "adventure": 0,
-        "entertainment": 0,
-        "nightlife": 0,
+        "entertainment": 13,
+        "nightlife": 30,
         "other": 0
       },
       "buckets": {
         "sights": {
-          "count": 0,
+          "count": 85,
           "cap": 85,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 25,
+          "hidden_gem_share": 0.2941
         },
         "restaurant": {
-          "count": 0,
+          "count": 60,
           "cap": 60,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 18,
+          "hidden_gem_share": 0.3
         },
         "cafe": {
-          "count": 0,
+          "count": 25,
           "cap": 25,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 8,
+          "hidden_gem_share": 0.32
         },
         "nightlife": {
-          "count": 0,
+          "count": 30,
           "cap": 30,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 9,
+          "hidden_gem_share": 0.3
         }
       },
-      "short_buckets": [
-        "sights",
-        "restaurant",
-        "cafe",
-        "nightlife"
-      ],
+      "short_buckets": [],
       "tag_counts": {
-        "local_cuisine": 0,
-        "street_food": 0,
-        "fine_dining": 0,
-        "vegan_vegetarian": 0,
-        "seafood": 0,
-        "brunch": 0,
-        "specialty_coffee": 0,
-        "bakery_dessert": 0,
-        "cocktail_bars": 0,
-        "wine_bars": 0,
-        "craft_beer": 0,
+        "local_cuisine": 19,
+        "street_food": 6,
+        "fine_dining": 7,
+        "vegan_vegetarian": 17,
+        "seafood": 4,
+        "brunch": 13,
+        "specialty_coffee": 7,
+        "bakery_dessert": 10,
+        "cocktail_bars": 25,
+        "wine_bars": 2,
+        "craft_beer": 4,
         "live_music": 0,
         "electronic_clubs": 0,
         "mainstream_clubs": 0,
-        "rooftop_views": 0,
-        "history": 0,
-        "ancient_archaeology": 0,
-        "castles_palaces": 0,
-        "religious_sites": 0,
-        "art_galleries": 0,
+        "rooftop_views": 9,
+        "history": 7,
+        "ancient_archaeology": 2,
+        "castles_palaces": 6,
+        "religious_sites": 11,
+        "art_galleries": 15,
         "modern_art": 0,
-        "science_nature_museums": 0,
+        "science_nature_museums": 3,
         "street_art": 0,
-        "markets_shopping": 0,
-        "viewpoints": 0,
-        "hiking": 0,
+        "markets_shopping": 3,
+        "viewpoints": 1,
+        "hiking": 3,
         "water_sports": 0,
-        "parks_gardens": 0,
-        "zoos_theme_parks": 0
+        "parks_gardens": 8,
+        "zoos_theme_parks": 3
       },
       "short_tags": [
-        "local_cuisine",
-        "street_food",
-        "fine_dining",
-        "vegan_vegetarian",
-        "seafood",
-        "brunch",
-        "specialty_coffee",
-        "bakery_dessert",
-        "cocktail_bars",
         "wine_bars",
-        "craft_beer",
         "live_music",
         "electronic_clubs",
         "mainstream_clubs",
-        "rooftop_views",
-        "history",
         "ancient_archaeology",
-        "castles_palaces",
-        "religious_sites",
-        "art_galleries",
         "modern_art",
-        "science_nature_museums",
         "street_art",
-        "markets_shopping",
         "viewpoints",
-        "hiking",
-        "water_sports",
-        "parks_gardens",
-        "zoos_theme_parks"
+        "water_sports"
       ],
       "missing_fields": {
         "without_image": 0,
         "without_image_share": 0.0,
-        "without_opening_hours": 0,
-        "without_opening_hours_share": 0.0
+        "without_opening_hours": 51,
+        "without_opening_hours_share": 0.255
       },
-      "dropped_counts": {},
+      "dropped_counts": {
+        "sights_no_wiki_link": 2227,
+        "sights_excluded_food_night_amenity": 2,
+        "sights_excluded_non_place": 1,
+        "sights_duplicate_wikidata_id": 18,
+        "gmaps_low_rating": 1,
+        "gmaps_low_reviews": 14,
+        "gmaps_no_matching_bucket": 4
+      },
       "catalog_warnings": [],
       "duplicates_removed": {
         "exact": 0,
         "near": 0
       },
-      "rejected_counts": {},
-      "completeness": {
-        "with_opening_hours": 0,
-        "with_website": 0,
-        "with_description": 0,
-        "with_known_admission_cost": 0,
-        "with_image": 0
+      "rejected_counts": {
+        "sights_no_wiki_link": 2227,
+        "sights_excluded_food_night_amenity": 2,
+        "sights_excluded_non_place": 1,
+        "sights_duplicate_wikidata_id": 18,
+        "gmaps_low_rating": 1,
+        "gmaps_low_reviews": 14,
+        "gmaps_no_matching_bucket": 4
       },
-      "sample_pois": [],
+      "completeness": {
+        "with_opening_hours": 149,
+        "with_website": 172,
+        "with_description": 75,
+        "with_known_admission_cost": 13,
+        "with_image": 200
+      },
+      "sample_pois": [
+        "Belvedere",
+        "Museum of Art History",
+        "Kronprinzengarten",
+        "Wienerberg",
+        "SIXTA"
+      ],
       "manual_verification": {
         "is_demo_destination": false,
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.329037+00:00"
+      "last_imported_at": "2026-12-05T15:45:05.588481+00:00"
     },
     {
       "destination_slug": "florence",
@@ -1380,7 +1377,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.329037+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.908045+00:00"
     },
     {
       "destination_slug": "venice",
@@ -1531,7 +1528,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.330037+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.908045+00:00"
     },
     {
       "destination_slug": "athens",
@@ -1682,121 +1679,97 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.330037+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.909044+00:00"
     },
     {
       "destination_slug": "istanbul",
       "destination_name": "Istanbul",
       "country": "Türkiye",
       "primary_category": "city_break_cultural",
-      "raw_count": 0,
-      "usable_poi_count": 0,
-      "distinct_category_count": 0,
-      "eligible_for_full_planning": false,
+      "raw_count": 2044,
+      "usable_poi_count": 200,
+      "distinct_category_count": 9,
+      "eligible_for_full_planning": true,
       "category_counts": {
-        "museum": 0,
-        "landmark": 0,
-        "park": 0,
-        "restaurant": 0,
-        "cafe": 0,
-        "nature": 0,
-        "adventure": 0,
-        "entertainment": 0,
-        "nightlife": 0,
+        "museum": 34,
+        "landmark": 35,
+        "park": 5,
+        "restaurant": 60,
+        "cafe": 25,
+        "nature": 1,
+        "adventure": 2,
+        "entertainment": 8,
+        "nightlife": 30,
         "other": 0
       },
       "buckets": {
         "sights": {
-          "count": 0,
+          "count": 85,
           "cap": 85,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 25,
+          "hidden_gem_share": 0.2941
         },
         "restaurant": {
-          "count": 0,
+          "count": 60,
           "cap": 60,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 18,
+          "hidden_gem_share": 0.3
         },
         "cafe": {
-          "count": 0,
+          "count": 25,
           "cap": 25,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 8,
+          "hidden_gem_share": 0.32
         },
         "nightlife": {
-          "count": 0,
+          "count": 30,
           "cap": 30,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 9,
+          "hidden_gem_share": 0.3
         }
       },
-      "short_buckets": [
-        "sights",
-        "restaurant",
-        "cafe",
-        "nightlife"
-      ],
+      "short_buckets": [],
       "tag_counts": {
-        "local_cuisine": 0,
-        "street_food": 0,
-        "fine_dining": 0,
-        "vegan_vegetarian": 0,
-        "seafood": 0,
-        "brunch": 0,
-        "specialty_coffee": 0,
-        "bakery_dessert": 0,
-        "cocktail_bars": 0,
-        "wine_bars": 0,
-        "craft_beer": 0,
-        "live_music": 0,
-        "electronic_clubs": 0,
-        "mainstream_clubs": 0,
-        "rooftop_views": 0,
-        "history": 0,
-        "ancient_archaeology": 0,
-        "castles_palaces": 0,
-        "religious_sites": 0,
-        "art_galleries": 0,
+        "local_cuisine": 37,
+        "street_food": 23,
+        "fine_dining": 3,
+        "vegan_vegetarian": 10,
+        "seafood": 27,
+        "brunch": 17,
+        "specialty_coffee": 11,
+        "bakery_dessert": 8,
+        "cocktail_bars": 13,
+        "wine_bars": 5,
+        "craft_beer": 9,
+        "live_music": 5,
+        "electronic_clubs": 1,
+        "mainstream_clubs": 10,
+        "rooftop_views": 13,
+        "history": 5,
+        "ancient_archaeology": 6,
+        "castles_palaces": 8,
+        "religious_sites": 23,
+        "art_galleries": 4,
         "modern_art": 0,
-        "science_nature_museums": 0,
+        "science_nature_museums": 1,
         "street_art": 0,
-        "markets_shopping": 0,
+        "markets_shopping": 2,
         "viewpoints": 0,
         "hiking": 0,
         "water_sports": 0,
-        "parks_gardens": 0,
-        "zoos_theme_parks": 0
+        "parks_gardens": 5,
+        "zoos_theme_parks": 1
       },
       "short_tags": [
-        "local_cuisine",
-        "street_food",
-        "fine_dining",
-        "vegan_vegetarian",
-        "seafood",
-        "brunch",
-        "specialty_coffee",
-        "bakery_dessert",
-        "cocktail_bars",
-        "wine_bars",
-        "craft_beer",
-        "live_music",
         "electronic_clubs",
-        "mainstream_clubs",
-        "rooftop_views",
-        "history",
-        "ancient_archaeology",
-        "castles_palaces",
-        "religious_sites",
-        "art_galleries",
         "modern_art",
         "science_nature_museums",
         "street_art",
@@ -1804,36 +1777,55 @@
         "viewpoints",
         "hiking",
         "water_sports",
-        "parks_gardens",
         "zoos_theme_parks"
       ],
       "missing_fields": {
-        "without_image": 0,
-        "without_image_share": 0.0,
-        "without_opening_hours": 0,
-        "without_opening_hours_share": 0.0
+        "without_image": 1,
+        "without_image_share": 0.005,
+        "without_opening_hours": 53,
+        "without_opening_hours_share": 0.265
       },
-      "dropped_counts": {},
+      "dropped_counts": {
+        "sights_no_wiki_link": 973,
+        "sights_excluded_non_place": 6,
+        "sights_duplicate_wikidata_id": 8,
+        "gmaps_low_rating": 19,
+        "gmaps_low_reviews": 10,
+        "gmaps_no_matching_bucket": 5
+      },
       "catalog_warnings": [],
       "duplicates_removed": {
         "exact": 0,
         "near": 0
       },
-      "rejected_counts": {},
-      "completeness": {
-        "with_opening_hours": 0,
-        "with_website": 0,
-        "with_description": 0,
-        "with_known_admission_cost": 0,
-        "with_image": 0
+      "rejected_counts": {
+        "sights_no_wiki_link": 973,
+        "sights_excluded_non_place": 6,
+        "sights_duplicate_wikidata_id": 8,
+        "gmaps_low_rating": 19,
+        "gmaps_low_reviews": 10,
+        "gmaps_no_matching_bucket": 5
       },
-      "sample_pois": [],
+      "completeness": {
+        "with_opening_hours": 147,
+        "with_website": 129,
+        "with_description": 24,
+        "with_known_admission_cost": 5,
+        "with_image": 199
+      },
+      "sample_pois": [
+        "Blue Mosque",
+        "Hagia Sophia Grand Mosque",
+        "Dolmabahçe Palace",
+        "Golden Horn",
+        "Hidden Garden Restaurant Sultanahmet"
+      ],
       "manual_verification": {
         "is_demo_destination": false,
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.330037+00:00"
+      "last_imported_at": "2026-12-05T15:53:26.366866+00:00"
     },
     {
       "destination_slug": "tokyo",
@@ -1984,7 +1976,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.331037+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.915353+00:00"
     },
     {
       "destination_slug": "new-york-city",
@@ -2135,120 +2127,102 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.331037+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.915353+00:00"
     },
     {
       "destination_slug": "marrakech",
       "destination_name": "Marrakech",
       "country": "Morocco",
       "primary_category": "city_break_cultural",
-      "raw_count": 0,
-      "usable_poi_count": 0,
-      "distinct_category_count": 0,
-      "eligible_for_full_planning": false,
+      "raw_count": 411,
+      "usable_poi_count": 126,
+      "distinct_category_count": 7,
+      "eligible_for_full_planning": true,
       "category_counts": {
-        "museum": 0,
-        "landmark": 0,
-        "park": 0,
-        "restaurant": 0,
-        "cafe": 0,
+        "museum": 6,
+        "landmark": 11,
+        "park": 2,
+        "restaurant": 60,
+        "cafe": 25,
         "nature": 0,
         "adventure": 0,
-        "entertainment": 0,
-        "nightlife": 0,
+        "entertainment": 2,
+        "nightlife": 20,
         "other": 0
       },
       "buckets": {
         "sights": {
-          "count": 0,
+          "count": 21,
           "cap": 85,
           "short": true,
-          "fill_ratio": 0.0,
+          "fill_ratio": 0.2471,
           "hidden_gem_count": 0,
           "hidden_gem_share": 0.0
         },
         "restaurant": {
-          "count": 0,
+          "count": 60,
           "cap": 60,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 18,
+          "hidden_gem_share": 0.3
         },
         "cafe": {
-          "count": 0,
+          "count": 25,
           "cap": 25,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 8,
+          "hidden_gem_share": 0.32
         },
         "nightlife": {
-          "count": 0,
+          "count": 20,
           "cap": 30,
           "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "fill_ratio": 0.6667,
+          "hidden_gem_count": 4,
+          "hidden_gem_share": 0.2
         }
       },
       "short_buckets": [
         "sights",
-        "restaurant",
-        "cafe",
         "nightlife"
       ],
       "tag_counts": {
-        "local_cuisine": 0,
-        "street_food": 0,
-        "fine_dining": 0,
-        "vegan_vegetarian": 0,
-        "seafood": 0,
-        "brunch": 0,
-        "specialty_coffee": 0,
-        "bakery_dessert": 0,
-        "cocktail_bars": 0,
-        "wine_bars": 0,
-        "craft_beer": 0,
-        "live_music": 0,
+        "local_cuisine": 33,
+        "street_food": 4,
+        "fine_dining": 7,
+        "vegan_vegetarian": 5,
+        "seafood": 4,
+        "brunch": 13,
+        "specialty_coffee": 14,
+        "bakery_dessert": 14,
+        "cocktail_bars": 13,
+        "wine_bars": 5,
+        "craft_beer": 5,
+        "live_music": 8,
         "electronic_clubs": 0,
-        "mainstream_clubs": 0,
-        "rooftop_views": 0,
-        "history": 0,
-        "ancient_archaeology": 0,
-        "castles_palaces": 0,
-        "religious_sites": 0,
+        "mainstream_clubs": 5,
+        "rooftop_views": 11,
+        "history": 2,
+        "ancient_archaeology": 1,
+        "castles_palaces": 3,
+        "religious_sites": 5,
         "art_galleries": 0,
         "modern_art": 0,
         "science_nature_museums": 0,
         "street_art": 0,
-        "markets_shopping": 0,
+        "markets_shopping": 1,
         "viewpoints": 0,
         "hiking": 0,
         "water_sports": 0,
-        "parks_gardens": 0,
+        "parks_gardens": 3,
         "zoos_theme_parks": 0
       },
       "short_tags": [
-        "local_cuisine",
-        "street_food",
-        "fine_dining",
-        "vegan_vegetarian",
-        "seafood",
-        "brunch",
-        "specialty_coffee",
-        "bakery_dessert",
-        "cocktail_bars",
-        "wine_bars",
-        "craft_beer",
-        "live_music",
         "electronic_clubs",
-        "mainstream_clubs",
-        "rooftop_views",
         "history",
         "ancient_archaeology",
-        "castles_palaces",
-        "religious_sites",
         "art_galleries",
         "modern_art",
         "science_nature_museums",
@@ -2257,36 +2231,58 @@
         "viewpoints",
         "hiking",
         "water_sports",
-        "parks_gardens",
         "zoos_theme_parks"
       ],
       "missing_fields": {
         "without_image": 0,
         "without_image_share": 0.0,
-        "without_opening_hours": 0,
-        "without_opening_hours_share": 0.0
+        "without_opening_hours": 12,
+        "without_opening_hours_share": 0.0952
       },
-      "dropped_counts": {},
+      "dropped_counts": {
+        "sights_no_wiki_link": 96,
+        "sights_excluded_food_night_amenity": 1,
+        "sights_duplicate_wikidata_id": 1,
+        "gmaps_low_rating": 17,
+        "gmaps_out_of_bounds": 5,
+        "gmaps_no_matching_bucket": 4,
+        "gmaps_low_reviews": 24,
+        "gmaps_excluded_adult_venue": 1
+      },
       "catalog_warnings": [],
       "duplicates_removed": {
         "exact": 0,
         "near": 0
       },
-      "rejected_counts": {},
-      "completeness": {
-        "with_opening_hours": 0,
-        "with_website": 0,
-        "with_description": 0,
-        "with_known_admission_cost": 0,
-        "with_image": 0
+      "rejected_counts": {
+        "sights_no_wiki_link": 96,
+        "sights_excluded_food_night_amenity": 1,
+        "sights_duplicate_wikidata_id": 1,
+        "gmaps_low_rating": 17,
+        "gmaps_out_of_bounds": 5,
+        "gmaps_no_matching_bucket": 4,
+        "gmaps_low_reviews": 24,
+        "gmaps_excluded_adult_venue": 1
       },
-      "sample_pois": [],
+      "completeness": {
+        "with_opening_hours": 114,
+        "with_website": 87,
+        "with_description": 8,
+        "with_known_admission_cost": 1,
+        "with_image": 126
+      },
+      "sample_pois": [
+        "Koutoubia Mosque",
+        "Saadian Tombs",
+        "Jardin de l'Agdal",
+        "Restaurant Chez Fatima"
+      ],
       "manual_verification": {
         "is_demo_destination": false,
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.331037+00:00"
+      "last_imported_at": "2026-12-05T15:59:40.972072+00:00"
     },
     {
       "destination_slug": "budapest",
@@ -2437,7 +2433,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.332045+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.920872+00:00"
     },
     {
       "destination_slug": "bucharest",
@@ -2588,7 +2584,7 @@
         "status": "verified",
         "notes": "Spot-checked 2026-12-01: verified Palace of the Parliament (relation/2230391), Royal Palace (way/232472401), The Old Court Princely Palace (way/658220894), plus 98 museums, 149 parks, and 924 restaurants."
       },
-      "last_imported_at": "2026-12-05T15:31:17.332045+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.920872+00:00"
     },
     {
       "destination_slug": "santorini",
@@ -2739,7 +2735,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.332045+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.920872+00:00"
     },
     {
       "destination_slug": "palma-de-mallorca",
@@ -2890,7 +2886,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.333036+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.921871+00:00"
     },
     {
       "destination_slug": "zakynthos",
@@ -3041,7 +3037,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.333036+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.921871+00:00"
     },
     {
       "destination_slug": "antalya",
@@ -3192,7 +3188,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.333036+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.921871+00:00"
     },
     {
       "destination_slug": "dubai",
@@ -3343,89 +3339,87 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.333036+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.921871+00:00"
     },
     {
       "destination_slug": "mamaia",
       "destination_name": "Mamaia",
       "country": "Romania",
       "primary_category": "beach_seaside",
-      "raw_count": 0,
-      "usable_poi_count": 0,
-      "distinct_category_count": 0,
-      "eligible_for_full_planning": false,
+      "raw_count": 226,
+      "usable_poi_count": 129,
+      "distinct_category_count": 6,
+      "eligible_for_full_planning": true,
       "category_counts": {
-        "museum": 0,
-        "landmark": 0,
+        "museum": 3,
+        "landmark": 19,
         "park": 0,
-        "restaurant": 0,
-        "cafe": 0,
+        "restaurant": 60,
+        "cafe": 25,
         "nature": 0,
         "adventure": 0,
-        "entertainment": 0,
-        "nightlife": 0,
+        "entertainment": 1,
+        "nightlife": 21,
         "other": 0
       },
       "buckets": {
         "sights": {
-          "count": 0,
+          "count": 23,
           "cap": 85,
           "short": true,
-          "fill_ratio": 0.0,
+          "fill_ratio": 0.2706,
           "hidden_gem_count": 0,
           "hidden_gem_share": 0.0
         },
         "restaurant": {
-          "count": 0,
+          "count": 60,
           "cap": 60,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 18,
+          "hidden_gem_share": 0.3
         },
         "cafe": {
-          "count": 0,
+          "count": 25,
           "cap": 25,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 8,
+          "hidden_gem_share": 0.32
         },
         "nightlife": {
-          "count": 0,
+          "count": 21,
           "cap": 30,
           "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "fill_ratio": 0.7,
+          "hidden_gem_count": 5,
+          "hidden_gem_share": 0.2381
         }
       },
       "short_buckets": [
         "sights",
-        "restaurant",
-        "cafe",
         "nightlife"
       ],
       "tag_counts": {
-        "local_cuisine": 0,
-        "street_food": 0,
-        "fine_dining": 0,
-        "vegan_vegetarian": 0,
-        "seafood": 0,
-        "brunch": 0,
-        "specialty_coffee": 0,
-        "bakery_dessert": 0,
-        "cocktail_bars": 0,
-        "wine_bars": 0,
-        "craft_beer": 0,
-        "live_music": 0,
-        "electronic_clubs": 0,
-        "mainstream_clubs": 0,
-        "rooftop_views": 0,
-        "history": 0,
-        "ancient_archaeology": 0,
-        "castles_palaces": 0,
-        "religious_sites": 0,
+        "local_cuisine": 5,
+        "street_food": 4,
+        "fine_dining": 12,
+        "vegan_vegetarian": 9,
+        "seafood": 7,
+        "brunch": 5,
+        "specialty_coffee": 11,
+        "bakery_dessert": 13,
+        "cocktail_bars": 6,
+        "wine_bars": 2,
+        "craft_beer": 3,
+        "live_music": 4,
+        "electronic_clubs": 1,
+        "mainstream_clubs": 5,
+        "rooftop_views": 17,
+        "history": 3,
+        "ancient_archaeology": 3,
+        "castles_palaces": 1,
+        "religious_sites": 5,
         "art_galleries": 0,
         "modern_art": 0,
         "science_nature_museums": 0,
@@ -3438,25 +3432,9 @@
         "zoos_theme_parks": 0
       },
       "short_tags": [
-        "local_cuisine",
-        "street_food",
-        "fine_dining",
-        "vegan_vegetarian",
-        "seafood",
-        "brunch",
-        "specialty_coffee",
-        "bakery_dessert",
-        "cocktail_bars",
         "wine_bars",
-        "craft_beer",
-        "live_music",
         "electronic_clubs",
-        "mainstream_clubs",
-        "rooftop_views",
-        "history",
-        "ancient_archaeology",
         "castles_palaces",
-        "religious_sites",
         "art_galleries",
         "modern_art",
         "science_nature_museums",
@@ -3469,32 +3447,48 @@
         "zoos_theme_parks"
       ],
       "missing_fields": {
-        "without_image": 0,
-        "without_image_share": 0.0,
-        "without_opening_hours": 0,
-        "without_opening_hours_share": 0.0
+        "without_image": 9,
+        "without_image_share": 0.0698,
+        "without_opening_hours": 28,
+        "without_opening_hours_share": 0.2171
       },
-      "dropped_counts": {},
+      "dropped_counts": {
+        "gmaps_low_reviews": 56,
+        "gmaps_no_matching_bucket": 8,
+        "gmaps_low_rating": 17,
+        "gmaps_out_of_bounds": 2,
+        "gmaps_excluded_adult_venue": 1
+      },
       "catalog_warnings": [],
       "duplicates_removed": {
         "exact": 0,
         "near": 0
       },
-      "rejected_counts": {},
-      "completeness": {
-        "with_opening_hours": 0,
-        "with_website": 0,
-        "with_description": 0,
-        "with_known_admission_cost": 0,
-        "with_image": 0
+      "rejected_counts": {
+        "gmaps_low_reviews": 56,
+        "gmaps_no_matching_bucket": 8,
+        "gmaps_low_rating": 17,
+        "gmaps_out_of_bounds": 2,
+        "gmaps_excluded_adult_venue": 1
       },
-      "sample_pois": [],
+      "completeness": {
+        "with_opening_hours": 101,
+        "with_website": 77,
+        "with_description": 5,
+        "with_known_admission_cost": 1,
+        "with_image": 120
+      },
+      "sample_pois": [
+        "Constanța Casino",
+        "National History and Archaeology Museum",
+        "Restaurant Sophia"
+      ],
       "manual_verification": {
         "is_demo_destination": false,
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.334036+00:00"
+      "last_imported_at": "2026-12-05T16:34:19.912642+00:00"
     },
     {
       "destination_slug": "ibiza",
@@ -3645,7 +3639,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.334036+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.935618+00:00"
     },
     {
       "destination_slug": "tenerife",
@@ -3796,120 +3790,103 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.334036+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.935618+00:00"
     },
     {
       "destination_slug": "mykonos",
       "destination_name": "Mykonos",
       "country": "Greece",
       "primary_category": "beach_seaside",
-      "raw_count": 0,
-      "usable_poi_count": 0,
-      "distinct_category_count": 0,
-      "eligible_for_full_planning": false,
+      "raw_count": 243,
+      "usable_poi_count": 139,
+      "distinct_category_count": 6,
+      "eligible_for_full_planning": true,
       "category_counts": {
-        "museum": 0,
-        "landmark": 0,
+        "museum": 3,
+        "landmark": 14,
         "park": 0,
-        "restaurant": 0,
-        "cafe": 0,
-        "nature": 0,
+        "restaurant": 60,
+        "cafe": 25,
+        "nature": 7,
         "adventure": 0,
         "entertainment": 0,
-        "nightlife": 0,
+        "nightlife": 30,
         "other": 0
       },
       "buckets": {
         "sights": {
-          "count": 0,
+          "count": 24,
           "cap": 85,
           "short": true,
-          "fill_ratio": 0.0,
+          "fill_ratio": 0.2824,
           "hidden_gem_count": 0,
           "hidden_gem_share": 0.0
         },
         "restaurant": {
-          "count": 0,
+          "count": 60,
           "cap": 60,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 18,
+          "hidden_gem_share": 0.3
         },
         "cafe": {
-          "count": 0,
+          "count": 25,
           "cap": 25,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 8,
+          "hidden_gem_share": 0.32
         },
         "nightlife": {
-          "count": 0,
+          "count": 30,
           "cap": 30,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 8,
+          "hidden_gem_share": 0.2667
         }
       },
       "short_buckets": [
-        "sights",
-        "restaurant",
-        "cafe",
-        "nightlife"
+        "sights"
       ],
       "tag_counts": {
-        "local_cuisine": 0,
-        "street_food": 0,
-        "fine_dining": 0,
-        "vegan_vegetarian": 0,
-        "seafood": 0,
-        "brunch": 0,
-        "specialty_coffee": 0,
-        "bakery_dessert": 0,
-        "cocktail_bars": 0,
-        "wine_bars": 0,
-        "craft_beer": 0,
-        "live_music": 0,
+        "local_cuisine": 25,
+        "street_food": 9,
+        "fine_dining": 5,
+        "vegan_vegetarian": 8,
+        "seafood": 11,
+        "brunch": 6,
+        "specialty_coffee": 7,
+        "bakery_dessert": 17,
+        "cocktail_bars": 20,
+        "wine_bars": 3,
+        "craft_beer": 2,
+        "live_music": 2,
         "electronic_clubs": 0,
-        "mainstream_clubs": 0,
-        "rooftop_views": 0,
-        "history": 0,
-        "ancient_archaeology": 0,
+        "mainstream_clubs": 8,
+        "rooftop_views": 2,
+        "history": 10,
+        "ancient_archaeology": 11,
         "castles_palaces": 0,
-        "religious_sites": 0,
+        "religious_sites": 6,
         "art_galleries": 0,
         "modern_art": 0,
         "science_nature_museums": 0,
         "street_art": 0,
         "markets_shopping": 0,
         "viewpoints": 0,
-        "hiking": 0,
+        "hiking": 1,
         "water_sports": 0,
         "parks_gardens": 0,
         "zoos_theme_parks": 0
       },
       "short_tags": [
-        "local_cuisine",
-        "street_food",
-        "fine_dining",
-        "vegan_vegetarian",
-        "seafood",
-        "brunch",
-        "specialty_coffee",
-        "bakery_dessert",
-        "cocktail_bars",
-        "wine_bars",
         "craft_beer",
         "live_music",
         "electronic_clubs",
-        "mainstream_clubs",
         "rooftop_views",
-        "history",
-        "ancient_archaeology",
         "castles_palaces",
-        "religious_sites",
         "art_galleries",
         "modern_art",
         "science_nature_museums",
@@ -3922,146 +3899,139 @@
         "zoos_theme_parks"
       ],
       "missing_fields": {
-        "without_image": 0,
-        "without_image_share": 0.0,
-        "without_opening_hours": 0,
-        "without_opening_hours_share": 0.0
+        "without_image": 7,
+        "without_image_share": 0.0504,
+        "without_opening_hours": 70,
+        "without_opening_hours_share": 0.5036
       },
-      "dropped_counts": {},
+      "dropped_counts": {
+        "gmaps_low_reviews": 20,
+        "gmaps_low_rating": 17,
+        "gmaps_no_matching_bucket": 2
+      },
       "catalog_warnings": [],
       "duplicates_removed": {
         "exact": 0,
         "near": 0
       },
-      "rejected_counts": {},
-      "completeness": {
-        "with_opening_hours": 0,
-        "with_website": 0,
-        "with_description": 0,
-        "with_known_admission_cost": 0,
-        "with_image": 0
+      "rejected_counts": {
+        "gmaps_low_reviews": 20,
+        "gmaps_low_rating": 17,
+        "gmaps_no_matching_bucket": 2
       },
-      "sample_pois": [],
+      "completeness": {
+        "with_opening_hours": 69,
+        "with_website": 86,
+        "with_description": 18,
+        "with_known_admission_cost": 1,
+        "with_image": 132
+      },
+      "sample_pois": [
+        "Delos",
+        "Archaeological Museum Delos",
+        "Cynthus",
+        "Thalas Tavern & Beach"
+      ],
       "manual_verification": {
         "is_demo_destination": false,
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.335038+00:00"
+      "last_imported_at": "2026-12-05T16:23:45.964384+00:00"
     },
     {
       "destination_slug": "miami",
       "destination_name": "Miami",
       "country": "United States",
       "primary_category": "beach_seaside",
-      "raw_count": 0,
-      "usable_poi_count": 0,
-      "distinct_category_count": 0,
-      "eligible_for_full_planning": false,
+      "raw_count": 581,
+      "usable_poi_count": 187,
+      "distinct_category_count": 7,
+      "eligible_for_full_planning": true,
       "category_counts": {
-        "museum": 0,
-        "landmark": 0,
-        "park": 0,
-        "restaurant": 0,
-        "cafe": 0,
+        "museum": 17,
+        "landmark": 15,
+        "park": 27,
+        "restaurant": 60,
+        "cafe": 25,
         "nature": 0,
         "adventure": 0,
-        "entertainment": 0,
-        "nightlife": 0,
+        "entertainment": 13,
+        "nightlife": 30,
         "other": 0
       },
       "buckets": {
         "sights": {
-          "count": 0,
+          "count": 72,
           "cap": 85,
           "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "fill_ratio": 0.8471,
+          "hidden_gem_count": 12,
+          "hidden_gem_share": 0.1667
         },
         "restaurant": {
-          "count": 0,
+          "count": 60,
           "cap": 60,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 18,
+          "hidden_gem_share": 0.3
         },
         "cafe": {
-          "count": 0,
+          "count": 25,
           "cap": 25,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 8,
+          "hidden_gem_share": 0.32
         },
         "nightlife": {
-          "count": 0,
+          "count": 30,
           "cap": 30,
-          "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "short": false,
+          "fill_ratio": 1.0,
+          "hidden_gem_count": 9,
+          "hidden_gem_share": 0.3
         }
       },
       "short_buckets": [
-        "sights",
-        "restaurant",
-        "cafe",
-        "nightlife"
+        "sights"
       ],
       "tag_counts": {
-        "local_cuisine": 0,
-        "street_food": 0,
-        "fine_dining": 0,
-        "vegan_vegetarian": 0,
-        "seafood": 0,
-        "brunch": 0,
-        "specialty_coffee": 0,
-        "bakery_dessert": 0,
-        "cocktail_bars": 0,
-        "wine_bars": 0,
-        "craft_beer": 0,
-        "live_music": 0,
-        "electronic_clubs": 0,
-        "mainstream_clubs": 0,
-        "rooftop_views": 0,
-        "history": 0,
-        "ancient_archaeology": 0,
-        "castles_palaces": 0,
-        "religious_sites": 0,
-        "art_galleries": 0,
+        "local_cuisine": 28,
+        "street_food": 3,
+        "fine_dining": 5,
+        "vegan_vegetarian": 6,
+        "seafood": 17,
+        "brunch": 28,
+        "specialty_coffee": 6,
+        "bakery_dessert": 22,
+        "cocktail_bars": 22,
+        "wine_bars": 7,
+        "craft_beer": 4,
+        "live_music": 14,
+        "electronic_clubs": 2,
+        "mainstream_clubs": 7,
+        "rooftop_views": 7,
+        "history": 6,
+        "ancient_archaeology": 1,
+        "castles_palaces": 1,
+        "religious_sites": 8,
+        "art_galleries": 9,
         "modern_art": 0,
-        "science_nature_museums": 0,
+        "science_nature_museums": 1,
         "street_art": 0,
         "markets_shopping": 0,
         "viewpoints": 0,
         "hiking": 0,
-        "water_sports": 0,
-        "parks_gardens": 0,
-        "zoos_theme_parks": 0
+        "water_sports": 1,
+        "parks_gardens": 29,
+        "zoos_theme_parks": 1
       },
       "short_tags": [
-        "local_cuisine",
-        "street_food",
-        "fine_dining",
-        "vegan_vegetarian",
-        "seafood",
-        "brunch",
-        "specialty_coffee",
-        "bakery_dessert",
-        "cocktail_bars",
-        "wine_bars",
-        "craft_beer",
-        "live_music",
         "electronic_clubs",
-        "mainstream_clubs",
-        "rooftop_views",
-        "history",
         "ancient_archaeology",
         "castles_palaces",
-        "religious_sites",
-        "art_galleries",
         "modern_art",
         "science_nature_museums",
         "street_art",
@@ -4069,36 +4039,56 @@
         "viewpoints",
         "hiking",
         "water_sports",
-        "parks_gardens",
         "zoos_theme_parks"
       ],
       "missing_fields": {
-        "without_image": 0,
-        "without_image_share": 0.0,
-        "without_opening_hours": 0,
-        "without_opening_hours_share": 0.0
+        "without_image": 16,
+        "without_image_share": 0.0856,
+        "without_opening_hours": 59,
+        "without_opening_hours_share": 0.3155
       },
-      "dropped_counts": {},
+      "dropped_counts": {
+        "sights_no_wiki_link": 1,
+        "sights_duplicate_wikidata_id": 1,
+        "gmaps_out_of_bounds": 1,
+        "gmaps_low_rating": 19,
+        "gmaps_no_matching_bucket": 7,
+        "gmaps_low_reviews": 11,
+        "gmaps_excluded_adult_venue": 1
+      },
       "catalog_warnings": [],
       "duplicates_removed": {
         "exact": 0,
         "near": 0
       },
-      "rejected_counts": {},
-      "completeness": {
-        "with_opening_hours": 0,
-        "with_website": 0,
-        "with_description": 0,
-        "with_known_admission_cost": 0,
-        "with_image": 0
+      "rejected_counts": {
+        "sights_no_wiki_link": 1,
+        "sights_duplicate_wikidata_id": 1,
+        "gmaps_out_of_bounds": 1,
+        "gmaps_low_rating": 19,
+        "gmaps_no_matching_bucket": 7,
+        "gmaps_low_reviews": 11,
+        "gmaps_excluded_adult_venue": 1
       },
-      "sample_pois": [],
+      "completeness": {
+        "with_opening_hours": 128,
+        "with_website": 151,
+        "with_description": 57,
+        "with_known_admission_cost": 0,
+        "with_image": 171
+      },
+      "sample_pois": [
+        "South Beach",
+        "Villa Vizcaya",
+        "Bayfront Park",
+        "CVI.CHE 105"
+      ],
       "manual_verification": {
         "is_demo_destination": false,
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.335038+00:00"
+      "last_imported_at": "2026-12-05T16:19:14.148726+00:00"
     },
     {
       "destination_slug": "punta-cana",
@@ -4249,61 +4239,61 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.335038+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.945395+00:00"
     },
     {
       "destination_slug": "val-thorens",
       "destination_name": "Val Thorens",
       "country": "France",
       "primary_category": "mountain_ski",
-      "raw_count": 0,
-      "usable_poi_count": 0,
-      "distinct_category_count": 0,
-      "eligible_for_full_planning": false,
+      "raw_count": 122,
+      "usable_poi_count": 98,
+      "distinct_category_count": 5,
+      "eligible_for_full_planning": true,
       "category_counts": {
         "museum": 0,
-        "landmark": 0,
+        "landmark": 1,
         "park": 0,
-        "restaurant": 0,
-        "cafe": 0,
-        "nature": 0,
+        "restaurant": 50,
+        "cafe": 3,
+        "nature": 23,
         "adventure": 0,
         "entertainment": 0,
-        "nightlife": 0,
+        "nightlife": 21,
         "other": 0
       },
       "buckets": {
         "sights": {
-          "count": 0,
+          "count": 24,
           "cap": 85,
           "short": true,
-          "fill_ratio": 0.0,
+          "fill_ratio": 0.2824,
           "hidden_gem_count": 0,
           "hidden_gem_share": 0.0
         },
         "restaurant": {
-          "count": 0,
+          "count": 50,
           "cap": 60,
           "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "fill_ratio": 0.8333,
+          "hidden_gem_count": 13,
+          "hidden_gem_share": 0.26
         },
         "cafe": {
-          "count": 0,
+          "count": 3,
           "cap": 25,
           "short": true,
-          "fill_ratio": 0.0,
+          "fill_ratio": 0.12,
           "hidden_gem_count": 0,
           "hidden_gem_share": 0.0
         },
         "nightlife": {
-          "count": 0,
+          "count": 21,
           "cap": 30,
           "short": true,
-          "fill_ratio": 0.0,
-          "hidden_gem_count": 0,
-          "hidden_gem_share": 0.0
+          "fill_ratio": 0.7,
+          "hidden_gem_count": 6,
+          "hidden_gem_share": 0.2857
         }
       },
       "short_buckets": [
@@ -4313,52 +4303,43 @@
         "nightlife"
       ],
       "tag_counts": {
-        "local_cuisine": 0,
-        "street_food": 0,
-        "fine_dining": 0,
-        "vegan_vegetarian": 0,
-        "seafood": 0,
-        "brunch": 0,
+        "local_cuisine": 26,
+        "street_food": 11,
+        "fine_dining": 6,
+        "vegan_vegetarian": 1,
+        "seafood": 1,
+        "brunch": 3,
         "specialty_coffee": 0,
-        "bakery_dessert": 0,
-        "cocktail_bars": 0,
-        "wine_bars": 0,
-        "craft_beer": 0,
-        "live_music": 0,
+        "bakery_dessert": 2,
+        "cocktail_bars": 5,
+        "wine_bars": 2,
+        "craft_beer": 5,
+        "live_music": 5,
         "electronic_clubs": 0,
-        "mainstream_clubs": 0,
-        "rooftop_views": 0,
+        "mainstream_clubs": 3,
+        "rooftop_views": 10,
         "history": 0,
         "ancient_archaeology": 0,
         "castles_palaces": 0,
-        "religious_sites": 0,
+        "religious_sites": 1,
         "art_galleries": 0,
         "modern_art": 0,
         "science_nature_museums": 0,
         "street_art": 0,
         "markets_shopping": 0,
         "viewpoints": 0,
-        "hiking": 0,
+        "hiking": 23,
         "water_sports": 0,
         "parks_gardens": 0,
         "zoos_theme_parks": 0
       },
       "short_tags": [
-        "local_cuisine",
-        "street_food",
-        "fine_dining",
         "vegan_vegetarian",
         "seafood",
-        "brunch",
         "specialty_coffee",
         "bakery_dessert",
-        "cocktail_bars",
         "wine_bars",
-        "craft_beer",
-        "live_music",
         "electronic_clubs",
-        "mainstream_clubs",
-        "rooftop_views",
         "history",
         "ancient_archaeology",
         "castles_palaces",
@@ -4369,38 +4350,51 @@
         "street_art",
         "markets_shopping",
         "viewpoints",
-        "hiking",
         "water_sports",
         "parks_gardens",
         "zoos_theme_parks"
       ],
       "missing_fields": {
-        "without_image": 0,
-        "without_image_share": 0.0,
-        "without_opening_hours": 0,
-        "without_opening_hours_share": 0.0
+        "without_image": 2,
+        "without_image_share": 0.0204,
+        "without_opening_hours": 33,
+        "without_opening_hours_share": 0.3367
       },
-      "dropped_counts": {},
+      "dropped_counts": {
+        "sights_out_of_bounds": 1,
+        "gmaps_low_rating": 14,
+        "gmaps_low_reviews": 6,
+        "gmaps_no_matching_bucket": 3
+      },
       "catalog_warnings": [],
       "duplicates_removed": {
         "exact": 0,
         "near": 0
       },
-      "rejected_counts": {},
-      "completeness": {
-        "with_opening_hours": 0,
-        "with_website": 0,
-        "with_description": 0,
-        "with_known_admission_cost": 0,
-        "with_image": 0
+      "rejected_counts": {
+        "sights_out_of_bounds": 1,
+        "gmaps_low_rating": 14,
+        "gmaps_low_reviews": 6,
+        "gmaps_no_matching_bucket": 3
       },
-      "sample_pois": [],
+      "completeness": {
+        "with_opening_hours": 65,
+        "with_website": 67,
+        "with_description": 20,
+        "with_known_admission_cost": 0,
+        "with_image": 96
+      },
+      "sample_pois": [
+        "Chapelle Notre-Dame-des-Neiges",
+        "Aiguille de Péclet",
+        "Restaurant Chez Pépé Nicolas, Val Thorens"
+      ],
       "manual_verification": {
         "is_demo_destination": false,
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.335038+00:00"
+      "last_imported_at": "2026-12-05T16:28:47.334435+00:00"
     },
     {
       "destination_slug": "cortina-dampezzo",
@@ -4551,7 +4545,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.336068+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.950020+00:00"
     },
     {
       "destination_slug": "bansko",
@@ -4702,7 +4696,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.336068+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.950020+00:00"
     },
     {
       "destination_slug": "poiana-brasov",
@@ -4853,7 +4847,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.337067+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.950020+00:00"
     },
     {
       "destination_slug": "interlaken",
@@ -5004,7 +4998,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.337067+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.951028+00:00"
     },
     {
       "destination_slug": "bled",
@@ -5155,7 +5149,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.337067+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.952029+00:00"
     },
     {
       "destination_slug": "tromso",
@@ -5306,7 +5300,7 @@
         "status": "pending",
         "notes": ""
       },
-      "last_imported_at": "2026-12-05T15:31:17.338067+00:00"
+      "last_imported_at": "2026-12-05T16:34:20.952029+00:00"
     }
   ]
 }
