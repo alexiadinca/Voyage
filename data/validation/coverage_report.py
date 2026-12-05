@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections import Counter
 from datetime import UTC, datetime
 from functools import lru_cache
@@ -469,25 +470,149 @@ def render_markdown_report(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+_REPORT_TAG_RE = re.compile(r"[^a-z0-9_-]+")
+
+
+def sanitize_report_tag(report_tag: str) -> str:
+    """Normalize a report tag into a safe filename suffix (e.g. 'Batch 2' -> 'batch_2')."""
+    cleaned = _REPORT_TAG_RE.sub("_", report_tag.strip().lower()).strip("_-")
+    if not cleaned:
+        raise ValueError("report_tag must contain at least one letter or digit.")
+    return cleaned
+
+
+def report_filenames(
+    report_dir: Path = DEFAULT_REPORT_DIR,
+    *,
+    report_tag: str | None = None,
+) -> tuple[Path, Path]:
+    """Return the (json_path, md_path) for the shared report or a tagged teammate report."""
+    if report_tag:
+        suffix = f"_{sanitize_report_tag(report_tag)}"
+    else:
+        suffix = ""
+    return (
+        report_dir / f"poi_coverage_report{suffix}.json",
+        report_dir / f"poi_coverage_report{suffix}.md",
+    )
+
+
+def merge_coverage_reports(
+    report_paths: list[Path],
+    *,
+    manual_overrides: dict[str, dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Merge multiple coverage JSON reports into one unified 35-destination report."""
+    merged_by_slug: dict[str, dict[str, Any]] = {}
+    for path in report_paths:
+        if not path.exists():
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        for row in payload.get("destinations", []):
+            slug = row.get("destination_slug")
+            if not slug or int(row.get("usable_poi_count", 0)) <= 0:
+                continue
+            existing = merged_by_slug.get(slug)
+            if existing is None:
+                merged_by_slug[slug] = dict(row)
+                continue
+            new_ts = str(row.get("last_imported_at") or "")
+            old_ts = str(existing.get("last_imported_at") or "")
+            if new_ts >= old_ts:
+                merged_by_slug[slug] = dict(row)
+
+    overrides = manual_overrides or {}
+    destinations_report: list[dict[str, Any]] = []
+    for bounds in ALL_DESTINATIONS:
+        if bounds.slug in merged_by_slug:
+            entry = dict(merged_by_slug[bounds.slug])
+            entry["destination_name"] = bounds.name
+            entry["country"] = bounds.country
+            entry["primary_category"] = bounds.primary_category
+            if bounds.slug in overrides:
+                manual_info = overrides[bounds.slug]
+                entry["manual_verification"] = {
+                    "is_demo_destination": bounds.slug in DEFAULT_DEMO_DESTINATIONS,
+                    "status": manual_info.get("status", "pending"),
+                    "notes": manual_info.get("notes", ""),
+                }
+        else:
+            entry = evaluate_destination_coverage(
+                destination_slug=bounds.slug,
+                destination_name=bounds.name,
+                country=bounds.country,
+                primary_category=bounds.primary_category,
+                pois=[],
+                manual_check=overrides.get(bounds.slug),
+            )
+        destinations_report.append(entry)
+
+    eligible_count = sum(1 for row in destinations_report if row["eligible_for_full_planning"])
+    imported_count = sum(1 for row in destinations_report if row["usable_poi_count"] > 0)
+    total_pois = sum(row["usable_poi_count"] for row in destinations_report)
+    demo_checks = [
+        row for row in destinations_report if row["manual_verification"]["is_demo_destination"]
+    ]
+    all_warnings = [
+        warning
+        for row in destinations_report
+        for warning in row.get("catalog_warnings", [])
+    ]
+
+    return {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "source_attribution": CURATED_SOURCE_ATTRIBUTION,
+        "eligibility_rules": {
+            "min_usable_pois": MIN_USABLE_POIS_FOR_ELIGIBILITY,
+            "min_distinct_categories": MIN_CATEGORIES_FOR_ELIGIBILITY,
+        },
+        "bucket_caps": dict(DEFAULT_BUCKET_CAPS),
+        "summary": {
+            "total_destinations": len(destinations_report),
+            "imported_destinations": imported_count,
+            "eligible_destinations": eligible_count,
+            "ineligible_destinations": len(destinations_report) - eligible_count,
+            "total_usable_pois": total_pois,
+            "catalog_warning_count": len(all_warnings),
+            "demo_destinations_count": len(demo_checks),
+            "demo_destinations_verified": sum(
+                1 for row in demo_checks if row["manual_verification"]["status"] == "verified"
+            ),
+        },
+        "catalog_warnings": all_warnings,
+        "destinations": destinations_report,
+    }
+
+
 def write_coverage_reports(
     report: dict[str, Any],
     *,
     report_dir: Path = DEFAULT_REPORT_DIR,
+    report_tag: str | None = None,
 ) -> tuple[Path, Path]:
     """Write JSON and Markdown coverage reports to disk."""
     report_dir.mkdir(parents=True, exist_ok=True)
-    json_path = report_dir / "poi_coverage_report.json"
-    md_path = report_dir / "poi_coverage_report.md"
+    json_path, md_path = report_filenames(report_dir, report_tag=report_tag)
     json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     md_path.write_text(render_markdown_report(report), encoding="utf-8")
     return json_path, md_path
 
 
 def main() -> None:
-    """CLI entrypoint for generating coverage and quality reports."""
+    """CLI entrypoint for generating or merging coverage and quality reports."""
     parser = argparse.ArgumentParser(description="Generate Voyage curated POI coverage report.")
     parser.add_argument("--normalized-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--report-dir", type=Path, default=DEFAULT_REPORT_DIR)
+    parser.add_argument(
+        "--report-tag",
+        default=None,
+        help="Optional filename suffix (e.g. batch2 -> poi_coverage_report_batch2.{json,md}).",
+    )
+    parser.add_argument(
+        "--merge-reports",
+        action="store_true",
+        help="Merge poi_coverage_report*.json in --report-dir into poi_coverage_report.{json,md}.",
+    )
     parser.add_argument(
         "--existing-report",
         type=Path,
@@ -496,11 +621,26 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    if args.merge_reports:
+        candidates = sorted(args.report_dir.glob("poi_coverage_report*.json"))
+        report = merge_coverage_reports(candidates)
+        json_path, md_path = write_coverage_reports(report, report_dir=args.report_dir)
+        print(
+            f"Merged {len(candidates)} report(s) -> {json_path} and {md_path} "
+            f"({report['summary']['imported_destinations']}/"
+            f"{report['summary']['total_destinations']} destinations)"
+        )
+        return
+
     report = build_coverage_report(
         normalized_dir=args.normalized_dir,
         existing_report_path=args.existing_report,
     )
-    json_path, md_path = write_coverage_reports(report, report_dir=args.report_dir)
+    json_path, md_path = write_coverage_reports(
+        report,
+        report_dir=args.report_dir,
+        report_tag=args.report_tag,
+    )
     print(f"Wrote coverage reports: {json_path} and {md_path}")
 
 

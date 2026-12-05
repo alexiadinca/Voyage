@@ -50,6 +50,8 @@ from data.normalization.poi_normalizer import DEFAULT_OUTPUT_DIR
 from data.validation.coverage_report import (
     DEFAULT_REPORT_DIR,
     build_coverage_report,
+    merge_coverage_reports,
+    report_filenames,
     write_coverage_reports,
 )
 
@@ -57,6 +59,14 @@ LOGGER = logging.getLogger(__name__)
 
 DEFAULT_PROGRESS_PATH = Path(__file__).resolve().parent / "raw" / "rollout_progress.json"
 PRIORITY_SLUGS: tuple[str, ...] = ("rome", "palma-de-mallorca", "interlaken")
+# Balanced 5-person split of the 31 remaining destinations (3 large + 3-4 medium/small each).
+TEAM_BATCHES: dict[int, tuple[str, ...]] = {
+    1: ("paris", "florence", "budapest", "santorini", "zakynthos", "bled", "poiana-brasov"),
+    2: ("barcelona", "prague", "athens", "dubai", "ibiza", "bansko"),
+    3: ("madrid", "vienna", "istanbul", "miami", "mykonos", "val-thorens"),
+    4: ("lisbon", "venice", "tokyo", "antalya", "punta-cana", "cortina-dampezzo"),
+    5: ("amsterdam", "new-york-city", "marrakech", "tenerife", "mamaia", "tromso"),
+}
 DEFAULT_MIN_GMAPS_ROWS = 20
 DEFAULT_COOLDOWN_SECONDS = 60.0
 DEFAULT_DOCKER_TIMEOUT_SECONDS = 900
@@ -304,6 +314,7 @@ def rollout_single_destination(
     gmaps_dir: Path = DEFAULT_GMAPS_RAW_DIR,
     normalized_dir: Path = DEFAULT_OUTPUT_DIR,
     report_dir: Path = DEFAULT_REPORT_DIR,
+    report_tag: str | None = None,
     force_scrape: bool = False,
     force_fetch: bool = False,
     skip_fetch: bool = False,
@@ -374,12 +385,12 @@ def rollout_single_destination(
         db_inserted = db_stats.inserted
         db_updated = db_stats.updated
 
-    existing_report_path = report_dir / "poi_coverage_report.json"
+    existing_report_path, _ = report_filenames(report_dir, report_tag=report_tag)
     report = build_coverage_report(
         normalized_dir=normalized_dir,
         existing_report_path=existing_report_path if existing_report_path.exists() else None,
     )
-    write_coverage_reports(report, report_dir=report_dir)
+    write_coverage_reports(report, report_dir=report_dir, report_tag=report_tag)
 
     if load_db:
         for row in report["destinations"]:
@@ -419,6 +430,7 @@ def rollout_single_destination(
 def resolve_targets(
     *,
     destination: str | None = None,
+    batch: int | None = None,
     priority: bool = False,
     next_count: int | None = None,
     run_all: bool = False,
@@ -431,6 +443,24 @@ def resolve_targets(
     if destination:
         slugs = [slug.strip() for slug in destination.split(",") if slug.strip()]
         return [get_destination_bounds(slug) for slug in slugs]
+
+    if batch is not None:
+        if batch not in TEAM_BATCHES:
+            valid = ", ".join(str(k) for k in sorted(TEAM_BATCHES))
+            raise ValueError(f"Unknown --batch {batch}. Valid batches: {valid}.")
+        ordered = [get_destination_bounds(slug) for slug in TEAM_BATCHES[batch]]
+        if not include_completed:
+            ordered = [
+                dest
+                for dest in ordered
+                if not is_city_completed(
+                    dest.slug,
+                    normalized_dir=normalized_dir,
+                    gmaps_dir=gmaps_dir,
+                    progress=progress,
+                )
+            ]
+        return ordered
 
     if priority:
         return [get_destination_bounds(slug) for slug in PRIORITY_SLUGS]
@@ -524,6 +554,15 @@ def main(argv: list[str] | None = None) -> int:
         help="Single slug or comma-separated slugs (e.g. rome or rome,interlaken).",
     )
     target_group.add_argument(
+        "--batch",
+        type=int,
+        choices=sorted(TEAM_BATCHES),
+        help=(
+            "Run one of the 5 balanced teammate batches (1-5). "
+            "Automatically writes a separate report poi_coverage_report_batchN.{json,md}."
+        ),
+    )
+    target_group.add_argument(
         "--priority",
         action="store_true",
         help="Run the 3 priority cities: rome, palma-de-mallorca, interlaken.",
@@ -544,6 +583,23 @@ def main(argv: list[str] | None = None) -> int:
         "--status",
         action="store_true",
         help="Print rollout completion status across all 35 cities and exit.",
+    )
+    target_group.add_argument(
+        "--merge-reports",
+        action="store_true",
+        help=(
+            "Merge all poi_coverage_report*.json files in --report-dir into the "
+            "unified poi_coverage_report.{json,md} and exit."
+        ),
+    )
+
+    parser.add_argument(
+        "--report-tag",
+        default=None,
+        help=(
+            "Write coverage reports to poi_coverage_report_<tag>.{json,md} instead of "
+            "the shared file so teammates never hit git merge conflicts."
+        ),
     )
 
     parser.add_argument(
@@ -634,8 +690,25 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
+    if args.merge_reports:
+        candidates = sorted(args.report_dir.glob("poi_coverage_report*.json"))
+        report = merge_coverage_reports(candidates)
+        json_path, md_path = write_coverage_reports(report, report_dir=args.report_dir)
+        summary = report["summary"]
+        print(
+            f"Merged {len(candidates)} report(s) -> {json_path} and {md_path} "
+            f"({summary['imported_destinations']}/{summary['total_destinations']} destinations, "
+            f"{summary['total_usable_pois']} POIs)"
+        )
+        return 0
+
+    effective_report_tag = args.report_tag or (
+        f"batch{args.batch}" if args.batch is not None else None
+    )
+
     targets = resolve_targets(
         destination=args.destination,
+        batch=args.batch,
         priority=args.priority,
         next_count=args.next_count,
         run_all=args.run_all,
@@ -649,7 +722,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.dry_run:
+        report_json, report_md = report_filenames(args.report_dir, report_tag=effective_report_tag)
         print(f"Dry run for {len(targets)} destination(s):")
+        print(f"  Report output: {report_json.name} & {report_md.name}")
         for index, dest in enumerate(targets, start=1):
             gmaps_path = args.gmaps_dir / f"{dest.slug}.jsonl"
             existing_rows = count_gmaps_rows(gmaps_path)
@@ -691,6 +766,7 @@ def main(argv: list[str] | None = None) -> int:
                 gmaps_dir=args.gmaps_dir,
                 normalized_dir=args.normalized_dir,
                 report_dir=args.report_dir,
+                report_tag=effective_report_tag,
                 force_scrape=args.force_scrape,
                 force_fetch=args.force_fetch,
                 skip_fetch=args.skip_fetch,

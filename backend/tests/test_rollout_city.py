@@ -13,9 +13,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from data.importers.destination_bounds import get_destination_bounds  # noqa: E402
+from data.importers.destination_bounds import ALL_DESTINATIONS, get_destination_bounds  # noqa: E402
 from data.importers.rollout_city import (  # noqa: E402
     PRIORITY_SLUGS,
+    TEAM_BATCHES,
     RolloutBlockedError,
     check_docker_ready,
     detect_block_signal,
@@ -27,6 +28,12 @@ from data.importers.rollout_city import (  # noqa: E402
     rollout_single_destination,
     run_docker_scrape,
     save_progress,
+)
+from data.validation.coverage_report import (  # noqa: E402
+    build_coverage_report,
+    merge_coverage_reports,
+    report_filenames,
+    write_coverage_reports,
 )
 
 
@@ -304,4 +311,90 @@ def test_rollout_single_destination_end_to_end_from_cache(tmp_path: Path) -> Non
     assert result.selected_total == 26
     assert result.warnings == []
     assert (report_dir / "poi_coverage_report.json").exists()
+
+
+def test_team_batches_partition_remaining_31_destinations_cleanly() -> None:
+    already_live = {"bucharest", "rome", "palma-de-mallorca", "interlaken"}
+    all_batch_slugs = [slug for batch in TEAM_BATCHES.values() for slug in batch]
+
+    # Zero duplicates across batches and zero overlap with already-live destinations.
+    assert len(all_batch_slugs) == len(set(all_batch_slugs)) == 31
+    assert set(all_batch_slugs).isdisjoint(already_live)
+    assert set(all_batch_slugs) | already_live == {d.slug for d in ALL_DESTINATIONS}
+
+
+def test_batch_report_tag_and_merge_reports(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    report_dir = tmp_path / "validation"
+    norm_a = tmp_path / "out_a"
+    norm_b = tmp_path / "out_b"
+    norm_a.mkdir()
+    norm_b.mkdir()
+
+    def _sample_poi(slug: str, idx: int) -> dict:
+        return {
+            "name": f"{slug} place {idx}",
+            "category": ["landmark", "museum", "restaurant"][idx % 3],
+            "interest_tags": ["history"],
+            "is_hidden_gem": False,
+            "image_url": "https://example.org/img.webp",
+            "opening_hours": "10:00-18:00",
+        }
+
+    (norm_a / "paris.json").write_text(
+        json.dumps({"raw_count": 50, "pois": [_sample_poi("paris", i) for i in range(30)]}),
+        encoding="utf-8",
+    )
+    (norm_b / "barcelona.json").write_text(
+        json.dumps({"raw_count": 60, "pois": [_sample_poi("barcelona", i) for i in range(30)]}),
+        encoding="utf-8",
+    )
+
+    rep_a = build_coverage_report(normalized_dir=norm_a)
+    rep_b = build_coverage_report(normalized_dir=norm_b)
+    json_a, md_a = write_coverage_reports(rep_a, report_dir=report_dir, report_tag="batch1")
+    json_b, md_b = write_coverage_reports(rep_b, report_dir=report_dir, report_tag="batch2")
+
+    assert json_a.name == "poi_coverage_report_batch1.json"
+    assert md_a.name == "poi_coverage_report_batch1.md"
+    assert json_b.name == "poi_coverage_report_batch2.json"
+    assert md_b.name == "poi_coverage_report_batch2.md"
+    assert not (report_dir / "poi_coverage_report.json").exists()
+
+    merged = merge_coverage_reports([json_a, json_b])
+    assert merged["summary"]["imported_destinations"] == 2
+    assert merged["summary"]["total_usable_pois"] == 60
+
+    exit_code = main(["--merge-reports", "--report-dir", str(report_dir)])
+    assert exit_code == 0
+    assert (report_dir / "poi_coverage_report.json").exists()
+    assert (report_dir / "poi_coverage_report.md").exists()
+    assert "Merged 2 report(s)" in capsys.readouterr().out
+
+    # --batch 2 dry-run defaults to poi_coverage_report_batch2.{json,md}
+    dry_code = main(
+        [
+            "--batch",
+            "2",
+            "--dry-run",
+            "--report-dir",
+            str(report_dir),
+            "--gmaps-dir",
+            str(tmp_path / "gmaps"),
+            "--normalized-dir",
+            str(tmp_path / "empty_out"),
+            "--progress-path",
+            str(tmp_path / "progress.json"),
+        ]
+    )
+    assert dry_code == 0
+    dry_out = capsys.readouterr().out
+    assert "poi_coverage_report_batch2.json" in dry_out
+    assert "barcelona" in dry_out
+    assert report_filenames(report_dir, report_tag="Alex B!")[0].name == (
+        "poi_coverage_report_alex_b.json"
+    )
+
 
