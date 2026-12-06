@@ -61,6 +61,47 @@ class TopDestinationsUpdateRequest(APIModel):
         return self
 
 
+PICKS_PER_LIST = 5
+
+
+class DestinationPicksRequest(APIModel):
+    """Payload accepted by PUT /api/v1/profile/destination-picks (VOY-143)."""
+
+    model_config = ConfigDict(from_attributes=True, extra="forbid")
+
+    top: list[UUID] = Field(
+        min_length=PICKS_PER_LIST,
+        max_length=PICKS_PER_LIST,
+        description="Five favorite destinations, favorite first.",
+    )
+    liked: list[UUID] = Field(
+        min_length=PICKS_PER_LIST,
+        max_length=PICKS_PER_LIST,
+        description="Five more destinations the traveler would enjoy, in no order.",
+    )
+    least: list[UUID] = Field(
+        min_length=PICKS_PER_LIST,
+        max_length=PICKS_PER_LIST,
+        description="Five destinations that appeal to the traveler least, in no order.",
+    )
+
+    @model_validator(mode="after")
+    def _require_distinct_destinations(self) -> Self:
+        picks = [*self.top, *self.liked, *self.least]
+        if len(set(picks)) != len(picks):
+            raise ValueError("Each destination can appear only once across the three lists.")
+        return self
+
+
+class DestinationPicksResponse(APIModel):
+    """The traveler's three lists of destination picks."""
+
+    completed: bool = Field(description="Whether the picks have been saved at least once.")
+    top: list[UUID] = Field(description="Favorite destinations, favorite first.")
+    liked: list[UUID] = Field(description="Other destinations the traveler would enjoy.")
+    least: list[UUID] = Field(description="Destinations that appeal to the traveler least.")
+
+
 class DestinationRating(APIModel):
     """Current answer for one destination."""
 
