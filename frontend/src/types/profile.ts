@@ -59,6 +59,8 @@ export type UserProfile = {
   travel_preferences: TravelPreferences | null;
   /** Ids of the place tags the traveler enjoys. */
   place_tags?: string[];
+  /** True once the three lists of destination picks have been saved (VOY-142). */
+  destination_picks_completed?: boolean;
 };
 
 export type ProfileSubmissionPayload = {

@@ -44,6 +44,7 @@ create table user_profiles (
     place_tags text not null default '[]',
     place_tags_version integer,
     place_tags_updated_at text,
+    destination_picks_completed_at text,
     created_at text not null default current_timestamp,
     updated_at text not null default current_timestamp
 );
@@ -172,6 +173,7 @@ def test_get_profile_returns_incomplete_without_placeholder_scores(client):
         "interest_scores": None,
         "travel_preferences": None,
         "place_tags": [],
+        "destination_picks_completed": False,
     }
 
 

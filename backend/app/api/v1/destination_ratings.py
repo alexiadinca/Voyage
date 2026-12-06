@@ -12,12 +12,15 @@ from app.repositories.destination_rating_repository import (
 )
 from app.schemas.common import ErrorResponse
 from app.schemas.destination_rating import (
+    DestinationPicksRequest,
+    DestinationPicksResponse,
     DestinationRatingsResponse,
     DestinationRatingUpdateRequest,
     TopDestinationsUpdateRequest,
 )
 
 router = APIRouter(prefix="/profile/destination-ratings", tags=["profiles"])
+picks_router = APIRouter(prefix="/profile/destination-picks", tags=["profiles"])
 
 
 def get_destination_rating_repository(
@@ -91,3 +94,41 @@ def save_destination_rating(
 ) -> DestinationRatingsResponse:
     """Replace the answer; an answer that cannot be ranked also leaves the top five."""
     return repo.save_rating(user.id, destination_id, payload)
+
+
+@picks_router.get(
+    "",
+    response_model=DestinationPicksResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Get the traveler's three lists of destination picks",
+)
+def read_destination_picks(
+    user: CurrentUser,
+    repo: DestinationRatingRepo,
+) -> DestinationPicksResponse:
+    """Return the saved picks, or only the existing top five before the first save."""
+    return repo.get_picks(user.id)
+
+
+@picks_router.put(
+    "",
+    response_model=DestinationPicksResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Save the traveler's top 5, also-liked 5 and least-appealing 5 destinations",
+)
+def save_destination_picks(
+    payload: DestinationPicksRequest,
+    user: CurrentUser,
+    repo: DestinationRatingRepo,
+) -> DestinationPicksResponse:
+    """Store all 15 picks in one transaction and mark the picks as done."""
+    return repo.save_picks(user.id, payload)

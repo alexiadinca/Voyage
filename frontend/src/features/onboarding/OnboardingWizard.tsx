@@ -20,6 +20,7 @@ import {
   readOnboardingDraft,
   writeOnboardingDraft,
 } from "@/lib/profile/draft-storage";
+import { destinationPicksHref } from "@/lib/profile/destination-picks";
 import { placeTagsHref } from "@/lib/profile/place-tags";
 import { useSession } from "@/lib/session/SessionProvider";
 import { createClient } from "@/lib/supabase/client";
@@ -32,11 +33,17 @@ type OnboardingWizardProps = {
   next: string | null;
   /** When true, opens the 30-step wizard even if a completed profile already exists. */
   editMode: boolean;
+  /** Offer the place tag picker above the summary, as the step after the destination picks. */
+  offerPlaceTags?: boolean;
 };
 
 type LoadState = "loading" | "ready" | "error";
 
-export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
+export function OnboardingWizard({
+  next,
+  editMode,
+  offerPlaceTags: offerFromUrl = false,
+}: OnboardingWizardProps) {
   const router = useRouter();
   const session = useSession();
 
@@ -51,15 +58,24 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  // Set only when this visit completes the questionnaire for the first time.
-  const [offerPlaceTags, setOfferPlaceTags] = useState(false);
+  // The place tag offer follows the destination picks; "Skip for now" hides it for this visit.
+  const [offerSkipped, setOfferSkipped] = useState(false);
+  const offerPlaceTags = offerFromUrl && !offerSkipped;
+  // The questionnaire is saved and the destination picks are opening.
+  const [leaving, setLeaving] = useState(false);
   const submittingRef = useRef(false);
 
   const userId = session.user?.id ?? null;
+  const continueTarget = next && next !== "/onboarding" ? next : "/dashboard";
 
-  // Next.js keeps this page's state after navigating away: withdraw the offer on leaving.
+  // Next.js keeps this page's state after navigating away: every visit starts from the saved
+  // profile.
   useLayoutEffect(() => {
-    return () => setOfferPlaceTags(false);
+    return () => {
+      setLeaving(false);
+      setOfferSkipped(false);
+      setLoadState("loading");
+    };
   }, []);
 
   useEffect(() => {
@@ -89,6 +105,16 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
         if (cancelled) return;
 
         setQuestionnaire(qData);
+
+        // A finished questionnaire without destination picks continues with the picks (VOY-145).
+        if (
+          profileData.onboarding_completed &&
+          !editMode &&
+          !profileData.destination_picks_completed
+        ) {
+          router.replace(destinationPicksHref(continueTarget));
+          return;
+        }
 
         if (profileData.onboarding_completed && !editMode) {
           setSavedProfile(profileData);
@@ -124,7 +150,7 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
     return () => {
       cancelled = true;
     };
-  }, [session.status, userId, editMode, reloadKey, router]);
+  }, [session.status, userId, editMode, reloadKey, router, continueTarget]);
 
   function handleRetryLoad() {
     setLoadState("loading");
@@ -189,7 +215,11 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
         // The authoritative completion state is already saved in PostgreSQL.
       }
 
-      setOfferPlaceTags(savedProfile === null);
+      if (!updatedProfile.destination_picks_completed) {
+        setLeaving(true);
+        router.push(destinationPicksHref(continueTarget));
+        return;
+      }
       setSavedProfile(updatedProfile);
       setIsEditing(false);
     } catch (error) {
@@ -211,12 +241,18 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
     setIsEditing(true);
   }
 
-  if (session.status === "loading" || (session.status === "signed-in" && loadState === "loading")) {
+  if (
+    leaving ||
+    session.status === "loading" ||
+    (session.status === "signed-in" && loadState === "loading")
+  ) {
     return (
       <Container className="py-12 sm:py-16">
         <div className="rounded-card border-ink/12 bg-ivory shadow-soft mx-auto max-w-2xl border p-8">
           <p role="status" className="text-ink/75 text-base">
-            Loading your travel preferences questionnaire…
+            {leaving
+              ? "Preferences saved. Opening your destination picks…"
+              : "Loading your travel preferences questionnaire…"}
           </p>
         </div>
       </Container>
@@ -245,7 +281,6 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
   }
 
   if (!isEditing && savedProfile?.onboarding_completed) {
-    const continueTarget = next && next !== "/onboarding" ? next : "/dashboard";
     const continueLabel = continueTarget === "/dashboard" ? "Continue to dashboard" : "Continue";
 
     return (
@@ -269,7 +304,7 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
                 <ButtonLink href={placeTagsHref(continueTarget)} size="lg">
                   Pick place tags
                 </ButtonLink>
-                <Button variant="secondary" size="lg" onClick={() => setOfferPlaceTags(false)}>
+                <Button variant="secondary" size="lg" onClick={() => setOfferSkipped(true)}>
                   Skip for now
                 </Button>
               </div>

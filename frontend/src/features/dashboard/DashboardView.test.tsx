@@ -69,6 +69,7 @@ const COMPLETED_PROFILE: UserProfile = {
     planning_style: "flexible",
     comfort_preference: "standard",
   },
+  destination_picks_completed: true,
 };
 
 beforeEach(() => {
@@ -105,6 +106,19 @@ describe("DashboardView", () => {
     });
   });
 
+  it("sends a finished questionnaire without destination picks to the picks once", async () => {
+    mockApi.fetchUserProfile.mockResolvedValue({
+      ...COMPLETED_PROFILE,
+      destination_picks_completed: false,
+    });
+    render(<DashboardView />);
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith("/onboarding/destinations?next=%2Fdashboard");
+    });
+    expect(screen.queryByRole("heading", { name: "Welcome back, Ana" })).not.toBeInTheDocument();
+  });
+
   it("renders dashboard summary and top 3 interests when onboarding is completed", async () => {
     render(<DashboardView />);
 
@@ -121,6 +135,8 @@ describe("DashboardView", () => {
       "href",
       "/onboarding?mode=edit&next=%2Fdashboard",
     );
+    // Saved picks open the dashboard normally.
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it("redirects to Log in when the access token is missing or rejected with 401", async () => {

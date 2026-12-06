@@ -34,7 +34,8 @@ _PROFILE_SELECT_SQL = """
         crowd_tolerance,
         planning_style,
         comfort_preference,
-        place_tags
+        place_tags,
+        destination_picks_completed_at
     from user_profiles
     where user_id = :user_id
 """
@@ -74,6 +75,7 @@ def _row_to_profile_response(row: Any | None) -> UserProfileResponse:
     completed = bool(mapping["onboarding_completed"])
     is_admin = bool(mapping["is_admin"])
     place_tags = _read_place_tags(mapping["place_tags"])
+    picks_completed = mapping["destination_picks_completed_at"] is not None
     revision = int(mapping["profile_revision"] or 0)
     version = (
         int(mapping["questionnaire_version"])
@@ -88,6 +90,7 @@ def _row_to_profile_response(row: Any | None) -> UserProfileResponse:
             questionnaire_version=version,
             profile_revision=revision,
             place_tags=place_tags,
+            destination_picks_completed=picks_completed,
         )
 
     completed_at = mapping["completed_at"]
@@ -119,6 +122,7 @@ def _row_to_profile_response(row: Any | None) -> UserProfileResponse:
             comfort_preference=mapping["comfort_preference"],
         ),
         place_tags=place_tags,
+        destination_picks_completed=picks_completed,
     )
 
 

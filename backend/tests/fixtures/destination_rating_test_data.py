@@ -67,6 +67,7 @@ create table user_profiles (
     place_tags text not null default '[]',
     place_tags_version integer,
     place_tags_updated_at text,
+    destination_picks_completed_at text,
     created_at text not null default current_timestamp,
     updated_at text not null default current_timestamp
 );

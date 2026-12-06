@@ -106,7 +106,25 @@ const COMPLETED_PROFILE: UserProfile = {
     planning_style: "flexible",
     comfort_preference: "standard",
   },
+  destination_picks_completed: true,
 };
+
+// Right after the first questionnaire: the destination picks are still to come.
+const COMPLETED_WITHOUT_PICKS: UserProfile = {
+  ...COMPLETED_PROFILE,
+  destination_picks_completed: false,
+};
+
+function seedFinalStepDraft() {
+  const answers: Record<string, string> = {};
+  for (let step = 1; step <= 29; step += 1) {
+    answers[`Q${String(step).padStart(2, "0")}`] = "A02";
+  }
+  window.sessionStorage.setItem(
+    "voyage:onboarding-draft:user-123:v1",
+    JSON.stringify({ answers, stepIndex: 29 }),
+  );
+}
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -114,7 +132,7 @@ beforeEach(() => {
   mockApi.getAccessToken.mockResolvedValue("test-access-token");
   mockApi.fetchPublicQuestionnaire.mockResolvedValue(buildThirtyQuestionFixture());
   mockApi.fetchUserProfile.mockResolvedValue(INCOMPLETE_PROFILE);
-  mockApi.submitUserProfile.mockResolvedValue(COMPLETED_PROFILE);
+  mockApi.submitUserProfile.mockResolvedValue(COMPLETED_WITHOUT_PICKS);
   updateUser.mockResolvedValue({ data: { user: {} }, error: null });
 });
 
@@ -166,6 +184,59 @@ describe("OnboardingWizard", () => {
       data: { onboarding_completed: true },
     });
 
+    // The destination picks come next, before any dashboard or summary.
+    expect(router.push).toHaveBeenCalledWith("/onboarding/destinations?next=%2Fdashboard");
+    expect(screen.getByRole("status")).toHaveTextContent("Opening your destination picks");
+    expect(screen.queryByRole("heading", { name: "Your travel preferences" })).toBeNull();
+    expect(window.sessionStorage.length).toBe(0);
+  });
+
+  it("keeps the next address through the destination picks", async () => {
+    const user = userEvent.setup();
+    seedFinalStepDraft();
+    render(<OnboardingWizard next="/destinations/paris" editMode={false} />);
+
+    await user.click(await screen.findByRole("radio", { name: "Choice 2 for Q30" }));
+    await user.click(screen.getByRole("button", { name: "Save preferences" }));
+
+    await waitFor(() =>
+      expect(router.push).toHaveBeenCalledWith(
+        "/onboarding/destinations?next=%2Fdestinations%2Fparis",
+      ),
+    );
+  });
+
+  it("sends a finished questionnaire without picks back to the picks", async () => {
+    mockApi.fetchUserProfile.mockResolvedValue(COMPLETED_WITHOUT_PICKS);
+    render(<OnboardingWizard next={null} editMode={false} />);
+
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith("/onboarding/destinations?next=%2Fdashboard"),
+    );
+    expect(screen.queryByRole("heading", { name: "Your travel preferences" })).toBeNull();
+  });
+
+  it("does not ask for the picks again after a retake", async () => {
+    const user = userEvent.setup();
+    seedFinalStepDraft();
+    mockApi.fetchUserProfile.mockResolvedValue(COMPLETED_PROFILE);
+    mockApi.submitUserProfile.mockResolvedValue({ ...COMPLETED_PROFILE, profile_revision: 2 });
+    render(<OnboardingWizard next="/profile" editMode />);
+
+    await user.click(await screen.findByRole("radio", { name: "Choice 2 for Q30" }));
+    await user.click(screen.getByRole("button", { name: "Save preferences" }));
+
+    expect(await screen.findByRole("heading", { name: "Your travel preferences" })).toBeVisible();
+    expect(router.push).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(screen.queryByRole("link", { name: "Pick place tags" })).toBeNull();
+  });
+
+  it("offers place tags above the summary after the picks, and the offer can be skipped", async () => {
+    const user = userEvent.setup();
+    mockApi.fetchUserProfile.mockResolvedValue(COMPLETED_PROFILE);
+    render(<OnboardingWizard next={null} editMode={false} offerPlaceTags />);
+
     // Result screen displays computed scores and preferences cleanly.
     expect(await screen.findByRole("heading", { name: "Your travel preferences" })).toBeVisible();
     expect(screen.getByRole("progressbar", { name: "Gastronomy" })).toHaveAttribute(
@@ -181,9 +252,7 @@ describe("OnboardingWizard", () => {
       "href",
       "/dashboard",
     );
-    expect(window.sessionStorage.length).toBe(0);
 
-    // The place tag picker is offered once and can be skipped.
     expect(screen.getByRole("link", { name: "Pick place tags" })).toHaveAttribute(
       "href",
       "/profile/place-tags?next=%2Fdashboard",
@@ -264,25 +333,20 @@ describe("OnboardingWizard", () => {
     expect(mockApi.submitUserProfile).toHaveBeenCalledTimes(2);
   });
 
-  it("does not offer place tags again after leaving and returning to the preserved page", async () => {
+  it("starts from the saved profile after leaving and returning to the preserved page", async () => {
     const user = userEvent.setup();
-    const answers: Record<string, string> = {};
-    for (let step = 1; step <= 30; step += 1) {
-      answers[`Q${String(step).padStart(2, "0")}`] = "A02";
-    }
-    window.sessionStorage.setItem(
-      "voyage:onboarding-draft:user-123:v1",
-      JSON.stringify({ answers, stepIndex: 29 }),
-    );
+    seedFinalStepDraft();
     const page = (mode: "visible" | "hidden") => (
       <Activity mode={mode}>
         <OnboardingWizard next={null} editMode={false} />
       </Activity>
     );
     const { rerender } = render(page("visible"));
-    await user.click(await screen.findByRole("button", { name: "Save preferences" }));
-    expect(await screen.findByRole("link", { name: "Pick place tags" })).toBeVisible();
+    await user.click(await screen.findByRole("radio", { name: "Choice 2 for Q30" }));
+    await user.click(screen.getByRole("button", { name: "Save preferences" }));
+    await waitFor(() => expect(router.push).toHaveBeenCalledTimes(1));
 
+    // The picks were saved meanwhile.
     mockApi.fetchUserProfile.mockResolvedValue(COMPLETED_PROFILE);
     rerender(page("hidden"));
     rerender(page("visible"));

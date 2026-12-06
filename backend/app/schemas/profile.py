@@ -92,3 +92,7 @@ class UserProfileResponse(APIModel):
     interest_scores: InterestScores | None = None
     travel_preferences: TravelPreferences | None = None
     place_tags: list[str] = Field(default_factory=list)
+    destination_picks_completed: bool = Field(
+        default=False,
+        description="Whether the traveler has saved their three lists of destination picks.",
+    )
