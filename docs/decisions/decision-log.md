@@ -82,3 +82,28 @@ Adopt the versioned 30-question single-choice onboarding questionnaire (`questio
 ### Rationale
 
 Adding `beach` and `winter_sports` aligns traveler preference features directly with the confirmed D-01 destination catalog (which includes 11 beach/seaside destinations and 4 mountain/ski resorts). Interleaving questions and stripping scoring metadata from `GET /api/v1/profile/questionnaire` reduces response bias and produces cleaner features for future destination ranking.
+
+---
+
+## D-05: Dual-Source Curated Points of Interest Catalog (OSM + Wikidata & Google Maps)
+
+- **Status:** Confirmed
+- **Date:** December 6, 2026
+- **Jira Reference:** VOY-18 (VOY-63, VOY-64, VOY-65, VOY-66, VOY-70, VOY-137, VOY-138, VOY-139, VOY-140)
+- **Supersedes:** OSM-only POI ingestion in the initial VOY-18 pipeline
+- **Published Coverage Report:** `data/validation/poi_coverage_report.md`
+
+### Decision
+
+Populate `public.points_of_interest` with up to **200 curated places per destination** across all 35 confirmed destinations using two specialized lanes and a deterministic quota selector:
+
+- **Sights lane (cap 85):** OpenStreetMap via Overpass (wiki-linked elements only) enriched with Wikidata sitelinks, P31 English type labels, and Wikimedia Commons P18 images; ranked by Wikipedia edition count with a 70/30 mainstream/hidden-gem split and a 35-per-category cap.
+- **Food & nightlife lane (caps: 60 restaurants, 25 cafés, 30 nightlife):** Offline scrapes via `gosom/google-maps-scraper` filtered to `rating >= 4.0` and `review_count >= 50` (`>= 20` on small mountain/nature destinations), ranked by Bayesian quality score with `>= 3` places per canonical tag (where available) and a 70/30 mainstream/hidden-gem split.
+- **Canonical tagging & images:** Every place is tagged strictly from the 29-tag set (`place_tags_v1.json`), and thumbnails are resized to `<= 640px` WebP (EXIF stripped) and hosted in the public Supabase Storage bucket `poi-images` with explicit image attribution.
+- **Dropped `price_level` & no Google sights top-up:** Live scrapes across Romania, Italy, Spain, and Switzerland returned `< 0.3%` `price_range` coverage, so `price_level` was dropped via migration `20261204024000_drop_poi_price_level.sql`. Small destinations with `< 40` wiki-linked OSM sights remain OSM+Wikidata-only without backfilling from Google Maps.
+- **Attribution:** `GET /api/v1/destinations/{slug}/pois` emits dynamic source attribution combining OpenStreetMap (ODbL) and Google Maps when both sources are present.
+
+### Rationale
+
+OSM+Wikidata delivers reliable, internationally recognized cultural and natural sights without commercial API fees, while Google Maps fills the coverage, review-signal, opening-hours, and photo gaps that made OSM-only food and nightlife listings unreliable for itinerary planning and Model 2 training. All 35 destinations are live and eligible for full planning (`5,825` curated POIs, `5,695` hosted WebP photos).
+

@@ -27,6 +27,8 @@ export type MapViewProps = {
   focus?: MapBounds;
   /** Marker to bring into view with its popup open. */
   selectedId?: string | null;
+  /** Minimum zoom level used when focusing a selected marker or fitting markers. Defaults to 6. */
+  selectedZoom?: number;
   onSelect?: (id: string | null) => void;
   /** Sizes the map. It needs a height. */
   className?: string;

@@ -15,7 +15,7 @@ import { markerIcon } from "./marker-icon";
 import type { MapBounds, MapMarker, MapViewProps, MarkerCategory } from "./types";
 
 const WORLD_CENTER: [number, number] = [30, 10];
-const SELECTED_ZOOM = 6;
+const DEFAULT_SELECTED_ZOOM = 6;
 
 /** Reports whether the background map is unavailable. Markers and popups work either way. */
 function BaseMap({ onFailureChange }: { onFailureChange: (failed: boolean) => void }) {
@@ -45,7 +45,15 @@ function BaseMap({ onFailureChange }: { onFailureChange: (failed: boolean) => vo
 }
 
 /** Shows `focus`, or else every marker, and refits when either of them changes. */
-function FitView({ markers, focus }: { markers: MapMarker[]; focus?: MapBounds }) {
+function FitView({
+  markers,
+  focus,
+  maxZoom,
+}: {
+  markers: MapMarker[];
+  focus?: MapBounds;
+  maxZoom: number;
+}) {
   const map = useMap();
   const key = focus ? focus.join() : markers.map((marker) => marker.id).join("|");
 
@@ -54,10 +62,10 @@ function FitView({ markers, focus }: { markers: MapMarker[]; focus?: MapBounds }
       map.fitBounds(focus, { animate: false });
     } else if (markers.length > 0) {
       const bounds = latLngBounds(markers.map((m) => [m.latitude, m.longitude]));
-      map.fitBounds(bounds, { padding: [24, 24], maxZoom: SELECTED_ZOOM, animate: false });
+      map.fitBounds(bounds, { padding: [24, 24], maxZoom, animate: false });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for what is shown
-  }, [map, key]);
+  }, [map, key, maxZoom]);
 
   return null;
 }
@@ -66,12 +74,13 @@ type PinProps = {
   marker: MapMarker;
   category: MarkerCategory | undefined;
   selected: boolean;
+  selectedZoom: number;
   /** The current selection, already up to date while popups open and close. */
   selectedRef: RefObject<string | null>;
   onSelect?: (id: string | null) => void;
 };
 
-function Pin({ marker, category, selected, selectedRef, onSelect }: PinProps) {
+function Pin({ marker, category, selected, selectedZoom, selectedRef, onSelect }: PinProps) {
   const map = useMap();
   const ref = useRef<LeafletMarker>(null);
   const color = category?.color ?? "lagoon";
@@ -80,11 +89,11 @@ function Pin({ marker, category, selected, selectedRef, onSelect }: PinProps) {
 
   useEffect(() => {
     if (!selected) return;
-    map.setView([marker.latitude, marker.longitude], Math.max(map.getZoom(), SELECTED_ZOOM), {
+    map.setView([marker.latitude, marker.longitude], Math.max(map.getZoom(), selectedZoom), {
       animate: false,
     });
     ref.current?.openPopup();
-  }, [map, selected, marker.latitude, marker.longitude]);
+  }, [map, selected, selectedZoom, marker.latitude, marker.longitude]);
 
   return (
     <Marker
@@ -124,6 +133,7 @@ export default function LeafletMap({
   categories,
   focus,
   selectedId = null,
+  selectedZoom = DEFAULT_SELECTED_ZOOM,
   onSelect,
   className,
 }: MapViewProps) {
@@ -144,13 +154,14 @@ export default function LeafletMap({
         className="voyage-map rounded-card h-full w-full"
       >
         <BaseMap onFailureChange={setTilesFailed} />
-        <FitView markers={markers} focus={focus} />
+        <FitView markers={markers} focus={focus} maxZoom={selectedZoom} />
         {markers.map((marker) => (
           <Pin
             key={marker.id}
             marker={marker}
             category={categories[marker.category]}
             selected={marker.id === selectedId}
+            selectedZoom={selectedZoom}
             selectedRef={selectedRef}
             onSelect={onSelect}
           />

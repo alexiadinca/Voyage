@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { MapView } from "@/components/map/MapView";
@@ -49,6 +50,7 @@ function toMarker(destination: Destination): MapMarker {
     category: destination.primary_category,
     subtitle: destination.country,
     description: destination.description,
+    link: { href: `/destinations/${destination.slug}`, label: "Explore places" },
   };
 }
 
@@ -79,6 +81,10 @@ export function DestinationsExplorer() {
     [items, filter],
   );
   const markers = useMemo(() => visible.map(toMarker), [visible]);
+  const selectedCity = useMemo(
+    () => visible.find((city) => city.slug === selectedId) ?? null,
+    [visible, selectedId],
+  );
 
   function retry() {
     setCatalog({ status: "loading" });
@@ -142,9 +148,23 @@ export function DestinationsExplorer() {
             </FilterButton>
           ))}
         </div>
-        <p role="status" className="text-ink/75 sm:ml-auto">
-          {visible.length === 1 ? "1 city" : `${visible.length} cities`}
-        </p>
+        <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
+          {selectedCity && (
+            <Link
+              href={`/destinations/${selectedCity.slug}`}
+              className={cn(
+                "rounded-control bg-lagoon text-ivory hover:bg-lagoon/90 inline-flex min-h-9 items-center gap-1.5 px-3.5 text-sm font-semibold",
+                focusStyles,
+              )}
+            >
+              Explore {selectedCity.city} places
+              <span aria-hidden="true">→</span>
+            </Link>
+          )}
+          <p role="status" className="text-ink/75">
+            {visible.length === 1 ? "1 city" : `${visible.length} cities`}
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_1fr]">

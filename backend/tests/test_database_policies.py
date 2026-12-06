@@ -291,9 +291,9 @@ def test_postgres_rls_blocks_catalog_writes_for_authenticated_and_anon(pg_sessio
                 session.execute(
                     text(
                         "insert into public.points_of_interest "
-                        "(destination_slug, osm_type, osm_id, name, category, latitude, "
+                        "(destination_slug, source_id, osm_type, osm_id, name, category, latitude, "
                         "longitude, visit_duration_minutes) "
-                        "values ('paris', 'node', 99999999, 'Test POI', 'museum', "
+                        "values ('paris', 'node/99999999', 'node', 99999999, 'Test POI', 'museum', "
                         "48.8, 2.3, 60)"
                     )
                 )
@@ -575,3 +575,117 @@ def test_postgres_deletes_cascade_to_ratings_but_not_to_examples(rating_session)
         ).scalar_one()
         == 1
     )
+
+
+_CURATED_POI_MIGRATION = "20261203231500_extend_points_of_interest_curated.sql"
+_DROP_PRICE_LEVEL_MIGRATION = "20261204024000_drop_poi_price_level.sql"
+
+
+def test_drop_poi_price_level_migration_removes_column() -> None:
+    migrations = _read_migrations()
+    sql = migrations[_DROP_PRICE_LEVEL_MIGRATION].lower()
+    assert "alter table public.points_of_interest" in sql
+    assert "drop column if exists price_level" in sql
+
+
+def test_curated_poi_migration_adds_columns_relaxes_osm_and_updates_unique_key() -> None:
+    migrations = _read_migrations()
+    sql = migrations[_CURATED_POI_MIGRATION].lower()
+
+    for column in (
+        "source_id",
+        "price_level",
+        "rating",
+        "review_count",
+        "popularity_score",
+        "is_hidden_gem",
+        "wikidata_id",
+        "wikipedia_url",
+        "google_maps_url",
+        "image_url",
+        "image_attribution",
+    ):
+        assert f"add column {column}" in sql
+
+    assert "alter column osm_type drop not null" in sql
+    assert "alter column osm_id drop not null" in sql
+    assert "unique (destination_slug, source, source_id)" in sql
+    assert (
+        "source = 'openstreetmap_overpass' and osm_type is not null and osm_id is not null"
+        in sql
+    )
+
+
+def test_postgres_curated_poi_constraints_and_idempotent_upsert(pg_session) -> None:
+    session, _, _ = pg_session
+    slug = f"test-poi-{uuid4().hex[:8]}"
+    dest_id = uuid4()
+    session.execute(
+        text(
+            "insert into public.destinations (id, slug, city, country, primary_category, "
+            "latitude, longitude, timezone, description) values (:id, :slug, 'Test', "
+            "'Testland', 'city_break_cultural', 44.43, 26.10, 'UTC', 'Test')"
+        ),
+        {"id": str(dest_id), "slug": slug},
+    )
+
+    # Google row succeeds without osm_type/osm_id.
+    google_id = session.execute(
+        text(
+            "insert into public.points_of_interest ("
+            "destination_id, destination_slug, source, source_id, name, category, "
+            "latitude, longitude, visit_duration_minutes, rating, "
+            "review_count, popularity_score, is_hidden_gem, google_maps_url"
+            ") values ("
+            ":dest_id, :slug, 'google_maps', 'ChIJtest1', 'Test Bistro', 'restaurant', "
+            "44.43, 26.10, 75, 4.6, 120, 0.8250, true, 'https://maps.google.com/?cid=1'"
+            ") returning id::text"
+        ),
+        {"dest_id": str(dest_id), "slug": slug},
+    ).scalar_one()
+
+    # Duplicate (destination_slug, source, source_id) is rejected.
+    with pytest.raises(IntegrityError), session.begin_nested():
+        session.execute(
+            text(
+                "insert into public.points_of_interest ("
+                "destination_slug, source, source_id, name, category, "
+                "latitude, longitude, visit_duration_minutes"
+                ") values ("
+                ":slug, 'google_maps', 'ChIJtest1', 'Dup Bistro', 'restaurant', "
+                "44.43, 26.10, 75"
+                ")"
+            ),
+            {"slug": slug},
+        )
+
+    # OSM row without osm_type/osm_id is rejected.
+    with pytest.raises(IntegrityError), session.begin_nested():
+        session.execute(
+            text(
+                "insert into public.points_of_interest ("
+                "destination_slug, source, source_id, name, category, "
+                "latitude, longitude, visit_duration_minutes"
+                ") values ("
+                ":slug, 'openstreetmap_overpass', 'way/123', 'Broken Sight', 'landmark', "
+                "44.43, 26.10, 45"
+                ")"
+            ),
+            {"slug": slug},
+        )
+
+    # Updating on conflict preserves row id.
+    updated_id = session.execute(
+        text(
+            "insert into public.points_of_interest ("
+            "destination_id, destination_slug, source, source_id, name, category, "
+            "latitude, longitude, visit_duration_minutes, rating"
+            ") values ("
+            ":dest_id, :slug, 'google_maps', 'ChIJtest1', 'Test Bistro Renamed', 'restaurant', "
+            "44.43, 26.10, 75, 4.7"
+            ") on conflict (destination_slug, source, source_id) do update set "
+            "name = excluded.name, rating = excluded.rating returning id::text"
+        ),
+        {"dest_id": str(dest_id), "slug": slug},
+    ).scalar_one()
+    assert updated_id == google_id
