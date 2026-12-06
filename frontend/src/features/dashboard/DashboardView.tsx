@@ -8,6 +8,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { withNext } from "@/lib/auth/redirect";
 import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
+import { destinationPicksHref } from "@/lib/profile/destination-picks";
 import { useSession } from "@/lib/session/SessionProvider";
 import type { InterestKey, UserProfile } from "@/types/profile";
 
@@ -53,6 +54,11 @@ export function DashboardView() {
         if (cancelled) return;
         if (!data.onboarding_completed) {
           router.replace("/onboarding?next=%2Fdashboard");
+          return;
+        }
+        // Asked once, until the picks are saved (VOY-145).
+        if (!data.destination_picks_completed) {
+          router.replace(destinationPicksHref("/dashboard"));
           return;
         }
         setProfile(data);

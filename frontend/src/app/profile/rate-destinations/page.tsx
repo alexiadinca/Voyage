@@ -1,12 +1,8 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { RateDestinationsView } from "@/features/destination-ratings/RateDestinationsView";
+import { EDIT_DESTINATION_PICKS_HREF } from "@/lib/profile/destination-picks";
 
-export const metadata: Metadata = {
-  title: "Rate destinations – Voyage",
-  description: "Rate the destinations you know and pick your favorites.",
-};
-
+/** The old rating page (VOY-135) was replaced by the destination picks (VOY-145). */
 export default function RateDestinationsPage() {
-  return <RateDestinationsView />;
+  redirect(EDIT_DESTINATION_PICKS_HREF);
 }

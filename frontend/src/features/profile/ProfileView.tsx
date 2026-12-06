@@ -8,7 +8,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { withNext } from "@/lib/auth/redirect";
 import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
-import { RATE_DESTINATIONS_PATH } from "@/lib/profile/destination-ratings";
+import { EDIT_DESTINATION_PICKS_HREF } from "@/lib/profile/destination-picks";
 import { PLACE_TAGS_PATH } from "@/lib/profile/place-tags";
 import { useSession } from "@/lib/session/SessionProvider";
 import type { InterestScores, TravelPreferences, UserProfile } from "@/types/profile";
@@ -176,7 +176,7 @@ function RateDestinationsAction({ state }: { state: ProfileState }) {
   if (profile?.onboarding_completed) {
     return (
       <div>
-        <ButtonLink href={RATE_DESTINATIONS_PATH} variant="secondary">
+        <ButtonLink href={EDIT_DESTINATION_PICKS_HREF} variant="secondary">
           Rate destinations
         </ButtonLink>
       </div>

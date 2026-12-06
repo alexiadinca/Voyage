@@ -137,12 +137,12 @@ describe("ProfileView", () => {
     expect(screen.getByText("3 tags saved")).toBeVisible();
   });
 
-  it("links to the destination ratings when the quiz is completed", async () => {
+  it("opens the destination picks for editing when the quiz is completed", async () => {
     render(<ProfileView />);
 
     expect(await screen.findByRole("link", { name: "Rate destinations" })).toHaveAttribute(
       "href",
-      "/profile/rate-destinations",
+      "/onboarding/destinations?mode=edit",
     );
   });
 

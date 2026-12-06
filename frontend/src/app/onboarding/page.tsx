@@ -22,5 +22,12 @@ async function OnboardingWithParams({
 }: Pick<PageProps<"/onboarding">, "searchParams">) {
   const params = await searchParams;
   const mode = Array.isArray(params.mode) ? params.mode[0] : params.mode;
-  return <OnboardingWizard next={safeNextPath(params.next)} editMode={mode === "edit"} />;
+  const step = Array.isArray(params.step) ? params.step[0] : params.step;
+  return (
+    <OnboardingWizard
+      next={safeNextPath(params.next)}
+      editMode={mode === "edit"}
+      offerPlaceTags={step === "place-tags"}
+    />
+  );
 }
