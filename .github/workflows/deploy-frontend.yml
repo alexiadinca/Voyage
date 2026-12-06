@@ -1,0 +1,65 @@
+name: Deploy Frontend to Vercel
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-frontend-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Frontend (Vercel Production)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Validate Vercel secrets
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::error::Missing required GitHub Actions secrets: VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID."
+            exit 1
+          fi
+
+      - name: Pull Vercel environment and detect working directory
+        id: vercel-env
+        run: |
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          ROOT_DIR=$(node -e "const p = require('./.vercel/project.json'); console.log(p.settings?.rootDirectory || '');")
+          if [ -n "$ROOT_DIR" ]; then
+            echo "Detected Vercel Root Directory: $ROOT_DIR (running from repo root)"
+            echo "workdir=." >> "$GITHUB_OUTPUT"
+          else
+            echo "No Vercel Root Directory configured (running inside ./frontend)"
+            rm -rf .vercel
+            (cd frontend && vercel pull --yes --environment=production --token="$VERCEL_TOKEN")
+            echo "workdir=frontend" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build project artifacts
+        working-directory: ${{ steps.vercel-env.outputs.workdir }}
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy prebuilt artifacts to Vercel production
+        working-directory: ${{ steps.vercel-env.outputs.workdir }}
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
