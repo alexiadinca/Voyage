@@ -142,6 +142,19 @@ Your setup is complete when http://localhost:3000 shows the Voyage homepage and 
 
 ---
 
+## Live deployment
+
+| Part | Address |
+|---|---|
+| App | https://voyage-three-roan.vercel.app |
+| API | https://voyage-mp1m.onrender.com/api/v1/health |
+
+The app runs on Vercel, the API on Render, and both use the shared Supabase project. That is the same database your local backend connects to, so a seed or import script run locally changes what live users see.
+
+Hosting settings, variable names and the steps for releasing a change are in [docs/architecture/deployment.md](docs/architecture/deployment.md).
+
+---
+
 ## Everyday commands
 
 Run Python commands with the virtual environment **activated** (see step 5).
