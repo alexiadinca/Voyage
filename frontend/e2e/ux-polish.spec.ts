@@ -15,4 +15,80 @@ test.describe("auth and navigation UX polish (VOY-148)", () => {
       "/register?next=%2Fonboarding",
     );
   });
+
+  test("destinations map clamps world bounds and keeps the city list visible on phones", async ({
+    page,
+  }) => {
+    const requestedTileUrls: string[] = [];
+    await page.route("**/api/v1/destinations", (route) =>
+      route.fulfill({
+        json: {
+          items: [
+            {
+              id: "paris",
+              slug: "paris",
+              city: "Paris",
+              country: "France",
+              primary_category: "city_break_cultural",
+              latitude: 48.86,
+              longitude: 2.35,
+              description: "About Paris.",
+            },
+            {
+              id: "tokyo",
+              slug: "tokyo",
+              city: "Tokyo",
+              country: "Japan",
+              primary_category: "city_break_cultural",
+              latitude: 35.68,
+              longitude: 139.69,
+              description: "About Tokyo.",
+            },
+          ],
+          total: 2,
+        },
+        headers: { "access-control-allow-origin": "*" },
+      }),
+    );
+    await page.route(/tile\.openstreetmap\.org/, (route) => {
+      requestedTileUrls.push(route.request().url());
+      return route.abort();
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/destinations");
+
+    const map = page.getByRole("region", { name: "Map of supported cities" });
+    const cityList = page.getByRole("list", { name: "Cities" });
+    await expect(map).toBeVisible();
+    await expect(cityList).toBeInViewport();
+
+    // Zoom out to minimum and ensure no out-of-range wrapped tile coordinates are requested.
+    const zoomOut = page.getByRole("button", { name: "Zoom out" });
+    await expect
+      .poll(
+        async () => {
+          const disabled = await zoomOut.evaluate((el) =>
+            el.classList.contains("leaflet-disabled"),
+          );
+          if (!disabled) await zoomOut.click();
+          return zoomOut.evaluate((el) => el.classList.contains("leaflet-disabled"));
+        },
+        { timeout: 10000, intervals: [300] },
+      )
+      .toBe(true);
+
+    for (const url of requestedTileUrls) {
+      const match = url.match(/\/(\d+)\/(-?\d+)\/(-?\d+)\.png/);
+      if (!match) continue;
+      const z = Number(match[1]);
+      const x = Number(match[2]);
+      const y = Number(match[3]);
+      const maxIndex = 2 ** z - 1;
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x).toBeLessThanOrEqual(maxIndex);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y).toBeLessThanOrEqual(maxIndex);
+    }
+  });
 });

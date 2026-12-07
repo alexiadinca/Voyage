@@ -36,7 +36,7 @@ const EUROPE: MapBounds = [
 ];
 
 // On wide screens the map and the list fill what is left under the header and the filters.
-const PANEL_HEIGHT = "lg:h-[calc(100dvh-13rem)] lg:min-h-[34rem]";
+const PANEL_HEIGHT = "lg:h-[calc(100dvh-13rem)] lg:min-h-[34rem] lg:max-h-none";
 
 const focusStyles =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
@@ -176,7 +176,7 @@ export function DestinationsExplorer() {
             focus={filter === "all" ? EUROPE : undefined}
             selectedId={selectedId}
             onSelect={setSelectedId}
-            className={cn("h-[75dvh] min-h-96", PANEL_HEIGHT)}
+            className={cn("h-[55dvh] min-h-96 max-h-[30rem]", PANEL_HEIGHT)}
           />
         </div>
         <CityList cities={visible} selectedId={selectedId} onSelect={chooseFromList} />

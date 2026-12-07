@@ -15,6 +15,10 @@ import { markerIcon } from "./marker-icon";
 import type { MapBounds, MapMarker, MapViewProps, MarkerCategory } from "./types";
 
 const WORLD_CENTER: [number, number] = [30, 10];
+const WORLD_BOUNDS: MapBounds = [
+  [-85, -180],
+  [85, 180],
+];
 const DEFAULT_SELECTED_ZOOM = 6;
 
 /** Reports whether the background map is unavailable. Markers and popups work either way. */
@@ -41,7 +45,39 @@ function BaseMap({ onFailureChange }: { onFailureChange: (failed: boolean) => vo
     [onFailureChange],
   );
 
-  return <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} eventHandlers={handlers} />;
+  return (
+    <TileLayer
+      url={TILE_URL}
+      attribution={TILE_ATTRIBUTION}
+      noWrap
+      bounds={WORLD_BOUNDS}
+      eventHandlers={handlers}
+    />
+  );
+}
+
+/** Keeps the world tall enough to fill the viewport vertically so polar sky-blue gaps cannot appear. */
+function ClampWorldZoom() {
+  const map = useMap();
+
+  useEffect(() => {
+    function syncMinZoom() {
+      const height = map.getSize().y;
+      const minVerticalZoom = height > 512 ? 2 : 1;
+      map.setMinZoom(minVerticalZoom);
+      if (map.getZoom() < minVerticalZoom) {
+        map.setZoom(minVerticalZoom, { animate: false });
+      }
+    }
+
+    syncMinZoom();
+    map.on("resize", syncMinZoom);
+    return () => {
+      map.off("resize", syncMinZoom);
+    };
+  }, [map]);
+
+  return null;
 }
 
 /** Shows `focus`, or else every marker, and refits when either of them changes. */
@@ -150,9 +186,11 @@ export default function LeafletMap({
         center={WORLD_CENTER}
         zoom={2}
         minZoom={1}
-        worldCopyJump
+        maxBounds={WORLD_BOUNDS}
+        maxBoundsViscosity={1.0}
         className="voyage-map rounded-card h-full w-full"
       >
+        <ClampWorldZoom />
         <BaseMap onFailureChange={setTilesFailed} />
         <FitView markers={markers} focus={focus} maxZoom={selectedZoom} />
         {markers.map((marker) => (
@@ -168,7 +206,10 @@ export default function LeafletMap({
         ))}
       </MapContainer>
       {tilesFailed && (
-        <StatusMessage tone="warning" className="absolute inset-x-3 top-3 z-1000 ml-12">
+        <StatusMessage
+          tone="warning"
+          className="pointer-events-none absolute inset-x-3 top-3 z-1000 ml-12"
+        >
           The map background could not be loaded. The markers still work.
         </StatusMessage>
       )}
