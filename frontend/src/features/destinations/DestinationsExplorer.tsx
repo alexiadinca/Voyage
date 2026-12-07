@@ -176,7 +176,7 @@ export function DestinationsExplorer() {
             focus={filter === "all" ? EUROPE : undefined}
             selectedId={selectedId}
             onSelect={setSelectedId}
-            className={cn("h-[55dvh] min-h-96 max-h-[30rem]", PANEL_HEIGHT)}
+            className={cn("h-[55dvh] max-h-[30rem] min-h-96", PANEL_HEIGHT)}
           />
         </div>
         <CityList cities={visible} selectedId={selectedId} onSelect={chooseFromList} />
