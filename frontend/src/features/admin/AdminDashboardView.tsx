@@ -118,6 +118,15 @@ export function AdminDashboardView() {
               Inspect travel profiles, update admin rights, and delete non-admin accounts.
             </p>
           </Link>
+          <Link
+            href="/admin/destinations"
+            className="rounded-card border-ink/15 bg-ivory hover:bg-sky/15 hover:border-lagoon/50 shadow-soft focus-visible:outline-ink flex min-h-36 flex-col justify-between border p-6 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <h2 className="text-ink text-lg font-semibold">Destination scores &amp; cost review</h2>
+            <p className="text-ink/75 mt-2 text-sm">
+              Inspect and adjust destination interest scores, crowding index, and daily cost inputs.
+            </p>
+          </Link>
         </div>
       </div>
     </Container>

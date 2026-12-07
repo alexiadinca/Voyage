@@ -73,33 +73,38 @@ beforeEach(() => {
 });
 
 describe("DestinationPicksPage", () => {
-  it("during onboarding has no way back and continues to the place tag offer with next", async () => {
+  it("during onboarding allows skipping directly to place tags and continues to place tags on finish", async () => {
     const user = userEvent.setup();
     render(<DestinationPicksPage next="/destinations/paris" editMode={false} />);
     await screen.findByText("Preferences saved. One more minute.");
 
     expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Skip to place tags" })).toBeVisible();
+
     await finish(user);
     await user.click(screen.getByRole("button", { name: "Continue to place tags" }));
     expect(router.push).toHaveBeenCalledWith(
-      "/onboarding?step=place-tags&next=%2Fdestinations%2Fparis",
+      "/profile/place-tags?onboarding=1&next=%2Fdestinations",
     );
   });
 
-  it("continues to the dashboard when there is no next address", async () => {
+  it("navigates to place tags when Skip to place tags is clicked during onboarding", async () => {
     const user = userEvent.setup();
     render(<DestinationPicksPage next={null} editMode={false} />);
     await screen.findByText("Preferences saved. One more minute.");
-    await finish(user);
-    await user.click(screen.getByRole("button", { name: "Continue to place tags" }));
-    expect(router.push).toHaveBeenCalledWith("/onboarding?step=place-tags&next=%2Fdashboard");
+
+    await user.click(screen.getByRole("button", { name: "Skip to place tags" }));
+    expect(router.push).toHaveBeenCalledWith(
+      "/profile/place-tags?onboarding=1&next=%2Fdestinations",
+    );
   });
 
-  it("from the account page opens the saved picks and returns there", async () => {
+  it("from the account page opens the saved picks without skip and returns there", async () => {
     const user = userEvent.setup();
     render(<DestinationPicksPage next={null} editMode />);
     await screen.findByText("Your destination picks");
 
+    expect(screen.queryByRole("button", { name: "Skip to place tags" })).toBeNull();
     expect(screen.getByRole("button", { name: /^City 01,/ })).toHaveAttribute(
       "aria-pressed",
       "true",

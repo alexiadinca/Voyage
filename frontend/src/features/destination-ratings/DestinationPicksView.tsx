@@ -62,6 +62,9 @@ export type DestinationPicksViewProps = {
   onContinue: () => void;
   /** "Back" on the first step. Hidden when not given. */
   onExit?: () => void;
+  /** Optional skip handler shown during onboarding so users can skip city ratings. */
+  onSkip?: () => void;
+  skipLabel?: string;
   /** Called once the backend has confirmed the picks. */
   onSaved?: (picks: DestinationPicks) => void;
 };
@@ -149,6 +152,8 @@ function PicksFlow({
   continueLabel,
   onContinue,
   onExit,
+  onSkip,
+  skipLabel = "Skip for now",
   onSaved,
 }: PicksFlowProps) {
   const [picks, setPicks] = useState<Picks>(initialPicks);
@@ -405,7 +410,7 @@ function PicksFlow({
                 {hint}
               </p>
             </div>
-            <div className="flex w-full gap-2.5 sm:ml-auto sm:w-auto">
+            <div className="flex w-full flex-wrap gap-2.5 sm:ml-auto sm:w-auto">
               {(stepIndex > 0 || onExit) && (
                 <Button
                   variant="secondary"
@@ -415,6 +420,17 @@ function PicksFlow({
                   disabled={saving}
                 >
                   Back
+                </Button>
+              )}
+              {onSkip && (
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  className="flex-1 px-3 sm:flex-none sm:px-6"
+                  onClick={onSkip}
+                  disabled={saving}
+                >
+                  {skipLabel}
                 </Button>
               )}
               <Button

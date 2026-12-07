@@ -7,8 +7,8 @@ import {
   DESTINATION_PICKS_PATH,
   destinationPicksHref,
   EDIT_DESTINATION_PICKS_HREF,
-  placeTagsOfferHref,
 } from "@/lib/profile/destination-picks";
+import { placeTagsOnboardingHref } from "@/lib/profile/place-tags";
 
 import { DestinationPicksView } from "./DestinationPicksView";
 
@@ -22,13 +22,14 @@ type DestinationPicksPageProps = {
 /**
  * The destination picks at /onboarding/destinations (VOY-145).
  *
- * During onboarding there is no way out but finishing: afterwards come the place tag offer and
- * the profile summary, then `next`. From the account page, Back and the summary return there.
+ * During onboarding the user can complete or skip city ratings to continue to place tags
+ * (and then the city map). From the account page, Back and the summary return to /profile.
  */
 export function DestinationPicksPage({ next, editMode }: DestinationPicksPageProps) {
   const router = useRouter();
-  const target = next && !next.startsWith(DESTINATION_PICKS_PATH) ? next : "/dashboard";
+  const target = next && !next.startsWith(DESTINATION_PICKS_PATH) ? next : "/destinations";
   const here = editMode ? EDIT_DESTINATION_PICKS_HREF : destinationPicksHref(target);
+  const placeTagsTarget = placeTagsOnboardingHref("/destinations");
 
   if (editMode) {
     return (
@@ -49,7 +50,9 @@ export function DestinationPicksPage({ next, editMode }: DestinationPicksPagePro
       questionnaireHref={`/onboarding?next=${encodeURIComponent(target)}`}
       kicker="Preferences saved. One more minute."
       continueLabel="Continue to place tags"
-      onContinue={() => router.push(placeTagsOfferHref(target))}
+      onContinue={() => router.push(placeTagsTarget)}
+      onSkip={() => router.push(placeTagsTarget)}
+      skipLabel="Skip to place tags"
     />
   );
 }

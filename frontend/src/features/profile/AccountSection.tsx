@@ -70,7 +70,7 @@ export function AccountSection({
                 aria-controls={panelId}
                 onClick={toggle}
                 // Stretched over the whole header row so the summary and chevron are clickable too.
-                className="text-left outline-none after:absolute after:inset-0 after:content-['']"
+                className="cursor-pointer text-left outline-none after:absolute after:inset-0 after:z-10 after:content-['']"
               >
                 {title}
               </button>
@@ -85,7 +85,7 @@ export function AccountSection({
           <span
             aria-hidden="true"
             className={cn(
-              "flex size-11 shrink-0 items-center justify-center rounded-full border transition-[background-color,border-color] duration-150 motion-reduce:transition-none",
+              "pointer-events-none flex size-11 shrink-0 items-center justify-center rounded-full border transition-[background-color,border-color] duration-150 motion-reduce:transition-none",
               open
                 ? "border-lagoon bg-lagoon text-ivory"
                 : "border-ink/18 bg-sky/35 text-ink group-hover:border-lagoon/60 group-hover:bg-sky/60",

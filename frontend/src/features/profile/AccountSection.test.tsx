@@ -34,4 +34,22 @@ describe("AccountSection", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByText("Take the quiz")).toBeVisible();
   });
+
+  it("starts collapsed when keyed from non-collapsible to collapsible", () => {
+    const { rerender } = render(
+      <AccountSection key="locked" title="Your travel profile" collapsible={false}>
+        <p>Take the quiz</p>
+      </AccountSection>,
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+
+    rerender(
+      <AccountSection key="ready" title="Your travel profile" collapsible>
+        <p>Saved profile</p>
+      </AccountSection>,
+    );
+
+    const toggle = screen.getByRole("button", { name: "Your travel profile" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
 });

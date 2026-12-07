@@ -19,12 +19,15 @@ test("the footer link opens the planner, after signing in", async ({ page }) => 
   await expect(page).toHaveURL(loginReturningTo("/plan"));
 });
 
-test("the header offers the planner on wide screens", async ({ page, isMobile }) => {
-  test.skip(isMobile, "Narrow screens keep it in the footer and the account menu.");
+test("the header stays minimal on wide screens while the footer keeps Plan a trip", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Primary header links collapse into the menu on narrow screens.");
   await page.goto("/");
-  await expect(
-    page.getByRole("navigation", { name: "Explore" }).getByRole("link", { name: "Plan a trip" }),
-  ).toHaveAttribute("href", "/plan");
+  const primary = page.getByRole("navigation", { name: "Primary" });
+  await expect(primary.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+  await expect(primary.getByRole("link", { name: "Plan a trip" })).toHaveCount(0);
 });
 
 for (const path of ["/plan?destination=lisbon", "/plan?start=suggest", "/trips/some-trip"]) {

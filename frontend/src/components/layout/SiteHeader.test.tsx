@@ -10,9 +10,19 @@ describe("SiteHeader", () => {
     expect(screen.getByRole("link", { name: "Voyage home" })).toHaveAttribute("href", "/");
   });
 
-  it.each([null, { firstName: "Ana" }])("links to the city map for everyone (%o)", (user) => {
-    render(<SiteHeader user={user} />);
-    expect(screen.getByRole("link", { name: "City map" })).toHaveAttribute("href", "/destinations");
+  it("links Home for everyone and shows Dashboard only when signed in", () => {
+    const { rerender } = render(<SiteHeader user={null} />);
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("link", { name: "Dashboard" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "City map" })).not.toBeInTheDocument();
+
+    rerender(<SiteHeader user={{ firstName: "Ana" }} onLogout={() => {}} />);
+    expect(screen.getAllByRole("link", { name: "Home" })[0]).toHaveAttribute("href", "/");
+    expect(screen.getAllByRole("link", { name: "Dashboard" })[0]).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
+    expect(screen.queryByRole("link", { name: "City map" })).not.toBeInTheDocument();
   });
 
   it("shows Log in and Register when signed out", () => {
@@ -26,12 +36,12 @@ describe("SiteHeader", () => {
     expect(within(nav).queryByText(/Hello/)).not.toBeInTheDocument();
   });
 
-  it("greets the signed-in traveler by first name with Account and Logout", async () => {
+  it("greets the signed-in traveler by first name with Logout and no Account link", async () => {
     const onLogout = vi.fn();
     render(<SiteHeader user={{ firstName: "Ana" }} onLogout={onLogout} />);
 
     expect(screen.getAllByText("Hello, Ana").length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("link", { name: "Account" })[0]).toHaveAttribute("href", "/profile");
+    expect(screen.queryByRole("link", { name: "Account" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Log in" })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getAllByRole("button", { name: "Logout" })[0]);
@@ -51,13 +61,10 @@ describe("SiteHeader", () => {
     expect(toggle).toHaveFocus();
   });
 
-  it("hides the Admin link for normal users and shows it for admins", () => {
-    const { rerender } = render(<SiteHeader user={{ firstName: "Ana", isAdmin: false }} />);
+  it("does not show Admin, Account, or City map links in the header even for admins", () => {
+    render(<SiteHeader user={{ firstName: "Ana", isAdmin: true }} onLogout={() => {}} />);
     expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
-
-    rerender(<SiteHeader user={{ firstName: "Ana", isAdmin: true }} />);
-    const adminLinks = screen.getAllByRole("link", { name: "Admin" });
-    expect(adminLinks.length).toBeGreaterThan(0);
-    expect(adminLinks[0]).toHaveAttribute("href", "/admin");
+    expect(screen.queryByRole("link", { name: "Account" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "City map" })).not.toBeInTheDocument();
   });
 });

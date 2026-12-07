@@ -182,36 +182,32 @@ describe("OnboardingWizard", () => {
       data: { onboarding_completed: true },
     });
 
-    // The destination picks come next, before any dashboard or summary.
-    expect(router.push).toHaveBeenCalledWith("/onboarding/destinations?next=%2Fdashboard");
+    // The destination picks come next, continuing toward the city map.
+    expect(router.push).toHaveBeenCalledWith("/onboarding/destinations?next=%2Fdestinations");
     expect(screen.getByRole("status")).toHaveTextContent("Opening your destination picks");
     expect(screen.queryByRole("heading", { name: "Your travel preferences" })).toBeNull();
     expect(window.sessionStorage.length).toBe(0);
   });
 
-  it("keeps the next address through the destination picks", async () => {
+  it("moves to destination picks leading to the city map after initial submission", async () => {
     const user = userEvent.setup();
     seedFinalStepDraft();
-    render(<OnboardingWizard next="/destinations/paris" editMode={false} />);
+    render(<OnboardingWizard next="/dashboard" editMode={false} />);
 
     await user.click(await screen.findByRole("radio", { name: "Choice 2 for Q20" }));
     await user.click(screen.getByRole("button", { name: "Save preferences" }));
 
     await waitFor(() =>
-      expect(router.push).toHaveBeenCalledWith(
-        "/onboarding/destinations?next=%2Fdestinations%2Fparis",
-      ),
+      expect(router.push).toHaveBeenCalledWith("/onboarding/destinations?next=%2Fdestinations"),
     );
   });
 
-  it("sends a finished questionnaire without picks back to the picks", async () => {
+  it("does not force an already-onboarded user without picks back to the picks", async () => {
     mockApi.fetchUserProfile.mockResolvedValue(COMPLETED_WITHOUT_PICKS);
     render(<OnboardingWizard next={null} editMode={false} />);
 
-    await waitFor(() =>
-      expect(router.replace).toHaveBeenCalledWith("/onboarding/destinations?next=%2Fdashboard"),
-    );
-    expect(screen.queryByRole("heading", { name: "Your travel preferences" })).toBeNull();
+    expect(await screen.findByRole("heading", { name: "Your travel preferences" })).toBeVisible();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it("does not ask for the picks again after a retake", async () => {
@@ -327,8 +323,8 @@ describe("OnboardingWizard", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Save preferences" }));
-    expect(await screen.findByRole("heading", { name: "Your travel preferences" })).toBeVisible();
-    expect(mockApi.submitUserProfile).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(mockApi.submitUserProfile).toHaveBeenCalledTimes(2));
+    expect(router.push).toHaveBeenCalledWith("/onboarding/destinations?next=%2Fdestinations");
   });
 
   it("starts from the saved profile after leaving and returning to the preserved page", async () => {

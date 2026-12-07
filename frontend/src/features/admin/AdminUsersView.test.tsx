@@ -168,14 +168,13 @@ describe("AdminUsersView", () => {
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
-  it("renders users table, See cities link, and disables self-demotion and admin deletion", async () => {
+  it("renders users table, Back link, and disables self-demotion and admin deletion", async () => {
     render(<AdminUsersView />);
 
     expect(await screen.findByRole("heading", { name: "Users" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See cities" })).toHaveAttribute(
-      "href",
-      "/admin/destinations",
-    );
+    expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute("href", "/admin");
+    expect(screen.queryByRole("link", { name: "See cities" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Admin dashboard" })).not.toBeInTheDocument();
 
     const rows = screen.getAllByRole("row").slice(1);
     expect(rows).toHaveLength(3);

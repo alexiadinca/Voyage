@@ -31,6 +31,8 @@ vi.mock("@/lib/profile/api", () => ({
 vi.mock("@/lib/profile/place-tags", () => ({
   PLACE_TAGS_PATH: "/profile/place-tags",
   placeTagsHref: (next: string) => `/profile/place-tags?next=${encodeURIComponent(next)}`,
+  placeTagsOnboardingHref: (next = "/destinations") =>
+    `/profile/place-tags?onboarding=1&next=${encodeURIComponent(next)}`,
   fetchPlaceTags: (token: string) => mockApi.fetchPlaceTags(token),
   savePlaceTags: (token: string, payload: PlaceTagsPayload) =>
     mockApi.savePlaceTags(token, payload),
@@ -204,5 +206,20 @@ describe("PlaceTagsPicker", () => {
         "/login?next=%2Fprofile%2Fplace-tags%3Fnext%3D%252Fdashboard",
       ),
     );
+  });
+
+  it("in onboarding mode offers Skip to city map and navigates to /destinations after saving", async () => {
+    const user = userEvent.setup();
+    mockApi.fetchPlaceTags.mockResolvedValue({ ...TAG_SET, selected: ["a1", "b1", "c1"] });
+    render(<PlaceTagsPicker next="/destinations" onboarding />);
+
+    await screen.findByRole("heading", { name: "Which places do you enjoy?" });
+    expect(screen.getByRole("link", { name: "Skip to city map" })).toHaveAttribute(
+      "href",
+      "/destinations",
+    );
+
+    await user.click(saveButton());
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/destinations"));
   });
 });

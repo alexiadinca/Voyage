@@ -509,7 +509,7 @@ export function DestinationScoresReviewView() {
   }
 
   return (
-    <Container className="space-y-8 py-8">
+    <div className="mx-auto w-full space-y-8 px-3 py-8 sm:px-5 lg:px-6">
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="space-y-2">
           <p className="text-lagoon text-xs font-semibold tracking-wider uppercase">
@@ -528,10 +528,7 @@ export function DestinationScoresReviewView() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <ButtonLink href="/admin" variant="secondary" size="md">
-            Admin dashboard
-          </ButtonLink>
-          <ButtonLink href="/admin/users" variant="secondary" size="md">
-            Back to users
+            Back
           </ButtonLink>
         </div>
       </header>
@@ -592,27 +589,25 @@ export function DestinationScoresReviewView() {
       </section>
 
       <section aria-label="Destinations table" className="space-y-3">
-        <div className="border-ink/15 bg-ivory rounded-card shadow-soft overflow-x-auto border">
+        <div className="border-ink/15 bg-ivory rounded-card shadow-soft overflow-hidden border">
           <table className="w-full border-collapse text-left text-xs">
             <thead className="bg-lagoon/10 text-ink border-ink/15 border-b">
               <tr>
-                <th className="bg-ivory sticky left-0 z-10 px-3 py-2.5 font-semibold">
-                  Destination
-                </th>
+                <th className="px-2 py-2.5 font-semibold">Destination</th>
                 {SCORE_COLUMNS.map((col) => (
-                  <th key={col.field} className="px-2 py-2.5 font-semibold" title={col.label}>
+                  <th key={col.field} className="px-1 py-2.5 font-semibold" title={col.label}>
                     {col.shortLabel}
                   </th>
                 ))}
                 {COST_COLUMNS.map((col) => (
-                  <th key={col.field} className="px-2 py-2.5 font-semibold" title={col.label}>
+                  <th key={col.field} className="px-1 py-2.5 font-semibold" title={col.label}>
                     {col.shortLabel}
                   </th>
                 ))}
                 <th className="px-2 py-2.5 font-semibold" title="Standard + Food + Transport">
                   Daily €
                 </th>
-                <th className="px-3 py-2.5 font-semibold">Actions</th>
+                <th className="px-2 py-2.5 font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-ink/10 divide-y">
@@ -632,7 +627,7 @@ export function DestinationScoresReviewView() {
                 return (
                   <Fragment key={dest.slug}>
                     <tr className="hover:bg-sky/10 align-top">
-                      <td className="bg-ivory sticky left-0 z-10 px-3 py-2.5 whitespace-nowrap">
+                      <td className="px-2 py-2">
                         <div className="text-ink font-semibold">{dest.city}</div>
                         <div className="text-ink/70 text-[11px]">
                           {dest.country} · {dest.primary_category.replaceAll("_", " ")}
@@ -656,7 +651,7 @@ export function DestinationScoresReviewView() {
                       </td>
 
                       {SCORE_COLUMNS.map((col) => (
-                        <td key={col.field} className="px-1.5 py-2">
+                        <td key={col.field} className="px-1 py-2">
                           <input
                             type="number"
                             step={col.step}
@@ -667,13 +662,13 @@ export function DestinationScoresReviewView() {
                             onChange={(e) =>
                               handleFieldChange(dest.slug, col.field, e.target.value)
                             }
-                            className="rounded-control border-ink/25 bg-ivory text-ink w-16 border px-1.5 py-1 text-right text-xs"
+                            className="rounded-control border-ink/25 bg-ivory text-ink w-full min-w-[2.75rem] [appearance:textfield] border px-1 py-1 text-right text-xs [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                           />
                         </td>
                       ))}
 
                       {COST_COLUMNS.map((col) => (
-                        <td key={col.field} className="px-1.5 py-2">
+                        <td key={col.field} className="px-1 py-2">
                           <input
                             type="number"
                             step={col.step}
@@ -683,13 +678,13 @@ export function DestinationScoresReviewView() {
                             onChange={(e) =>
                               handleFieldChange(dest.slug, col.field, e.target.value)
                             }
-                            className="rounded-control border-ink/25 bg-ivory text-ink w-16 border px-1.5 py-1 text-right text-xs"
+                            className="rounded-control border-ink/25 bg-ivory text-ink w-full min-w-[2.75rem] [appearance:textfield] border px-1 py-1 text-right text-xs [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                           />
                         </td>
                       ))}
 
                       <td
-                        className="text-ink px-2 py-2.5 text-right font-semibold whitespace-nowrap"
+                        className="text-ink px-2 py-2 text-right font-semibold whitespace-nowrap"
                         data-testid={`daily-cost-${dest.slug}`}
                       >
                         {dailyPreview !== null
@@ -697,14 +692,14 @@ export function DestinationScoresReviewView() {
                           : `${dest.affordability.indicative_daily_cost_eur.toFixed(0)} €`}
                       </td>
 
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5">
+                      <td className="px-2 py-2 whitespace-nowrap">
+                        <div className="flex items-center gap-1">
                           <Button
                             size="md"
                             variant="primary"
                             disabled={!isDirty || isSaving}
                             onClick={() => void handleSaveRow(dest)}
-                            className="min-h-8 px-2.5 text-xs"
+                            className="min-h-8 px-2 text-xs"
                           >
                             {isSaving ? "Saving…" : "Save"}
                           </Button>
@@ -713,7 +708,7 @@ export function DestinationScoresReviewView() {
                             variant="secondary"
                             disabled={!isDirty || isSaving}
                             onClick={() => handleResetRow(dest)}
-                            className="min-h-8 px-2.5 text-xs"
+                            className="min-h-8 px-2 text-xs"
                           >
                             Reset
                           </Button>
@@ -826,6 +821,6 @@ export function DestinationScoresReviewView() {
           )}
         </div>
       </section>
-    </Container>
+    </div>
   );
 }

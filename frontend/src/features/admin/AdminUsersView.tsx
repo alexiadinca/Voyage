@@ -295,10 +295,7 @@ export function AdminUsersView() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <ButtonLink href="/admin" variant="secondary" size="md">
-              Admin dashboard
-            </ButtonLink>
-            <ButtonLink href="/admin/destinations" variant="secondary" size="md">
-              See cities
+              Back
             </ButtonLink>
           </div>
         </header>
