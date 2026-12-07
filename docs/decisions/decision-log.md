@@ -8,8 +8,8 @@ This log records approved architectural, product, and data baseline decisions fo
 |---|---|---|---|---|---|
 | D-01 | Final destination catalog | Confirmed | 2026-12-01 | VOY-60 (T03) | 35 confirmed destinations across 4 primary tourism categories ([final-destination-catalog.md](../architecture/final-destination-catalog.md)) |
 | D-02 | Onboarding content | Confirmed | 2026-12-07 | VOY-15, VOY-141 (FR-06) | 20-question single-choice questionnaire (`travel_preferences_v2.json`) producing 8 independent interest scores and 4 categorical travel preferences |
-| D-03 | ML supervision | Proposed | — | Spec §5.3, §23 | Team-curated profile–destination ratings |
-| D-04 | Initial regression algorithm | Proposed | — | Spec §5.5, §23 | `RandomForestRegressor` |
+| D-03 | ML supervision | Confirmed | 2026-12-07 | VOY-27 (T05 · Spec §5.3–5.4) | Real Supabase ratings (`9` users, `172` rows) augmented with `25` hand-curated synthetic archetypes (`536` rows), explicitly tagged by `data_origin` |
+| D-04 | Destination ranking algorithm | Confirmed | 2026-12-07 | VOY-28 (T06 · Spec §5.5–5.7) | `RidgeCV` (`StandardScaler` + L2 regression) on 14 engineered User × Destination interaction features (`destination_ranker_ridge_v1`) |
 | D-05 | POI sourcing | Proposed | — | Spec §6.1, §23 | OSM/Overpass offline import |
 | D-06 | POI recommendation | Proposed | — | Spec §7.2, §23 | Deterministic scoring with diversity-aware Top 15 |
 | D-07 | Budget scope | Proposed | — | Spec §10.2–10.3, §23 | Accommodation, food, local transport and attractions; flights excluded |
@@ -112,4 +112,36 @@ Populate `public.points_of_interest` with up to **200 curated places per destina
 ### Rationale
 
 OSM+Wikidata delivers reliable, internationally recognized cultural and natural sights without commercial API fees, while Google Maps fills the coverage, review-signal, opening-hours, and photo gaps that made OSM-only food and nightlife listings unreliable for itinerary planning and Model 2 training. All 35 destinations are live and eligible for full planning (`5,825` curated POIs, `5,695` hosted WebP photos).
+
+---
+
+## D-03 & D-04: Destination Compatibility Dataset (`v1`) and `RidgeCV` Ranking Model
+
+- **Status:** Confirmed
+- **Date:** December 7, 2026
+- **Jira Reference:** VOY-27 (`VOY-93`, `VOY-94`), VOY-28 (`VOY-95`, `VOY-96`, `VOY-97`) · FR-08
+- **Supersedes:** Proposed `RandomForestRegressor` baseline in Section 5.5 of `Voyage_Technical_Specification_v1.0.md` and the interim Dec 5 `NearestNeighbors` draft in `VOY-28`
+- **Artifacts:**
+  - Datasets & note: `ml/data/real_destination_examples_v1.csv`, `ml/data/synthetic_destination_examples_v1.csv`, `ml/data/dataset_note_v1.md`
+  - Shared features: `backend/app/ml/destination_features.py` (`FEATURE_SCHEMA_VERSION = 1`)
+  - Training & evaluation: `ml/training/train_destination_model.py`, `ml/notebooks/model1_destination_ranking_evaluation.ipynb`, `ml/evaluation/destination_model_v1_report.md`
+  - Versioned model artifact: `ml/artifacts/destination_ranker_v1.joblib` (`destination_ranker_ridge_v1`, ~3 KB)
+
+### Decision
+
+1. **Dataset (`D-03`):** Combine deduplicated, pseudonymized real user ratings exported from Supabase (`9` users, `172` labeled rows, `data_origin = real_supabase`) with `25` hand-curated synthetic traveler archetypes (`536` labeled rows, `200` seasonal rows, `data_origin = synthetic_curated`) into a `708`-row, `34`-rater offline dataset covering all `35` destinations both positively and negatively. Real and synthetic sources are kept in separate CSVs and disclosed explicitly in `ml/data/dataset_note_v1.md` and `ml/evaluation/destination_model_v1_report.md`.
+2. **Algorithm (`D-04`):** Adopt `scikit-learn`'s `Pipeline(StandardScaler, RidgeCV)` trained with `sample_weight` (`1.0` for `top5`/`visit`, `0.5` for `wish`) on `14` engineered User × Destination interaction features (`align_<8 interests>`, `interest_cosine`, `interest_l1_dist`, `climate_mismatch`, `crowd_abs_diff`, `cost_over_comfort`, `cost_abs_diff`), with zero `destination_id` / slug shortcuts.
+
+### Rationale & Evidence
+
+With only `9` real raters currently in Supabase (`< 15`, mostly similar city-break / food / nightlife profiles), collaborative filtering cannot generalize and tree ensembles overfit (`RandomForest` drops to `NDCG@5 = 0.6524` on real-only LOUO). On Leave-One-Rater-Out evaluation across all `34` raters:
+
+| Model | NDCG@5 | Top-5 Overlap | MAE | RMSE |
+|---|---:|---:|---:|---:|
+| Plain Match (`Cosine * 100`) | 0.8666 | 2.88 / 5 | 30.49 | 38.12 |
+| Blended `NearestNeighbors` (best `k=5`) | 0.8240 | 2.44 / 5 | 20.30 | 25.50 |
+| `RandomForestRegressor` (`depth=3`) | 0.8870 | 2.79 / 5 | 19.21 | 23.06 |
+| **`RidgeCV` (14 interaction features)** | **0.8973** | **3.09 / 5** | **18.14** | **22.38** |
+
+`RidgeCV` requires the fewest data points (~14 learned weights with L2 regularization), supports `sample_weight` and seasonal climate mismatch natively, generalizes cleanly to cold-start users, and produces smooth, interpretable, deterministic `[0, 100]` scores. As more real users rate destinations, `ml/data/export_real_examples.py` and `ml/training/train_destination_model.py` can be re-run to refresh `v2`.
 

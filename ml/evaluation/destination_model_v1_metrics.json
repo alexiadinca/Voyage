@@ -1,0 +1,465 @@
+{
+  "model_version": "destination_ranker_ridge_v1",
+  "dataset_version": "v1",
+  "feature_schema_version": 1,
+  "feature_columns": [
+    "align_culture",
+    "align_nature",
+    "align_adventure",
+    "align_relaxation",
+    "align_gastronomy",
+    "align_nightlife",
+    "align_beach",
+    "align_winter_sports",
+    "interest_cosine",
+    "interest_l1_dist",
+    "climate_mismatch",
+    "crowd_abs_diff",
+    "cost_over_comfort",
+    "cost_abs_diff"
+  ],
+  "generated_date": "2026-12-07",
+  "selected_model": {
+    "algorithm": "RidgeCV",
+    "alpha": 39.810717055349734,
+    "intercept": 58.5106,
+    "standardized_coefficients": {
+      "align_culture": 1.362,
+      "align_nature": 4.323,
+      "align_adventure": 1.0436,
+      "align_relaxation": -0.7603,
+      "align_gastronomy": 3.8765,
+      "align_nightlife": 1.8806,
+      "align_beach": 0.8333,
+      "align_winter_sports": 2.3442,
+      "interest_cosine": 7.8931,
+      "interest_l1_dist": -5.7445,
+      "climate_mismatch": -5.8178,
+      "crowd_abs_diff": -2.0111,
+      "cost_over_comfort": -3.0497,
+      "cost_abs_diff": -4.9768
+    }
+  },
+  "dataset_stats": {
+    "real": {
+      "n_raters": 9,
+      "n_rows": 172,
+      "n_destinations": 35,
+      "n_seasonal_rows": 21,
+      "low_label_count": 43,
+      "low_label_share": 0.25,
+      "label_versions": [
+        1
+      ],
+      "rows_by_label_source": {
+        "top5": 45,
+        "visit": 17,
+        "wish": 110
+      },
+      "raters_per_destination": {
+        "amsterdam": 6,
+        "antalya": 8,
+        "athens": 5,
+        "bansko": 7,
+        "barcelona": 9,
+        "bled": 5,
+        "bucharest": 4,
+        "budapest": 5,
+        "cortina-dampezzo": 3,
+        "dubai": 7,
+        "florence": 3,
+        "ibiza": 7,
+        "interlaken": 3,
+        "istanbul": 3,
+        "lisbon": 5,
+        "madrid": 8,
+        "mamaia": 4,
+        "marrakech": 5,
+        "miami": 6,
+        "mykonos": 5,
+        "new-york-city": 8,
+        "palma-de-mallorca": 3,
+        "paris": 6,
+        "poiana-brasov": 4,
+        "prague": 3,
+        "punta-cana": 3,
+        "rome": 3,
+        "santorini": 3,
+        "tenerife": 3,
+        "tokyo": 7,
+        "tromso": 4,
+        "val-thorens": 4,
+        "venice": 4,
+        "vienna": 4,
+        "zakynthos": 5
+      },
+      "min_raters_per_destination": 3,
+      "max_raters_per_destination": 9,
+      "warnings": [
+        "Fewer than 15 raters (9): evaluation metrics on this slice are indicative only."
+      ]
+    },
+    "synthetic": {
+      "n_raters": 25,
+      "n_rows": 536,
+      "n_destinations": 35,
+      "n_seasonal_rows": 200,
+      "low_label_count": 216,
+      "low_label_share": 0.403,
+      "label_versions": [
+        1
+      ],
+      "rows_by_label_source": {
+        "top5": 125,
+        "visit": 104,
+        "wish": 307
+      },
+      "raters_per_destination": {
+        "amsterdam": 11,
+        "antalya": 12,
+        "athens": 12,
+        "bansko": 18,
+        "barcelona": 19,
+        "bled": 18,
+        "bucharest": 18,
+        "budapest": 15,
+        "cortina-dampezzo": 17,
+        "dubai": 21,
+        "florence": 11,
+        "ibiza": 17,
+        "interlaken": 21,
+        "istanbul": 11,
+        "lisbon": 16,
+        "madrid": 12,
+        "mamaia": 14,
+        "marrakech": 10,
+        "miami": 19,
+        "mykonos": 18,
+        "new-york-city": 18,
+        "palma-de-mallorca": 15,
+        "paris": 10,
+        "poiana-brasov": 19,
+        "prague": 17,
+        "punta-cana": 18,
+        "rome": 10,
+        "santorini": 15,
+        "tenerife": 15,
+        "tokyo": 9,
+        "tromso": 23,
+        "val-thorens": 18,
+        "venice": 11,
+        "vienna": 14,
+        "zakynthos": 14
+      },
+      "min_raters_per_destination": 9,
+      "max_raters_per_destination": 23,
+      "warnings": []
+    },
+    "combined": {
+      "n_raters": 34,
+      "n_rows": 708,
+      "n_destinations": 35,
+      "n_seasonal_rows": 221,
+      "low_label_count": 259,
+      "low_label_share": 0.3658,
+      "label_versions": [
+        1
+      ],
+      "rows_by_label_source": {
+        "top5": 170,
+        "visit": 121,
+        "wish": 417
+      },
+      "raters_per_destination": {
+        "amsterdam": 17,
+        "antalya": 20,
+        "athens": 17,
+        "bansko": 25,
+        "barcelona": 28,
+        "bled": 23,
+        "bucharest": 22,
+        "budapest": 20,
+        "cortina-dampezzo": 20,
+        "dubai": 28,
+        "florence": 14,
+        "ibiza": 24,
+        "interlaken": 24,
+        "istanbul": 14,
+        "lisbon": 21,
+        "madrid": 20,
+        "mamaia": 18,
+        "marrakech": 15,
+        "miami": 25,
+        "mykonos": 23,
+        "new-york-city": 26,
+        "palma-de-mallorca": 18,
+        "paris": 16,
+        "poiana-brasov": 23,
+        "prague": 20,
+        "punta-cana": 21,
+        "rome": 13,
+        "santorini": 18,
+        "tenerife": 18,
+        "tokyo": 16,
+        "tromso": 27,
+        "val-thorens": 22,
+        "venice": 15,
+        "vienna": 18,
+        "zakynthos": 19
+      },
+      "min_raters_per_destination": 13,
+      "max_raters_per_destination": 28,
+      "warnings": []
+    }
+  },
+  "evaluations": {
+    "combined_louo_34_users": [
+      {
+        "model_name": "Plain Match (Cosine * 100)",
+        "split_name": "combined_louo_34_users",
+        "n_evaluated_users": 34,
+        "n_evaluated_rows": 708,
+        "ndcg_at_5": 0.8666,
+        "top5_overlap": 2.882,
+        "mae": 30.49,
+        "rmse": 38.12
+      },
+      {
+        "model_name": "Blended NearestNeighbors (k=3)",
+        "split_name": "combined_louo_34_users",
+        "n_evaluated_users": 34,
+        "n_evaluated_rows": 708,
+        "ndcg_at_5": 0.823,
+        "top5_overlap": 2.382,
+        "mae": 22.67,
+        "rmse": 28.05
+      },
+      {
+        "model_name": "Blended NearestNeighbors (k=5)",
+        "split_name": "combined_louo_34_users",
+        "n_evaluated_users": 34,
+        "n_evaluated_rows": 708,
+        "ndcg_at_5": 0.824,
+        "top5_overlap": 2.441,
+        "mae": 20.3,
+        "rmse": 25.5
+      },
+      {
+        "model_name": "Blended NearestNeighbors (k=7)",
+        "split_name": "combined_louo_34_users",
+        "n_evaluated_users": 34,
+        "n_evaluated_rows": 708,
+        "ndcg_at_5": 0.8194,
+        "top5_overlap": 2.382,
+        "mae": 19.47,
+        "rmse": 24.36
+      },
+      {
+        "model_name": "RidgeCV (14 interaction features)",
+        "split_name": "combined_louo_34_users",
+        "n_evaluated_users": 34,
+        "n_evaluated_rows": 708,
+        "ndcg_at_5": 0.8973,
+        "top5_overlap": 3.088,
+        "mae": 18.14,
+        "rmse": 22.38
+      },
+      {
+        "model_name": "RandomForest (depth=3, 14 features)",
+        "split_name": "combined_louo_34_users",
+        "n_evaluated_users": 34,
+        "n_evaluated_rows": 708,
+        "ndcg_at_5": 0.887,
+        "top5_overlap": 2.794,
+        "mae": 19.21,
+        "rmse": 23.06
+      }
+    ],
+    "real_heldout_9_users": [
+      {
+        "model_name": "Plain Match (Cosine * 100)",
+        "split_name": "real_heldout_9_users",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7598,
+        "top5_overlap": 1.556,
+        "mae": 30.14,
+        "rmse": 38.58
+      },
+      {
+        "model_name": "Blended NearestNeighbors (k=3)",
+        "split_name": "real_heldout_9_users",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7315,
+        "top5_overlap": 1.667,
+        "mae": 25.55,
+        "rmse": 31.93
+      },
+      {
+        "model_name": "Blended NearestNeighbors (k=5)",
+        "split_name": "real_heldout_9_users",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7581,
+        "top5_overlap": 2.0,
+        "mae": 22.9,
+        "rmse": 29.1
+      },
+      {
+        "model_name": "Blended NearestNeighbors (k=7)",
+        "split_name": "real_heldout_9_users",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7389,
+        "top5_overlap": 2.0,
+        "mae": 22.68,
+        "rmse": 28.49
+      },
+      {
+        "model_name": "RidgeCV (14 interaction features)",
+        "split_name": "real_heldout_9_users",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7552,
+        "top5_overlap": 1.556,
+        "mae": 25.99,
+        "rmse": 31.05
+      },
+      {
+        "model_name": "RandomForest (depth=3, 14 features)",
+        "split_name": "real_heldout_9_users",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7474,
+        "top5_overlap": 1.444,
+        "mae": 26.15,
+        "rmse": 30.41
+      }
+    ],
+    "zero_shot_synthetic_to_real": [
+      {
+        "model_name": "Plain Match (Cosine * 100)",
+        "split_name": "zero_shot_synthetic_to_real",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7598,
+        "top5_overlap": 1.556,
+        "mae": 30.14,
+        "rmse": 38.58
+      },
+      {
+        "model_name": "Blended NearestNeighbors (k=3)",
+        "split_name": "zero_shot_synthetic_to_real",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7584,
+        "top5_overlap": 2.0,
+        "mae": 23.97,
+        "rmse": 30.1
+      },
+      {
+        "model_name": "Blended NearestNeighbors (k=5)",
+        "split_name": "zero_shot_synthetic_to_real",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.731,
+        "top5_overlap": 1.778,
+        "mae": 23.66,
+        "rmse": 29.71
+      },
+      {
+        "model_name": "Blended NearestNeighbors (k=7)",
+        "split_name": "zero_shot_synthetic_to_real",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.696,
+        "top5_overlap": 1.444,
+        "mae": 22.97,
+        "rmse": 28.74
+      },
+      {
+        "model_name": "RidgeCV (14 interaction features)",
+        "split_name": "zero_shot_synthetic_to_real",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7602,
+        "top5_overlap": 1.556,
+        "mae": 25.7,
+        "rmse": 30.51
+      },
+      {
+        "model_name": "RandomForest (depth=3, 14 features)",
+        "split_name": "zero_shot_synthetic_to_real",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7675,
+        "top5_overlap": 1.556,
+        "mae": 26.77,
+        "rmse": 31.06
+      }
+    ],
+    "real_only_louo_9_users": [
+      {
+        "model_name": "Plain Match (Cosine * 100)",
+        "split_name": "real_only_louo_9_users",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7598,
+        "top5_overlap": 1.556,
+        "mae": 30.14,
+        "rmse": 38.58
+      },
+      {
+        "model_name": "Blended NearestNeighbors (k=3)",
+        "split_name": "real_only_louo_9_users",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7633,
+        "top5_overlap": 1.889,
+        "mae": 26.08,
+        "rmse": 33.15
+      },
+      {
+        "model_name": "Blended NearestNeighbors (k=5)",
+        "split_name": "real_only_louo_9_users",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7522,
+        "top5_overlap": 1.889,
+        "mae": 25.16,
+        "rmse": 31.93
+      },
+      {
+        "model_name": "Blended NearestNeighbors (k=7)",
+        "split_name": "real_only_louo_9_users",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7782,
+        "top5_overlap": 2.111,
+        "mae": 24.44,
+        "rmse": 31.2
+      },
+      {
+        "model_name": "RidgeCV (14 interaction features)",
+        "split_name": "real_only_louo_9_users",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.7649,
+        "top5_overlap": 2.333,
+        "mae": 26.03,
+        "rmse": 31.09
+      },
+      {
+        "model_name": "RandomForest (depth=3, 14 features)",
+        "split_name": "real_only_louo_9_users",
+        "n_evaluated_users": 9,
+        "n_evaluated_rows": 172,
+        "ndcg_at_5": 0.6524,
+        "top5_overlap": 1.556,
+        "mae": 25.31,
+        "rmse": 30.27
+      }
+    ]
+  }
+}
