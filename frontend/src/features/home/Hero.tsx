@@ -6,7 +6,7 @@ import { buttonStyles } from "@/components/ui/Button";
 
 import { ArrowDownIcon } from "./icons";
 // Photography from Unsplash, free to use under the Unsplash License.
-import heroPhoto from "./images/hero-vernazza.jpg";
+import heroPhoto from "./images/telavivbeach.jpg";
 import { GET_STARTED_ID } from "./StartPaths";
 
 const delay = (ms: number) => ({ "--intro-delay": `${ms}ms` }) as CSSProperties;
@@ -75,7 +75,7 @@ export function Hero() {
             <div className="hero-iris absolute inset-0">
               <Image
                 src={heroPhoto}
-                alt="The village of Vernazza on a rocky headland above a turquoise sea, with yellow flowers in the foreground"
+                alt="Tel Aviv's sandy Mediterranean coastline and waterfront skyline"
                 fill
                 preload
                 placeholder="blur"
@@ -85,9 +85,9 @@ export function Hero() {
             </div>
           </div>
 
-          <figcaption className="hero-caption text-ink/70 mt-3 flex items-center gap-3 text-sm lg:absolute lg:right-12 lg:bottom-7 lg:mt-0">
-            <span aria-hidden="true" className="bg-ink/30 h-px w-8" />
-            Vernazza, Cinque Terre
+          <figcaption className="hero-caption text-ink/90 mt-3 flex items-center gap-3 text-base font-medium lg:absolute lg:right-12 lg:bottom-7 lg:mt-0">
+            <span aria-hidden="true" className="bg-ink/45 h-px w-8" />
+            Tel Aviv, Israel 🇮🇱
           </figcaption>
         </figure>
       </Container>
