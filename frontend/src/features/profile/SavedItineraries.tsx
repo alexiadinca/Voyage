@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { cn } from "@/lib/cn";
 import { fetchSavedItineraries, USE_SAMPLE_ITINERARIES } from "@/lib/itineraries/api";
@@ -117,10 +117,13 @@ export function SavedItineraries() {
       )}
 
       {state.status === "ready" && state.items.length === 0 && (
-        <p className="text-ink/80 max-w-[var(--container-prose)] text-[0.9375rem]">
-          Trips you save from the itinerary planner appear here, with their dates and the number of
-          places to visit.
-        </p>
+        <div className="flex flex-col items-start gap-4">
+          <p className="text-ink/80 max-w-[var(--container-prose)] text-[0.9375rem]">
+            Trips you save from the itinerary planner appear here, with their dates and the number
+            of places to visit.
+          </p>
+          <ButtonLink href="/plan">Plan a trip</ButtonLink>
+        </div>
       )}
 
       {trips && state.status === "ready" && state.items.length > 0 && (
@@ -138,6 +141,9 @@ export function SavedItineraries() {
               <TripRow key={trip.id} trip={trip} past />
             ))}
           </ul>
+          <div>
+            <ButtonLink href="/plan">Plan a new trip</ButtonLink>
+          </div>
         </div>
       )}
     </AccountSection>

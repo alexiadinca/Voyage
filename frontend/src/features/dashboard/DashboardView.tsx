@@ -167,14 +167,17 @@ export function DashboardView() {
           </section>
 
           <section className="rounded-card border-ink/12 bg-sky/20 shadow-soft border p-6">
-            <h2 className="text-ink text-lg font-semibold">Next up: trip planning</h2>
+            <h2 className="text-ink text-lg font-semibold">Plan your next trip</h2>
             <p className="text-ink/80 mt-2 text-[0.9375rem]">
-              Destination discovery, interactive city maps, and day-by-day itineraries will appear
-              here as soon as those modules are connected.
+              Choose a city, or let Voyage suggest one for the kind of trip you want. Then pick your
+              dates and get a day-by-day itinerary.
             </p>
-            <div className="mt-6">
-              <ButtonLink href="/" variant="secondary" size="md">
-                Back to home
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ButtonLink href="/plan" variant="primary" size="md">
+                Plan a trip
+              </ButtonLink>
+              <ButtonLink href="/destinations" variant="secondary" size="md">
+                Explore the city map
               </ButtonLink>
             </div>
           </section>

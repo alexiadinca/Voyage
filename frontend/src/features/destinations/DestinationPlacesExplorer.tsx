@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { MapView } from "@/components/map/MapView";
 import type { MapMarker, MarkerColor } from "@/components/map/types";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { cn } from "@/lib/cn";
 import {
@@ -250,15 +250,27 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
           )}
         </div>
 
-        {allItems.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <StatPill label="Curated" value={`${catalog.total} places`} />
-            <StatPill label="With photos" value={`${photoCount} / ${allItems.length}`} />
-            {hiddenGemCount > 0 && (
-              <StatPill label="Hidden gems" value={String(hiddenGemCount)} className="bg-sun/35" />
-            )}
-          </div>
-        )}
+        <div className="flex flex-col gap-3 lg:items-end">
+          <ButtonLink
+            href={`/plan?destination=${encodeURIComponent(destination.slug)}`}
+            className="self-start lg:self-end"
+          >
+            Plan a trip to {destination.city}
+          </ButtonLink>
+          {allItems.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <StatPill label="Curated" value={`${catalog.total} places`} />
+              <StatPill label="With photos" value={`${photoCount} / ${allItems.length}`} />
+              {hiddenGemCount > 0 && (
+                <StatPill
+                  label="Hidden gems"
+                  value={String(hiddenGemCount)}
+                  className="bg-sun/35"
+                />
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {allItems.length === 0 ? (

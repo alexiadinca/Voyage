@@ -1,0 +1,570 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { Container } from "@/components/layout/Container";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { StatusMessage } from "@/components/ui/StatusMessage";
+import { withNext } from "@/lib/auth/redirect";
+import { cn } from "@/lib/cn";
+import {
+  addMonths,
+  formatDateRange,
+  formatTripLength,
+  inclusiveDayCount,
+  monthOf,
+  todayIso,
+  toIsoDate,
+} from "@/lib/dates/calendar";
+import { fetchDestinations } from "@/lib/destinations/api";
+import { rememberTripPlan } from "@/lib/itineraries/trip-plan-storage";
+import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
+import { destinationPicksHref } from "@/lib/profile/destination-picks";
+import { useSession } from "@/lib/session/SessionProvider";
+import type { Destination } from "@/types/destination";
+
+import { DateRangeCalendar } from "./DateRangeCalendar";
+import { DestinationChoice, StartingPointChoice, StepFrame, TripTypeChoice } from "./steps";
+import {
+  MAX_MONTHS_AHEAD,
+  MAX_TRIP_DAYS,
+  TRIP_TYPES,
+  tripTypeLabel,
+  type DateRange,
+  type StartingPoint,
+  type TripPlanRequest,
+  type TripType,
+} from "./trip-plan";
+import { TripDayStrip } from "./TripDayStrip";
+
+type PlanTripWizardProps = {
+  /** Slug of a city to plan, from links such as a city's places page. */
+  initialDestinationSlug?: string | null;
+  /** Today's date, for tests. */
+  today?: string;
+};
+
+type StepId = "start" | "destination" | "type" | "dates" | "review";
+
+const STEP_NAMES: Record<StepId, string> = {
+  start: "Starting point",
+  destination: "City",
+  type: "Trip type",
+  dates: "Dates",
+  review: "Review",
+};
+
+type LoadState =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "ready"; destinations: Destination[] };
+
+export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTripWizardProps) {
+  const router = useRouter();
+  const session = useSession();
+  const userId = session.user?.id ?? null;
+
+  const selfPath = initialDestinationSlug
+    ? `/plan?destination=${encodeURIComponent(initialDestinationSlug)}`
+    : "/plan";
+
+  const [load, setLoad] = useState<LoadState>({ status: "loading" });
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const [startingPoint, setStartingPoint] = useState<StartingPoint | null>(null);
+  const [destinationId, setDestinationId] = useState<string | null>(null);
+  const [tripType, setTripType] = useState<TripType | null>(null);
+  const [range, setRange] = useState<DateRange>({ start: null, end: null });
+  const [stepIndex, setStepIndex] = useState(0);
+  const [confirmed, setConfirmed] = useState<TripPlanRequest | null>(null);
+
+  const headingRef = useRef<HTMLDivElement>(null);
+  const moveFocusRef = useRef(false);
+
+  const minDate = today ?? todayIso();
+  const maxDate = useMemo(() => {
+    const last = addMonths(monthOf(minDate), MAX_MONTHS_AHEAD);
+    return toIsoDate(new Date(last.year, last.month + 1, 0));
+  }, [minDate]);
+
+  useEffect(() => {
+    if (session.status === "signed-out") router.replace(withNext("/login", selfPath));
+  }, [session.status, router, selfPath]);
+
+  useEffect(() => {
+    if (session.status !== "signed-in" || !userId) return;
+    const controller = new AbortController();
+    let cancelled = false;
+
+    async function run() {
+      try {
+        const token = await getAccessToken();
+        if (cancelled) return;
+        if (!token) {
+          router.replace(withNext("/login", selfPath));
+          return;
+        }
+        const [profile, destinations] = await Promise.all([
+          fetchUserProfile(token),
+          fetchDestinations(controller.signal),
+        ]);
+        if (cancelled) return;
+
+        // The itinerary follows the traveler profile, so it has to exist first.
+        if (!profile.onboarding_completed) {
+          router.replace(`/onboarding?next=${encodeURIComponent(selfPath)}`);
+          return;
+        }
+        if (!profile.destination_picks_completed) {
+          router.replace(destinationPicksHref(selfPath));
+          return;
+        }
+
+        const preset = initialDestinationSlug
+          ? destinations.find((d) => d.slug === initialDestinationSlug)
+          : undefined;
+        if (preset) {
+          // Arriving from a city: that choice is made, so the planner opens on the dates.
+          setStartingPoint("known");
+          setDestinationId(preset.id);
+          setStepIndex(2);
+        }
+        setLoad({ status: "ready", destinations });
+      } catch (error) {
+        if (cancelled) return;
+        if (error instanceof ProfileApiError && error.status === 401) {
+          router.replace(withNext("/login", selfPath));
+          return;
+        }
+        setLoad({
+          status: "error",
+          message: "We could not load the planner. Check your connection and try again.",
+        });
+      }
+    }
+
+    void run();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [session.status, userId, reloadKey, router, selfPath, initialDestinationSlug]);
+
+  const steps: StepId[] = [
+    "start",
+    startingPoint === "suggest" ? "type" : "destination",
+    "dates",
+    "review",
+  ];
+  const step = steps[stepIndex];
+
+  // Moving between steps puts focus on the new step's heading, so it is announced.
+  useEffect(() => {
+    if (!moveFocusRef.current) return;
+    moveFocusRef.current = false;
+    headingRef.current?.querySelector<HTMLElement>("h2")?.focus();
+  }, [stepIndex, startingPoint, confirmed]);
+
+  function goTo(index: number) {
+    moveFocusRef.current = true;
+    setStepIndex(index);
+  }
+
+  if (
+    session.status === "loading" ||
+    (session.status === "signed-in" && load.status === "loading")
+  ) {
+    return (
+      <Container className="py-12 sm:py-16">
+        <div className="rounded-card border-ink/12 bg-ivory shadow-soft mx-auto max-w-3xl border p-8">
+          <p role="status" className="text-ink/75 text-base">
+            Loading the trip planner…
+          </p>
+        </div>
+      </Container>
+    );
+  }
+
+  if (session.status === "signed-out") return null;
+
+  if (load.status === "error" || load.status === "loading") {
+    return (
+      <Container className="py-12 sm:py-16">
+        <div className="rounded-card border-ink/12 bg-ivory shadow-soft mx-auto flex max-w-3xl flex-col gap-5 border p-8">
+          <StatusMessage tone="error">
+            {load.status === "error" ? load.message : "We could not load the planner."}
+          </StatusMessage>
+          <div>
+            <Button
+              onClick={() => {
+                setLoad({ status: "loading" });
+                setReloadKey((key) => key + 1);
+              }}
+            >
+              Try again
+            </Button>
+          </div>
+        </div>
+      </Container>
+    );
+  }
+
+  const { destinations } = load;
+  const destination = destinations.find((d) => d.id === destinationId) ?? null;
+  const cityCounts = Object.fromEntries(
+    TRIP_TYPES.map(({ id }) => [id, destinations.filter((d) => d.primary_category === id).length]),
+  ) as Record<TripType, number>;
+
+  const canContinue: Record<StepId, boolean> = {
+    start: startingPoint !== null,
+    destination: destination !== null,
+    type: tripType !== null,
+    dates: range.start !== null && range.end !== null,
+    review: true,
+  };
+
+  function handleContinue() {
+    if (!canContinue[step]) return;
+    if (step !== "review") {
+      goTo(stepIndex + 1);
+      return;
+    }
+    const request = buildRequest();
+    if (!request) return;
+    rememberTripPlan(request);
+    moveFocusRef.current = true;
+    setConfirmed(request);
+  }
+
+  function buildRequest(): TripPlanRequest | null {
+    if (!range.start || !range.end) return null;
+    if (startingPoint === "known" && destination) {
+      const { id, slug, city, country } = destination;
+      return {
+        startingPoint: "known",
+        destination: { id, slug, city, country },
+        startDate: range.start,
+        endDate: range.end,
+      };
+    }
+    if (startingPoint === "suggest" && tripType) {
+      return { startingPoint: "suggest", tripType, startDate: range.start, endDate: range.end };
+    }
+    return null;
+  }
+
+  const headingIds: Record<StepId, string> = {
+    start: "plan-step-start",
+    destination: "plan-step-destination",
+    type: "plan-step-type",
+    dates: "plan-step-dates",
+    review: "plan-step-review",
+  };
+
+  return (
+    <Container className="py-10 sm:py-14">
+      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+        <header className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <p className="text-lagoon text-sm font-semibold">Itinerary planner</p>
+            <h1 className="text-ink font-serif text-[2rem] leading-tight sm:text-[2.5rem]">
+              Plan a new trip
+            </h1>
+          </div>
+          {!confirmed && <StepList steps={steps} current={stepIndex} onSelect={goTo} />}
+        </header>
+
+        <div
+          ref={headingRef}
+          className="rounded-card border-ink/12 bg-ivory shadow-soft border p-5 sm:p-8"
+        >
+          {confirmed ? (
+            <Confirmation
+              request={confirmed}
+              headingId="plan-confirmed"
+              onEdit={() => {
+                setConfirmed(null);
+                goTo(steps.indexOf("review"));
+              }}
+            />
+          ) : (
+            <>
+              {step === "start" && (
+                <StepFrame
+                  headingId={headingIds.start}
+                  heading="Do you already know where you want to go?"
+                  hint="Either way, the itinerary follows your travel profile."
+                >
+                  <StartingPointChoice
+                    value={startingPoint}
+                    onChange={setStartingPoint}
+                    labelledBy={headingIds.start}
+                  />
+                </StepFrame>
+              )}
+
+              {step === "destination" && (
+                <StepFrame
+                  headingId={headingIds.destination}
+                  heading="Which city are you visiting?"
+                  hint="These are the cities Voyage has enough places for to plan full days."
+                >
+                  <DestinationChoice
+                    destinations={destinations}
+                    value={destinationId}
+                    onChange={setDestinationId}
+                    labelledBy={headingIds.destination}
+                    onSuggestInstead={() => {
+                      setStartingPoint("suggest");
+                      moveFocusRef.current = true;
+                    }}
+                  />
+                </StepFrame>
+              )}
+
+              {step === "type" && (
+                <StepFrame
+                  headingId={headingIds.type}
+                  heading="What kind of trip do you want?"
+                  hint="Voyage ranks the cities of this kind against your travel profile."
+                >
+                  <TripTypeChoice
+                    value={tripType}
+                    onChange={setTripType}
+                    labelledBy={headingIds.type}
+                    cityCounts={cityCounts}
+                  />
+                </StepFrame>
+              )}
+
+              {step === "dates" && (
+                <StepFrame
+                  headingId={headingIds.dates}
+                  heading={
+                    destination && startingPoint === "known"
+                      ? `When are you going to ${destination.city}?`
+                      : "When are you travelling?"
+                  }
+                  hint={`Choose your first and last day. Trips can last from 1 to ${MAX_TRIP_DAYS} days.`}
+                >
+                  <DateRangeCalendar
+                    value={range}
+                    onChange={setRange}
+                    minDate={minDate}
+                    maxDate={maxDate}
+                    maxDays={MAX_TRIP_DAYS}
+                    labelledBy={headingIds.dates}
+                  />
+                  {range.start && range.end && <TripDayStrip start={range.start} end={range.end} />}
+                </StepFrame>
+              )}
+
+              {step === "review" && (
+                <StepFrame
+                  headingId={headingIds.review}
+                  heading="Check your trip"
+                  hint="Change anything that is not right, then create your itinerary."
+                >
+                  <dl className="border-ink/10 divide-ink/10 divide-y border-y">
+                    <ReviewRow
+                      term="Starting point"
+                      onChange={() => goTo(0)}
+                      changeLabel="Change starting point"
+                    >
+                      {startingPoint === "known" ? "I know where I want to go" : "Help me choose"}
+                    </ReviewRow>
+                    {startingPoint === "known" && destination ? (
+                      <ReviewRow term="City" onChange={() => goTo(1)} changeLabel="Change city">
+                        {destination.city}, {destination.country}
+                      </ReviewRow>
+                    ) : (
+                      tripType && (
+                        <ReviewRow
+                          term="Trip type"
+                          onChange={() => goTo(1)}
+                          changeLabel="Change trip type"
+                        >
+                          {tripTypeLabel(tripType)}
+                        </ReviewRow>
+                      )
+                    )}
+                    {range.start && range.end && (
+                      <ReviewRow term="Dates" onChange={() => goTo(2)} changeLabel="Change dates">
+                        {formatDateRange(range.start, range.end)}
+                        <span className="text-ink/70 block text-sm font-normal">
+                          {formatTripLength(inclusiveDayCount(range.start, range.end))}
+                        </span>
+                      </ReviewRow>
+                    )}
+                  </dl>
+                </StepFrame>
+              )}
+
+              <div className="border-ink/10 mt-8 flex items-center justify-between gap-4 border-t pt-6">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => goTo(Math.max(0, stepIndex - 1))}
+                  disabled={stepIndex === 0}
+                >
+                  Back
+                </Button>
+                <Button size="lg" onClick={handleContinue} disabled={!canContinue[step]}>
+                  {step === "review" ? "Create itinerary" : "Continue"}
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </Container>
+  );
+}
+
+/** The steps, in order. Steps already passed are buttons that return to them. */
+function StepList({
+  steps,
+  current,
+  onSelect,
+}: {
+  steps: StepId[];
+  current: number;
+  onSelect: (index: number) => void;
+}) {
+  return (
+    <nav aria-label="Planner steps">
+      <p className="text-ink/75 mb-2 text-sm sm:sr-only">
+        Step {current + 1} of {steps.length}: {STEP_NAMES[steps[current]]}
+      </p>
+      <ol className="flex items-center gap-2 sm:gap-3">
+        {steps.map((id, i) => {
+          const done = i < current;
+          const isCurrent = i === current;
+          const marker = (
+            <>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+                  isCurrent && "bg-lagoon text-ivory",
+                  done && "bg-sky text-ink",
+                  !done && !isCurrent && "border-ink/25 text-ink/60 border",
+                )}
+              >
+                {i + 1}
+              </span>
+              <span
+                className={cn(
+                  "text-[0.9375rem] max-sm:sr-only",
+                  isCurrent ? "text-ink font-semibold" : done ? "text-ink" : "text-ink/60",
+                )}
+              >
+                {STEP_NAMES[id]}
+              </span>
+            </>
+          );
+          return (
+            <li key={id} className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+              {done ? (
+                <button
+                  type="button"
+                  onClick={() => onSelect(i)}
+                  className="rounded-control focus-visible:outline-ink -m-1 flex min-h-11 items-center gap-2 p-1 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-3"
+                >
+                  {marker}
+                  <span className="sr-only">, done. Go back to this step</span>
+                </button>
+              ) : (
+                <span
+                  className="flex min-h-11 items-center gap-2 sm:gap-3"
+                  aria-current={isCurrent ? "step" : undefined}
+                >
+                  {marker}
+                </span>
+              )}
+              {i < steps.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className={cn("h-0.5 min-w-3 flex-1 rounded-full", done ? "bg-sky" : "bg-ink/12")}
+                />
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+function ReviewRow({
+  term,
+  children,
+  onChange,
+  changeLabel,
+}: {
+  term: string;
+  children: React.ReactNode;
+  onChange: () => void;
+  changeLabel: string;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-4">
+      <div className="flex flex-col gap-1">
+        <dt className="text-ink/70 text-sm">{term}</dt>
+        <dd className="text-ink text-base font-semibold">{children}</dd>
+      </div>
+      <button
+        type="button"
+        onClick={onChange}
+        aria-label={changeLabel}
+        className="rounded-control text-lagoon hover:bg-sky/30 focus-visible:outline-ink min-h-11 shrink-0 px-3 text-[0.9375rem] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+      >
+        Change
+      </button>
+    </div>
+  );
+}
+
+function Confirmation({
+  request,
+  headingId,
+  onEdit,
+}: {
+  request: TripPlanRequest;
+  headingId: string;
+  onEdit: () => void;
+}) {
+  const where =
+    request.startingPoint === "known"
+      ? `${request.destination.city}, ${request.destination.country}`
+      : `${tripTypeLabel(request.tripType)} trip, city to be suggested`;
+
+  return (
+    <StepFrame
+      headingId={headingId}
+      heading="Trip details confirmed"
+      hint="Voyage will use them, with your travel profile, to build your day-by-day itinerary."
+    >
+      <StatusMessage tone="success" label="Confirmed">
+        {where}, {formatDateRange(request.startDate, request.endDate)} (
+        {formatTripLength(inclusiveDayCount(request.startDate, request.endDate))}).
+      </StatusMessage>
+      <TripDayStrip start={request.startDate} end={request.endDate} />
+      <div className="flex flex-wrap gap-3">
+        {request.startingPoint === "known" ? (
+          <ButtonLink href={`/destinations/${request.destination.slug}`} size="lg">
+            Explore places in {request.destination.city}
+          </ButtonLink>
+        ) : (
+          <ButtonLink href="/destinations" size="lg">
+            See the cities on the map
+          </ButtonLink>
+        )}
+        <Button variant="secondary" size="lg" onClick={onEdit}>
+          Change trip details
+        </Button>
+      </div>
+    </StepFrame>
+  );
+}
