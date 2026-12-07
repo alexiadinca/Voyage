@@ -1,14 +1,11 @@
 "use client";
 
-import { useId, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { type ComponentType, type ReactNode } from "react";
 
-import type { MarkerColor } from "@/components/map/types";
 import { cn } from "@/lib/cn";
-import { DESTINATION_CATEGORIES } from "@/features/destinations/categories";
 import { CheckIcon, PinIcon, SparkIcon } from "@/features/home/icons";
-import type { Destination } from "@/types/destination";
 
-import { CityIcon, MountainIcon, SearchIcon, SeasideIcon } from "./icons";
+import { CityIcon, MountainIcon, SeasideIcon } from "./icons";
 import { TRIP_TYPES, type StartingPoint, type TripType } from "./trip-plan";
 
 /* ----------------------------------------------------------------- shared */
@@ -161,158 +158,6 @@ export function StartingPointChoice({
           </button>
         );
       })}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------- destination */
-
-const swatches: Record<MarkerColor, string> = {
-  lagoon: "bg-lagoon",
-  sky: "bg-sky",
-  aqua: "bg-aqua",
-  sun: "bg-sun",
-  sage: "bg-sage",
-  apricot: "bg-apricot",
-  blush: "bg-blush",
-};
-
-function matches(destination: Destination, query: string) {
-  const needle = query
-    .trim()
-    .toLocaleLowerCase()
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "");
-  if (!needle) return true;
-  const haystack = `${destination.city} ${destination.country}`
-    .toLocaleLowerCase()
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "");
-  return haystack.includes(needle);
-}
-
-export function DestinationChoice({
-  destinations,
-  value,
-  onChange,
-  labelledBy,
-  onSuggestInstead,
-}: {
-  destinations: Destination[];
-  value: string | null;
-  onChange: (id: string) => void;
-  labelledBy: string;
-  onSuggestInstead: () => void;
-}) {
-  const searchId = useId();
-  const countId = useId();
-  const [query, setQuery] = useState("");
-
-  const sorted = useMemo(
-    () => [...destinations].sort((a, b) => a.city.localeCompare(b.city)),
-    [destinations],
-  );
-  const visible = sorted.filter((d) => matches(d, query));
-  const selected = destinations.find((d) => d.id === value) ?? null;
-  const onKeyDown = useRadioKeys(
-    visible.map((d) => d.id),
-    value,
-    onChange,
-  );
-  const selectedVisible = visible.some((d) => d.id === value);
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <label htmlFor={searchId} className="text-ink text-[0.9375rem] font-semibold">
-          Search cities
-        </label>
-        <div className="relative">
-          <SearchIcon className="text-ink/55 pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2" />
-          <input
-            id={searchId}
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="City or country"
-            autoComplete="off"
-            aria-describedby={countId}
-            className="rounded-control border-ink/25 bg-ivory text-ink placeholder:text-ink/45 hover:border-ink/45 focus:border-lagoon focus:outline-ink block min-h-12 w-full border pr-4 pl-11 text-base transition-[border-color] duration-150 focus:outline-2 focus:outline-offset-2 motion-reduce:transition-none"
-          />
-        </div>
-        <p id={countId} role="status" className="text-ink/70 text-sm">
-          {visible.length === sorted.length
-            ? `${sorted.length} cities you can plan`
-            : visible.length === 1
-              ? "1 city matches"
-              : `${visible.length} cities match`}
-          {selected && !selectedVisible && `. Selected: ${selected.city}.`}
-        </p>
-      </div>
-
-      {visible.length === 0 ? (
-        <div className="rounded-control border-ink/15 bg-sky/15 flex flex-col items-start gap-3 border px-4 py-4">
-          <p className="text-ink text-[0.9375rem]">
-            No city Voyage plans matches &ldquo;{query.trim()}&rdquo;. Check the spelling, or let
-            Voyage suggest a city for the kind of trip you want.
-          </p>
-          <button
-            type="button"
-            onClick={onSuggestInstead}
-            className="text-lagoon focus-visible:outline-ink rounded-control -mx-1 min-h-11 px-1 font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            Help me choose instead
-          </button>
-        </div>
-      ) : (
-        <div
-          role="radiogroup"
-          aria-labelledby={labelledBy}
-          onKeyDown={onKeyDown}
-          className="border-ink/12 -mx-1 flex max-h-[26rem] flex-col gap-2 overflow-y-auto overscroll-contain border-y px-1 py-3"
-        >
-          {visible.map((destination, i) => {
-            const isSelected = destination.id === value;
-            const category = DESTINATION_CATEGORIES[destination.primary_category];
-            return (
-              <button
-                key={destination.id}
-                type="button"
-                role="radio"
-                data-option={destination.id}
-                aria-checked={isSelected}
-                tabIndex={isSelected || (!selectedVisible && i === 0) ? 0 : -1}
-                onClick={() => onChange(destination.id)}
-                className={cn(
-                  choiceBase,
-                  choiceState(isSelected),
-                  "flex min-h-14 w-full items-center gap-3 px-4 py-2.5",
-                )}
-              >
-                <RadioDot selected={isSelected} />
-                <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-2">
-                  <span className={cn("text-base", isSelected && "font-semibold")}>
-                    {destination.city}
-                  </span>
-                  <span className="text-ink/70 text-sm">{destination.country}</span>
-                </span>
-                {category && (
-                  <span className="text-ink/75 hidden shrink-0 items-center gap-1.5 text-sm sm:inline-flex">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "border-ink/20 size-2.5 rounded-full border",
-                        swatches[category.color],
-                      )}
-                    />
-                    {category.label}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }

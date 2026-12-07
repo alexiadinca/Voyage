@@ -71,3 +71,25 @@ export function SearchIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function DiceIcon({ className }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      aria-hidden="true"
+      focusable="false"
+      className={className ?? "size-5"}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="3" width="14" height="14" rx="3.5" />
+      <circle cx="7" cy="7" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="13" cy="7" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="10" cy="10" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="7" cy="13" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="13" cy="13" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

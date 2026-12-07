@@ -1,3 +1,5 @@
+import type { InterestScores } from "@/types/profile";
+
 export type DestinationCategory =
   "city_break_cultural" | "beach_seaside" | "mountain_ski" | "nature_adventure";
 
@@ -11,4 +13,6 @@ export type Destination = {
   latitude: number;
   longitude: number;
   description: string;
+  /** The eight travel interests, 0–1, on the same scale as the traveler profile. */
+  interest_scores?: InterestScores;
 };

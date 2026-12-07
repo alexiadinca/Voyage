@@ -43,9 +43,29 @@ const READY_PROFILE: UserProfile = {
   questionnaire_version: 1,
   profile_revision: 1,
   completed_at: "2026-11-01T10:00:00Z",
-  interest_scores: null,
+  interest_scores: {
+    culture: 0.9,
+    nature: 0.3,
+    adventure: 0.3,
+    relaxation: 0.5,
+    gastronomy: 0.9,
+    nightlife: 0.6,
+    beach: 0.1,
+    winter_sports: 0,
+  },
   travel_preferences: null,
 };
+
+const interests = (culture: number, beach: number, winter_sports: number) => ({
+  culture,
+  nature: 0.5,
+  adventure: 0.4,
+  relaxation: 0.6,
+  gastronomy: 0.7,
+  nightlife: 0.6,
+  beach,
+  winter_sports,
+});
 
 const destination = (
   id: string,
@@ -61,6 +81,12 @@ const destination = (
   latitude: 0,
   longitude: 0,
   description: "",
+  interest_scores:
+    primary_category === "mountain_ski"
+      ? interests(0.3, 0, 0.95)
+      : primary_category === "beach_seaside"
+        ? interests(0.4, 0.95, 0)
+        : interests(0.95, 0.2, 0),
 });
 
 const DESTINATIONS = [
@@ -71,6 +97,8 @@ const DESTINATIONS = [
 ];
 
 beforeAll(() => {
+  // jsdom does not lay out pages, so it has no scrollIntoView.
+  Element.prototype.scrollIntoView = vi.fn();
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: true,
     media: query,
@@ -166,6 +194,34 @@ describe("PlanTripWizard", () => {
       endDate: "2027-03-14",
     });
     expect(screen.getByRole("heading", { name: "Trip details confirmed" })).toBeInTheDocument();
+  });
+
+  it("helps choose a city by feeling, by profile or at random", async () => {
+    const user = userEvent.setup();
+    render(<PlanTripWizard today={TODAY} />);
+
+    await user.click(await screen.findByRole("radio", { name: /I know where I want to go/ }));
+    await user.click(continueButton());
+
+    // The city lists closest to a culture-and-food profile carry the label.
+    expect(screen.getByRole("radio", { name: /Lisbon/ })).toHaveTextContent(
+      "Matches your traveler profile",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Sun and sea" }));
+    expect(screen.getByRole("button", { name: "Sun and sea" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual([
+      expect.stringContaining("Split"),
+    ]);
+
+    await user.click(screen.getByRole("button", { name: "Snow and skiing" }));
+    await user.click(screen.getByRole("button", { name: "Surprise me" }));
+    expect(screen.getByRole("radio", { name: /Chamonix/ })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByText("Surprise pick: Chamonix, France.")).toBeInTheDocument();
+    expect(continueButton()).toBeEnabled();
   });
 
   it("asks for a kind of trip when the traveler wants a suggestion", async () => {

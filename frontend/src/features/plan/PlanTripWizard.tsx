@@ -23,10 +23,12 @@ import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile
 import { destinationPicksHref } from "@/lib/profile/destination-picks";
 import { useSession } from "@/lib/session/SessionProvider";
 import type { Destination } from "@/types/destination";
+import type { InterestScores } from "@/types/profile";
 
 import { BudgetStep } from "./BudgetStep";
 import { DateRangeCalendar } from "./DateRangeCalendar";
-import { DestinationChoice, StartingPointChoice, StepFrame, TripTypeChoice } from "./steps";
+import { DestinationChoice } from "./DestinationChoice";
+import { StartingPointChoice, StepFrame, TripTypeChoice } from "./steps";
 import { TravelersStep } from "./TravelersStep";
 import {
   budgetForApi,
@@ -103,6 +105,7 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
   const [travelers, setTravelers] = useState<Travelers>(INITIAL_TRAVELERS);
   const [budget, setBudget] = useState<BudgetTier | null>(null);
   const [suggestedBudget, setSuggestedBudget] = useState<BudgetTier | null>(null);
+  const [profileInterests, setProfileInterests] = useState<InterestScores | null>(null);
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
   const [stepIndex, setStepIndex] = useState(0);
   const [confirmed, setConfirmed] = useState<TripPlanRequest | null>(null);
@@ -151,6 +154,7 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
 
         const comfort = profile.travel_preferences?.comfort_preference;
         setSuggestedBudget(comfort ? TIER_FOR_COMFORT[comfort] : null);
+        setProfileInterests(profile.interest_scores);
 
         const preset = initialDestinationSlug
           ? destinations.find((d) => d.slug === initialDestinationSlug)
@@ -352,6 +356,7 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
                     value={destinationId}
                     onChange={setDestinationId}
                     labelledBy={headingIds.destination}
+                    profileInterests={profileInterests}
                     onSuggestInstead={() => {
                       setStartingPoint("suggest");
                       moveFocusRef.current = true;
@@ -521,7 +526,11 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
 
 const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** The steps, in order. Steps already passed are buttons that return to them. */
+/**
+ * The steps, in order, in equal columns: every circle has the same size, every label sits
+ * centred under its circle, and each line runs between two circles with the same gap at
+ * both ends. Steps already passed are buttons that return to them.
+ */
 function StepList({
   steps,
   current,
@@ -533,10 +542,13 @@ function StepList({
 }) {
   return (
     <nav aria-label="Planner steps">
-      <p className="text-ink/75 mb-2 text-sm sm:sr-only">
+      <p className="text-ink/75 mb-3 text-sm sm:sr-only">
         Step {current + 1} of {steps.length}: {STEP_NAMES[steps[current]]}
       </p>
-      <ol className="flex items-center gap-2 sm:gap-3">
+      <ol
+        className="grid"
+        style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
+      >
         {steps.map((id, i) => {
           const done = i < current;
           const isCurrent = i === current;
@@ -545,17 +557,17 @@ function StepList({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
-                  isCurrent && "bg-lagoon text-ivory",
-                  done && "bg-sky text-ink",
-                  !done && !isCurrent && "border-ink/25 text-ink/60 border",
+                  "flex size-9 items-center justify-center rounded-full border-2 text-sm font-semibold",
+                  isCurrent && "border-lagoon bg-lagoon text-ivory",
+                  done && "border-sky bg-sky text-ink",
+                  !done && !isCurrent && "border-ink/20 bg-ivory text-ink/60",
                 )}
               >
                 {i + 1}
               </span>
               <span
                 className={cn(
-                  "text-[0.9375rem] max-sm:sr-only",
+                  "text-sm whitespace-nowrap max-sm:sr-only",
                   isCurrent ? "text-ink font-semibold" : done ? "text-ink" : "text-ink/60",
                 )}
               >
@@ -563,30 +575,35 @@ function StepList({
               </span>
             </>
           );
+          const column = "flex w-full flex-col items-center gap-2 py-1";
           return (
-            <li key={id} className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+            <li key={id} className="relative flex justify-center">
+              {/* From this circle's edge to the next circle's edge: centre ± (18 px radius + a gap of 4 px on phones, 10 px from sm up). */}
+              {i < steps.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute top-[1.375rem] right-[calc(-50%+1.375rem)] left-[calc(50%+1.375rem)] h-0.5 -translate-y-1/2 rounded-full sm:right-[calc(-50%+1.75rem)] sm:left-[calc(50%+1.75rem)]",
+                    done ? "bg-sky" : "bg-ink/15",
+                  )}
+                />
+              )}
               {done ? (
                 <button
                   type="button"
                   onClick={() => onSelect(i)}
-                  className="rounded-control focus-visible:outline-ink -m-1 flex min-h-11 items-center gap-2 p-1 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-3"
+                  className={cn(
+                    column,
+                    "rounded-control focus-visible:outline-ink group focus-visible:outline-2 focus-visible:outline-offset-2",
+                  )}
                 >
                   {marker}
                   <span className="sr-only">, done. Go back to this step</span>
                 </button>
               ) : (
-                <span
-                  className="flex min-h-11 items-center gap-2 sm:gap-3"
-                  aria-current={isCurrent ? "step" : undefined}
-                >
+                <span className={column} aria-current={isCurrent ? "step" : undefined}>
                   {marker}
                 </span>
-              )}
-              {i < steps.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className={cn("h-0.5 min-w-3 flex-1 rounded-full", done ? "bg-sky" : "bg-ink/12")}
-                />
               )}
             </li>
           );
