@@ -75,11 +75,13 @@ playwright/.cache/
 # Large generated files: share through storage/releases, not git.
 ml/artifacts/*
 !ml/artifacts/.gitkeep
+!ml/artifacts/destination_ranker_v1.joblib
 ml/data/raw/
 data/**/raw/
 data/**/queries/
 data/**/output/
 *.joblib
+!ml/artifacts/destination_ranker_v1.joblib
 *.pkl
 
 # Supabase CLI local state 
