@@ -25,7 +25,7 @@ import {
   writePlanDraft,
 } from "@/lib/itineraries/trip-plan-storage";
 import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
-import { destinationPicksHref } from "@/lib/profile/destination-picks";
+import { destinationPicksHref, fetchDestinationPicks } from "@/lib/profile/destination-picks";
 import { useSession } from "@/lib/session/SessionProvider";
 import { createTrip } from "@/lib/trips/api";
 import type { Destination } from "@/types/destination";
@@ -34,7 +34,7 @@ import type { ClimatePreference, InterestScores } from "@/types/profile";
 import { BudgetStep } from "./BudgetStep";
 import { DateRangeCalendar } from "./DateRangeCalendar";
 import { DestinationChoice } from "./DestinationChoice";
-import { profileMatches } from "./destination-match";
+import { type PickLists, profileMatches } from "./destination-match";
 import { StartingPointChoice, StepFrame, TripTypeChoice } from "./steps";
 import { SuggestionsStep } from "./SuggestionsStep";
 import { TravelersStep } from "./TravelersStep";
@@ -119,11 +119,13 @@ type LoadState =
 
 type ProfileHints = {
   interests: InterestScores | null;
+  /** The traveler's destination picks, which shape the matches with the questionnaire. */
+  picks: PickLists | null;
   climate: ClimatePreference | null;
   budget: BudgetTier | null;
 };
 
-const NO_HINTS: ProfileHints = { interests: null, climate: null, budget: null };
+const NO_HINTS: ProfileHints = { interests: null, picks: null, climate: null, budget: null };
 
 export function PlanTripWizard({
   initialDestinationSlug = null,
@@ -180,9 +182,11 @@ export function PlanTripWizard({
           router.replace(withNext("/login", selfPath));
           return;
         }
-        const [profile, destinations] = await Promise.all([
+        const [profile, destinations, picks] = await Promise.all([
           fetchUserProfile(token),
           fetchDestinations(controller.signal),
+          // Matches still work from the questionnaire alone if the picks cannot be read.
+          fetchDestinationPicks(token).catch(() => null),
         ]);
         if (cancelled) return;
 
@@ -199,6 +203,9 @@ export function PlanTripWizard({
         const comfort = profile.travel_preferences?.comfort_preference;
         setHints({
           interests: profile.interest_scores,
+          picks: picks?.completed
+            ? { top: picks.top, liked: picks.liked, least: picks.least }
+            : null,
           climate: profile.travel_preferences?.climate_preference ?? null,
           budget: comfort ? TIER_FOR_COMFORT[comfort] : null,
         });
@@ -283,10 +290,11 @@ export function PlanTripWizard({
 
   const destinations = useMemo(() => (load.status === "ready" ? load.destinations : []), [load]);
   const destination = destinations.find((d) => d.id === destinationId) ?? null;
-  const matchIds = useMemo(
-    () => profileMatches(destinations, hints.interests),
-    [destinations, hints.interests],
+  const taste = useMemo(
+    () => ({ interests: hints.interests, picks: hints.picks }),
+    [hints.interests, hints.picks],
   );
+  const matchIds = useMemo(() => profileMatches(destinations, taste), [destinations, taste]);
   const datesChosen = range.start !== null && range.end !== null;
   const candidates = useMemo(
     () =>
@@ -357,7 +365,7 @@ export function PlanTripWizard({
       ? rankSuggestions({
           destinations: candidates,
           climates,
-          interests: hints.interests,
+          taste,
           climatePreference: hints.climate,
           tier: budget,
           start: range.start,
@@ -495,7 +503,8 @@ export function PlanTripWizard({
                 value={destinationId}
                 onChange={setDestinationId}
                 labelledBy={headingIds.destination}
-                profileInterests={hints.interests}
+                matchIds={matchIds}
+                avoidIds={hints.picks?.least ?? []}
                 onSuggestInstead={() => {
                   chooseStartingPoint("suggest");
                   moveFocusRef.current = true;

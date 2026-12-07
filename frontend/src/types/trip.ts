@@ -5,6 +5,9 @@
 
 export type TripStatus = "draft" | "saved" | "archived";
 
+/** Who travels together. Null on trips created before the planner asked. */
+export type TripTravelGroup = "solo" | "couple" | "family" | "friends";
+
 export type TripDestinationSummary = {
   id: string;
   slug: string;
@@ -20,6 +23,9 @@ export type TripCreatePayload = {
   end_date: string;
   total_budget_eur: number;
   traveler_count: number;
+  travel_group?: TripTravelGroup | null;
+  /** How many of `traveler_count` are children; at least one traveler is an adult. */
+  children_count?: number;
   destination_id?: string | null;
   preference_overrides?: {
     comfort_preference?: "economy" | "standard" | "premium";
@@ -37,6 +43,8 @@ export type TripDraft = {
   trip_days: number;
   total_budget_eur: number | string;
   traveler_count: number;
+  travel_group: TripTravelGroup | null;
+  children_count: number;
   budget_per_person_eur: number | string;
 };
 
@@ -52,6 +60,8 @@ export type TripListItem = {
   day_count: number;
   stop_count: number;
   traveler_count: number;
+  travel_group: TripTravelGroup | null;
+  children_count: number;
   saved_at: string | null;
   created_at: string;
 };

@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PlanDraft } from "@/lib/itineraries/trip-plan-storage";
 import type { Destination, MonthlyClimate } from "@/types/destination";
+import type { DestinationPicks } from "@/types/destination-picks";
 import type { UserProfile } from "@/types/profile";
 import type { TripCreatePayload } from "@/types/trip";
 
@@ -18,6 +19,7 @@ const mocks = {
   fetchUserProfile: vi.fn<(token: string) => Promise<UserProfile>>(),
   fetchDestinations: vi.fn<() => Promise<Destination[]>>(),
   fetchDestinationBySlug: vi.fn<(slug: string) => Promise<Destination>>(),
+  fetchDestinationPicks: vi.fn<(token: string) => Promise<DestinationPicks>>(),
   createTrip: vi.fn<(token: string, payload: TripCreatePayload) => Promise<{ id: string }>>(),
   rememberTripPlan: vi.fn(),
   readPlanDraft: vi.fn<(userId: string) => PlanDraft | null>(),
@@ -42,6 +44,11 @@ vi.mock("@/lib/profile/api", () => ({
   ProfileApiError: MockApiError,
   getAccessToken: () => mocks.getAccessToken(),
   fetchUserProfile: (token: string) => mocks.fetchUserProfile(token),
+}));
+vi.mock("@/lib/profile/destination-picks", () => ({
+  destinationPicksHref: (next: string) =>
+    `/onboarding/destinations?next=${encodeURIComponent(next)}`,
+  fetchDestinationPicks: (token: string) => mocks.fetchDestinationPicks(token),
 }));
 vi.mock("@/lib/destinations/api", () => ({
   fetchDestinations: () => mocks.fetchDestinations(),
@@ -185,6 +192,12 @@ beforeEach(() => {
   }));
   mocks.createTrip.mockResolvedValue({ id: "trip-1" });
   mocks.readPlanDraft.mockReturnValue(null);
+  mocks.fetchDestinationPicks.mockResolvedValue({
+    completed: false,
+    top: [],
+    liked: [],
+    least: [],
+  });
 });
 
 const TODAY = "2027-03-10";
@@ -263,6 +276,8 @@ describe("PlanTripWizard", () => {
       end_date: "2027-03-14",
       total_budget_eur: 1380,
       traveler_count: 4,
+      travel_group: "family",
+      children_count: 1,
       destination_id: "d4",
       preference_overrides: { comfort_preference: "standard" },
     });
@@ -348,6 +363,39 @@ describe("PlanTripWizard", () => {
     expect(screen.getByText("Surprise pick: Chamonix, France.")).toBeInTheDocument();
   });
 
+  it("never matches or surprises with a city the traveler picked as a least favorite", async () => {
+    const user = userEvent.setup();
+    // Lisbon fits the questionnaire best, but the traveler placed it among their least favorites.
+    mocks.fetchDestinationPicks.mockResolvedValue({
+      completed: true,
+      top: ["d4"],
+      liked: [],
+      least: ["d1", "d2"],
+    });
+    render(<PlanTripWizard today={TODAY} />);
+
+    await user.click(await screen.findByRole("radio", { name: /I know where I want to go/ }));
+    await user.click(continueButton());
+
+    expect(mocks.fetchDestinationPicks).toHaveBeenCalledWith("token");
+    expect(screen.getByRole("radio", { name: /Lisbon/ })).not.toHaveTextContent(
+      "Matches your traveler profile",
+    );
+    expect(screen.getByRole("radio", { name: /Kraków/ })).toHaveTextContent(
+      "Matches your traveler profile",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Best for you" }));
+    const best = screen.getAllByRole("radio").map((r) => r.textContent);
+    expect(best[0]).toContain("Kraków");
+    expect(best.join(" ")).not.toContain("Lisbon");
+
+    // Of the two snowy cities, Chamonix is a least favorite, so the surprise is Bansko.
+    await user.click(screen.getByRole("button", { name: "Snow and skiing" }));
+    await user.click(screen.getByRole("button", { name: "Surprise me" }));
+    expect(screen.getByText("Surprise pick: Bansko, Bulgaria.")).toBeInTheDocument();
+  });
+
   it("suggests cities for a kind of trip, ranked with their reasons", async () => {
     const user = userEvent.setup();
     render(<PlanTripWizard today={TODAY} initialStart="suggest" />);
@@ -395,7 +443,7 @@ describe("PlanTripWizard", () => {
     );
   });
 
-  it("opens on the travelers when arriving from a city, and allows long trips", async () => {
+  it("opens on the travelers when arriving from a city, and keeps trips to a week", async () => {
     const user = userEvent.setup();
     render(<PlanTripWizard today={TODAY} initialDestinationSlug="split" />);
 
@@ -418,13 +466,17 @@ describe("PlanTripWizard", () => {
     await user.click(screen.getByRole("radio", { name: /Premium/ }));
     await user.click(continueButton());
 
+    expect(screen.getByText(/Trips can last up to 7 days/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /^Friday 12 March 2027/ }));
+    // Twelve days is too long: the trip starts again on the day clicked.
     await user.click(screen.getByRole("button", { name: /^Tuesday 23 March 2027/ }));
-    expect(screen.getByRole("list", { name: "Your trip, day by day" }).children).toHaveLength(12);
+    expect(screen.getByText(/so your trip now starts on this day/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Monday 29 March 2027/ }));
+    expect(screen.getByRole("list", { name: "Your trip, day by day" }).children).toHaveLength(7);
     await user.click(continueButton());
 
     expect(screen.getByText("Just you")).toBeInTheDocument();
-    expect(screen.getByText("12 days, 11 nights")).toBeInTheDocument();
+    expect(screen.getByText("7 days, 6 nights")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Change city" }));
     expect(screen.getByRole("radio", { name: /Split/ })).toHaveAttribute("aria-checked", "true");
   });

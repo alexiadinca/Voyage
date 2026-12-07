@@ -10,7 +10,7 @@ from app.core.config import settings
 from app.schemas.common import ErrorDetail
 from app.schemas.destination import DestinationPrimaryCategory
 from app.schemas.profile import InterestScores, UserProfileResponse
-from app.schemas.trip import EffectiveTripPreferences, TripPreferenceOverrides
+from app.schemas.trip import EffectiveTripPreferences, TravelGroup, TripPreferenceOverrides
 
 _CATEGORICAL_PREFERENCE_KEYS: tuple[str, ...] = (
     "travel_pace",
@@ -111,6 +111,71 @@ class ComputedTripDraft:
     preference_overrides: dict[str, Any]
     effective_preferences: EffectiveTripPreferences
     profile_revision: int
+    travel_group: TravelGroup | None = None
+    children_count: int = 0
+
+
+def validate_travel_party(
+    *,
+    traveler_count: int,
+    travel_group: TravelGroup | None,
+    children_count: int,
+) -> None:
+    """Check that the group type and the number of children agree with the traveler count."""
+    details: list[ErrorDetail] = []
+
+    if travel_group == "solo" and traveler_count != 1:
+        details.append(
+            ErrorDetail(
+                field="travel_group",
+                message="A solo trip has exactly one traveler.",
+                type="travel_group_mismatch",
+            ),
+        )
+    elif travel_group == "couple" and traveler_count != 2:
+        details.append(
+            ErrorDetail(
+                field="travel_group",
+                message="A couple trip has exactly two travelers.",
+                type="travel_group_mismatch",
+            ),
+        )
+    elif travel_group in ("family", "friends") and traveler_count < 2:
+        details.append(
+            ErrorDetail(
+                field="travel_group",
+                message=f"A {travel_group} trip needs at least two travelers.",
+                type="travel_group_mismatch",
+            ),
+        )
+
+    if children_count < 0:
+        details.append(
+            ErrorDetail(
+                field="children_count",
+                message="Children count cannot be negative.",
+                type="invalid_children_count",
+            ),
+        )
+    elif children_count > 0 and travel_group in ("solo", "couple"):
+        details.append(
+            ErrorDetail(
+                field="children_count",
+                message="Children travel with a family or friends group.",
+                type="invalid_children_count",
+            ),
+        )
+    elif children_count >= traveler_count:
+        details.append(
+            ErrorDetail(
+                field="children_count",
+                message="At least one traveler must be an adult.",
+                type="invalid_children_count",
+            ),
+        )
+
+    if details:
+        raise TripValidationError("Trip draft validation failed.", details=details)
 
 
 def validate_and_compute_constraints(
@@ -247,6 +312,8 @@ def build_trip_draft(
     end_date: date,
     total_budget_eur: Decimal,
     traveler_count: int,
+    travel_group: TravelGroup | None = None,
+    children_count: int = 0,
     destination_id: UUID | None = None,
     preference_overrides: TripPreferenceOverrides | None = None,
     max_duration_days: int | None = None,
@@ -258,6 +325,11 @@ def build_trip_draft(
         total_budget_eur=total_budget_eur,
         traveler_count=traveler_count,
         max_duration_days=max_duration_days,
+    )
+    validate_travel_party(
+        traveler_count=traveler_count,
+        travel_group=travel_group,
+        children_count=children_count,
     )
     clean_overrides, effective_preferences = resolve_effective_preferences(
         profile,
@@ -274,4 +346,6 @@ def build_trip_draft(
         preference_overrides=clean_overrides,
         effective_preferences=effective_preferences,
         profile_revision=profile.profile_revision,
+        travel_group=travel_group,
+        children_count=children_count,
     )

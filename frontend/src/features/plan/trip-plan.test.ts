@@ -5,8 +5,11 @@ import {
   describeTravelers,
   estimateTotal,
   formatEstimate,
+  toCreatePayload,
   travelersComplete,
+  travelersFromTrip,
   type Travelers,
+  type TripPlanRequest,
 } from "./trip-plan";
 
 const travelers = (partial: Partial<Travelers>): Travelers => ({
@@ -41,6 +44,38 @@ describe("travelers", () => {
     expect(describeTravelers(travelers({ ...family, children: 2 }))).toBe(
       "3 travelers: family, 2 children",
     );
+  });
+
+  it("sends who travels to the trips API and reads it back", () => {
+    const request = (t: Travelers): TripPlanRequest => ({
+      startingPoint: "known",
+      tripType: null,
+      destination: { id: "d1", slug: "lisbon", city: "Lisbon", country: "Portugal" },
+      travelers: t,
+      budget: { tier: "budget", perPersonPerDay: { min: 40, max: 80 }, totalEur: 360 },
+      startDate: "2027-03-12",
+      endDate: "2027-03-14",
+    });
+
+    const solo = toCreatePayload(request(travelers({ count: 1 })));
+    expect(solo).toMatchObject({ traveler_count: 1, travel_group: "solo", children_count: 0 });
+
+    // Children only count once the traveler said yes.
+    const friends = toCreatePayload(
+      request(travelers({ count: 4, group: "friends", withChildren: false, children: 2 })),
+    );
+    expect(friends).toMatchObject({ travel_group: "friends", children_count: 0 });
+
+    expect(
+      describeTravelers(
+        travelersFromTrip({ traveler_count: 3, travel_group: "family", children_count: 1 }),
+      ),
+    ).toBe("3 travelers: family, 1 child");
+    expect(
+      describeTravelers(
+        travelersFromTrip({ traveler_count: 2, travel_group: null, children_count: 0 }),
+      ),
+    ).toBe("2 travelers");
   });
 });
 

@@ -31,19 +31,117 @@ export function profileSimilarity(profile: InterestScores, city: InterestScores)
   return a === 0 || b === 0 ? 0 : dot / Math.sqrt(a * b);
 }
 
-/** Ids of the cities closest to the traveler's profile, closest first. */
+/** The traveler's destination picks: favorites first, then ones they would enjoy, then least. */
+export type PickLists = { top: string[]; liked: string[]; least: string[] };
+
+/** What Voyage knows about the traveler's taste: questionnaire interests and destination picks. */
+export type Taste = {
+  interests: InterestScores | null | undefined;
+  picks: PickLists | null | undefined;
+};
+
+/**
+ * How much each part counts. The questionnaire carries the most; the picks then pull towards
+ * cities like the ones the traveler chose and away from cities like the ones they least want.
+ */
+const TASTE_WEIGHTS = { profile: 0.5, liked: 0.35, least: 0.25 };
+/** Extra for the cities the traveler picked themselves, favorites more than the rest. */
+const PICK_BONUS = { top: 0.2, liked: 0.1 };
+
+/** The average interest scores of a set of cities, or null when none of them has scores. */
+function centroid(destinations: Destination[]): InterestScores | null {
+  const scored = destinations.filter((d) => d.interest_scores);
+  if (scored.length === 0) return null;
+  const sum = Object.fromEntries(INTEREST_KEYS.map((key) => [key, 0])) as InterestScores;
+  for (const d of scored) {
+    for (const key of INTEREST_KEYS) sum[key] += d.interest_scores![key] / scored.length;
+  }
+  return sum;
+}
+
+/** Rescales to 0–1 across all cities, since every city shares some interests. */
+function rescale(values: (number | null)[]): (number | null)[] {
+  const present = values.filter((v): v is number => v !== null);
+  if (present.length === 0) return values;
+  const low = Math.min(...present);
+  const spread = Math.max(...present) - low;
+  return values.map((v) => (v === null ? null : spread > 0 ? (v - low) / spread : 0.5));
+}
+
+/**
+ * How well each city fits the traveler, from their questionnaire and their destination picks.
+ * Cities they placed among their least favorites get `null`: they are never a match.
+ */
+export function tasteScores(destinations: Destination[], taste: Taste): Map<string, number | null> {
+  const picks = taste.picks;
+  const least = new Set(picks?.least ?? []);
+  const byId = new Map(destinations.map((d) => [d.id, d]));
+  const pickedOf = (ids: string[]) => ids.flatMap((id) => byId.get(id) ?? []);
+  const likedCentroid = picks ? centroid(pickedOf([...picks.top, ...picks.liked])) : null;
+  const leastCentroid = picks ? centroid(pickedOf(picks.least)) : null;
+
+  const similarity = (target: InterestScores | null | undefined) =>
+    rescale(
+      destinations.map((d) =>
+        target && d.interest_scores ? profileSimilarity(target, d.interest_scores) : null,
+      ),
+    );
+  const profile = similarity(taste.interests);
+  const liked = similarity(likedCentroid);
+  const disliked = similarity(leastCentroid);
+
+  const scores = new Map<string, number | null>();
+  destinations.forEach((d, i) => {
+    if (least.has(d.id)) {
+      scores.set(d.id, null);
+      return;
+    }
+    let score = 0;
+    let weight = 0;
+    if (profile[i] !== null) {
+      score += TASTE_WEIGHTS.profile * profile[i]!;
+      weight += TASTE_WEIGHTS.profile;
+    }
+    if (liked[i] !== null) {
+      score += TASTE_WEIGHTS.liked * liked[i]!;
+      weight += TASTE_WEIGHTS.liked;
+    }
+    if (disliked[i] !== null) {
+      score += TASTE_WEIGHTS.least * (1 - disliked[i]!);
+      weight += TASTE_WEIGHTS.least;
+    }
+    const base = weight > 0 ? score / weight : 0.5;
+    const topRank = picks?.top.indexOf(d.id) ?? -1;
+    const bonus =
+      topRank >= 0
+        ? PICK_BONUS.top * (1 - topRank / (2 * Math.max(picks!.top.length, 1)))
+        : picks?.liked.includes(d.id)
+          ? PICK_BONUS.liked
+          : 0;
+    scores.set(d.id, Math.min(1, base + bonus));
+  });
+  return scores;
+}
+
+/**
+ * Ids of the cities that fit the traveler best, best first. A least favorite is never among
+ * them, however close its interests are to the questionnaire.
+ */
 export function profileMatches(
   destinations: Destination[],
-  profile: InterestScores | null | undefined,
+  taste: Taste,
   count = PROFILE_MATCH_COUNT,
 ): string[] {
-  if (!profile) return [];
+  if (!taste.interests && !taste.picks) return [];
+  const scores = tasteScores(destinations, taste);
   return destinations
-    .filter((d) => d.interest_scores)
-    .map((d) => ({ id: d.id, score: profileSimilarity(profile, d.interest_scores!) }))
-    .sort((x, y) => y.score - x.score)
+    .flatMap((d) => {
+      const score = scores.get(d.id);
+      return score === null || score === undefined || !d.interest_scores ? [] : [{ d, score }];
+    })
+    .sort((x, y) => y.score - x.score || x.d.city.localeCompare(y.d.city))
     .slice(0, count)
-    .map((m) => m.id);
+    .map(({ d }) => d.id);
 }
 
 /** A feeling the traveler can filter cities by, and the interest that carries it. */

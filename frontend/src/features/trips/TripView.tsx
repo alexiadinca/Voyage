@@ -23,7 +23,12 @@ import { useSession } from "@/lib/session/SessionProvider";
 import { fetchTripItinerary } from "@/lib/trips/api";
 import { POI_CATEGORIES } from "@/features/destinations/poi-categories";
 import { TripDayStrip } from "@/features/plan/TripDayStrip";
-import { budgetTier, describeTravelers, formatTierRange } from "@/features/plan/trip-plan";
+import {
+  budgetTier,
+  describeTravelers,
+  formatTierRange,
+  travelersFromTrip,
+} from "@/features/plan/trip-plan";
 import type { POICategory } from "@/types/poi";
 import type { ItineraryItem, SavedTripDetail, TimeSlot } from "@/types/trip";
 
@@ -175,11 +180,7 @@ export function TripView({ tripId }: { tripId: string }) {
   const day = selectedDay && days.includes(selectedDay) ? selectedDay : days[0];
   const dayItems = itemsByDay.get(day) ?? [];
   const city = trip.destination?.city ?? "Your trip";
-  const travelersText = plan
-    ? describeTravelers(plan.travelers)
-    : trip.traveler_count === 1
-      ? "Just you"
-      : `${trip.traveler_count} travelers`;
+  const travelersText = describeTravelers(travelersFromTrip(trip));
 
   return (
     <Container className="py-10 sm:py-14">

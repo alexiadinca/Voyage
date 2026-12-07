@@ -90,6 +90,8 @@ def _build_draft_for_user(
     end_date,
     total_budget_eur,
     traveler_count,
+    travel_group,
+    children_count: int,
     destination_id: UUID | None,
     preference_overrides,
 ):
@@ -105,6 +107,8 @@ def _build_draft_for_user(
             end_date=end_date,
             total_budget_eur=total_budget_eur,
             traveler_count=traveler_count,
+            travel_group=travel_group,
+            children_count=children_count,
             destination_id=destination_id,
             preference_overrides=preference_overrides,
         )
@@ -178,6 +182,8 @@ def create_trip_draft(
         end_date=payload.end_date,
         total_budget_eur=payload.total_budget_eur,
         traveler_count=payload.traveler_count,
+        travel_group=payload.travel_group,
+        children_count=payload.children_count,
         destination_id=payload.destination_id,
         preference_overrides=payload.preference_overrides,
     )
@@ -243,7 +249,13 @@ def update_trip_draft(
 
     fields_set = payload.model_fields_set
     null_errors: list[ErrorDetail] = []
-    for required_field in ("start_date", "end_date", "total_budget_eur", "traveler_count"):
+    for required_field in (
+        "start_date",
+        "end_date",
+        "total_budget_eur",
+        "traveler_count",
+        "children_count",
+    ):
         if required_field in fields_set and getattr(payload, required_field) is None:
             null_errors.append(
                 ErrorDetail(
@@ -275,6 +287,12 @@ def update_trip_draft(
         if "traveler_count" in fields_set and payload.traveler_count is not None
         else existing.traveler_count
     )
+    travel_group = payload.travel_group if "travel_group" in fields_set else existing.travel_group
+    children_count = (
+        payload.children_count
+        if "children_count" in fields_set and payload.children_count is not None
+        else existing.children_count
+    )
     destination_id = (
         payload.destination_id if "destination_id" in fields_set else existing.destination_id
     )
@@ -292,6 +310,8 @@ def update_trip_draft(
         end_date=end_date,
         total_budget_eur=total_budget_eur,
         traveler_count=traveler_count,
+        travel_group=travel_group,
+        children_count=children_count,
         destination_id=destination_id,
         preference_overrides=preference_overrides,
     )

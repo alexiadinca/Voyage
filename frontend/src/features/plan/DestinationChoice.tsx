@@ -8,9 +8,8 @@ import { cn } from "@/lib/cn";
 import { DESTINATION_CATEGORIES } from "@/features/destinations/categories";
 import { CheckIcon } from "@/features/home/icons";
 import type { Destination } from "@/types/destination";
-import type { InterestScores } from "@/types/profile";
 
-import { fitsMood, MOODS, pickRandom, profileMatches } from "./destination-match";
+import { fitsMood, MOODS, pickRandom } from "./destination-match";
 import { DiceIcon, MapIcon, SearchIcon } from "./icons";
 import { choiceBase, choiceState, RadioDot, useRadioKeys } from "./steps";
 
@@ -48,8 +47,13 @@ type DestinationChoiceProps = {
   value: string | null;
   onChange: (id: string) => void;
   labelledBy: string;
-  /** The traveler's interests, to mark the cities that fit them best. */
-  profileInterests: InterestScores | null;
+  /**
+   * The cities that fit the traveler best, best first, from their questionnaire and their
+   * destination picks. These carry the "Matches your traveler profile" label.
+   */
+  matchIds: string[];
+  /** The traveler's least favorite cities, which "Surprise me" leaves out. */
+  avoidIds: string[];
   onSuggestInstead: () => void;
 };
 
@@ -62,7 +66,8 @@ export function DestinationChoice({
   value,
   onChange,
   labelledBy,
-  profileInterests,
+  matchIds,
+  avoidIds,
   onSuggestInstead,
 }: DestinationChoiceProps) {
   const searchId = useId();
@@ -74,10 +79,6 @@ export function DestinationChoice({
   const [surprise, setSurprise] = useState<string | null>(null);
   const [showMap, setShowMap] = useState(false);
 
-  const matchIds = useMemo(
-    () => profileMatches(destinations, profileInterests),
-    [destinations, profileInterests],
-  );
   const sorted = useMemo(
     () => [...destinations].sort((a, b) => a.city.localeCompare(b.city)),
     [destinations],
@@ -86,7 +87,7 @@ export function DestinationChoice({
   const activeMood = MOODS.find((m) => m.id === mood) ?? null;
   const inFilter =
     mood === BEST
-      ? matchIds.map((id) => destinations.find((d) => d.id === id)!)
+      ? matchIds.flatMap((id) => destinations.find((d) => d.id === id) ?? [])
       : activeMood
         ? sorted.filter((d) => fitsMood(d, activeMood))
         : sorted;
@@ -114,10 +115,10 @@ export function DestinationChoice({
   }
 
   function surpriseMe() {
-    const pick = pickRandom(
-      visible.map((d) => d.id),
-      value,
-    );
+    // A least favorite is only drawn when the filter leaves nothing else.
+    const ids = visible.map((d) => d.id);
+    const wanted = ids.filter((id) => !avoidIds.includes(id));
+    const pick = pickRandom(wanted.length > 0 ? wanted : ids, value);
     if (!pick) return;
     onChange(pick);
     setSurprise(pick);

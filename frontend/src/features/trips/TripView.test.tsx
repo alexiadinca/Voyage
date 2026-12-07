@@ -62,6 +62,8 @@ const TRIP: SavedTripDetail = {
   trip_days: 2,
   total_budget_eur: "1380.00",
   traveler_count: 2,
+  travel_group: null,
+  children_count: 0,
   budget_per_person_eur: "690.00",
   saved_at: "2026-12-01T10:00:00Z",
   itinerary_items: [
@@ -176,22 +178,23 @@ describe("TripView", () => {
   });
 
   it("explains a trip whose days are not planned yet, with the planner's details", async () => {
+    // Who travels comes from the trip itself, so it shows on any device.
     mocks.fetchTripItinerary.mockResolvedValue({
       ...TRIP,
       status: "draft",
+      traveler_count: 4,
+      travel_group: "family",
+      children_count: 2,
       itinerary_items: [],
       cost_estimate: null,
     });
-    mocks.readTripPlan.mockReturnValue({
-      travelers: { count: 2, group: "couple", withChildren: false, children: 0 },
-      budget: { tier: "comfortable" },
-    });
+    mocks.readTripPlan.mockReturnValue({ budget: { tier: "comfortable" } });
     render(<TripView tripId="trip-1" />);
 
     expect(
       await screen.findByRole("heading", { name: "Your days are not planned yet" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("2 travelers: a couple")).toBeInTheDocument();
+    expect(screen.getByText("4 travelers: family, 2 children")).toBeInTheDocument();
     expect(screen.getByText("Comfortable, €80–150 per person a day")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Explore places in Lisbon" })).toHaveAttribute(
       "href",

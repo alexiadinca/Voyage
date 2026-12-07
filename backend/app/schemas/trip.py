@@ -18,6 +18,7 @@ from app.schemas.profile import (
 
 TripStatus = Literal["draft", "saved", "archived"]
 TripListFilter = Literal["saved", "draft", "archived", "all"]
+TravelGroup = Literal["solo", "couple", "family", "friends"]
 
 EurAmount = Annotated[
     Decimal,
@@ -148,6 +149,15 @@ class TripDraftCreateRequest(APIModel):
         description="Total group trip budget in EUR.",
     )
     traveler_count: int = Field(ge=1, description="Whole number of travelers in the group.")
+    travel_group: TravelGroup | None = Field(
+        default=None,
+        description="Who travels together: solo, couple, family or friends.",
+    )
+    children_count: int = Field(
+        default=0,
+        ge=0,
+        description="How many of the travelers are children; at least one adult must travel.",
+    )
     destination_id: UUID | None = Field(
         default=None,
         description="Optional supported destination UUID when the destination is already known.",
@@ -162,7 +172,7 @@ class TripDraftCreateRequest(APIModel):
     def normalize_budget(cls, value: Any) -> Any:
         return _validate_budget_input(value)
 
-    @field_validator("traveler_count", mode="before")
+    @field_validator("traveler_count", "children_count", mode="before")
     @classmethod
     def validate_traveler_count(cls, value: Any) -> Any:
         return _validate_traveler_count_input(value)
@@ -186,6 +196,8 @@ class TripDraftUpdateRequest(APIModel):
         decimal_places=2,
     )
     traveler_count: int | None = Field(default=None, ge=1)
+    travel_group: TravelGroup | None = None
+    children_count: int | None = Field(default=None, ge=0)
     destination_id: UUID | None = None
     preference_overrides: TripPreferenceOverrides | None = None
 
@@ -194,7 +206,7 @@ class TripDraftUpdateRequest(APIModel):
     def normalize_budget(cls, value: Any) -> Any:
         return _validate_budget_input(value)
 
-    @field_validator("traveler_count", mode="before")
+    @field_validator("traveler_count", "children_count", mode="before")
     @classmethod
     def validate_traveler_count(cls, value: Any) -> Any:
         return _validate_traveler_count_input(value)
@@ -260,6 +272,8 @@ class TripDraftResponse(APIModel):
     trip_days: int = Field(ge=1)
     total_budget_eur: EurAmount
     traveler_count: int = Field(ge=1)
+    travel_group: TravelGroup | None = None
+    children_count: int = Field(default=0, ge=0)
     budget_per_person_eur: EurAmount
     preference_overrides: TripPreferenceOverrides
     effective_preferences: EffectiveTripPreferences
@@ -284,6 +298,8 @@ class TripListItem(APIModel):
     stop_count: int = Field(default=0, ge=0)
     total_budget_eur: EurAmount
     traveler_count: int = Field(ge=1)
+    travel_group: TravelGroup | None = None
+    children_count: int = Field(default=0, ge=0)
     budget_per_person_eur: EurAmount
     estimated_total_eur: EurAmount | None = None
     saved_at: datetime | None = None

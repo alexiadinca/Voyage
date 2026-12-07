@@ -4,10 +4,10 @@ import type { ComfortPreference } from "@/types/profile";
 import type { TripCreatePayload } from "@/types/trip";
 
 /**
- * The longest trip the planner accepts, counting both the first and the last day. A
- * generous cap so the calendar and the day strip stay readable; long trips are fine.
+ * The longest trip the planner accepts, counting both the first and the last day. Matches
+ * the trips API (`trip_max_duration_days`), which turns longer trips down.
  */
-export const MAX_TRIP_DAYS = 30;
+export const MAX_TRIP_DAYS = 7;
 
 /** The largest group the planner accepts. */
 export const MAX_TRAVELERS = 12;
@@ -97,6 +97,21 @@ export function describeTravelers(travelers: Travelers): string {
       ? `, ${travelers.children} ${travelers.children === 1 ? "child" : "children"}`
       : "";
   return `${travelers.count} travelers${group ? `: ${group}` : ""}${kids}`;
+}
+
+/** The travelers of a saved trip, as the trips API returns them. */
+export function travelersFromTrip(trip: {
+  traveler_count: number;
+  travel_group: TravelGroup | null;
+  children_count: number;
+}): Travelers {
+  const children = trip.children_count ?? 0;
+  return {
+    count: trip.traveler_count,
+    group: trip.travel_group ?? (trip.traveler_count === 1 ? "solo" : null),
+    withChildren: children > 0,
+    children,
+  };
 }
 
 /* --------------------------------------------------------------------- budget */
@@ -234,13 +249,16 @@ const COMFORT_FOR_TIER: Record<BudgetTier, ComfortPreference> = {
   luxury: "premium",
 };
 
-/** Body of `POST /api/v1/trips`. Who travels and the children stay in the planner for now. */
+/** Body of `POST /api/v1/trips`. */
 export function toCreatePayload(request: TripPlanRequest): TripCreatePayload {
+  const { travelers } = request;
   return {
     start_date: request.startDate,
     end_date: request.endDate,
     total_budget_eur: request.budget.totalEur,
-    traveler_count: request.travelers.count,
+    traveler_count: travelers.count,
+    travel_group: travelers.count === 1 ? "solo" : travelers.group,
+    children_count: travelers.withChildren ? travelers.children : 0,
     destination_id: request.destination.id,
     preference_overrides: { comfort_preference: COMFORT_FOR_TIER[request.budget.tier] },
   };

@@ -79,7 +79,7 @@ describe("suggestions", () => {
     const ranked = rankSuggestions({
       destinations: [city("pricey", 400, 1), city("close", 120, 0.95), city("far", 110, 0.1)],
       climates: {},
-      interests: profile,
+      taste: { interests: profile, picks: null },
       climatePreference: null,
       tier: "comfortable",
       start: "2027-05-01",
@@ -87,5 +87,19 @@ describe("suggestions", () => {
     });
     expect(ranked.map((s) => s.destination.id)).toEqual(["close", "pricey", "far"]);
     expect(ranked[1].budget).toBe("above");
+  });
+
+  it("puts the traveler's least favorites last, whatever else fits", () => {
+    const profile = city("p", 0, 1).interest_scores!;
+    const ranked = rankSuggestions({
+      destinations: [city("close", 100, 1), city("other", 120, 0.6), city("far", 110, 0.1)],
+      climates: {},
+      taste: { interests: profile, picks: { top: [], liked: [], least: ["close"] } },
+      climatePreference: null,
+      tier: "comfortable",
+      start: "2027-05-01",
+      end: "2027-05-03",
+    });
+    expect(ranked.map((s) => s.destination.id)).toEqual(["other", "far", "close"]);
   });
 });

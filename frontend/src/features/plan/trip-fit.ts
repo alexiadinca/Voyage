@@ -1,8 +1,8 @@
 import { eachDay, fromIsoDate, type IsoDate } from "@/lib/dates/calendar";
 import type { Destination, MonthlyClimate } from "@/types/destination";
-import type { ClimatePreference, InterestScores } from "@/types/profile";
+import type { ClimatePreference } from "@/types/profile";
 
-import { profileSimilarity } from "./destination-match";
+import { type Taste, tasteScores } from "./destination-match";
 import { budgetTier, type BudgetTier } from "./trip-plan";
 
 /* -------------------------------------------------------------------- budget */
@@ -120,14 +120,14 @@ export type Suggestion = {
 const WEIGHTS = { profile: 0.55, budget: 0.25, climate: 0.2 };
 
 /**
- * Ranks cities for a "help me choose" trip by how they fit the traveler: interests first,
- * then budget, then the usual weather on their dates. The profile part is rescaled across
- * the candidates, because every city shares some interests and raw scores sit close together.
+ * Ranks cities for a "help me choose" trip by how they fit the traveler: their taste first
+ * (questionnaire and destination picks), then budget, then the usual weather on their dates.
+ * Cities the traveler placed among their least favorites go to the end of the list.
  */
 export function rankSuggestions({
   destinations,
   climates,
-  interests,
+  taste,
   climatePreference,
   tier,
   start,
@@ -136,29 +136,25 @@ export function rankSuggestions({
   destinations: Destination[];
   /** Monthly climate by destination id, as far as it has loaded. */
   climates: Record<string, MonthlyClimate[] | undefined>;
-  interests: InterestScores | null;
+  taste: Taste;
   climatePreference: ClimatePreference | null | undefined;
   tier: BudgetTier;
   start: IsoDate;
   end: IsoDate;
 }): Suggestion[] {
-  const raw = destinations.map((d) =>
-    interests && d.interest_scores ? profileSimilarity(interests, d.interest_scores) : 0.5,
-  );
-  const low = Math.min(...raw);
-  const high = Math.max(...raw);
-  const spread = high - low;
+  const tastes = tasteScores(destinations, taste);
   const { max } = budgetTier(tier);
 
   return destinations
-    .map((destination, i) => {
-      const profile = spread > 0 ? (raw[i] - low) / spread : 0.5;
+    .map((destination) => {
+      const fit = tastes.get(destination.id);
       const cost = dailyCost(destination);
       const budgetScore =
         cost === null || max === null || cost <= max ? 1 : Math.max(0, 1 - (cost - max) / max);
       const climate = climateForTrip(climates[destination.id], start, end);
       const score =
-        WEIGHTS.profile * profile +
+        (fit === null ? -1 : 0) +
+        WEIGHTS.profile * (fit ?? 0) +
         WEIGHTS.budget * budgetScore +
         WEIGHTS.climate * climateScore(climate, climatePreference);
       return {

@@ -136,6 +136,8 @@ create table trips (
     trip_days integer not null check (trip_days >= 1),
     total_budget_eur numeric not null check (total_budget_eur > 0),
     traveler_count integer not null check (traveler_count >= 1),
+    travel_group text,
+    children_count integer not null default 0,
     budget_per_person_eur numeric not null check (budget_per_person_eur > 0),
     status text not null default 'draft' check (status in ('draft', 'saved', 'archived')),
     preference_overrides text not null default '{}',
