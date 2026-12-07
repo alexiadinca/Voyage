@@ -27,10 +27,12 @@ import {
 } from "@/lib/itineraries/trip-plan-storage";
 import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
 import { fetchDestinationPicks } from "@/lib/profile/destination-picks";
+import { fetchDestinationRecommendations } from "@/lib/recommendations/api";
 import { useSession } from "@/lib/session/SessionProvider";
 import { assignTripDestination, createTrip, fetchTrip } from "@/lib/trips/api";
 import type { Destination } from "@/types/destination";
 import type { ClimatePreference, InterestScores } from "@/types/profile";
+import type { DestinationRecommendationsResponse } from "@/types/recommendation";
 import type { TripTravelGroup } from "@/types/trip";
 
 import { BudgetStep } from "./BudgetStep";
@@ -40,7 +42,13 @@ import { type PickLists, profileMatches } from "./destination-match";
 import { StartingPointChoice, StepFrame, TripTypeChoice } from "./steps";
 import { SuggestionsStep } from "./SuggestionsStep";
 import { TravelersStep } from "./TravelersStep";
-import { budgetFit, dailyCost, rankSuggestions, typicalTier } from "./trip-fit";
+import {
+  budgetFit,
+  dailyCost,
+  rankSuggestions,
+  suggestionsFromRecommendations,
+  typicalTier,
+} from "./trip-fit";
 import {
   budgetForApi,
   budgetTier,
@@ -157,6 +165,11 @@ export function PlanTripWizard({
   const [stepIndex, setStepIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [mlRanking, setMlRanking] = useState<{
+    key: string;
+    loading: boolean;
+    response: DestinationRecommendationsResponse | null;
+  }>({ key: "", loading: false, response: null });
 
   const headingRef = useRef<HTMLDivElement>(null);
   const moveFocusRef = useRef(false);
@@ -362,6 +375,54 @@ export function PlanTripWizard({
     winterSportsInterest: hints.interests?.winter_sports ?? null,
   });
 
+  const recommendationKey =
+    step === "suggestions" && tripType && budget && range.start && range.end
+      ? `${tripType}|${budget}|${travelers.count}|${range.start}|${range.end}`
+      : "";
+
+  useEffect(() => {
+    if (!recommendationKey || !tripType || !budget || !range.start || !range.end) return;
+    if (load.status !== "ready") return;
+
+    const startDate = range.start;
+    const endDate = range.end;
+    const tripDays = inclusiveDayCount(startDate, endDate);
+    const totalBudgetEur = budgetForApi(budget, tripDays, travelers.count);
+    const controller = new AbortController();
+    let cancelled = false;
+
+    async function fetchRanking() {
+      setMlRanking({ key: recommendationKey, loading: true, response: null });
+      try {
+        const token = await getAccessToken();
+        if (cancelled || !token) return;
+        const response = await fetchDestinationRecommendations(
+          token,
+          {
+            start_date: startDate,
+            end_date: endDate,
+            budget_eur: totalBudgetEur,
+            traveler_count: travelers.count,
+            category: tripType,
+          },
+          controller.signal,
+        );
+        if (cancelled) return;
+        setMlRanking({ key: recommendationKey, loading: false, response });
+      } catch {
+        if (cancelled) return;
+        // Fall back silently to client-side rankSuggestions() when recommendations fail.
+        setMlRanking({ key: recommendationKey, loading: false, response: null });
+      }
+    }
+
+    void fetchRanking();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [recommendationKey, tripType, budget, travelers.count, range.start, range.end, load.status]);
+
   function goTo(index: number) {
     moveFocusRef.current = true;
     setSubmitError(null);
@@ -411,15 +472,28 @@ export function PlanTripWizard({
     TRIP_TYPES.map(({ id }) => [id, destinations.filter((d) => d.primary_category === id).length]),
   ) as Record<TripType, number>;
 
-  const suggestions =
-    step === "suggestions" && budget && range.start && range.end
-      ? rankSuggestions({
+  const activeMlResponse =
+    recommendationKey && mlRanking.key === recommendationKey ? mlRanking.response : null;
+  const mlSuggestions =
+    step === "suggestions" && activeMlResponse
+      ? suggestionsFromRecommendations({
+          items: activeMlResponse.items,
           destinations: candidates,
           weatherById: weather.previewsById,
-          taste,
-          tier: budget,
         })
       : [];
+
+  const suggestions =
+    mlSuggestions.length > 0
+      ? mlSuggestions
+      : step === "suggestions" && budget && range.start && range.end
+        ? rankSuggestions({
+            destinations: candidates,
+            weatherById: weather.previewsById,
+            taste,
+            tier: budget,
+          })
+        : [];
   const selectedWeather = destination ? (weather.previewsById[destination.id] ?? null) : null;
   const hasForecastPreview = suggestions.some(
     (s) => s.weather?.coverage === "forecast" || s.weather?.coverage === "partial_forecast",
@@ -658,6 +732,13 @@ export function PlanTripWizard({
                 days={days}
                 travelerCount={travelers.count}
                 weatherLoading={weather.status === "loading"}
+                rankingLoading={
+                  Boolean(recommendationKey) &&
+                  mlRanking.key === recommendationKey &&
+                  mlRanking.loading
+                }
+                modelVersion={activeMlResponse?.model_version ?? null}
+                isFallbackRanking={activeMlResponse?.is_fallback ?? false}
               />
             </StepFrame>
           )}

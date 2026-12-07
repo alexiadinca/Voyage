@@ -6,6 +6,10 @@ import type { PlanDraft } from "@/lib/itineraries/trip-plan-storage";
 import type { Destination } from "@/types/destination";
 import type { DestinationPicks } from "@/types/destination-picks";
 import type { UserProfile } from "@/types/profile";
+import type {
+  DestinationRecommendationRequest,
+  DestinationRecommendationsResponse,
+} from "@/types/recommendation";
 import type { TripCreatePayload, TripDraft } from "@/types/trip";
 import type {
   WeatherTripPreviewItem,
@@ -32,6 +36,13 @@ const mocks = {
       ) => Promise<WeatherTripPreviewResponse>
     >(),
   fetchDestinationPicks: vi.fn<(token: string) => Promise<DestinationPicks>>(),
+  fetchDestinationRecommendations:
+    vi.fn<
+      (
+        token: string,
+        payload: DestinationRecommendationRequest,
+      ) => Promise<DestinationRecommendationsResponse>
+    >(),
   createTrip: vi.fn<(token: string, payload: TripCreatePayload) => Promise<{ id: string }>>(),
   fetchTrip: vi.fn<(token: string, id: string) => Promise<TripDraft>>(),
   assignTripDestination: vi.fn<(token: string, id: string, destId: string) => Promise<TripDraft>>(),
@@ -73,6 +84,10 @@ vi.mock("@/lib/weather/api", () => ({
     payload: WeatherTripPreviewRequest,
     signal?: AbortSignal,
   ) => mocks.fetchTripWeatherPreview(token, payload, signal),
+}));
+vi.mock("@/lib/recommendations/api", () => ({
+  fetchDestinationRecommendations: (token: string, payload: DestinationRecommendationRequest) =>
+    mocks.fetchDestinationRecommendations(token, payload),
 }));
 vi.mock("@/lib/trips/api", () => ({
   createTrip: (token: string, payload: TripCreatePayload) => mocks.createTrip(token, payload),
@@ -296,6 +311,7 @@ beforeEach(() => {
   }));
   mocks.createTrip.mockResolvedValue({ id: "trip-1" });
   mocks.readPlanDraft.mockReturnValue(null);
+  mocks.fetchDestinationRecommendations.mockRejectedValue(new Error("use local fallback"));
   mocks.fetchDestinationPicks.mockResolvedValue({
     completed: false,
     top: [],
@@ -860,5 +876,94 @@ describe("PlanTripWizard", () => {
       }),
       expect.any(AbortSignal),
     );
+  });
+
+  it("displays ML-ranked cards, reasons, affordability, and model version from the recommendations API", async () => {
+    const user = userEvent.setup();
+    mocks.fetchDestinationRecommendations.mockResolvedValue({
+      model_version: "destination_ranker_ridge_v1",
+      is_fallback: false,
+      ranked_at: "2027-03-01T10:00:00Z",
+      seasonal_source: "historical_monthly_climate",
+      trip_days: 3,
+      budget_eur: 1380,
+      traveler_count: 4,
+      total: 2,
+      items: [
+        {
+          destination_id: "d2",
+          slug: "chamonix",
+          city: "Chamonix",
+          country: "France",
+          primary_category: "mountain_ski",
+          compatibility_score: 92.4,
+          estimated_cost_eur: 1620,
+          indicative_daily_cost_eur: 240,
+          budget_fit: "above",
+          climate: { months: [3], avg_temp_c: 1.0, rainy_days: 10.0 },
+          recommendation_reasons: [
+            "Strong match for winter sports and outdoor adventure",
+            "Matches your cold climate preference (~1°C)",
+            "Indicative costs exceed your stated budget",
+          ],
+          model_version: "destination_ranker_ridge_v1",
+        },
+        {
+          destination_id: "d5",
+          slug: "bansko",
+          city: "Bansko",
+          country: "Bulgaria",
+          primary_category: "mountain_ski",
+          compatibility_score: 84.1,
+          estimated_cost_eur: 740,
+          indicative_daily_cost_eur: 70,
+          budget_fit: "within",
+          climate: { months: [3], avg_temp_c: 2.0, rainy_days: 8.0 },
+          recommendation_reasons: [
+            "Strong match for winter sports and nature & scenery",
+            "Within your indicative trip budget",
+          ],
+          model_version: "destination_ranker_ridge_v1",
+        },
+      ],
+    });
+
+    render(<PlanTripWizard today={TODAY} initialStart="suggest" />);
+
+    await screen.findByRole("heading", { name: "What kind of trip do you want?" });
+    await user.click(screen.getByRole("radio", { name: /Mountain/ }));
+    await user.click(continueButton());
+    await chooseTravelersAndBudget(user);
+    await chooseDates(user);
+    await user.click(continueButton());
+
+    await waitFor(() => {
+      expect(mocks.fetchDestinationRecommendations).toHaveBeenCalledWith(
+        "token",
+        expect.objectContaining({
+          start_date: "2027-03-12",
+          end_date: "2027-03-14",
+          traveler_count: 4,
+          category: "mountain_ski",
+        }),
+      );
+    });
+
+    const options = await waitFor(() => {
+      const radios = screen.getAllByRole("radio");
+      expect(radios[0]).toHaveTextContent("92/100 fit");
+      return radios;
+    });
+
+    // Server ML ranking puts Chamonix #1 with its model score, reasons, and comfort-tier cost.
+    expect(options[0]).toHaveTextContent("Chamonix");
+    expect(options[0]).toHaveTextContent("Strong match for winter sports and outdoor adventure");
+    expect(options[0]).toHaveTextContent("Above your budget");
+    expect(options[0]).toHaveTextContent("~€1,620");
+    expect(options[1]).toHaveTextContent("Bansko");
+    expect(options[1]).toHaveTextContent("84/100 fit");
+    expect(options[1]).toHaveTextContent("Fits your budget");
+    expect(options[1]).toHaveTextContent("~€740");
+    expect(screen.getByText(/destination_ranker_ridge_v1/)).toBeInTheDocument();
   });
 });
