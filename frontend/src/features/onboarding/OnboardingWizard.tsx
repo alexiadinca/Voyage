@@ -54,6 +54,7 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
   // Set only when this visit completes the questionnaire for the first time.
   const [offerPlaceTags, setOfferPlaceTags] = useState(false);
   const submittingRef = useRef(false);
+  const prevStepRef = useRef<{ stepIndex: number; isEditing: boolean } | null>(null);
 
   const userId = session.user?.id ?? null;
 
@@ -138,6 +139,17 @@ export function OnboardingWizard({ next, editMode }: OnboardingWizardProps) {
     if (Object.keys(answers).length === 0 && stepIndex === 0) return;
     writeOnboardingDraft(userId, questionnaire.questionnaire_version, { answers, stepIndex });
   }, [userId, questionnaire, isEditing, answers, stepIndex]);
+
+  // Reset scroll to the top on step or mode transitions so the next prompt is never scrolled out of view.
+  useEffect(() => {
+    if (loadState !== "ready") return;
+    const prev = prevStepRef.current;
+    prevStepRef.current = { stepIndex, isEditing };
+    if (!prev) return;
+    if (prev.stepIndex !== stepIndex || prev.isEditing !== isEditing) {
+      window.scrollTo?.({ top: 0, behavior: "instant" });
+    }
+  }, [loadState, stepIndex, isEditing]);
 
   function handleSelectOption(questionId: string, optionId: string) {
     setSubmitError(null);

@@ -111,6 +111,7 @@ const COMPLETED_PROFILE: UserProfile = {
 beforeEach(() => {
   vi.clearAllMocks();
   window.sessionStorage.clear();
+  window.scrollTo = vi.fn();
   mockApi.getAccessToken.mockResolvedValue("test-access-token");
   mockApi.fetchPublicQuestionnaire.mockResolvedValue(buildThirtyQuestionFixture());
   mockApi.fetchUserProfile.mockResolvedValue(INCOMPLETE_PROFILE);
@@ -299,5 +300,25 @@ describe("OnboardingWizard", () => {
     expect(screen.getByText(/Questionnaire v1 · Revision 1/)).toBeVisible();
     expect(screen.getByRole("button", { name: "Edit answers" })).toBeVisible();
     expect(screen.queryByRole("link", { name: "Pick place tags" })).not.toBeInTheDocument();
+  });
+
+  it("scrolls back to top when moving between questionnaire steps", async () => {
+    const user = userEvent.setup();
+    render(<OnboardingWizard next={null} editMode={false} />);
+
+    expect(await screen.findByText("Question 1 of 30")).toBeInTheDocument();
+    expect(window.scrollTo).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("radio", { name: "Choice 1 for Q01" }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(await screen.findByText("Question 2 of 30")).toBeInTheDocument();
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
+
+    vi.mocked(window.scrollTo).mockClear();
+    await user.click(screen.getByRole("button", { name: "Back" }));
+
+    expect(await screen.findByText("Question 1 of 30")).toBeInTheDocument();
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
   });
 });
