@@ -12,6 +12,7 @@ from app.services.place_tags import (
     load_place_tags,
     parse_place_tags_definition,
 )
+from app.services.questionnaire import CURRENT_QUESTIONNAIRE_VERSION
 from tests.test_profile_api import (  # noqa: F401 (fixtures)
     _auth_headers,
     _complete_answers,
@@ -52,7 +53,10 @@ def user(client):  # noqa: F811
     response = client.put(
         "/api/v1/profile",
         headers=headers,
-        json={"questionnaire_version": 1, "answers": _complete_answers()},
+        json={
+            "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
+            "answers": _complete_answers(),
+        },
     )
     assert response.status_code == 200
     return headers
@@ -141,7 +145,10 @@ def test_selection_can_be_changed_and_cleared_and_survives_a_retake(client, user
     retake = client.put(
         "/api/v1/profile",
         headers=user,
-        json={"questionnaire_version": 1, "answers": _complete_answers("A01", "A01")},
+        json={
+            "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
+            "answers": _complete_answers("A01", "A01"),
+        },
     )
     assert retake.json()["place_tags"] == THREE_TAGS
 

@@ -9,10 +9,8 @@ export type InterestKey =
   | "winter_sports";
 
 export type TravelPace = "relaxed" | "balanced" | "active";
-export type PreferredEnvironment = "urban" | "nature" | "mixed";
 export type ClimatePreference = "cold" | "cool" | "mild" | "warm" | "no_preference";
 export type CrowdTolerance = "low" | "medium" | "high";
-export type PlanningStyle = "structured" | "flexible" | "spontaneous";
 export type ComfortPreference = "economy" | "standard" | "premium";
 
 export type PublicQuestionOption = {
@@ -42,10 +40,8 @@ export type InterestScores = Record<InterestKey, number>;
 
 export type TravelPreferences = {
   travel_pace: TravelPace;
-  preferred_environment: PreferredEnvironment;
   climate_preference: ClimatePreference;
   crowd_tolerance: CrowdTolerance;
-  planning_style: PlanningStyle;
   comfort_preference: ComfortPreference;
 };
 

@@ -8,9 +8,7 @@ from app.schemas.common import APIModel
 TravelPace = Literal["relaxed", "balanced", "active"]
 ClimatePreference = Literal["cold", "cool", "mild", "warm", "no_preference"]
 ComfortPreference = Literal["economy", "standard", "premium"]
-PreferredEnvironment = Literal["urban", "nature", "mixed"]
 CrowdTolerance = Literal["low", "medium", "high"]
-PlanningStyle = Literal["structured", "flexible", "spontaneous"]
 
 
 class PublicQuestionOption(APIModel):
@@ -71,13 +69,11 @@ class InterestScores(APIModel):
 
 
 class TravelPreferences(APIModel):
-    """Six categorical travel preferences derived from the onboarding questionnaire."""
+    """Four categorical travel preferences derived from the onboarding questionnaire."""
 
     travel_pace: TravelPace
-    preferred_environment: PreferredEnvironment
     climate_preference: ClimatePreference
     crowd_tolerance: CrowdTolerance
-    planning_style: PlanningStyle
     comfort_preference: ComfortPreference
 
 

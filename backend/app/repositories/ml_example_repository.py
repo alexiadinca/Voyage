@@ -26,9 +26,7 @@ _PROFILE_COLUMNS: tuple[str, ...] = (
     "travel_pace",
     "climate_preference",
     "comfort_preference",
-    "preferred_environment",
     "crowd_tolerance",
-    "planning_style",
 )
 
 # Copied from destination_features into dest_<column>.

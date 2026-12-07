@@ -59,9 +59,7 @@ create table user_profiles (
     travel_pace text,
     climate_preference text,
     comfort_preference text,
-    preferred_environment text,
     crowd_tolerance text,
-    planning_style text,
     profile_revision integer not null default 0,
     completed_at text,
     place_tags text not null default '[]',
@@ -213,9 +211,7 @@ def seed_profile(session: Session, user_id: str, *, completed: bool = True) -> N
         "travel_pace": "balanced",
         "climate_preference": "warm",
         "comfort_preference": "standard",
-        "preferred_environment": "mixed",
         "crowd_tolerance": "medium",
-        "planning_style": "flexible",
         "completed_at": "2026-12-01T10:00:00+00:00",
     }
     session.execute(

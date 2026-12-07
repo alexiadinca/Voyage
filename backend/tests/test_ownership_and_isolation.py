@@ -44,9 +44,7 @@ create table user_profiles (
     travel_pace text,
     climate_preference text,
     comfort_preference text,
-    preferred_environment text,
     crowd_tolerance text,
-    planning_style text,
     profile_revision integer not null default 0,
     completed_at text,
     place_tags text not null default '[]',
@@ -230,7 +228,14 @@ def welcome_env(monkeypatch: pytest.MonkeyPatch):
         ("GET", "/api/v1/auth/me", None),
         ("POST", "/api/v1/auth/welcome", None),
         ("GET", "/api/v1/profile", None),
-        ("PUT", "/api/v1/profile", {"questionnaire_version": 1, "answers": _complete_answers()}),
+        (
+            "PUT",
+            "/api/v1/profile",
+            {
+                "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
+                "answers": _complete_answers(),
+            },
+        ),
         ("GET", "/api/v1/profile/questionnaire", None),
     ],
 )
@@ -306,7 +311,10 @@ def test_two_accounts_have_isolated_profiles_and_raw_answers_across_updates(
     put_a = client.put(
         "/api/v1/profile",
         headers=headers_a,
-        json={"questionnaire_version": 1, "answers": _complete_answers("A05", "A03")},
+        json={
+            "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
+            "answers": _complete_answers("A05", "A03"),
+        },
     )
     assert put_a.status_code == 200
     assert put_a.json()["profile_revision"] == 1
@@ -315,7 +323,10 @@ def test_two_accounts_have_isolated_profiles_and_raw_answers_across_updates(
     put_b1 = client.put(
         "/api/v1/profile",
         headers=headers_b,
-        json={"questionnaire_version": 1, "answers": _complete_answers("A01", "A01")},
+        json={
+            "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
+            "answers": _complete_answers("A01", "A01"),
+        },
     )
     assert put_b1.status_code == 200
     assert put_b1.json()["profile_revision"] == 1
@@ -323,7 +334,10 @@ def test_two_accounts_have_isolated_profiles_and_raw_answers_across_updates(
     put_b2 = client.put(
         "/api/v1/profile",
         headers=headers_b,
-        json={"questionnaire_version": 1, "answers": _complete_answers("A04", "A02")},
+        json={
+            "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
+            "answers": _complete_answers("A04", "A02"),
+        },
     )
     assert put_b2.status_code == 200
     assert put_b2.json()["profile_revision"] == 2
@@ -360,8 +374,8 @@ def test_two_accounts_have_isolated_profiles_and_raw_answers_across_updates(
             {"uid": user_b},
         ).scalar_one()
 
-        assert count_a == 30
-        assert count_b == 30
+        assert count_a == 20
+        assert count_b == 20
         assert q01_a == "A05"
         assert q01_b == "A04"
 
@@ -381,7 +395,10 @@ def test_spoofed_ownership_and_computed_fields_are_rejected_without_touching_vic
     saved = client.put(
         "/api/v1/profile",
         headers=_auth_headers(user_a),
-        json={"questionnaire_version": 1, "answers": _complete_answers("A05", "A03")},
+        json={
+            "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
+            "answers": _complete_answers("A05", "A03"),
+        },
     )
     assert saved.status_code == 200
 
@@ -391,7 +408,7 @@ def test_spoofed_ownership_and_computed_fields_are_rejected_without_touching_vic
         "profile_revision": 99,
     }
     payload = {
-        "questionnaire_version": 1,
+        "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
         "answers": _complete_answers("A01", "A01"),
         spoof_field: spoof_values[spoof_field],
     }

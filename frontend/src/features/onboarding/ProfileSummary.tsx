@@ -25,11 +25,6 @@ const PREFERENCE_LABELS: {
     values: { relaxed: "Relaxed", balanced: "Balanced", active: "Active" },
   },
   {
-    key: "preferred_environment",
-    label: "Preferred environment",
-    values: { urban: "Urban", nature: "Nature", mixed: "Mixed" },
-  },
-  {
     key: "climate_preference",
     label: "Climate preference",
     values: {
@@ -44,15 +39,6 @@ const PREFERENCE_LABELS: {
     key: "crowd_tolerance",
     label: "Crowd tolerance",
     values: { low: "Low", medium: "Medium", high: "High" },
-  },
-  {
-    key: "planning_style",
-    label: "Planning style",
-    values: {
-      structured: "Structured",
-      flexible: "Flexible",
-      spontaneous: "Spontaneous",
-    },
   },
   {
     key: "comfort_preference",

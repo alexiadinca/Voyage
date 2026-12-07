@@ -269,10 +269,8 @@ const PREVIEW_SCORES: InterestScores = {
 
 const PREVIEW_PREFERENCES: TravelPreferences = {
   travel_pace: "balanced",
-  preferred_environment: "mixed",
   climate_preference: "mild",
   crowd_tolerance: "medium",
-  planning_style: "flexible",
   comfort_preference: "standard",
 };
 
@@ -295,7 +293,7 @@ function QuizReminder() {
             Take the quiz to fill in your travel profile
           </h3>
           <p className="text-ink/80 text-[0.9375rem]">
-            Answer 30 short questions about how you like to travel. Your interest scores and travel
+            Answer 20 short questions about how you like to travel. Your interest scores and travel
             style appear here, and Voyage uses them to suggest destinations.
           </p>
           <div className="flex justify-center">

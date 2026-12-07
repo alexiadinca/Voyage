@@ -15,21 +15,25 @@ from app.schemas.profile import (
     PublicQuestionOption,
 )
 
-CURRENT_QUESTIONNAIRE_VERSION = 1
+CURRENT_QUESTIONNAIRE_VERSION = 2
+
+_QUESTIONNAIRE_DIR = Path(__file__).resolve().parents[1] / "data" / "questionnaires"
 
 QUESTIONNAIRE_FILES: dict[int, Path] = {
-    1: Path(__file__).resolve().parents[1]
-    / "data"
-    / "questionnaires"
-    / "travel_preferences_v1.json",
+    1: _QUESTIONNAIRE_DIR / "travel_preferences_v1.json",
+    2: _QUESTIONNAIRE_DIR / "travel_preferences_v2.json",
 }
 
 ALLOWED_PREFERENCE_VALUES: dict[str, frozenset[str]] = {
     "travel_pace": frozenset({"relaxed", "balanced", "active"}),
     "climate_preference": frozenset({"cold", "cool", "mild", "warm", "no_preference"}),
     "comfort_preference": frozenset({"economy", "standard", "premium"}),
-    "preferred_environment": frozenset({"urban", "nature", "mixed"}),
     "crowd_tolerance": frozenset({"low", "medium", "high"}),
+}
+
+# Preference keys present in historical v1 definitions that were retired in v2 (VOY-141).
+_RETIRED_V1_PREFERENCE_VALUES: dict[str, frozenset[str]] = {
+    "preferred_environment": frozenset({"urban", "nature", "mixed"}),
     "planning_style": frozenset({"structured", "flexible", "spontaneous"}),
 }
 
@@ -123,6 +127,12 @@ def _parse_and_validate_definition(raw: dict[str, Any]) -> QuestionnaireDefiniti
     interest_question_counts: dict[str, int] = dict.fromkeys(interest_keys, 0)
     seen_preferences: set[str] = set()
 
+    valid_preferences = (
+        {**ALLOWED_PREFERENCE_VALUES, **_RETIRED_V1_PREFERENCE_VALUES}
+        if questionnaire_version == 1
+        else ALLOWED_PREFERENCE_VALUES
+    )
+
     for expected_order, item in enumerate(raw_questions, start=1):
         qid = item.get("id")
         display_order = item.get("display_order")
@@ -155,7 +165,7 @@ def _parse_and_validate_definition(raw: dict[str, Any]) -> QuestionnaireDefiniti
                 )
             interest_question_counts[feature_key] += 1
         else:
-            if feature_key not in ALLOWED_PREFERENCE_VALUES:
+            if feature_key not in valid_preferences:
                 raise QuestionnaireDefinitionError(
                     f"Question {qid} references unknown preference feature_key: {feature_key}",
                 )
@@ -209,7 +219,7 @@ def _parse_and_validate_definition(raw: dict[str, Any]) -> QuestionnaireDefiniti
                     contributions[key] = dec_value
             else:
                 pref_value = opt.get("preference_value")
-                allowed = ALLOWED_PREFERENCE_VALUES[feature_key]
+                allowed = valid_preferences[feature_key]
                 if not isinstance(pref_value, str) or pref_value not in allowed:
                     raise QuestionnaireDefinitionError(
                         f"Question {qid}/{oid} has invalid preference_value: {pref_value}",
@@ -243,7 +253,7 @@ def _parse_and_validate_definition(raw: dict[str, Any]) -> QuestionnaireDefiniti
                 f"Interest '{key}' has {count} questions, expected {expected_per_interest}.",
             )
 
-    if seen_preferences != set(ALLOWED_PREFERENCE_VALUES):
+    if not set(ALLOWED_PREFERENCE_VALUES).issubset(seen_preferences):
         missing = sorted(set(ALLOWED_PREFERENCE_VALUES) - seen_preferences)
         raise QuestionnaireDefinitionError(f"Missing preference questions: {missing}")
 
@@ -379,7 +389,8 @@ def evaluate_submission(version: int, answers: dict[str, str]) -> ComputedProfil
                 contributions_by_interest[interest_key].append(contribution)
         else:
             assert option.preference_value is not None
-            travel_preferences[question.feature_key] = option.preference_value
+            if question.feature_key in ALLOWED_PREFERENCE_VALUES:
+                travel_preferences[question.feature_key] = option.preference_value
 
     quantizer = Decimal("1").scaleb(-definition.round_decimal_places)
     interest_scores: dict[str, Decimal] = {}

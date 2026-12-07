@@ -104,12 +104,27 @@ def test_example_columns_match_the_migration() -> None:
     sql = MIGRATION_PATH.read_text(encoding="utf-8")
     table = re.search(r"create table public\.ml_destination_examples \((.*?)\n\);", sql, re.DOTALL)
     assert table is not None
-    columns = re.findall(
-        r"^    ([a-z_0-9]+)\s+(?:bigint|timestamptz|uuid|integer|smallint|text|numeric)",
-        table.group(1),
-        re.MULTILINE,
+    columns = set(
+        re.findall(
+            r"^    ([a-z_0-9]+)\s+(?:bigint|timestamptz|uuid|integer|smallint|text|numeric)",
+            table.group(1),
+            re.MULTILINE,
+        )
     )
-    assert set(columns) - {"id", "created_at"} == set(EXAMPLE_COLUMNS)
+    for migration in sorted(MIGRATION_PATH.parent.glob("*.sql")):
+        if migration.name <= MIGRATION_PATH.name:
+            continue
+        alter_blocks = re.findall(
+            r"alter table public\.ml_destination_examples\b(.*?);",
+            migration.read_text(encoding="utf-8"),
+            re.DOTALL | re.IGNORECASE,
+        )
+        for block in alter_blocks:
+            dropped = re.findall(
+                r"drop column(?:\s+if exists)?\s+([a-z_0-9]+)", block, re.IGNORECASE
+            )
+            columns -= set(dropped)
+    assert columns - {"id", "created_at"} == set(EXAMPLE_COLUMNS)
     assert len(EXAMPLE_COLUMNS) == len(set(EXAMPLE_COLUMNS))
 
 
@@ -131,11 +146,9 @@ def test_writer_copies_profile_catalog_and_response(session, user_id) -> None:
             "travel_pace",
             "climate_preference",
             "comfort_preference",
-            "preferred_environment",
             "crowd_tolerance",
-            "planning_style",
         )
-    ] == ["balanced", "warm", "standard", "mixed", "medium", "flexible"]
+    ] == ["balanced", "warm", "standard", "medium"]
     assert (example["destination_id"], example["destination_slug"]) == (destination, "city-2")
     assert example["dest_primary_category"] == "beach_seaside"
     assert example["dest_crowding_index"] == 0.4

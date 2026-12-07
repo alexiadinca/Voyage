@@ -48,10 +48,8 @@ _USER_DETAIL_SQL = """
         profile.beach_score as beach_score,
         profile.winter_sports_score as winter_sports_score,
         profile.travel_pace as travel_pace,
-        profile.preferred_environment as preferred_environment,
         profile.climate_preference as climate_preference,
         profile.crowd_tolerance as crowd_tolerance,
-        profile.planning_style as planning_style,
         profile.comfort_preference as comfort_preference
     from auth.users as account
     left join user_profiles as profile
@@ -216,10 +214,8 @@ class SQLAlchemyAdminRepository:
             ),
             travel_preferences=TravelPreferences(
                 travel_pace=mapping["travel_pace"],
-                preferred_environment=mapping["preferred_environment"],
                 climate_preference=mapping["climate_preference"],
                 crowd_tolerance=mapping["crowd_tolerance"],
-                planning_style=mapping["planning_style"],
                 comfort_preference=mapping["comfort_preference"],
             ),
         )
