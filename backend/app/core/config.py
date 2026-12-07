@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     met_norway_user_agent: str = ""
 
     # ML
-    model_artifact_path: str = "../ml/artifacts/destination_ranker.joblib"
+    model_artifact_path: str = "../ml/artifacts/destination_ranker_v1.joblib"
 
     # Trip planning rules
     trip_max_duration_days: int = 7

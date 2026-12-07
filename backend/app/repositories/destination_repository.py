@@ -3,7 +3,7 @@
 import json
 from typing import Any, Protocol
 
-from sqlalchemy import text
+from sqlalchemy import bindparam, text
 from sqlalchemy.orm import Session
 
 from app.schemas.destination import (
@@ -67,6 +67,21 @@ _CLIMATE_SELECT_SQL = """
 """
 
 
+_CLIMATE_BATCH_SELECT_SQL = text(
+    """
+    select
+        destination_id,
+        month,
+        avg_temp_c,
+        avg_precipitation_mm,
+        rainy_days
+    from destination_monthly_climate
+    where destination_id in :destination_ids
+    order by destination_id asc, month asc
+    """
+).bindparams(bindparam("destination_ids", expanding=True))
+
+
 class DestinationRepository(Protocol):
     """Persistence contract for listing and inspecting supported destinations."""
 
@@ -77,6 +92,13 @@ class DestinationRepository(Protocol):
         eligible_only: bool = False,
         search: str | None = None,
     ) -> list[DestinationSummary]: ...
+
+    def list_destinations_with_climate(
+        self,
+        *,
+        category: DestinationPrimaryCategory | None = None,
+        eligible_only: bool = True,
+    ) -> list[DestinationDetail]: ...
 
     def get_destination_by_slug(self, slug: str) -> DestinationDetail | None: ...
 
@@ -207,6 +229,43 @@ class SQLAlchemyDestinationRepository:
 
         rows = self._session.execute(text(query), params).fetchall()
         return [_row_to_destination_summary(row) for row in rows]
+
+    def list_destinations_with_climate(
+        self,
+        *,
+        category: DestinationPrimaryCategory | None = None,
+        eligible_only: bool = True,
+    ) -> list[DestinationDetail]:
+        """Return destinations with their 12 monthly climate records in two SQL queries."""
+        summaries = self.list_destinations(category=category, eligible_only=eligible_only)
+        if not summaries:
+            return []
+
+        ids = [str(item.id) for item in summaries]
+        climate_rows = self._session.execute(
+            _CLIMATE_BATCH_SELECT_SQL,
+            {"destination_ids": ids},
+        ).fetchall()
+
+        climate_by_dest: dict[str, list[MonthlyClimateRecord]] = {}
+        for row in climate_rows:
+            m = row._mapping
+            climate_by_dest.setdefault(str(m["destination_id"]), []).append(
+                MonthlyClimateRecord(
+                    month=int(m["month"]),
+                    avg_temp_c=float(m["avg_temp_c"]),
+                    avg_precipitation_mm=float(m["avg_precipitation_mm"]),
+                    rainy_days=float(m["rainy_days"]),
+                )
+            )
+
+        return [
+            DestinationDetail(
+                **summary.model_dump(),
+                monthly_climate=climate_by_dest.get(str(summary.id), []),
+            )
+            for summary in summaries
+        ]
 
     def get_destination_by_slug(self, slug: str) -> DestinationDetail | None:
         normalized_slug = slug.strip().lower()
