@@ -117,4 +117,61 @@ describe("LeafletMap", () => {
     expect(await screen.findByText(/map background could not be loaded/)).toBeInTheDocument();
     expect(screen.getByTitle("Paris, City break")).toBeInTheDocument();
   });
+
+  it("numbers stops, draws a route line, and selects repeated visits independently in itinerary mode", async () => {
+    const onSelect = vi.fn();
+    const itineraryMarkers: MapMarker[] = [
+      {
+        id: "item-1",
+        latitude: 48.85,
+        longitude: 2.35,
+        title: "Louvre Museum",
+        category: "city",
+        subtitle: "09:30–11:00",
+        order: 1,
+      },
+      {
+        id: "item-2",
+        latitude: 48.85,
+        longitude: 2.35,
+        title: "Louvre Museum",
+        category: "city",
+        subtitle: "15:00–16:30",
+        order: 2,
+      },
+    ];
+    const { container, rerender } = render(
+      <LeafletMap
+        label="Test map"
+        mode="itinerary"
+        markers={itineraryMarkers}
+        categories={categories}
+        onSelect={onSelect}
+      />,
+    );
+
+    const first = screen.getByTitle("1. Louvre Museum, City break");
+    const second = screen.getByTitle("2. Louvre Museum, City break");
+    expect(first).toHaveTextContent("1");
+    expect(second).toHaveTextContent("2");
+    expect(container.querySelector(".leaflet-overlay-pane svg path")).toBeInTheDocument();
+
+    await userEvent.click(first);
+    expect(onSelect).toHaveBeenCalledWith("item-1");
+
+    rerender(
+      <LeafletMap
+        label="Test map"
+        mode="itinerary"
+        markers={itineraryMarkers}
+        categories={categories}
+        selectedId="item-2"
+        onSelect={onSelect}
+      />,
+    );
+
+    expect(first).not.toHaveClass("map-pin--selected");
+    expect(second).toHaveClass("map-pin--selected");
+    expect(await screen.findByText("Stop 2")).toBeInTheDocument();
+  });
 });

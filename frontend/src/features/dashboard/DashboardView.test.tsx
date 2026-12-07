@@ -1,8 +1,9 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { UserProfile } from "@/types/profile";
+import type { TripListItem } from "@/types/trip";
 
 import { DashboardView } from "./DashboardView";
 
@@ -21,6 +22,8 @@ let session: {
 const mockApi = {
   getAccessToken: vi.fn<() => Promise<string | null>>(),
   fetchUserProfile: vi.fn<(token: string) => Promise<UserProfile>>(),
+  fetchTrips:
+    vi.fn<(token: string, status?: "saved" | "draft" | "all") => Promise<TripListItem[]>>(),
 };
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -35,6 +38,10 @@ vi.mock("@/lib/profile/api", () => ({
   },
   getAccessToken: () => mockApi.getAccessToken(),
   fetchUserProfile: (token: string) => mockApi.fetchUserProfile(token),
+}));
+vi.mock("@/lib/trips/api", () => ({
+  fetchTrips: (token: string, status?: "saved" | "draft" | "all") =>
+    mockApi.fetchTrips(token, status),
 }));
 
 const INCOMPLETE_PROFILE: UserProfile = {
@@ -84,6 +91,7 @@ beforeEach(() => {
   };
   mockApi.getAccessToken.mockResolvedValue("token-1");
   mockApi.fetchUserProfile.mockResolvedValue(COMPLETED_PROFILE);
+  mockApi.fetchTrips.mockResolvedValue([]);
 });
 
 describe("DashboardView", () => {
@@ -197,5 +205,102 @@ describe("DashboardView", () => {
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByRole("heading", { name: "Welcome back, Ana" })).toBeInTheDocument();
+  });
+
+  it("shows an error on saved trips failure and retries cleanly", async () => {
+    mockApi.fetchTrips
+      .mockRejectedValueOnce(new Error("Could not fetch trips"))
+      .mockResolvedValueOnce([
+        {
+          id: "trip-1",
+          status: "saved",
+          destination_slug: "lisbon",
+          destination: "Lisbon",
+          country: "Portugal",
+          start_date: "2027-06-10",
+          end_date: "2027-06-13",
+          day_count: 4,
+          stop_count: 9,
+          traveler_count: 2,
+          travel_group: "couple",
+          children_count: 0,
+          saved_at: "2026-12-01T10:00:00Z",
+          created_at: "2026-12-01T09:00:00Z",
+        },
+      ]);
+
+    render(<DashboardView />);
+
+    const tripsRegion = await screen.findByRole("region", { name: "Your saved trips" });
+    expect(await within(tripsRegion).findByRole("alert")).toHaveTextContent(
+      "Could not fetch trips",
+    );
+
+    await userEvent.click(within(tripsRegion).getByRole("button", { name: "Try again" }));
+    expect(
+      await within(tripsRegion).findByRole("link", { name: "Lisbon, Portugal" }),
+    ).toHaveAttribute("href", "/trips/trip-1");
+  });
+
+  it("renders saved trips empty state with a Start planning action", async () => {
+    render(<DashboardView />);
+
+    const tripsRegion = await screen.findByRole("region", { name: "Your saved trips" });
+    expect(
+      await within(tripsRegion).findByText(
+        "You have no saved trips yet. Plan your first itinerary to see it here.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(tripsRegion).getByRole("link", { name: "Start planning" })).toHaveAttribute(
+      "href",
+      "/plan",
+    );
+    expect(mockApi.fetchTrips).toHaveBeenCalledWith("token-1", "saved");
+  });
+
+  it("renders saved trip history entries ordered upcoming first then past", async () => {
+    mockApi.fetchTrips.mockResolvedValueOnce([
+      {
+        id: "trip-past",
+        status: "saved",
+        destination_slug: "rome",
+        destination: "Rome",
+        country: "Italy",
+        start_date: "2020-05-01",
+        end_date: "2020-05-03",
+        day_count: 3,
+        stop_count: 6,
+        traveler_count: 2,
+        travel_group: "couple",
+        children_count: 0,
+        saved_at: "2020-04-01T10:00:00Z",
+        created_at: "2020-04-01T09:00:00Z",
+      },
+      {
+        id: "trip-next",
+        status: "saved",
+        destination_slug: "paris",
+        destination: "Paris",
+        country: "France",
+        start_date: "2027-04-10",
+        end_date: "2027-04-12",
+        day_count: 3,
+        stop_count: 8,
+        traveler_count: 2,
+        travel_group: "couple",
+        children_count: 0,
+        saved_at: "2026-12-01T10:00:00Z",
+        created_at: "2026-12-01T09:00:00Z",
+      },
+    ]);
+
+    render(<DashboardView />);
+    const tripsRegion = await screen.findByRole("region", { name: "Your saved trips" });
+    const tripLinks = await within(tripsRegion).findAllByRole("link");
+    expect(tripLinks[0]).toHaveTextContent("Paris, France");
+    expect(tripLinks[0]).toHaveAttribute("href", "/trips/trip-next");
+    expect(tripLinks[1]).toHaveTextContent("Rome, Italy");
+    expect(tripLinks[1]).toHaveAttribute("href", "/trips/trip-past");
+    expect(within(tripsRegion).getByText("Past trip")).toBeInTheDocument();
   });
 });

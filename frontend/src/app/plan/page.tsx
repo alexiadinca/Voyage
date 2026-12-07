@@ -39,10 +39,12 @@ async function PlanWithParams({ searchParams }: Pick<PageProps<"/plan">, "search
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   const destination = first(params.destination);
   const start = first(params.start);
+  const tripId = first(params.tripId);
   return (
     <PlanTripWizard
       initialDestinationSlug={destination ?? null}
       initialStart={start === "suggest" ? "suggest" : null}
+      initialTripId={tripId ?? null}
     />
   );
 }

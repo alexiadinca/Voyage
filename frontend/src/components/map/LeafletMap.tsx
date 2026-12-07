@@ -5,7 +5,7 @@ import "./map.css";
 
 import { latLngBounds, type Marker as LeafletMarker } from "leaflet";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
 
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { cn } from "@/lib/cn";
@@ -55,14 +55,20 @@ function FitView({
   maxZoom: number;
 }) {
   const map = useMap();
-  const key = focus ? focus.join() : markers.map((marker) => marker.id).join("|");
+  const key = focus
+    ? focus.join()
+    : markers.map((marker) => `${marker.id}:${marker.latitude},${marker.longitude}`).join("|");
 
   useEffect(() => {
     if (focus) {
       map.fitBounds(focus, { animate: false });
     } else if (markers.length > 0) {
       const bounds = latLngBounds(markers.map((m) => [m.latitude, m.longitude]));
-      map.fitBounds(bounds, { padding: [24, 24], maxZoom, animate: false });
+      if (bounds.getSouthWest().equals(bounds.getNorthEast())) {
+        map.setView(bounds.getCenter(), maxZoom, { animate: false });
+      } else {
+        map.fitBounds(bounds, { padding: [24, 24], maxZoom, animate: false });
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for what is shown
   }, [map, key, maxZoom]);
@@ -73,6 +79,7 @@ function FitView({
 type PinProps = {
   marker: MapMarker;
   category: MarkerCategory | undefined;
+  mode: "explore" | "itinerary";
   selected: boolean;
   selectedZoom: number;
   /** The current selection, already up to date while popups open and close. */
@@ -80,12 +87,14 @@ type PinProps = {
   onSelect?: (id: string | null) => void;
 };
 
-function Pin({ marker, category, selected, selectedZoom, selectedRef, onSelect }: PinProps) {
+function Pin({ marker, category, mode, selected, selectedZoom, selectedRef, onSelect }: PinProps) {
   const map = useMap();
   const ref = useRef<LeafletMarker>(null);
   const color = category?.color ?? "lagoon";
-  const icon = useMemo(() => markerIcon(color, selected), [color, selected]);
-  const name = category ? `${marker.title}, ${category.label}` : marker.title;
+  const order = mode === "itinerary" ? marker.order : undefined;
+  const icon = useMemo(() => markerIcon(color, selected, order), [color, selected, order]);
+  const baseName = category ? `${marker.title}, ${category.label}` : marker.title;
+  const name = order !== undefined ? `${order}. ${baseName}` : baseName;
 
   useEffect(() => {
     if (!selected) return;
@@ -111,6 +120,9 @@ function Pin({ marker, category, selected, selectedZoom, selectedRef, onSelect }
       }}
     >
       <Popup>
+        {order !== undefined && (
+          <p className="text-lagoon text-xs font-semibold tracking-wide uppercase">Stop {order}</p>
+        )}
         <p className="text-base font-semibold">{marker.title}</p>
         <p className="text-ink/75">
           {[category?.label, marker.subtitle].filter(Boolean).join(", ")}
@@ -132,6 +144,7 @@ export default function LeafletMap({
   markers,
   categories,
   focus,
+  mode = "explore",
   selectedId = null,
   selectedZoom = DEFAULT_SELECTED_ZOOM,
   onSelect,
@@ -155,11 +168,19 @@ export default function LeafletMap({
       >
         <BaseMap onFailureChange={setTilesFailed} />
         <FitView markers={markers} focus={focus} maxZoom={selectedZoom} />
+        {mode === "itinerary" && markers.length >= 2 && (
+          <Polyline
+            positions={markers.map((marker) => [marker.latitude, marker.longitude])}
+            interactive={false}
+            pathOptions={{ color: "#0b6e87", weight: 3, opacity: 0.75, dashArray: "6 6" }}
+          />
+        )}
         {markers.map((marker) => (
           <Pin
             key={marker.id}
             marker={marker}
             category={categories[marker.category]}
+            mode={mode}
             selected={marker.id === selectedId}
             selectedZoom={selectedZoom}
             selectedRef={selectedRef}

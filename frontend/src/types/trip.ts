@@ -89,17 +89,29 @@ export type ItineraryItem = {
   opening_hours_status: "known" | "unknown" | "unverified";
   opening_hours_warning: string | null;
   admission_cost_eur: number | null;
+  admission_fee_status?: string;
+  indoor_outdoor?: string;
   website: string | null;
   notes: string | null;
+};
+
+export type TripCostBreakdown = {
+  accommodation_eur: number | string;
+  food_eur: number | string;
+  local_transport_eur: number | string;
+  attractions_eur: number | string;
+  unknown_admission_count: number;
 };
 
 export type TripCostEstimate = {
   estimated_total_eur: number | string;
   user_budget_eur: number | string;
   remaining_budget_eur: number | string;
+  cost_breakdown?: TripCostBreakdown | null;
   warnings: string[];
   exclusions: string[];
   is_indicative: boolean;
+  calculated_at?: string | null;
 };
 
 /** `GET /api/v1/trips/{id}/itinerary`. */

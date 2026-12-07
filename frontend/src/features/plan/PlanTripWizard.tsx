@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -25,9 +26,9 @@ import {
   writePlanDraft,
 } from "@/lib/itineraries/trip-plan-storage";
 import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
-import { destinationPicksHref, fetchDestinationPicks } from "@/lib/profile/destination-picks";
+import { fetchDestinationPicks } from "@/lib/profile/destination-picks";
 import { useSession } from "@/lib/session/SessionProvider";
-import { createTrip } from "@/lib/trips/api";
+import { assignTripDestination, createTrip, fetchTrip } from "@/lib/trips/api";
 import type { Destination } from "@/types/destination";
 import type { ClimatePreference, InterestScores } from "@/types/profile";
 
@@ -59,6 +60,7 @@ import {
   TIER_FOR_COMFORT,
   toCreatePayload,
   travelersComplete,
+  travelersFromTrip,
   TRIP_TYPES,
   tripTypeLabel,
   type BudgetTier,
@@ -76,6 +78,8 @@ type PlanTripWizardProps = {
   initialDestinationSlug?: string | null;
   /** Opens on "Help me choose", from the homepage's discovery path. */
   initialStart?: StartingPoint | null;
+  /** Existing trip draft ID to attach or change its destination (VOY-100). */
+  initialTripId?: string | null;
   /** Today's date, for tests. */
   today?: string;
 };
@@ -130,17 +134,20 @@ const NO_HINTS: ProfileHints = { interests: null, picks: null, climate: null, bu
 export function PlanTripWizard({
   initialDestinationSlug = null,
   initialStart = null,
+  initialTripId = null,
   today,
 }: PlanTripWizardProps) {
   const router = useRouter();
   const session = useSession();
   const userId = session.user?.id ?? null;
 
-  const selfPath = initialDestinationSlug
-    ? `/plan?destination=${encodeURIComponent(initialDestinationSlug)}`
-    : initialStart === "suggest"
-      ? "/plan?start=suggest"
-      : "/plan";
+  const selfPath = initialTripId
+    ? `/plan?tripId=${encodeURIComponent(initialTripId)}`
+    : initialDestinationSlug
+      ? `/plan?destination=${encodeURIComponent(initialDestinationSlug)}`
+      : initialStart === "suggest"
+        ? "/plan?start=suggest"
+        : "/plan";
 
   const [load, setLoad] = useState<LoadState>({ status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
@@ -182,21 +189,18 @@ export function PlanTripWizard({
           router.replace(withNext("/login", selfPath));
           return;
         }
-        const [profile, destinations, picks] = await Promise.all([
+        const [profile, destinations, picks, existingDraft] = await Promise.all([
           fetchUserProfile(token),
           fetchDestinations(controller.signal),
           // Matches still work from the questionnaire alone if the picks cannot be read.
           fetchDestinationPicks(token).catch(() => null),
+          initialTripId ? fetchTrip(token, initialTripId) : Promise.resolve(null),
         ]);
         if (cancelled) return;
 
         // The itinerary follows the traveler profile, so it has to exist first.
         if (!profile.onboarding_completed) {
           router.replace(`/onboarding?next=${encodeURIComponent(selfPath)}`);
-          return;
-        }
-        if (!profile.destination_picks_completed) {
-          router.replace(destinationPicksHref(selfPath));
           return;
         }
 
@@ -214,7 +218,32 @@ export function PlanTripWizard({
           ? destinations.find((d) => d.slug === initialDestinationSlug)
           : undefined;
         const draft = readPlanDraft(userId!);
-        if (preset) {
+        if (existingDraft) {
+          const perDay =
+            Number(existingDraft.budget_per_person_eur) / Math.max(1, existingDraft.trip_days);
+          const inferredTier: BudgetTier = !Number.isFinite(perDay)
+            ? comfort
+              ? TIER_FOR_COMFORT[comfort]
+              : "comfortable"
+            : perDay < 80
+              ? "budget"
+              : perDay < 150
+                ? "comfortable"
+                : perDay < 300
+                  ? "premium"
+                  : "luxury";
+          setTravelers(travelersFromTrip(existingDraft));
+          setBudget(inferredTier);
+          setRange({ start: existingDraft.start_date, end: existingDraft.end_date });
+          if (existingDraft.destination_id) {
+            setStartingPoint("known");
+            setDestinationId(existingDraft.destination_id);
+            setStepIndex(5);
+          } else {
+            setStartingPoint("suggest");
+            setStepIndex(1);
+          }
+        } else if (preset) {
           // Arriving from a city: that choice is made, so the planner opens on the travelers.
           setStartingPoint("known");
           setDestinationId(preset.id);
@@ -251,7 +280,16 @@ export function PlanTripWizard({
       cancelled = true;
       controller.abort();
     };
-  }, [session.status, userId, reloadKey, router, selfPath, initialDestinationSlug, initialStart]);
+  }, [
+    session.status,
+    userId,
+    reloadKey,
+    router,
+    selfPath,
+    initialDestinationSlug,
+    initialStart,
+    initialTripId,
+  ]);
 
   // Keeps the answers for this tab session, so a refresh does not lose them.
   useEffect(() => {
@@ -421,7 +459,9 @@ export function PlanTripWizard({
         router.replace(withNext("/login", selfPath));
         return;
       }
-      const trip = await createTrip(token, toCreatePayload(request));
+      const trip = initialTripId
+        ? await assignTripDestination(token, initialTripId, request.destination.id)
+        : await createTrip(token, toCreatePayload(request));
       rememberTripPlan(trip.id, request);
       clearPlanDraft();
       router.push(`/trips/${trip.id}`);
@@ -589,6 +629,8 @@ export function PlanTripWizard({
                 onChange={setDestinationId}
                 labelledBy={headingIds.suggestions}
                 matchIds={matchIds}
+                days={days}
+                travelerCount={travelers.count}
               />
             </StepFrame>
           )}
@@ -625,7 +667,15 @@ export function PlanTripWizard({
                     }
                     changeLabel="Change city"
                   >
-                    {destination.city}, {destination.country}
+                    <span>
+                      {destination.city}, {destination.country}
+                    </span>
+                    <Link
+                      href={`/destinations/${destination.slug}`}
+                      className="text-lagoon focus-visible:outline-ink mt-1 block text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                    >
+                      Explore places in {destination.city}
+                    </Link>
                   </ReviewRow>
                 )}
                 <ReviewRow

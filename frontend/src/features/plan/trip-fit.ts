@@ -112,6 +112,7 @@ export function climateSuits(
 export type Suggestion = {
   destination: Destination;
   score: number;
+  fitScore: number;
   budget: BudgetFit | null;
   climate: TripClimate | null;
   climateSuits: boolean;
@@ -157,9 +158,14 @@ export function rankSuggestions({
         WEIGHTS.profile * (fit ?? 0) +
         WEIGHTS.budget * budgetScore +
         WEIGHTS.climate * climateScore(climate, climatePreference);
+      const fitScore =
+        fit === null
+          ? Math.round(Math.max(0, Math.min(40, (score + 1) * 40)))
+          : Math.round(Math.max(0, Math.min(100, score * 100)));
       return {
         destination,
         score,
+        fitScore,
         budget: budgetFit(destination, tier),
         climate,
         climateSuits: climateSuits(climate, climatePreference),
