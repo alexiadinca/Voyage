@@ -7,7 +7,7 @@ This log records approved architectural, product, and data baseline decisions fo
 | ID | Decision | Status | Date | Reference | Summary |
 |---|---|---|---|---|---|
 | D-01 | Final destination catalog | Confirmed | 2026-12-01 | VOY-60 (T03) | 35 confirmed destinations across 4 primary tourism categories ([final-destination-catalog.md](../architecture/final-destination-catalog.md)) |
-| D-02 | Onboarding content | Confirmed | 2026-12-01 | VOY-15 (FR-06) | 30-question single-choice questionnaire (`travel_preferences_v1.json`) producing 8 independent interest scores and 6 categorical travel preferences |
+| D-02 | Onboarding content | Confirmed | 2026-12-07 | VOY-15, VOY-141 (FR-06) | 20-question single-choice questionnaire (`travel_preferences_v2.json`) producing 8 independent interest scores and 4 categorical travel preferences |
 | D-03 | ML supervision | Proposed | — | Spec §5.3, §23 | Team-curated profile–destination ratings |
 | D-04 | Initial regression algorithm | Proposed | — | Spec §5.5, §23 | `RandomForestRegressor` |
 | D-05 | POI sourcing | Proposed | — | Spec §6.1, §23 | OSM/Overpass offline import |
@@ -62,26 +62,32 @@ The initial Section 4.2 proposal (24 European city-centric destinations and 6 ot
 
 ---
 
-## D-02: Travel Preferences Onboarding Questionnaire (v1)
+## D-02: Travel Preferences Onboarding Questionnaire (v2)
 
 - **Status:** Confirmed
-- **Date:** December 1, 2026
-- **Jira Reference:** VOY-15 (VOY-54, VOY-55, VOY-56 · FR-06)
-- **Supersedes:** Nine-question draft in Section 3.2 of `Voyage_Technical_Specification_v1.0.md`
-- **Canonical Definition:** `backend/app/data/questionnaires/travel_preferences_v1.json`
+- **Date:** December 7, 2026 (updated from v1 on December 1, 2026)
+- **Jira Reference:** VOY-141, VOY-15 (VOY-54, VOY-55, VOY-56 · FR-06)
+- **Supersedes:** 30-question `travel_preferences_v1.json` (and the nine-question draft in Section 3.2 of `Voyage_Technical_Specification_v1.0.md`)
+- **Canonical Definition:** `backend/app/data/questionnaires/travel_preferences_v2.json`
 
 ### Decision
 
-Adopt the versioned 30-question single-choice onboarding questionnaire (`questionnaire_version = 1`) as the canonical server-side definition for collecting persistent traveler preferences:
+Adopt the versioned **20-question** single-choice onboarding questionnaire (`questionnaire_version = 2`) as the canonical server-side definition for collecting persistent traveler preferences:
 
-- **24 interleaved interest questions** measuring 8 independent travel interests (3 questions each): `culture`, `nature`, `adventure`, `relaxation`, `gastronomy`, `nightlife`, `beach`, and `winter_sports`.
-- **6 categorical preference questions:** `travel_pace`, `climate_preference`, `comfort_preference`, `preferred_environment`, `crowd_tolerance`, and `planning_style`.
-- **Server-side scoring:** Each interest score is the arithmetic mean of its 3 explicit option contributions (`0, 0.25, 0.50, 0.75, 1.00`), rounded `HALF_UP` to 4 decimal places in `[0, 1]` without normalizing across categories.
-- **Persistence:** Atomic PostgreSQL transaction updating `public.user_profiles` (typed ML feature columns, `profile_revision`, `completed_at`, `onboarding_completed`) and replacing raw answers in `public.profile_answers`. Client-side direct updates to computed scores are blocked via RLS.
+- **16 interleaved interest questions** measuring 8 independent travel interests (2 questions each): `culture`, `nature`, `adventure`, `relaxation`, `gastronomy`, `nightlife`, `beach`, and `winter_sports`.
+- **4 categorical preference questions:** `travel_pace`, `climate_preference`, `comfort_preference`, and `crowd_tolerance`.
+- **Retired preferences:** `preferred_environment` and `planning_style` are removed from the questionnaire, database schema (`20261207140000_onboarding_questionnaire_v2_drop_removed_preferences.sql`), API contracts, ML training snapshots, and profile UI.
+- **Server-side scoring:** Each interest score is the arithmetic mean of its 2 explicit option contributions (`0, 0.25, 0.50, 0.75, 1.00`), rounded `HALF_UP` to 4 decimal places in `[0, 1]` without normalizing across categories.
+- **Backwards compatibility & persistence:** Existing profiles completed with `questionnaire_version = 1` remain completed and valid without forcing users to redo onboarding. Atomic PostgreSQL transactions continue updating `public.user_profiles` (`profile_revision`, `completed_at`, `onboarding_completed`) and replacing raw answers in `public.profile_answers` per questionnaire version, with client-side direct updates blocked via RLS.
 
 ### Rationale
 
-Adding `beach` and `winter_sports` aligns traveler preference features directly with the confirmed D-01 destination catalog (which includes 11 beach/seaside destinations and 4 mountain/ski resorts). Interleaving questions and stripping scoring metadata from `GET /api/v1/profile/questionnaire` reduces response bias and produces cleaner features for future destination ranking.
+User testing on the 30-question `v1` questionnaire showed unnecessary onboarding friction and fatigue without improving recommendation signal:
+
+- Trimming each of the 8 interests from 3 questions to the 2 clearest, non-overlapping prompts cuts onboarding length by one-third while preserving full `[0, 1]` coverage for every interest used in destination ranking (including `beach` and `winter_sports` for the D-01 catalog).
+- User testing flagged the `v1` coast/beach question (`Q04`: *"spending it swimming or sitting by the sea"*) as double-barreled; dropping `Q04` and retaining the two unambiguous beach prompts eliminates that confusion.
+- Dropping `preferred_environment` (already captured by `nature` vs. `culture`/`nightlife` interest scores) and `planning_style` (unused in ranking and scheduling) leaves the 4 categorical preferences actively aligned with destination features (`crowding_index`, monthly climate, accommodation tiers) and itinerary pacing.
+- Interleaving questions and stripping scoring metadata from `GET /api/v1/profile/questionnaire` continues to reduce response bias.
 
 ---
 

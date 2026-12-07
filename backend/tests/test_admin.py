@@ -54,9 +54,7 @@ create table user_profiles (
     travel_pace text,
     climate_preference text,
     comfort_preference text,
-    preferred_environment text,
     crowd_tolerance text,
-    planning_style text,
     profile_revision integer not null default 0,
     completed_at text,
     place_tags text not null default '[]',
@@ -293,7 +291,10 @@ def test_list_users_and_user_detail(admin_env):
     put_resp = client.put(
         "/api/v1/profile",
         headers=_auth_headers(completed_user_id, "completed@example.com"),
-        json={"questionnaire_version": 1, "answers": _complete_answers("A05", "A03")},
+        json={
+            "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
+            "answers": _complete_answers("A05", "A03"),
+        },
     )
     assert put_resp.status_code == 200
 
@@ -323,11 +324,11 @@ def test_list_users_and_user_detail(admin_env):
     assert detail_completed.status_code == 200
     detail_json = detail_completed.json()
     assert detail_json["onboarding_completed"] is True
-    assert detail_json["questionnaire_version"] == 1
+    assert detail_json["questionnaire_version"] == CURRENT_QUESTIONNAIRE_VERSION
     assert detail_json["completed_at"] is not None
     assert len(detail_json["interest_scores"]) == 8
     assert detail_json["interest_scores"]["culture"] == 1.0
-    assert len(detail_json["travel_preferences"]) == 6
+    assert len(detail_json["travel_preferences"]) == 4
     assert detail_json["travel_preferences"]["travel_pace"] == "active"
 
     detail_incomplete = client.get(

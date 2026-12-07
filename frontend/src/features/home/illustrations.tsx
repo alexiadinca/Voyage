@@ -59,11 +59,11 @@ export function QuizIllustration() {
     <Stage>
       <Panel className="anim-rise relative z-10 p-5 sm:p-7">
         <div className="flex items-center justify-between text-xs font-semibold">
-          <span className="text-ink/60">Question 1 of 30</span>
+          <span className="text-ink/60">Question 1 of 20</span>
           <span className="text-lagoon">Interests</span>
         </div>
         <div className="bg-ink/10 mt-3 h-1 overflow-hidden rounded-full">
-          <div className="anim-grow-x bg-lagoon h-full w-1/30 rounded-full" style={delay(300)} />
+          <div className="anim-grow-x bg-lagoon h-full w-1/20 rounded-full" style={delay(300)} />
         </div>
         <p className="text-ink mt-5 text-base font-semibold sm:text-lg">
           How interested are you in each of these?

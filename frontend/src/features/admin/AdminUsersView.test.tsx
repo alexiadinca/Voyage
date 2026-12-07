@@ -112,10 +112,8 @@ const COMPLETED_DETAIL: AdminUserDetail = {
   },
   travel_preferences: {
     travel_pace: "balanced",
-    preferred_environment: "mixed",
     climate_preference: "warm",
     crowd_tolerance: "medium",
-    planning_style: "flexible",
     comfort_preference: "standard",
   },
 };
@@ -195,7 +193,7 @@ describe("AdminUsersView", () => {
     expect(within(rows[2]).getByRole("button", { name: "Delete" })).toBeEnabled();
   });
 
-  it("shows 8 interest scores and 6 travel preferences, or questionnaire not completed", async () => {
+  it("shows 8 interest scores and 4 travel preferences, or questionnaire not completed", async () => {
     const user = userEvent.setup();
     render(<AdminUsersView />);
 

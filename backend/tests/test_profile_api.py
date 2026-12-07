@@ -36,9 +36,7 @@ create table user_profiles (
     travel_pace text,
     climate_preference text,
     comfort_preference text,
-    preferred_environment text,
     crowd_tolerance text,
-    planning_style text,
     profile_revision integer not null default 0,
     completed_at text,
     place_tags text not null default '[]',
@@ -93,8 +91,12 @@ def _auth_headers(user_id: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {_make_token(user_id)}"}
 
 
-def _complete_answers(interest_opt: str = "A04", pref_opt: str = "A02") -> dict[str, str]:
-    definition = load_questionnaire(CURRENT_QUESTIONNAIRE_VERSION)
+def _complete_answers(
+    interest_opt: str = "A04",
+    pref_opt: str = "A02",
+    version: int = CURRENT_QUESTIONNAIRE_VERSION,
+) -> dict[str, str]:
+    definition = load_questionnaire(version)
     return {q.id: interest_opt if q.kind == "interest" else pref_opt for q in definition.questions}
 
 
@@ -142,20 +144,23 @@ def test_profile_endpoints_require_authentication(client):
     assert (
         client.put(
             "/api/v1/profile",
-            json={"questionnaire_version": 1, "answers": _complete_answers()},
+            json={
+                "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
+                "answers": _complete_answers(),
+            },
         ).status_code
         == 401
     )
 
 
-def test_get_questionnaire_returns_30_ordered_public_questions(client):
+def test_get_questionnaire_returns_20_ordered_public_questions(client):
     user_id = str(uuid4())
     response = client.get("/api/v1/profile/questionnaire", headers=_auth_headers(user_id))
     assert response.status_code == 200
     body = response.json()
-    assert body["questionnaire_version"] == 1
-    assert body["total_questions"] == 30
-    assert [q["id"] for q in body["questions"]] == [f"Q{i:02d}" for i in range(1, 31)]
+    assert body["questionnaire_version"] == 2
+    assert body["total_questions"] == 20
+    assert [q["id"] for q in body["questions"]] == [f"Q{i:02d}" for i in range(1, 21)]
     assert "score_contributions" not in response.text
     assert "feature_key" not in response.text
 
@@ -177,53 +182,56 @@ def test_get_profile_returns_incomplete_without_placeholder_scores(client):
     }
 
 
-def test_put_profile_persists_30_answers_and_profile_and_increments_revision(
+def test_put_profile_persists_20_answers_and_profile_and_increments_revision(
     client,
     db_session_factory,
 ):
     user_id = str(uuid4())
     headers = _auth_headers(user_id)
 
-    answers_v1 = _complete_answers("A04", "A02")
-    answers_v1["Q01"] = "A05"
-    answers_v1["Q12"] = "A04"
-    answers_v1["Q22"] = "A03"
+    answers_v2 = _complete_answers("A04", "A02")
+    answers_v2["Q01"] = "A05"
+    answers_v2["Q12"] = "A03"
 
     first = client.put(
         "/api/v1/profile",
         headers=headers,
-        json={"questionnaire_version": 1, "answers": answers_v1},
+        json={"questionnaire_version": 2, "answers": answers_v2},
     )
     assert first.status_code == 200
     body = first.json()
     assert body["onboarding_completed"] is True
-    assert body["questionnaire_version"] == 1
+    assert body["questionnaire_version"] == 2
     assert body["profile_revision"] == 1
     assert body["completed_at"] is not None
     assert body["interest_scores"]["culture"] == 0.75
-    assert body["travel_preferences"]["travel_pace"] == "balanced"
+    assert body["travel_preferences"] == {
+        "travel_pace": "balanced",
+        "climate_preference": "cool",
+        "crowd_tolerance": "medium",
+        "comfort_preference": "standard",
+    }
 
     with db_session_factory() as session:
         count = session.execute(
             text("select count(*) from profile_answers where user_id = :uid"),
             {"uid": user_id},
         ).scalar_one()
-        assert count == 30
+        assert count == 20
 
-    # Edit answers and verify revision increments cleanly while keeping exactly 30 answers.
+    # Edit answers and verify revision increments cleanly while keeping exactly 20 answers.
     answers_edit = _complete_answers("A01", "A01")
     answers_edit["Q04"] = "A01"
-    answers_edit["Q16"] = "A01"
-    answers_edit["Q23"] = "A02"
+    answers_edit["Q16"] = "A02"
     second = client.put(
         "/api/v1/profile",
         headers=headers,
-        json={"questionnaire_version": 1, "answers": answers_edit},
+        json={"questionnaire_version": 2, "answers": answers_edit},
     )
     assert second.status_code == 200
     body2 = second.json()
     assert body2["profile_revision"] == 2
-    assert body2["interest_scores"]["beach"] == 0.0833
+    assert body2["interest_scores"]["beach"] == 0.125
     assert body2["interest_scores"]["culture"] == 0.0
     assert body2["travel_preferences"]["travel_pace"] == "relaxed"
 
@@ -232,7 +240,49 @@ def test_put_profile_persists_30_answers_and_profile_and_increments_revision(
             text("select count(*) from profile_answers where user_id = :uid"),
             {"uid": user_id},
         ).scalar_one()
-        assert count == 30
+        assert count == 20
+
+
+def test_v1_completed_profile_keeps_working_without_redoing_onboarding(
+    client,
+    db_session_factory,
+):
+    user_id = str(uuid4())
+    headers = _auth_headers(user_id)
+
+    # Existing v1 profile already saved before v2 rollout.
+    with db_session_factory() as session:
+        session.execute(
+            text(
+                """
+                insert into user_profiles (
+                    user_id, onboarding_completed, questionnaire_version, profile_revision,
+                    completed_at, culture_score, nature_score, adventure_score, relaxation_score,
+                    gastronomy_score, nightlife_score, beach_score, winter_sports_score,
+                    travel_pace, climate_preference, comfort_preference, crowd_tolerance
+                ) values (
+                    :uid, 1, 1, 1, '2026-12-01T10:00:00+00:00',
+                    0.75, 0.5, 0.5, 0.5, 0.75, 0.25, 0.5, 0.0,
+                    'balanced', 'warm', 'standard', 'medium'
+                )
+                """,
+            ),
+            {"uid": user_id},
+        )
+        session.commit()
+
+    response = client.get("/api/v1/profile", headers=headers)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["onboarding_completed"] is True
+    assert body["questionnaire_version"] == 1
+    assert body["interest_scores"]["culture"] == 0.75
+    assert body["travel_preferences"] == {
+        "travel_pace": "balanced",
+        "climate_preference": "warm",
+        "crowd_tolerance": "medium",
+        "comfort_preference": "standard",
+    }
 
 
 @pytest.mark.parametrize(
@@ -240,13 +290,13 @@ def test_put_profile_persists_30_answers_and_profile_and_increments_revision(
     [
         {"questionnaire_version": 99, "answers": _complete_answers()},
         {
-            "questionnaire_version": 1,
+            "questionnaire_version": 2,
             "answers": {k: v for k, v in _complete_answers().items() if k != "Q01"},
         },
-        {"questionnaire_version": 1, "answers": {**_complete_answers(), "Q99": "A01"}},
-        {"questionnaire_version": 1, "answers": {**_complete_answers(), "Q01": "A99"}},
+        {"questionnaire_version": 2, "answers": {**_complete_answers(), "Q99": "A01"}},
+        {"questionnaire_version": 2, "answers": {**_complete_answers(), "Q01": "A99"}},
         {
-            "questionnaire_version": 1,
+            "questionnaire_version": 2,
             "answers": _complete_answers(),
             "interest_scores": {"culture": 1.0},
         },
@@ -276,14 +326,14 @@ def test_failed_answer_write_rolls_back_profile_update(db_session_factory):
     user_id = str(uuid4())
     headers = _auth_headers(user_id)
 
-    # Create a trigger that aborts inserting Q30 to simulate a mid-transaction write failure.
+    # Create a trigger that aborts inserting Q20 to simulate a mid-transaction write failure.
     with db_session_factory() as session:
         session.execute(
             text(
                 """
-                create trigger fail_on_q30
+                create trigger fail_on_q20
                 before insert on profile_answers
-                when new.question_id = 'Q30'
+                when new.question_id = 'Q20'
                 begin
                     select raise(abort, 'simulated failure');
                 end;
@@ -296,7 +346,7 @@ def test_failed_answer_write_rolls_back_profile_update(db_session_factory):
     response = failing_client.put(
         "/api/v1/profile",
         headers=headers,
-        json={"questionnaire_version": 1, "answers": _complete_answers()},
+        json={"questionnaire_version": 2, "answers": _complete_answers()},
     )
     assert response.status_code == 500
 
@@ -320,7 +370,7 @@ def test_cross_account_isolation(client):
     save_a = client.put(
         "/api/v1/profile",
         headers=_auth_headers(user_a),
-        json={"questionnaire_version": 1, "answers": _complete_answers("A05", "A03")},
+        json={"questionnaire_version": 2, "answers": _complete_answers("A05", "A03")},
     )
     assert save_a.status_code == 200
     assert save_a.json()["interest_scores"]["culture"] == 1.0
@@ -334,7 +384,7 @@ def test_cross_account_isolation(client):
     save_b = client.put(
         "/api/v1/profile",
         headers=_auth_headers(user_b),
-        json={"questionnaire_version": 1, "answers": _complete_answers("A01", "A01")},
+        json={"questionnaire_version": 2, "answers": _complete_answers("A01", "A01")},
     )
     assert save_b.status_code == 200
     assert save_b.json()["interest_scores"]["culture"] == 0.0

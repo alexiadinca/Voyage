@@ -13,8 +13,6 @@ from app.schemas.profile import (
     ComfortPreference,
     CrowdTolerance,
     InterestScores,
-    PlanningStyle,
-    PreferredEnvironment,
     TravelPace,
 )
 
@@ -95,10 +93,8 @@ class TripPreferenceOverrides(APIModel):
     )
 
     travel_pace: TravelPace | None = None
-    preferred_environment: PreferredEnvironment | None = None
     climate_preference: ClimatePreference | None = None
     crowd_tolerance: CrowdTolerance | None = None
-    planning_style: PlanningStyle | None = None
     comfort_preference: ComfortPreference | None = None
     interest_scores: InterestScoreOverrides | None = None
 
@@ -107,10 +103,8 @@ class TripPreferenceOverrides(APIModel):
         cleaned: dict[str, Any] = {}
         for key in (
             "travel_pace",
-            "preferred_environment",
             "climate_preference",
             "crowd_tolerance",
-            "planning_style",
             "comfort_preference",
         ):
             value = getattr(self, key)
@@ -129,10 +123,8 @@ class EffectiveTripPreferences(APIModel):
     """Resolved trip preferences combining profile defaults with trip-scoped overrides."""
 
     travel_pace: TravelPace
-    preferred_environment: PreferredEnvironment
     climate_preference: ClimatePreference
     crowd_tolerance: CrowdTolerance
-    planning_style: PlanningStyle
     comfort_preference: ComfortPreference
     interest_scores: InterestScores
     overridden_fields: list[str] = Field(default_factory=list)

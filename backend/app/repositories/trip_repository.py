@@ -138,10 +138,23 @@ def _parse_json_object(value: Any) -> dict[str, Any]:
     return {}
 
 
+_RETIRED_PREFERENCE_KEYS = frozenset({"preferred_environment", "planning_style"})
+
+
+def _strip_retired_preferences(raw: dict[str, Any]) -> dict[str, Any]:
+    cleaned = {k: v for k, v in raw.items() if k not in _RETIRED_PREFERENCE_KEYS}
+    overridden = cleaned.get("overridden_fields")
+    if isinstance(overridden, list):
+        cleaned["overridden_fields"] = [
+            field for field in overridden if field not in _RETIRED_PREFERENCE_KEYS
+        ]
+    return cleaned
+
+
 def _row_to_trip_response(row: Any) -> TripDraftResponse:
     m = row._mapping
-    overrides_raw = _parse_json_object(m["preference_overrides"])
-    effective_raw = _parse_json_object(m["effective_preferences"])
+    overrides_raw = _strip_retired_preferences(_parse_json_object(m["preference_overrides"]))
+    effective_raw = _strip_retired_preferences(_parse_json_object(m["effective_preferences"]))
 
     destination_id = UUID(str(m["destination_id"])) if m["destination_id"] is not None else None
     destination: TripDestinationSummary | None = None

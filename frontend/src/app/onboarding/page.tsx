@@ -6,7 +6,7 @@ import { safeNextPath } from "@/lib/auth/redirect";
 
 export const metadata: Metadata = {
   title: "Travel preferences – Voyage",
-  description: "Answer 30 short questions to build your Voyage travel preference profile.",
+  description: "Answer 20 short questions to build your Voyage travel preference profile.",
 };
 
 export default function OnboardingPage({ searchParams }: PageProps<"/onboarding">) {

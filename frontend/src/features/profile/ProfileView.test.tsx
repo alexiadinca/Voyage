@@ -62,10 +62,8 @@ const COMPLETED_PROFILE: UserProfile = {
   },
   travel_preferences: {
     travel_pace: "balanced",
-    preferred_environment: "mixed",
     climate_preference: "warm",
     crowd_tolerance: "medium",
-    planning_style: "flexible",
     comfort_preference: "standard",
   },
 };

@@ -47,15 +47,15 @@ vi.mock("@/lib/profile/api", () => ({
   submitUserProfile: (...args: unknown[]) => mockApi.submitUserProfile(...args),
 }));
 
-function buildThirtyQuestionFixture(): PublicQuestionnaire {
+function buildTwentyQuestionFixture(): PublicQuestionnaire {
   return {
-    questionnaire_version: 1,
+    questionnaire_version: 2,
     id: "voyage_travel_preferences",
     locale: "en",
     title: "Discover your travel preferences",
     description: "Choose the answers that best reflect your own travel preferences.",
-    total_questions: 30,
-    questions: Array.from({ length: 30 }, (_, index) => {
+    total_questions: 20,
+    questions: Array.from({ length: 20 }, (_, index) => {
       const num = index + 1;
       const id = `Q${String(num).padStart(2, "0")}`;
       const isPref = num % 5 === 0;
@@ -85,25 +85,23 @@ const INCOMPLETE_PROFILE: UserProfile = {
 
 const COMPLETED_PROFILE: UserProfile = {
   onboarding_completed: true,
-  questionnaire_version: 1,
+  questionnaire_version: 2,
   profile_revision: 1,
-  completed_at: "2026-12-01T16:00:00Z",
+  completed_at: "2026-12-07T02:00:00Z",
   interest_scores: {
     culture: 0.75,
     nature: 0.5,
     adventure: 0.25,
-    relaxation: 0.8333,
+    relaxation: 0.875,
     gastronomy: 1.0,
-    nightlife: 0.3333,
-    beach: 0.9167,
-    winter_sports: 0.0833,
+    nightlife: 0.375,
+    beach: 0.875,
+    winter_sports: 0.125,
   },
   travel_preferences: {
     travel_pace: "balanced",
-    preferred_environment: "mixed",
     climate_preference: "warm",
     crowd_tolerance: "medium",
-    planning_style: "flexible",
     comfort_preference: "standard",
   },
   destination_picks_completed: true,
@@ -117,12 +115,12 @@ const COMPLETED_WITHOUT_PICKS: UserProfile = {
 
 function seedFinalStepDraft() {
   const answers: Record<string, string> = {};
-  for (let step = 1; step <= 29; step += 1) {
+  for (let step = 1; step <= 19; step += 1) {
     answers[`Q${String(step).padStart(2, "0")}`] = "A02";
   }
   window.sessionStorage.setItem(
-    "voyage:onboarding-draft:user-123:v1",
-    JSON.stringify({ answers, stepIndex: 29 }),
+    "voyage:onboarding-draft:user-123:v2",
+    JSON.stringify({ answers, stepIndex: 19 }),
   );
 }
 
@@ -130,18 +128,18 @@ beforeEach(() => {
   vi.clearAllMocks();
   window.sessionStorage.clear();
   mockApi.getAccessToken.mockResolvedValue("test-access-token");
-  mockApi.fetchPublicQuestionnaire.mockResolvedValue(buildThirtyQuestionFixture());
+  mockApi.fetchPublicQuestionnaire.mockResolvedValue(buildTwentyQuestionFixture());
   mockApi.fetchUserProfile.mockResolvedValue(INCOMPLETE_PROFILE);
   mockApi.submitUserProfile.mockResolvedValue(COMPLETED_WITHOUT_PICKS);
   updateUser.mockResolvedValue({ data: { user: {} }, error: null });
 });
 
 describe("OnboardingWizard", () => {
-  it("walks all 30 steps in order without exposing scoring labels and submits once", async () => {
+  it("walks all 20 steps in order without exposing scoring labels and submits once", async () => {
     const user = userEvent.setup();
     render(<OnboardingWizard next={null} editMode={false} />);
 
-    expect(await screen.findByText("Question 1 of 30")).toBeInTheDocument();
+    expect(await screen.findByText("Question 1 of 20")).toBeInTheDocument();
     expect(screen.getByText("Travel prompt number 1")).toBeInTheDocument();
 
     // No option is preselected and Continue is disabled until a choice is picked.
@@ -157,9 +155,9 @@ describe("OnboardingWizard", () => {
     );
 
     const expectedAnswers: Record<string, string> = {};
-    for (let step = 1; step <= 30; step += 1) {
+    for (let step = 1; step <= 20; step += 1) {
       const qid = `Q${String(step).padStart(2, "0")}`;
-      expect(screen.getByText(`Question ${step} of 30`)).toBeInTheDocument();
+      expect(screen.getByText(`Question ${step} of 20`)).toBeInTheDocument();
       const optionId = step % 5 === 0 ? "A02" : "A04";
       expectedAnswers[qid] = optionId;
 
@@ -167,7 +165,7 @@ describe("OnboardingWizard", () => {
       await user.click(screen.getByRole("radio", { name: `Choice ${labelIndex} for ${qid}` }));
 
       const nextButton = screen.getByRole("button", {
-        name: step === 30 ? "Save preferences" : "Continue",
+        name: step === 20 ? "Save preferences" : "Continue",
       });
       expect(nextButton).toBeEnabled();
       await user.click(nextButton);
@@ -177,7 +175,7 @@ describe("OnboardingWizard", () => {
       expect(mockApi.submitUserProfile).toHaveBeenCalledTimes(1);
     });
     expect(mockApi.submitUserProfile).toHaveBeenCalledWith("test-access-token", {
-      questionnaire_version: 1,
+      questionnaire_version: 2,
       answers: expectedAnswers,
     });
     expect(updateUser).toHaveBeenCalledWith({
@@ -196,7 +194,7 @@ describe("OnboardingWizard", () => {
     seedFinalStepDraft();
     render(<OnboardingWizard next="/destinations/paris" editMode={false} />);
 
-    await user.click(await screen.findByRole("radio", { name: "Choice 2 for Q30" }));
+    await user.click(await screen.findByRole("radio", { name: "Choice 2 for Q20" }));
     await user.click(screen.getByRole("button", { name: "Save preferences" }));
 
     await waitFor(() =>
@@ -223,7 +221,7 @@ describe("OnboardingWizard", () => {
     mockApi.submitUserProfile.mockResolvedValue({ ...COMPLETED_PROFILE, profile_revision: 2 });
     render(<OnboardingWizard next="/profile" editMode />);
 
-    await user.click(await screen.findByRole("radio", { name: "Choice 2 for Q30" }));
+    await user.click(await screen.findByRole("radio", { name: "Choice 2 for Q20" }));
     await user.click(screen.getByRole("button", { name: "Save preferences" }));
 
     expect(await screen.findByRole("heading", { name: "Your travel preferences" })).toBeVisible();
@@ -245,7 +243,7 @@ describe("OnboardingWizard", () => {
     );
     expect(screen.getByRole("progressbar", { name: "Winter sports" })).toHaveAttribute(
       "aria-valuenow",
-      "8",
+      "13",
     );
     expect(screen.getByText("Balanced")).toBeVisible();
     expect(screen.getByRole("link", { name: "Continue to dashboard" })).toHaveAttribute(
@@ -265,22 +263,22 @@ describe("OnboardingWizard", () => {
     const user = userEvent.setup();
     render(<OnboardingWizard next={null} editMode={false} />);
 
-    expect(await screen.findByText("Question 1 of 30")).toBeInTheDocument();
+    expect(await screen.findByText("Question 1 of 20")).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: "Choice 5 for Q01" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(screen.getByText("Question 2 of 30")).toBeInTheDocument();
+    expect(screen.getByText("Question 2 of 20")).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: "Choice 3 for Q02" }));
     await user.click(screen.getByRole("button", { name: "Back" }));
 
-    expect(screen.getByText("Question 1 of 30")).toBeInTheDocument();
+    expect(screen.getByText("Question 1 of 20")).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Choice 5 for Q01" })).toHaveAttribute(
       "aria-checked",
       "true",
     );
 
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByText("Question 2 of 30")).toBeInTheDocument();
+    expect(screen.getByText("Question 2 of 20")).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Choice 3 for Q02" })).toHaveAttribute(
       "aria-checked",
       "true",
@@ -289,14 +287,14 @@ describe("OnboardingWizard", () => {
 
   it("prevents duplicate submissions and supports retry after an error", async () => {
     const user = userEvent.setup();
-    // Seed draft on the final step with Q01..Q29 already answered.
+    // Seed draft on the final step with Q01..Q19 already answered.
     const draftAnswers: Record<string, string> = {};
-    for (let step = 1; step <= 29; step += 1) {
+    for (let step = 1; step <= 19; step += 1) {
       draftAnswers[`Q${String(step).padStart(2, "0")}`] = "A02";
     }
     window.sessionStorage.setItem(
-      "voyage:onboarding-draft:user-123:v1",
-      JSON.stringify({ answers: draftAnswers, stepIndex: 29 }),
+      "voyage:onboarding-draft:user-123:v2",
+      JSON.stringify({ answers: draftAnswers, stepIndex: 19 }),
     );
 
     let rejectFirst!: (reason?: unknown) => void;
@@ -310,9 +308,9 @@ describe("OnboardingWizard", () => {
       .mockResolvedValueOnce(COMPLETED_PROFILE);
 
     render(<OnboardingWizard next={null} editMode={false} />);
-    expect(await screen.findByText("Question 30 of 30")).toBeInTheDocument();
+    expect(await screen.findByText("Question 20 of 20")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("radio", { name: "Choice 2 for Q30" }));
+    await user.click(screen.getByRole("radio", { name: "Choice 2 for Q20" }));
     const saveButton = screen.getByRole("button", { name: "Save preferences" });
 
     // Rapid double click triggers only one network request.
@@ -323,7 +321,7 @@ describe("OnboardingWizard", () => {
     // Simulate failure; selection remains intact and user can retry.
     rejectFirst(new Error("Temporary server error"));
     expect(await screen.findByRole("alert")).toHaveTextContent("Temporary server error");
-    expect(screen.getByRole("radio", { name: "Choice 2 for Q30" })).toHaveAttribute(
+    expect(screen.getByRole("radio", { name: "Choice 2 for Q20" })).toHaveAttribute(
       "aria-checked",
       "true",
     );
@@ -342,7 +340,7 @@ describe("OnboardingWizard", () => {
       </Activity>
     );
     const { rerender } = render(page("visible"));
-    await user.click(await screen.findByRole("radio", { name: "Choice 2 for Q30" }));
+    await user.click(await screen.findByRole("radio", { name: "Choice 2 for Q20" }));
     await user.click(screen.getByRole("button", { name: "Save preferences" }));
     await waitFor(() => expect(router.push).toHaveBeenCalledTimes(1));
 
@@ -355,8 +353,11 @@ describe("OnboardingWizard", () => {
     expect(screen.queryByRole("link", { name: "Pick place tags" })).not.toBeInTheDocument();
   });
 
-  it("shows the saved profile immediately when onboarding is already completed", async () => {
-    mockApi.fetchUserProfile.mockResolvedValue(COMPLETED_PROFILE);
+  it("shows the saved profile immediately when onboarding was completed on v1", async () => {
+    mockApi.fetchUserProfile.mockResolvedValue({
+      ...COMPLETED_PROFILE,
+      questionnaire_version: 1,
+    });
     render(<OnboardingWizard next={null} editMode={false} />);
 
     expect(await screen.findByRole("heading", { name: "Your travel preferences" })).toBeVisible();

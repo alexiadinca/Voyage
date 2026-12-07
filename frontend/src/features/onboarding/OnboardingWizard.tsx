@@ -31,7 +31,7 @@ import { ProfileSummary } from "./ProfileSummary";
 type OnboardingWizardProps = {
   /** Safe same-site path to continue to after completing onboarding. */
   next: string | null;
-  /** When true, opens the 30-step wizard even if a completed profile already exists. */
+  /** When true, opens the 20-step wizard even if a completed profile already exists. */
   editMode: boolean;
   /** Offer the place tag picker above the summary, as the step after the destination picks. */
   offerPlaceTags?: boolean;

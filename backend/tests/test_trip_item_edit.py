@@ -52,9 +52,7 @@ create table user_profiles (
     travel_pace text,
     climate_preference text,
     comfort_preference text,
-    preferred_environment text,
     crowd_tolerance text,
-    planning_style text,
     profile_revision integer not null default 0,
     completed_at text,
     place_tags text not null default '[]',
@@ -349,7 +347,10 @@ def _create_saved_paris_trip(
     profile_resp = client.put(
         "/api/v1/profile",
         headers=headers,
-        json={"questionnaire_version": 1, "answers": _complete_answers()},
+        json={
+            "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
+            "answers": _complete_answers(),
+        },
     )
     assert profile_resp.status_code == 200
 

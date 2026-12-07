@@ -14,10 +14,8 @@ from app.schemas.trip import EffectiveTripPreferences, TripPreferenceOverrides
 
 _CATEGORICAL_PREFERENCE_KEYS: tuple[str, ...] = (
     "travel_pace",
-    "preferred_environment",
     "climate_preference",
     "crowd_tolerance",
-    "planning_style",
     "comfort_preference",
 )
 
@@ -233,10 +231,8 @@ def resolve_effective_preferences(
 
     effective = EffectiveTripPreferences(
         travel_pace=merged_preferences["travel_pace"],
-        preferred_environment=merged_preferences["preferred_environment"],
         climate_preference=merged_preferences["climate_preference"],
         crowd_tolerance=merged_preferences["crowd_tolerance"],
-        planning_style=merged_preferences["planning_style"],
         comfort_preference=merged_preferences["comfort_preference"],
         interest_scores=InterestScores(**merged_scores),
         overridden_fields=sorted(overridden_fields),

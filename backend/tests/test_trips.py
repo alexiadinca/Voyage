@@ -43,9 +43,7 @@ create table user_profiles (
     travel_pace text,
     climate_preference text,
     comfort_preference text,
-    preferred_environment text,
     crowd_tolerance text,
-    planning_style text,
     profile_revision integer not null default 0,
     completed_at text,
     place_tags text not null default '[]',
@@ -150,7 +148,10 @@ def _seed_completed_profile(client: TestClient, user_id: str) -> dict:
     resp = client.put(
         "/api/v1/profile",
         headers=_auth_headers(user_id),
-        json={"questionnaire_version": 1, "answers": _complete_answers()},
+        json={
+            "questionnaire_version": CURRENT_QUESTIONNAIRE_VERSION,
+            "answers": _complete_answers(),
+        },
     )
     assert resp.status_code == 200
     return resp.json()
