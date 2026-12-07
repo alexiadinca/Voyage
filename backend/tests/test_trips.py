@@ -106,6 +106,8 @@ create table trips (
     trip_days integer not null check (trip_days >= 1),
     total_budget_eur numeric not null check (total_budget_eur > 0),
     traveler_count integer not null check (traveler_count >= 1),
+    travel_group text,
+    children_count integer not null default 0,
     budget_per_person_eur numeric not null check (budget_per_person_eur > 0),
     status text not null default 'draft' check (status in ('draft', 'saved', 'archived')),
     preference_overrides text not null default '{}',
@@ -592,6 +594,144 @@ def test_invalid_trip_inputs_return_422_identifying_field(
     with db_session_factory() as session:
         count = session.execute(text("select count(*) from trips")).scalar_one()
         assert count == 0
+
+
+_PARTY_BASE = {
+    "start_date": "2026-07-01",
+    "end_date": "2026-07-03",
+    "total_budget_eur": 1200,
+}
+
+
+def test_trip_stores_travel_group_and_children(client):
+    user_id = str(uuid4())
+    headers = _auth_headers(user_id)
+    _seed_completed_profile(client, user_id)
+
+    created = client.post(
+        "/api/v1/trips",
+        headers=headers,
+        json={**_PARTY_BASE, "traveler_count": 4, "travel_group": "family", "children_count": 2},
+    )
+    assert created.status_code == 201
+    body = created.json()
+    assert body["travel_group"] == "family"
+    assert body["children_count"] == 2
+
+    read = client.get(f"/api/v1/trips/{body['id']}", headers=headers).json()
+    assert read["travel_group"] == "family"
+    assert read["children_count"] == 2
+
+
+def test_trip_without_travel_group_defaults_to_no_children(client):
+    user_id = str(uuid4())
+    headers = _auth_headers(user_id)
+    _seed_completed_profile(client, user_id)
+
+    created = client.post(
+        "/api/v1/trips",
+        headers=headers,
+        json={**_PARTY_BASE, "traveler_count": 2},
+    )
+    assert created.status_code == 201
+    assert created.json()["travel_group"] is None
+    assert created.json()["children_count"] == 0
+
+
+@pytest.mark.parametrize(
+    ("party", "expected_field", "expected_type"),
+    [
+        ({"traveler_count": 2, "travel_group": "solo"}, "travel_group", "travel_group_mismatch"),
+        ({"traveler_count": 3, "travel_group": "couple"}, "travel_group", "travel_group_mismatch"),
+        ({"traveler_count": 1, "travel_group": "family"}, "travel_group", "travel_group_mismatch"),
+        (
+            {"traveler_count": 3, "travel_group": "family", "children_count": 3},
+            "children_count",
+            "invalid_children_count",
+        ),
+        (
+            {"traveler_count": 2, "travel_group": "couple", "children_count": 1},
+            "children_count",
+            "invalid_children_count",
+        ),
+        (
+            {"traveler_count": 2, "children_count": -1},
+            "children_count",
+            "greater_than_equal",
+        ),
+        (
+            {"traveler_count": 2, "travel_group": "colleagues"},
+            "travel_group",
+            "literal_error",
+        ),
+    ],
+    ids=[
+        "solo-with-two",
+        "couple-with-three",
+        "family-alone",
+        "only-children",
+        "couple-with-child",
+        "negative-children",
+        "unknown-group",
+    ],
+)
+def test_invalid_travel_party_returns_422(
+    client,
+    db_session_factory,
+    party,
+    expected_field,
+    expected_type,
+):
+    user_id = str(uuid4())
+    headers = _auth_headers(user_id)
+    _seed_completed_profile(client, user_id)
+
+    response = client.post("/api/v1/trips", headers=headers, json={**_PARTY_BASE, **party})
+    assert response.status_code == 422
+    details = response.json()["details"]
+    assert any(
+        expected_field in (d["field"] or "") and d["type"] == expected_type for d in details
+    ), details
+
+    with db_session_factory() as session:
+        assert session.execute(text("select count(*) from trips")).scalar_one() == 0
+
+
+def test_patch_keeps_travel_party_and_rechecks_it_against_new_count(client):
+    user_id = str(uuid4())
+    headers = _auth_headers(user_id)
+    _seed_completed_profile(client, user_id)
+
+    trip = client.post(
+        "/api/v1/trips",
+        headers=headers,
+        json={**_PARTY_BASE, "traveler_count": 3, "travel_group": "friends", "children_count": 1},
+    ).json()
+
+    budget_only = client.patch(
+        f"/api/v1/trips/{trip['id']}",
+        headers=headers,
+        json={"total_budget_eur": 1500},
+    )
+    assert budget_only.status_code == 200
+    assert budget_only.json()["travel_group"] == "friends"
+    assert budget_only.json()["children_count"] == 1
+
+    too_few_adults = client.patch(
+        f"/api/v1/trips/{trip['id']}",
+        headers=headers,
+        json={"children_count": 3},
+    )
+    assert too_few_adults.status_code == 422
+
+    regrouped = client.patch(
+        f"/api/v1/trips/{trip['id']}",
+        headers=headers,
+        json={"traveler_count": 2, "travel_group": "couple", "children_count": 0},
+    )
+    assert regrouped.status_code == 200
+    assert regrouped.json()["travel_group"] == "couple"
+    assert regrouped.json()["children_count"] == 0
 
 
 def test_trip_overrides_apply_only_to_that_trip_and_never_mutate_profile(client):

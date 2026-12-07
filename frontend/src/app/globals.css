@@ -357,6 +357,17 @@
     }
   }
 
+  /* Trip planner: the days of a newly chosen trip arrive one after another. */
+  .plan-day-in {
+    animation: anim-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .plan-day-in {
+      animation: none;
+    }
+  }
+
   /* ------------------------------------------------------------------------
    * In-view animations, started by <InView> (src/components/motion/InView.tsx).
    * Each .anim-* element shows its final state by default, so content is complete

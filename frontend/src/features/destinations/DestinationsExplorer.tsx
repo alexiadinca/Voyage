@@ -161,6 +161,17 @@ export function DestinationsExplorer() {
               <span aria-hidden="true">→</span>
             </Link>
           )}
+          {selectedCity && (
+            <Link
+              href={`/plan?destination=${encodeURIComponent(selectedCity.slug)}`}
+              className={cn(
+                "rounded-control bg-sky text-ink hover:bg-sky/85 inline-flex min-h-9 items-center px-3.5 text-sm font-semibold",
+                focusStyles,
+              )}
+            >
+              Plan a trip here
+            </Link>
+          )}
           <p role="status" className="text-ink/75">
             {visible.length === 1 ? "1 city" : `${visible.length} cities`}
           </p>

@@ -33,8 +33,14 @@ export function clearSelectedFlow(): void {
   }
 }
 
-/** Where each homepage action leads. A completed profile skips the quiz and goes to discovery. */
+/** The planner opened on "Help me choose", where Voyage suggests cities that fit the profile. */
+export const DISCOVER_PATH = "/plan?start=suggest";
+
+/**
+ * Where each homepage action leads. A completed profile skips the quiz and goes straight to
+ * the planner's city suggestions.
+ */
 export function flowHref(flow: TravelFlow, onboardingCompleted: boolean): string {
   if (flow === "plan") return "/plan";
-  return onboardingCompleted ? "/discover" : "/onboarding";
+  return onboardingCompleted ? DISCOVER_PATH : "/onboarding";
 }

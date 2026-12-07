@@ -137,6 +137,8 @@ create table trips (
     trip_days integer not null check (trip_days >= 1),
     total_budget_eur numeric not null check (total_budget_eur > 0),
     traveler_count integer not null check (traveler_count >= 1),
+    travel_group text,
+    children_count integer not null default 0,
     budget_per_person_eur numeric not null check (budget_per_person_eur > 0),
     status text not null default 'draft' check (status in ('draft', 'saved', 'archived')),
     preference_overrides text not null default '{}',
@@ -545,6 +547,35 @@ def test_list_trips_cross_account_isolation(client):
     assert b_saved["items"] == []
     assert b_all["total"] == 0
     assert b_all["items"] == []
+
+
+def test_list_trips_includes_travel_group_and_children(client):
+    user_id = str(uuid4())
+    headers = _auth_headers(user_id)
+    _seed_profile(client, user_id)
+
+    created = client.post(
+        "/api/v1/trips",
+        headers=headers,
+        json={
+            "start_date": "2026-07-01",
+            "end_date": "2026-07-02",
+            "total_budget_eur": 1000,
+            "traveler_count": 3,
+            "travel_group": "family",
+            "children_count": 1,
+            "destination_id": PARIS_ID,
+        },
+    )
+    assert created.status_code == 201
+
+    listed = client.get("/api/v1/trips", params={"status": "all"}, headers=headers).json()
+    assert listed["items"][0]["travel_group"] == "family"
+    assert listed["items"][0]["children_count"] == 1
+
+    detail = client.get(f"/api/v1/trips/{created.json()['id']}/itinerary", headers=headers).json()
+    assert detail["travel_group"] == "family"
+    assert detail["children_count"] == 1
 
 
 def test_openapi_documents_list_trips_endpoint():

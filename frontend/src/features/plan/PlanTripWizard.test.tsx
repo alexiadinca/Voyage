@@ -1,0 +1,511 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { PlanDraft } from "@/lib/itineraries/trip-plan-storage";
+import type { Destination, MonthlyClimate } from "@/types/destination";
+import type { DestinationPicks } from "@/types/destination-picks";
+import type { UserProfile } from "@/types/profile";
+import type { TripCreatePayload } from "@/types/trip";
+
+import { PlanTripWizard } from "./PlanTripWizard";
+import { resetClimateCache } from "./useMonthlyClimate";
+
+const router = { replace: vi.fn(), push: vi.fn(), refresh: vi.fn() };
+let session: { status: "loading" | "signed-in" | "signed-out"; user: { id: string } | null };
+
+const mocks = {
+  getAccessToken: vi.fn<() => Promise<string | null>>(),
+  fetchUserProfile: vi.fn<(token: string) => Promise<UserProfile>>(),
+  fetchDestinations: vi.fn<() => Promise<Destination[]>>(),
+  fetchDestinationBySlug: vi.fn<(slug: string) => Promise<Destination>>(),
+  fetchDestinationPicks: vi.fn<(token: string) => Promise<DestinationPicks>>(),
+  createTrip: vi.fn<(token: string, payload: TripCreatePayload) => Promise<{ id: string }>>(),
+  rememberTripPlan: vi.fn(),
+  readPlanDraft: vi.fn<(userId: string) => PlanDraft | null>(),
+  writePlanDraft: vi.fn(),
+  clearPlanDraft: vi.fn(),
+};
+
+// Hoisted with the vi.mock factories that use it.
+const { MockApiError } = vi.hoisted(() => ({
+  MockApiError: class MockApiError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+      super(message);
+      this.status = status;
+    }
+  },
+}));
+
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("@/lib/session/SessionProvider", () => ({ useSession: () => session }));
+vi.mock("@/lib/profile/api", () => ({
+  ProfileApiError: MockApiError,
+  getAccessToken: () => mocks.getAccessToken(),
+  fetchUserProfile: (token: string) => mocks.fetchUserProfile(token),
+}));
+vi.mock("@/lib/profile/destination-picks", () => ({
+  destinationPicksHref: (next: string) =>
+    `/onboarding/destinations?next=${encodeURIComponent(next)}`,
+  fetchDestinationPicks: (token: string) => mocks.fetchDestinationPicks(token),
+}));
+vi.mock("@/lib/destinations/api", () => ({
+  fetchDestinations: () => mocks.fetchDestinations(),
+  fetchDestinationBySlug: (slug: string) => mocks.fetchDestinationBySlug(slug),
+}));
+vi.mock("@/lib/trips/api", () => ({
+  createTrip: (token: string, payload: TripCreatePayload) => mocks.createTrip(token, payload),
+}));
+vi.mock("@/lib/itineraries/trip-plan-storage", () => ({
+  rememberTripPlan: (...args: unknown[]) => mocks.rememberTripPlan(...args),
+  readPlanDraft: (userId: string) => mocks.readPlanDraft(userId),
+  writePlanDraft: (draft: unknown) => mocks.writePlanDraft(draft),
+  clearPlanDraft: () => mocks.clearPlanDraft(),
+}));
+// Leaflet does not run in jsdom: a list of marker buttons stands in for the map.
+vi.mock("@/components/map/MapView", () => ({
+  MapView: ({
+    label,
+    markers,
+    onSelect,
+  }: {
+    label: string;
+    markers: { id: string; title: string }[];
+    onSelect?: (id: string) => void;
+  }) => (
+    <div role="region" aria-label={label}>
+      {markers.map((m) => (
+        <button key={m.id} type="button" onClick={() => onSelect?.(m.id)}>
+          Marker {m.title}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+
+const READY_PROFILE: UserProfile = {
+  onboarding_completed: true,
+  destination_picks_completed: true,
+  questionnaire_version: 1,
+  profile_revision: 1,
+  completed_at: "2026-11-01T10:00:00Z",
+  interest_scores: {
+    culture: 0.9,
+    nature: 0.3,
+    adventure: 0.3,
+    relaxation: 0.5,
+    gastronomy: 0.9,
+    nightlife: 0.6,
+    beach: 0.1,
+    winter_sports: 0,
+  },
+  travel_preferences: {
+    travel_pace: "balanced",
+    climate_preference: "cold",
+    crowd_tolerance: "medium",
+    comfort_preference: "standard",
+  },
+};
+
+const interests = (culture: number, beach: number, winter_sports: number) => ({
+  culture,
+  nature: 0.5,
+  adventure: 0.4,
+  relaxation: 0.6,
+  gastronomy: 0.7,
+  nightlife: 0.6,
+  beach,
+  winter_sports,
+});
+
+const destination = (
+  id: string,
+  city: string,
+  country: string,
+  primary_category: Destination["primary_category"],
+  dailyCost: number,
+): Destination => ({
+  id,
+  slug: city.toLowerCase(),
+  city,
+  country,
+  primary_category,
+  latitude: 0,
+  longitude: 0,
+  description: "",
+  interest_scores:
+    primary_category === "mountain_ski"
+      ? interests(0.3, 0, 0.95)
+      : primary_category === "beach_seaside"
+        ? interests(0.4, 0.95, 0)
+        : interests(0.95, 0.2, 0),
+  affordability: { indicative_daily_cost_eur: dailyCost },
+});
+
+const DESTINATIONS = [
+  destination("d1", "Lisbon", "Portugal", "city_break_cultural", 140),
+  destination("d2", "Chamonix", "France", "mountain_ski", 240),
+  destination("d3", "Split", "Croatia", "beach_seaside", 120),
+  destination("d4", "Kraków", "Poland", "city_break_cultural", 95),
+  destination("d5", "Bansko", "Bulgaria", "mountain_ski", 70),
+];
+
+/** March is the month every test trip falls in. */
+const climate = (marchTemp: number, rainyDays: number): MonthlyClimate[] =>
+  Array.from({ length: 12 }, (_, i) => ({
+    month: i + 1,
+    avg_temp_c: i === 2 ? marchTemp : 15,
+    avg_precipitation_mm: 50,
+    rainy_days: i === 2 ? rainyDays : 8,
+  }));
+
+const CLIMATES: Record<string, MonthlyClimate[]> = {
+  lisbon: climate(16, 7),
+  kraków: climate(4, 9),
+  chamonix: climate(1, 10),
+  bansko: climate(2, 8),
+  split: climate(12, 8),
+};
+
+beforeAll(() => {
+  // jsdom does not lay out pages, so it has no scrollIntoView.
+  Element.prototype.scrollIntoView = vi.fn();
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: true,
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  resetClimateCache();
+  session = { status: "signed-in", user: { id: "user-1" } };
+  mocks.getAccessToken.mockResolvedValue("token");
+  mocks.fetchUserProfile.mockResolvedValue(READY_PROFILE);
+  mocks.fetchDestinations.mockResolvedValue(DESTINATIONS);
+  mocks.fetchDestinationBySlug.mockImplementation(async (slug) => ({
+    ...DESTINATIONS.find((d) => d.slug === slug)!,
+    monthly_climate: CLIMATES[slug],
+  }));
+  mocks.createTrip.mockResolvedValue({ id: "trip-1" });
+  mocks.readPlanDraft.mockReturnValue(null);
+  mocks.fetchDestinationPicks.mockResolvedValue({
+    completed: false,
+    top: [],
+    liked: [],
+    least: [],
+  });
+});
+
+const TODAY = "2027-03-10";
+
+type User = ReturnType<typeof userEvent.setup>;
+
+const continueButton = () => screen.getByRole("button", { name: "Continue" });
+
+/** A family of four with one child, on a comfortable budget. */
+async function chooseTravelersAndBudget(user: User) {
+  expect(screen.getByRole("heading", { name: "Who is travelling?" })).toHaveFocus();
+  expect(continueButton()).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "One traveler more" }));
+  await user.click(screen.getByRole("button", { name: "One traveler more" }));
+  await user.click(screen.getByRole("radio", { name: /Family/ }));
+  expect(continueButton()).toBeDisabled();
+  await user.click(screen.getByRole("radio", { name: "Yes" }));
+  expect(screen.getByRole("group", { name: "How many of the 4 are children?" })).toHaveTextContent(
+    "1child",
+  );
+  await user.click(continueButton());
+
+  expect(screen.getByRole("heading", { name: "What is your budget?" })).toHaveFocus();
+  expect(continueButton()).toBeDisabled();
+  await user.click(screen.getByRole("radio", { name: /Comfortable/ }));
+  expect(screen.getByText(/about €320–600 a day for the group/)).toBeInTheDocument();
+  await user.click(continueButton());
+}
+
+const FAMILY_OF_FOUR = { count: 4, group: "family", withChildren: true, children: 1 };
+// €115 a day (middle of €80–150) × 3 days × 4 people.
+const COMFORTABLE_3_DAYS = {
+  tier: "comfortable",
+  perPersonPerDay: { min: 80, max: 150 },
+  totalEur: 1380,
+};
+
+async function chooseDates(user: User) {
+  await user.click(screen.getByRole("button", { name: /^Friday 12 March 2027/ }));
+  await user.click(screen.getByRole("button", { name: /^Sunday 14 March 2027/ }));
+}
+
+describe("PlanTripWizard", () => {
+  it("plans a trip to a city the traveler already knows and creates it", async () => {
+    const user = userEvent.setup();
+    render(<PlanTripWizard today={TODAY} />);
+
+    await screen.findByRole("heading", { name: "Do you already know where you want to go?" });
+    expect(continueButton()).toBeDisabled();
+    await user.click(screen.getByRole("radio", { name: /I know where I want to go/ }));
+    await user.click(continueButton());
+
+    expect(screen.getByRole("heading", { name: "Which city are you visiting?" })).toHaveFocus();
+    await user.type(screen.getByRole("searchbox", { name: "Search cities" }), "krakow");
+    await user.click(screen.getByRole("radio", { name: /Kraków/ }));
+    await user.click(continueButton());
+
+    await chooseTravelersAndBudget(user);
+    expect(screen.getByRole("heading", { name: "When are you going to Kraków?" })).toBeVisible();
+    await chooseDates(user);
+    await user.click(continueButton());
+
+    expect(screen.getByText("Kraków, Poland")).toBeInTheDocument();
+    expect(screen.getByText("4 travelers: family, 1 child")).toBeInTheDocument();
+    expect(screen.getByText(/About €960–1,800 in total for the whole trip/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/A typical day in Kraków costs about €95 for one person, which fits/),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText("Around 4°C and about 9 rainy days a month in March"),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Create itinerary" }));
+    expect(mocks.createTrip).toHaveBeenCalledWith("token", {
+      start_date: "2027-03-12",
+      end_date: "2027-03-14",
+      total_budget_eur: 1380,
+      traveler_count: 4,
+      travel_group: "family",
+      children_count: 1,
+      destination_id: "d4",
+      preference_overrides: { comfort_preference: "standard" },
+    });
+    expect(mocks.rememberTripPlan).toHaveBeenCalledWith("trip-1", {
+      startingPoint: "known",
+      tripType: null,
+      destination: { id: "d4", slug: "kraków", city: "Kraków", country: "Poland" },
+      travelers: FAMILY_OF_FOUR,
+      budget: COMFORTABLE_3_DAYS,
+      startDate: "2027-03-12",
+      endDate: "2027-03-14",
+    });
+    expect(mocks.clearPlanDraft).toHaveBeenCalled();
+    expect(router.push).toHaveBeenCalledWith("/trips/trip-1");
+  });
+
+  it("shows why the trip could not be created", async () => {
+    const user = userEvent.setup();
+    mocks.createTrip.mockRejectedValue(
+      new MockApiError("Trip duration must be between 1 and 7 days.", 422),
+    );
+    mocks.readPlanDraft.mockReturnValue({
+      userId: "user-1",
+      stepIndex: 5,
+      startingPoint: "known",
+      destinationId: "d1",
+      tripType: null,
+      travelers: { count: 1, group: null, withChildren: null, children: 0 },
+      budget: "premium",
+      range: { start: "2027-03-12", end: "2027-03-24" },
+    });
+    render(<PlanTripWizard today={TODAY} />);
+
+    // The draft brings the traveler back to the review, with every answer kept.
+    await screen.findByRole("heading", { name: "Check your trip" });
+    expect(screen.getByText("Lisbon, Portugal")).toBeInTheDocument();
+    expect(screen.getByText("13 days, 12 nights")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Create itinerary" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Trip duration must be between 1 and 7 days.",
+    );
+    expect(router.push).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Create itinerary" })).toBeEnabled();
+  });
+
+  it("saves the answers as the traveler goes", async () => {
+    const user = userEvent.setup();
+    render(<PlanTripWizard today={TODAY} />);
+
+    await user.click(await screen.findByRole("radio", { name: /Help me choose/ }));
+    expect(mocks.writePlanDraft).toHaveBeenLastCalledWith(
+      expect.objectContaining({ userId: "user-1", startingPoint: "suggest", stepIndex: 0 }),
+    );
+  });
+
+  it("helps choose a city by feeling, by profile, at random or on the map", async () => {
+    const user = userEvent.setup();
+    render(<PlanTripWizard today={TODAY} />);
+
+    await user.click(await screen.findByRole("radio", { name: /I know where I want to go/ }));
+    await user.click(continueButton());
+
+    // The cities closest to a culture-and-food profile carry the label.
+    expect(screen.getByRole("radio", { name: /Lisbon/ })).toHaveTextContent(
+      "Matches your traveler profile",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Sun and sea" }));
+    expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual([
+      expect.stringContaining("Split"),
+    ]);
+
+    await user.click(screen.getByRole("button", { name: "All cities" }));
+    await user.click(screen.getByRole("button", { name: "Show on map" }));
+    const map = screen.getByRole("region", { name: "Map of the cities in the list" });
+    await user.click(within(map).getByRole("button", { name: "Marker Bansko" }));
+    expect(screen.getByRole("radio", { name: /Bansko/ })).toHaveAttribute("aria-checked", "true");
+
+    await user.click(screen.getByRole("button", { name: "Snow and skiing" }));
+    await user.click(screen.getByRole("button", { name: "Surprise me" }));
+    expect(screen.getByRole("radio", { name: /Chamonix/ })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByText("Surprise pick: Chamonix, France.")).toBeInTheDocument();
+  });
+
+  it("never matches or surprises with a city the traveler picked as a least favorite", async () => {
+    const user = userEvent.setup();
+    // Lisbon fits the questionnaire best, but the traveler placed it among their least favorites.
+    mocks.fetchDestinationPicks.mockResolvedValue({
+      completed: true,
+      top: ["d4"],
+      liked: [],
+      least: ["d1", "d2"],
+    });
+    render(<PlanTripWizard today={TODAY} />);
+
+    await user.click(await screen.findByRole("radio", { name: /I know where I want to go/ }));
+    await user.click(continueButton());
+
+    expect(mocks.fetchDestinationPicks).toHaveBeenCalledWith("token");
+    expect(screen.getByRole("radio", { name: /Lisbon/ })).not.toHaveTextContent(
+      "Matches your traveler profile",
+    );
+    expect(screen.getByRole("radio", { name: /Kraków/ })).toHaveTextContent(
+      "Matches your traveler profile",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Best for you" }));
+    const best = screen.getAllByRole("radio").map((r) => r.textContent);
+    expect(best[0]).toContain("Kraków");
+    expect(best.join(" ")).not.toContain("Lisbon");
+
+    // Of the two snowy cities, Chamonix is a least favorite, so the surprise is Bansko.
+    await user.click(screen.getByRole("button", { name: "Snow and skiing" }));
+    await user.click(screen.getByRole("button", { name: "Surprise me" }));
+    expect(screen.getByText("Surprise pick: Bansko, Bulgaria.")).toBeInTheDocument();
+  });
+
+  it("suggests cities for a kind of trip, ranked with their reasons", async () => {
+    const user = userEvent.setup();
+    render(<PlanTripWizard today={TODAY} initialStart="suggest" />);
+
+    // From the homepage's discovery path, the planner opens on the trip type.
+    expect(
+      await screen.findByRole("heading", { name: "What kind of trip do you want?" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /City break/ })).toHaveTextContent("2 cities");
+    await user.click(screen.getByRole("radio", { name: /Mountain/ }));
+    await user.click(continueButton());
+
+    await chooseTravelersAndBudget(user);
+    await chooseDates(user);
+    await user.click(continueButton());
+
+    expect(screen.getByRole("heading", { name: "Mountain cities that fit you" })).toHaveFocus();
+    expect(continueButton()).toBeDisabled();
+    const options = await waitFor(() => {
+      const radios = screen.getAllByRole("radio");
+      expect(radios[0]).toHaveTextContent("Around 2°C");
+      return radios;
+    });
+    // Bansko fits the budget and the weather; Chamonix costs more than the budget allows.
+    expect(options[0]).toHaveTextContent("Bansko");
+    expect(options[0]).toHaveTextContent("Best fit");
+    expect(options[0]).toHaveTextContent("Fits your budget");
+    expect(options[0]).toHaveTextContent("Weather you like");
+    expect(options[1]).toHaveTextContent("Chamonix");
+    expect(options[1]).toHaveTextContent("Above your budget");
+
+    await user.click(options[0]);
+    await user.click(continueButton());
+    expect(screen.getByText("Mountain")).toBeInTheDocument();
+    expect(screen.getByText("Bansko, Bulgaria")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Create itinerary" }));
+    expect(mocks.createTrip).toHaveBeenCalledWith(
+      "token",
+      expect.objectContaining({ destination_id: "d5", traveler_count: 4 }),
+    );
+    expect(mocks.rememberTripPlan).toHaveBeenCalledWith(
+      "trip-1",
+      expect.objectContaining({ startingPoint: "suggest", tripType: "mountain_ski" }),
+    );
+  });
+
+  it("opens on the travelers when arriving from a city, and keeps trips to a week", async () => {
+    const user = userEvent.setup();
+    render(<PlanTripWizard today={TODAY} initialDestinationSlug="split" />);
+
+    expect(await screen.findByRole("heading", { name: "Who is travelling?" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "One traveler fewer" }));
+    expect(screen.queryByRole("radiogroup", { name: "Who is going?" })).not.toBeInTheDocument();
+    await user.click(continueButton());
+
+    // A typical day in Split (€120) is in the comfortable range; the profile prefers it too.
+    expect(screen.getByRole("radio", { name: /Comfortable/ })).toHaveTextContent(
+      "Typical for Split",
+    );
+    expect(screen.getByRole("radio", { name: /Comfortable/ })).toHaveTextContent(
+      "Matches your profile",
+    );
+    expect(screen.getByRole("radio", { name: /Comfortable/ })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+    await user.click(screen.getByRole("radio", { name: /Premium/ }));
+    await user.click(continueButton());
+
+    expect(screen.getByText(/Trips can last up to 7 days/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Friday 12 March 2027/ }));
+    // Twelve days is too long: the trip starts again on the day clicked.
+    await user.click(screen.getByRole("button", { name: /^Tuesday 23 March 2027/ }));
+    expect(screen.getByText(/so your trip now starts on this day/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Monday 29 March 2027/ }));
+    expect(screen.getByRole("list", { name: "Your trip, day by day" }).children).toHaveLength(7);
+    await user.click(continueButton());
+
+    expect(screen.getByText("Just you")).toBeInTheDocument();
+    expect(screen.getByText("7 days, 6 nights")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Change city" }));
+    expect(screen.getByRole("radio", { name: /Split/ })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("sends travelers without a profile to the questionnaire first", async () => {
+    mocks.fetchUserProfile.mockResolvedValue({ ...READY_PROFILE, onboarding_completed: false });
+    render(<PlanTripWizard today={TODAY} initialDestinationSlug="lisbon" />);
+
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith(
+        "/onboarding?next=%2Fplan%3Fdestination%3Dlisbon",
+      ),
+    );
+  });
+
+  it("sends signed-out visitors to log in", async () => {
+    session = { status: "signed-out", user: null };
+    render(<PlanTripWizard today={TODAY} />);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login?next=%2Fplan"));
+  });
+
+  it("offers a retry when the planner cannot load", async () => {
+    const user = userEvent.setup();
+    mocks.fetchDestinations.mockRejectedValueOnce(new Error("offline"));
+    render(<PlanTripWizard today={TODAY} />);
+
+    await user.click(await screen.findByRole("button", { name: "Try again" }));
+    expect(
+      await screen.findByRole("heading", { name: "Do you already know where you want to go?" }),
+    ).toBeInTheDocument();
+  });
+});
