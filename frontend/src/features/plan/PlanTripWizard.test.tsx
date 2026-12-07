@@ -3,13 +3,18 @@ import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PlanDraft } from "@/lib/itineraries/trip-plan-storage";
-import type { Destination, MonthlyClimate } from "@/types/destination";
+import type { Destination } from "@/types/destination";
 import type { DestinationPicks } from "@/types/destination-picks";
 import type { UserProfile } from "@/types/profile";
 import type { TripCreatePayload, TripDraft } from "@/types/trip";
+import type {
+  WeatherTripPreviewItem,
+  WeatherTripPreviewRequest,
+  WeatherTripPreviewResponse,
+} from "@/types/weather";
 
 import { PlanTripWizard } from "./PlanTripWizard";
-import { resetClimateCache } from "./useMonthlyClimate";
+import { resetWeatherPreviewCache } from "./useTripWeatherPreview";
 
 const router = { replace: vi.fn(), push: vi.fn(), refresh: vi.fn() };
 let session: { status: "loading" | "signed-in" | "signed-out"; user: { id: string } | null };
@@ -18,7 +23,14 @@ const mocks = {
   getAccessToken: vi.fn<() => Promise<string | null>>(),
   fetchUserProfile: vi.fn<(token: string) => Promise<UserProfile>>(),
   fetchDestinations: vi.fn<() => Promise<Destination[]>>(),
-  fetchDestinationBySlug: vi.fn<(slug: string) => Promise<Destination>>(),
+  fetchTripWeatherPreview:
+    vi.fn<
+      (
+        token: string,
+        payload: WeatherTripPreviewRequest,
+        signal?: AbortSignal,
+      ) => Promise<WeatherTripPreviewResponse>
+    >(),
   fetchDestinationPicks: vi.fn<(token: string) => Promise<DestinationPicks>>(),
   createTrip: vi.fn<(token: string, payload: TripCreatePayload) => Promise<{ id: string }>>(),
   fetchTrip: vi.fn<(token: string, id: string) => Promise<TripDraft>>(),
@@ -54,7 +66,13 @@ vi.mock("@/lib/profile/destination-picks", () => ({
 }));
 vi.mock("@/lib/destinations/api", () => ({
   fetchDestinations: () => mocks.fetchDestinations(),
-  fetchDestinationBySlug: (slug: string) => mocks.fetchDestinationBySlug(slug),
+}));
+vi.mock("@/lib/weather/api", () => ({
+  fetchTripWeatherPreview: (
+    token: string,
+    payload: WeatherTripPreviewRequest,
+    signal?: AbortSignal,
+  ) => mocks.fetchTripWeatherPreview(token, payload, signal),
 }));
 vi.mock("@/lib/trips/api", () => ({
   createTrip: (token: string, payload: TripCreatePayload) => mocks.createTrip(token, payload),
@@ -156,21 +174,98 @@ const DESTINATIONS = [
   destination("d5", "Bansko", "Bulgaria", "mountain_ski", 70),
 ];
 
-/** March is the month every test trip falls in. */
-const climate = (marchTemp: number, rainyDays: number): MonthlyClimate[] =>
-  Array.from({ length: 12 }, (_, i) => ({
-    month: i + 1,
-    avg_temp_c: i === 2 ? marchTemp : 15,
-    avg_precipitation_mm: 50,
-    rainy_days: i === 2 ? rainyDays : 8,
-  }));
+const makeWeatherPreview = (
+  id: string,
+  slug: string,
+  overrides: Partial<WeatherTripPreviewItem> = {},
+): WeatherTripPreviewItem => ({
+  destination_id: id,
+  slug,
+  coverage: "forecast",
+  fetched_at: "2027-03-10T10:00:00Z",
+  is_stale: false,
+  provider_error: false,
+  temp_min_c: 2,
+  temp_max_c: 6,
+  avg_temp_c: 4,
+  precip_prob_max_pct: 20,
+  rainy_days_count: 0,
+  typical_rainy_days_per_month: null,
+  dominant_condition: "partly_cloudy",
+  dominant_label: "Partly cloudy",
+  weather_score: 0.85,
+  suits_preference: true,
+  summary_text: "Forecast: 2–6°C, crisp and dry",
+  highlights: ["Pack a warm coat for evening walks"],
+  marine: null,
+  snow: null,
+  ...overrides,
+});
 
-const CLIMATES: Record<string, MonthlyClimate[]> = {
-  lisbon: climate(16, 7),
-  kraków: climate(4, 9),
-  chamonix: climate(1, 10),
-  bansko: climate(2, 8),
-  split: climate(12, 8),
+const DEFAULT_PREVIEWS: Record<string, WeatherTripPreviewItem> = {
+  d1: makeWeatherPreview("d1", "lisbon", {
+    temp_min_c: 13,
+    temp_max_c: 19,
+    avg_temp_c: 16,
+    dominant_condition: "clear",
+    dominant_label: "Sunny",
+    weather_score: 0.35,
+    suits_preference: false,
+    summary_text: "Forecast: 13–19°C, sunny afternoons",
+    highlights: ["Light layers are enough during the day"],
+  }),
+  d2: makeWeatherPreview("d2", "chamonix", {
+    temp_min_c: -2,
+    temp_max_c: 3,
+    avg_temp_c: 1,
+    dominant_condition: "snow",
+    dominant_label: "Light snow",
+    weather_score: 0.92,
+    suits_preference: true,
+    summary_text: "Forecast: -2–3°C, fresh mountain snow",
+    highlights: ["Great powder conditions on upper runs"],
+    snow: { snowfall_sum_cm: 12, snow_depth_cm: 85 },
+  }),
+  d3: makeWeatherPreview("d3", "split", {
+    coverage: "historical",
+    fetched_at: null,
+    temp_min_c: null,
+    temp_max_c: null,
+    avg_temp_c: 12,
+    precip_prob_max_pct: null,
+    rainy_days_count: null,
+    typical_rainy_days_per_month: 8,
+    dominant_condition: "historical_average",
+    dominant_label: "Seasonal average",
+    weather_score: 0.55,
+    suits_preference: false,
+    summary_text: "Usual weather: ~12°C, about 8 rainy days in March",
+    highlights: [],
+    marine: { sea_surface_temp_c: 15, wave_height_max_m: 0.6, swell_wave_height_max_m: 0.4 },
+  }),
+  d4: makeWeatherPreview("d4", "kraków", {
+    temp_min_c: 1,
+    temp_max_c: 7,
+    avg_temp_c: 4,
+    dominant_condition: "partly_cloudy",
+    dominant_label: "Crisp and clear",
+    weather_score: 0.9,
+    suits_preference: true,
+    summary_text: "Forecast: 1–7°C, crisp spring days",
+    highlights: ["Pack a warm coat for evening walks"],
+  }),
+  d5: makeWeatherPreview("d5", "bansko", {
+    temp_min_c: -1,
+    temp_max_c: 4,
+    avg_temp_c: 2,
+    dominant_condition: "snow",
+    dominant_label: "Snow showers",
+    weather_score: 0.95,
+    suits_preference: true,
+    summary_text: "Forecast: -1–4°C, steady snow cover",
+    highlights: ["Good visibility on main slopes"],
+    snow: { snowfall_sum_cm: 18, snow_depth_cm: 65 },
+  }),
 };
 
 beforeAll(() => {
@@ -186,14 +281,18 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  resetClimateCache();
+  mocks.fetchTripWeatherPreview.mockReset();
+  resetWeatherPreviewCache();
   session = { status: "signed-in", user: { id: "user-1" } };
   mocks.getAccessToken.mockResolvedValue("token");
   mocks.fetchUserProfile.mockResolvedValue(READY_PROFILE);
   mocks.fetchDestinations.mockResolvedValue(DESTINATIONS);
-  mocks.fetchDestinationBySlug.mockImplementation(async (slug) => ({
-    ...DESTINATIONS.find((d) => d.slug === slug)!,
-    monthly_climate: CLIMATES[slug],
+  mocks.fetchTripWeatherPreview.mockImplementation(async (_token, payload) => ({
+    start_date: payload.start_date,
+    end_date: payload.end_date,
+    items: (payload.destination_ids ?? []).map(
+      (id) => DEFAULT_PREVIEWS[id] ?? makeWeatherPreview(id, id),
+    ),
   }));
   mocks.createTrip.mockResolvedValue({ id: "trip-1" });
   mocks.readPlanDraft.mockReturnValue(null);
@@ -263,6 +362,8 @@ describe("PlanTripWizard", () => {
     await chooseTravelersAndBudget(user);
     expect(screen.getByRole("heading", { name: "When are you going to Kraków?" })).toBeVisible();
     await chooseDates(user);
+    expect(await screen.findByText("Forecast: 1–7°C, crisp spring days")).toBeInTheDocument();
+    expect(screen.getByText("Live forecast")).toBeInTheDocument();
     await user.click(continueButton());
 
     expect(screen.getByText("Kraków, Poland")).toBeInTheDocument();
@@ -271,9 +372,9 @@ describe("PlanTripWizard", () => {
     expect(
       screen.getByText(/A typical day in Kraków costs about €95 for one person, which fits/),
     ).toBeInTheDocument();
-    expect(
-      await screen.findByText("Around 4°C and about 9 rainy days a month in March"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Forecast: 1–7°C, crisp spring days")).toBeInTheDocument();
+    expect(screen.getByText("Expected weather")).toBeInTheDocument();
+    expect(screen.getByText("Forecast by Open-Meteo (CC BY 4.0)")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Create itinerary" }));
     expect(mocks.createTrip).toHaveBeenCalledWith("token", {
@@ -421,9 +522,26 @@ describe("PlanTripWizard", () => {
     expect(continueButton()).toBeDisabled();
     const options = await waitFor(() => {
       const radios = screen.getAllByRole("radio");
-      expect(radios[0]).toHaveTextContent("Around 2°C");
+      expect(radios[0]).toHaveTextContent("Forecast: -1–4°C, steady snow cover");
       return radios;
     });
+    expect(mocks.fetchTripWeatherPreview).toHaveBeenCalledTimes(1);
+    expect(mocks.fetchTripWeatherPreview).toHaveBeenCalledWith(
+      "token",
+      expect.objectContaining({
+        destination_ids: ["d2", "d5"],
+        climate_preference: "cold",
+        travel_group: "family",
+        children_count: 1,
+        winter_sports_interest: 0,
+      }),
+      expect.any(AbortSignal),
+    );
+    expect(
+      screen.getByText(
+        "Ranked by your travel profile, your budget and the expected weather on your dates. Choose one to plan.",
+      ),
+    ).toBeInTheDocument();
     // Bansko fits the budget and the weather; Chamonix costs more than the budget allows.
     expect(options[0]).toHaveTextContent("Bansko");
     expect(options[0]).toHaveTextContent("#1");
@@ -431,6 +549,8 @@ describe("PlanTripWizard", () => {
     expect(options[0]).toHaveTextContent("Best fit");
     expect(options[0]).toHaveTextContent("Fits your budget");
     expect(options[0]).toHaveTextContent("Weather you like");
+    expect(options[0]).toHaveTextContent("~65 cm base");
+    expect(options[0]).toHaveTextContent("+18 cm fresh snow");
     expect(options[0]).toHaveTextContent("Affordability: about €70/day per person");
     expect(options[1]).toHaveTextContent("Chamonix");
     expect(options[1]).toHaveTextContent("Above your budget");
@@ -582,5 +702,163 @@ describe("PlanTripWizard", () => {
     expect(mocks.assignTripDestination).toHaveBeenCalledWith("token", "draft-99", "d5");
     expect(mocks.createTrip).not.toHaveBeenCalled();
     expect(router.push).toHaveBeenCalledWith("/trips/draft-99");
+  });
+
+  it("renders partial_forecast with stale cache timestamp and marine chips", async () => {
+    const user = userEvent.setup();
+    mocks.fetchTripWeatherPreview.mockResolvedValueOnce({
+      start_date: "2027-03-12",
+      end_date: "2027-03-14",
+      items: [
+        makeWeatherPreview("d3", "split", {
+          coverage: "partial_forecast",
+          is_stale: true,
+          fetched_at: "2027-03-10T09:15:00Z",
+          temp_min_c: 11,
+          temp_max_c: 17,
+          dominant_condition: "partly_cloudy",
+          dominant_label: "Partly cloudy",
+          summary_text: "Forecast for first days; usual ~14°C later",
+          marine: {
+            sea_surface_temp_c: 16,
+            wave_height_max_m: 0.7,
+            swell_wave_height_max_m: 0.4,
+          },
+        }),
+      ],
+    });
+
+    render(<PlanTripWizard today={TODAY} initialDestinationSlug="split" />);
+    await screen.findByRole("heading", { name: "Who is travelling?" });
+    await user.click(screen.getByRole("button", { name: "One traveler fewer" }));
+    await user.click(continueButton());
+    await user.click(screen.getByRole("radio", { name: /Comfortable/ }));
+    await user.click(continueButton());
+    await chooseDates(user);
+
+    expect(await screen.findByText("Forecast & usual weather")).toBeInTheDocument();
+    expect(screen.getByText("Partial forecast")).toBeInTheDocument();
+    expect(screen.getByText("Sea ~16°C")).toBeInTheDocument();
+    expect(screen.getByText("Waves up to 0.7 m")).toBeInTheDocument();
+    expect(screen.getByText(/Using cached forecast from/)).toBeInTheDocument();
+    expect(screen.getByText("Forecast by Open-Meteo (CC BY 4.0)")).toBeInTheDocument();
+  });
+
+  it("renders historical coverage as seasonal average without live forecast labels", async () => {
+    const user = userEvent.setup();
+    mocks.fetchTripWeatherPreview.mockResolvedValueOnce({
+      start_date: "2027-03-12",
+      end_date: "2027-03-14",
+      items: [
+        makeWeatherPreview("d3", "split", {
+          coverage: "historical",
+          fetched_at: null,
+          temp_min_c: null,
+          temp_max_c: null,
+          avg_temp_c: 18,
+          precip_prob_max_pct: null,
+          rainy_days_count: null,
+          typical_rainy_days_per_month: 5,
+          dominant_condition: "historical_average",
+          dominant_label: "Seasonal average",
+          summary_text: "Usual weather: ~18°C, about 5 rainy days in March",
+          highlights: [],
+        }),
+      ],
+    });
+
+    render(<PlanTripWizard today={TODAY} initialDestinationSlug="split" />);
+    await screen.findByRole("heading", { name: "Who is travelling?" });
+    await user.click(screen.getByRole("button", { name: "One traveler fewer" }));
+    await user.click(continueButton());
+    await user.click(screen.getByRole("radio", { name: /Comfortable/ }));
+    await user.click(continueButton());
+    await chooseDates(user);
+
+    expect(
+      await screen.findByText("Usual weather: ~18°C, about 5 rainy days in March"),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Seasonal average").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("Usual weather")).toBeInTheDocument();
+    expect(screen.queryByText("Live forecast")).not.toBeInTheDocument();
+    expect(screen.queryByText("Forecast by Open-Meteo (CC BY 4.0)")).not.toBeInTheDocument();
+  });
+
+  it("keeps trip creation enabled on Review when weather coverage is unavailable", async () => {
+    const user = userEvent.setup();
+    mocks.fetchTripWeatherPreview.mockResolvedValueOnce({
+      start_date: "2027-03-12",
+      end_date: "2027-03-14",
+      items: [
+        makeWeatherPreview("d3", "split", {
+          coverage: "unavailable",
+          provider_error: true,
+          fetched_at: null,
+          temp_min_c: null,
+          temp_max_c: null,
+          avg_temp_c: null,
+          dominant_condition: "unavailable",
+          dominant_label: "Forecast unavailable",
+          summary_text: "Weather details could not be loaded right now.",
+          highlights: [],
+        }),
+      ],
+    });
+
+    render(<PlanTripWizard today={TODAY} initialDestinationSlug="split" />);
+    await screen.findByRole("heading", { name: "Who is travelling?" });
+    await user.click(screen.getByRole("button", { name: "One traveler fewer" }));
+    await user.click(continueButton());
+    await user.click(screen.getByRole("radio", { name: /Comfortable/ }));
+    await user.click(continueButton());
+    await chooseDates(user);
+    await user.click(continueButton());
+
+    expect(
+      await screen.findByText("Weather details could not be loaded right now."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create itinerary" })).toBeEnabled();
+  });
+
+  it("loads weather preview on Review when resuming a trip draft with a pre-selected destination", async () => {
+    const existingDraft: TripDraft = {
+      id: "draft-known",
+      status: "draft",
+      destination_id: "d4",
+      destination: {
+        id: "d4",
+        slug: "kraków",
+        city: "Kraków",
+        country: "Poland",
+        latitude: 0,
+        longitude: 0,
+      },
+      start_date: "2027-03-12",
+      end_date: "2027-03-14",
+      trip_days: 3,
+      total_budget_eur: "1380.00",
+      traveler_count: 4,
+      travel_group: "family",
+      children_count: 1,
+      budget_per_person_eur: "345.00",
+    };
+    mocks.fetchTrip.mockResolvedValue(existingDraft);
+
+    render(<PlanTripWizard today={TODAY} initialTripId="draft-known" />);
+
+    expect(await screen.findByRole("heading", { name: "Check your trip" })).toBeInTheDocument();
+    expect(await screen.findByText("Forecast: 1–7°C, crisp spring days")).toBeInTheDocument();
+    expect(screen.getByText("Expected weather")).toBeInTheDocument();
+    expect(mocks.fetchTripWeatherPreview).toHaveBeenCalledWith(
+      "token",
+      expect.objectContaining({
+        start_date: "2027-03-12",
+        end_date: "2027-03-14",
+        destination_ids: ["d4"],
+        travel_group: "family",
+        children_count: 1,
+      }),
+      expect.any(AbortSignal),
+    );
   });
 });

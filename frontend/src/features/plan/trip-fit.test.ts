@@ -1,15 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { Destination, MonthlyClimate } from "@/types/destination";
+import type { Destination } from "@/types/destination";
+import type { WeatherTripPreviewItem } from "@/types/weather";
 
-import {
-  budgetFit,
-  climateForTrip,
-  climateScore,
-  describeClimate,
-  rankSuggestions,
-  typicalTier,
-} from "./trip-fit";
+import { budgetFit, rankSuggestions, typicalTier } from "./trip-fit";
 
 const city = (id: string, cost: number, culture: number): Destination => ({
   id,
@@ -33,15 +27,32 @@ const city = (id: string, cost: number, culture: number): Destination => ({
   },
 });
 
-const months = (temps: number[], rainy = 6): MonthlyClimate[] =>
-  temps.map((t, i) => ({
-    month: i + 1,
-    avg_temp_c: t,
-    avg_precipitation_mm: 40,
-    rainy_days: rainy,
-  }));
-
-const YEAR = months([2, 4, 9, 14, 18, 23, 26, 25, 21, 15, 8, 3]);
+const preview = (
+  id: string,
+  weather_score: number,
+  suits_preference = false,
+): WeatherTripPreviewItem => ({
+  destination_id: id,
+  slug: id,
+  coverage: "forecast",
+  fetched_at: "2027-03-10T10:00:00Z",
+  is_stale: false,
+  provider_error: false,
+  temp_min_c: 10,
+  temp_max_c: 18,
+  avg_temp_c: 14,
+  precip_prob_max_pct: 15,
+  rainy_days_count: 0,
+  typical_rainy_days_per_month: null,
+  dominant_condition: "clear",
+  dominant_label: "Clear",
+  weather_score,
+  suits_preference,
+  summary_text: "Forecast: 10–18°C, clear skies",
+  highlights: [],
+  marine: null,
+  snow: null,
+});
 
 describe("budget fit", () => {
   it("compares a typical day with the top of the chosen range", () => {
@@ -53,55 +64,55 @@ describe("budget fit", () => {
   });
 });
 
-describe("weather", () => {
-  it("averages the months a trip spans, weighted by its days", () => {
-    // 3 days in May (18°C) and 1 in June (23°C).
-    const climate = climateForTrip(YEAR, "2027-05-29", "2027-06-01")!;
-    expect(climate.months).toEqual([5, 6]);
-    expect(climate.avgTempC).toBe(19);
-    expect(describeClimate(climate)).toBe(
-      "Around 19°C and about 6 rainy days a month in May and June",
-    );
-    expect(climateForTrip(undefined, "2027-05-29", "2027-06-01")).toBeNull();
-  });
-
-  it("scores the temperature against the traveler's preference", () => {
-    const july = climateForTrip(YEAR, "2027-07-10", "2027-07-12");
-    expect(climateScore(july, "warm")).toBe(1);
-    expect(climateScore(july, "cool")).toBe(0);
-    expect(climateScore(july, "no_preference")).toBe(0.5);
-  });
-});
-
 describe("suggestions", () => {
-  it("ranks by profile, then budget, then weather", () => {
+  it("ranks by profile, then budget, then weather_score, using 0.5 when weather is still loading", () => {
     const profile = city("p", 0, 1).interest_scores!;
     const ranked = rankSuggestions({
       destinations: [city("pricey", 400, 1), city("close", 120, 0.95), city("far", 110, 0.1)],
-      climates: {},
+      weatherById: {
+        close: preview("close", 0.9, true),
+      },
       taste: { interests: profile, picks: null },
-      climatePreference: null,
       tier: "comfortable",
-      start: "2027-05-01",
-      end: "2027-05-03",
     });
     expect(ranked.map((s) => s.destination.id)).toEqual(["close", "pricey", "far"]);
+    expect(ranked[0].climateSuits).toBe(true);
+    expect(ranked[0].weather?.weather_score).toBe(0.9);
     expect(ranked[1].budget).toBe("above");
+    // "pricey" had no preview yet, so it falls back to neutral 0.5 weather_score and suits=false.
+    expect(ranked[1].weather).toBeNull();
+    expect(ranked[1].climateSuits).toBe(false);
     expect(ranked[0].fitScore).toBeGreaterThanOrEqual(0);
     expect(ranked[0].fitScore).toBeLessThanOrEqual(100);
     expect(ranked[0].fitScore).toBeGreaterThan(ranked[2].fitScore);
+  });
+
+  it("lets weather_score break ties and shift ranking for equal taste and budget", () => {
+    const profile = city("p", 0, 1).interest_scores!;
+    const ranked = rankSuggestions({
+      destinations: [city("rainy", 110, 0.85), city("sunny", 110, 0.85)],
+      weatherById: {
+        rainy: preview("rainy", 0.2, false),
+        sunny: preview("sunny", 0.95, true),
+      },
+      taste: { interests: profile, picks: null },
+      tier: "comfortable",
+    });
+    expect(ranked.map((s) => s.destination.id)).toEqual(["sunny", "rainy"]);
+    expect(ranked[0].fitScore).toBeGreaterThan(ranked[1].fitScore);
+    expect(ranked[0].climateSuits).toBe(true);
+    expect(ranked[1].climateSuits).toBe(false);
   });
 
   it("puts the traveler's least favorites last, whatever else fits", () => {
     const profile = city("p", 0, 1).interest_scores!;
     const ranked = rankSuggestions({
       destinations: [city("close", 100, 1), city("other", 120, 0.6), city("far", 110, 0.1)],
-      climates: {},
+      weatherById: {
+        close: preview("close", 1.0, true),
+      },
       taste: { interests: profile, picks: { top: [], liked: [], least: ["close"] } },
-      climatePreference: null,
       tier: "comfortable",
-      start: "2027-05-01",
-      end: "2027-05-03",
     });
     expect(ranked.map((s) => s.destination.id)).toEqual(["other", "far", "close"]);
     expect(ranked[2].fitScore).toBeLessThanOrEqual(40);

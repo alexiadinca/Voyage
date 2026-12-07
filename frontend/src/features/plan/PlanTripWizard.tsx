@@ -31,6 +31,7 @@ import { useSession } from "@/lib/session/SessionProvider";
 import { assignTripDestination, createTrip, fetchTrip } from "@/lib/trips/api";
 import type { Destination } from "@/types/destination";
 import type { ClimatePreference, InterestScores } from "@/types/profile";
+import type { TripTravelGroup } from "@/types/trip";
 
 import { BudgetStep } from "./BudgetStep";
 import { DateRangeCalendar } from "./DateRangeCalendar";
@@ -39,14 +40,7 @@ import { type PickLists, profileMatches } from "./destination-match";
 import { StartingPointChoice, StepFrame, TripTypeChoice } from "./steps";
 import { SuggestionsStep } from "./SuggestionsStep";
 import { TravelersStep } from "./TravelersStep";
-import {
-  budgetFit,
-  climateForTrip,
-  dailyCost,
-  describeClimate,
-  rankSuggestions,
-  typicalTier,
-} from "./trip-fit";
+import { budgetFit, dailyCost, rankSuggestions, typicalTier } from "./trip-fit";
 import {
   budgetForApi,
   budgetTier,
@@ -71,7 +65,8 @@ import {
   type TripType,
 } from "./trip-plan";
 import { TripDayStrip } from "./TripDayStrip";
-import { useMonthlyClimate } from "./useMonthlyClimate";
+import { useTripWeatherPreview } from "./useTripWeatherPreview";
+import { weatherCoverageMeta, WeatherPreviewCard } from "./WeatherPreviewCard";
 
 type PlanTripWizardProps = {
   /** Slug of a city to plan, from links such as a city's places page. */
@@ -341,13 +336,31 @@ export function PlanTripWizard({
         : [],
     [destinations, startingPoint, tripType],
   );
-  // Weather is only needed once the dates are known.
-  const climateTargets = useMemo(() => {
-    if (!datesChosen) return [];
-    if (startingPoint === "suggest") return candidates;
-    return destination ? [destination] : [];
-  }, [datesChosen, startingPoint, candidates, destination]);
-  const climates = useMonthlyClimate(climateTargets);
+  // Weather is only needed once the dates are known, on steps that surface it.
+  const weatherEnabled =
+    datesChosen &&
+    ((startingPoint === "known" && (step === "dates" || step === "review")) ||
+      (startingPoint === "suggest" && (step === "suggestions" || step === "review")));
+  const weatherDestinationIds = useMemo(() => {
+    if (!weatherEnabled) return [];
+    if (startingPoint === "suggest" && step === "suggestions") {
+      return candidates.map((d) => d.id);
+    }
+    return destination ? [destination.id] : [];
+  }, [weatherEnabled, startingPoint, step, candidates, destination]);
+  const normalizedTravelGroup: TripTravelGroup | null =
+    travelers.count === 1 ? "solo" : travelers.group;
+  const normalizedChildrenCount = travelers.withChildren ? travelers.children : 0;
+  const weather = useTripWeatherPreview({
+    enabled: weatherEnabled,
+    startDate: range.start,
+    endDate: range.end,
+    destinationIds: weatherDestinationIds,
+    climatePreference: hints.climate,
+    travelGroup: normalizedTravelGroup,
+    childrenCount: normalizedChildrenCount,
+    winterSportsInterest: hints.interests?.winter_sports ?? null,
+  });
 
   function goTo(index: number) {
     moveFocusRef.current = true;
@@ -402,18 +415,15 @@ export function PlanTripWizard({
     step === "suggestions" && budget && range.start && range.end
       ? rankSuggestions({
           destinations: candidates,
-          climates,
+          weatherById: weather.previewsById,
           taste,
-          climatePreference: hints.climate,
           tier: budget,
-          start: range.start,
-          end: range.end,
         })
       : [];
-  const tripClimate =
-    destination && range.start && range.end
-      ? climateForTrip(climates[destination.id], range.start, range.end)
-      : null;
+  const selectedWeather = destination ? (weather.previewsById[destination.id] ?? null) : null;
+  const hasForecastPreview = suggestions.some(
+    (s) => s.weather?.coverage === "forecast" || s.weather?.coverage === "partial_forecast",
+  );
   const typical = destination && startingPoint === "known" ? typicalTier(destination) : null;
 
   const canContinue: Record<StepId, boolean> = {
@@ -614,6 +624,22 @@ export function PlanTripWizard({
                 labelledBy={headingIds.dates}
               />
               {range.start && range.end && <TripDayStrip start={range.start} end={range.end} />}
+              {startingPoint === "known" &&
+                destination &&
+                range.start &&
+                range.end &&
+                (selectedWeather ? (
+                  <WeatherPreviewCard variant="card" preview={selectedWeather} />
+                ) : (
+                  weather.status === "loading" && (
+                    <div
+                      role="status"
+                      className="rounded-control border-ink/12 bg-ivory text-ink/75 border px-4 py-3 text-sm"
+                    >
+                      Checking expected weather for {destination.city}…
+                    </div>
+                  )
+                ))}
             </StepFrame>
           )}
 
@@ -621,7 +647,7 @@ export function PlanTripWizard({
             <StepFrame
               headingId={headingIds.suggestions}
               heading={`${tripTypeLabel(tripType)} cities that fit you`}
-              hint="Ranked by your travel profile, your budget and the usual weather on your dates. Choose one to plan."
+              hint={`Ranked by your travel profile, your budget and the ${hasForecastPreview ? "expected" : "usual"} weather on your dates. Choose one to plan.`}
             >
               <SuggestionsStep
                 suggestions={suggestions}
@@ -631,6 +657,7 @@ export function PlanTripWizard({
                 matchIds={matchIds}
                 days={days}
                 travelerCount={travelers.count}
+                weatherLoading={weather.status === "loading"}
               />
             </StepFrame>
           )}
@@ -724,14 +751,27 @@ export function PlanTripWizard({
                     </span>
                   </ReviewRow>
                 )}
-                {tripClimate && destination && (
-                  <div className="flex flex-col gap-1 py-4">
-                    <dt className="text-ink/70 text-sm">Usual weather</dt>
-                    <dd className="text-ink text-base font-semibold">
-                      {describeClimate(tripClimate)}
-                    </dd>
-                  </div>
-                )}
+                {destination &&
+                  range.start &&
+                  range.end &&
+                  (selectedWeather || weather.status === "loading") && (
+                    <div className="flex flex-col gap-1 py-4">
+                      <dt className="text-ink/70 text-sm">
+                        {selectedWeather
+                          ? weatherCoverageMeta(selectedWeather.coverage).title
+                          : "Weather"}
+                      </dt>
+                      <dd className="text-ink text-base font-semibold">
+                        {selectedWeather ? (
+                          <WeatherPreviewCard variant="review" preview={selectedWeather} />
+                        ) : (
+                          <p role="status" className="text-ink/75 text-sm font-normal">
+                            Checking weather for your dates…
+                          </p>
+                        )}
+                      </dd>
+                    </div>
+                  )}
               </dl>
             </StepFrame>
           )}
