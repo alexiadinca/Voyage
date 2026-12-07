@@ -24,15 +24,28 @@ import { destinationPicksHref } from "@/lib/profile/destination-picks";
 import { useSession } from "@/lib/session/SessionProvider";
 import type { Destination } from "@/types/destination";
 
+import { BudgetStep } from "./BudgetStep";
 import { DateRangeCalendar } from "./DateRangeCalendar";
 import { DestinationChoice, StartingPointChoice, StepFrame, TripTypeChoice } from "./steps";
+import { TravelersStep } from "./TravelersStep";
 import {
+  budgetForApi,
+  budgetTier,
+  describeTravelers,
+  estimateTotal,
+  formatEstimate,
+  formatTierRange,
+  INITIAL_TRAVELERS,
   MAX_MONTHS_AHEAD,
   MAX_TRIP_DAYS,
+  TIER_FOR_COMFORT,
+  travelersComplete,
   TRIP_TYPES,
   tripTypeLabel,
+  type BudgetTier,
   type DateRange,
   type StartingPoint,
+  type Travelers,
   type TripPlanRequest,
   type TripType,
 } from "./trip-plan";
@@ -45,14 +58,26 @@ type PlanTripWizardProps = {
   today?: string;
 };
 
-type StepId = "start" | "destination" | "type" | "dates" | "review";
+type StepId = "start" | "destination" | "type" | "travelers" | "budget" | "dates" | "review";
 
 const STEP_NAMES: Record<StepId, string> = {
-  start: "Starting point",
+  start: "Start",
   destination: "City",
   type: "Trip type",
+  travelers: "Travelers",
+  budget: "Budget",
   dates: "Dates",
   review: "Review",
+};
+
+const HEADING_IDS: Record<StepId, string> = {
+  start: "plan-step-start",
+  destination: "plan-step-destination",
+  type: "plan-step-type",
+  travelers: "plan-step-travelers",
+  budget: "plan-step-budget",
+  dates: "plan-step-dates",
+  review: "plan-step-review",
 };
 
 type LoadState =
@@ -75,6 +100,9 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
   const [startingPoint, setStartingPoint] = useState<StartingPoint | null>(null);
   const [destinationId, setDestinationId] = useState<string | null>(null);
   const [tripType, setTripType] = useState<TripType | null>(null);
+  const [travelers, setTravelers] = useState<Travelers>(INITIAL_TRAVELERS);
+  const [budget, setBudget] = useState<BudgetTier | null>(null);
+  const [suggestedBudget, setSuggestedBudget] = useState<BudgetTier | null>(null);
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
   const [stepIndex, setStepIndex] = useState(0);
   const [confirmed, setConfirmed] = useState<TripPlanRequest | null>(null);
@@ -121,11 +149,14 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
           return;
         }
 
+        const comfort = profile.travel_preferences?.comfort_preference;
+        setSuggestedBudget(comfort ? TIER_FOR_COMFORT[comfort] : null);
+
         const preset = initialDestinationSlug
           ? destinations.find((d) => d.slug === initialDestinationSlug)
           : undefined;
         if (preset) {
-          // Arriving from a city: that choice is made, so the planner opens on the dates.
+          // Arriving from a city: that choice is made, so the planner opens on the travelers.
           setStartingPoint("known");
           setDestinationId(preset.id);
           setStepIndex(2);
@@ -154,6 +185,8 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
   const steps: StepId[] = [
     "start",
     startingPoint === "suggest" ? "type" : "destination",
+    "travelers",
+    "budget",
     "dates",
     "review",
   ];
@@ -220,6 +253,8 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
     start: startingPoint !== null,
     destination: destination !== null,
     type: tripType !== null,
+    travelers: travelersComplete(travelers),
+    budget: budget !== null,
     dates: range.start !== null && range.end !== null,
     review: true,
   };
@@ -238,29 +273,31 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
   }
 
   function buildRequest(): TripPlanRequest | null {
-    if (!range.start || !range.end) return null;
+    if (!range.start || !range.end || !budget || !travelersComplete(travelers)) return null;
+    const days = inclusiveDayCount(range.start, range.end);
+    const tier = budgetTier(budget);
+    const common = {
+      travelers,
+      budget: {
+        tier: budget,
+        perPersonPerDay: { min: tier.min, max: tier.max },
+        totalEur: budgetForApi(budget, days, travelers.count),
+      },
+      startDate: range.start,
+      endDate: range.end,
+    };
     if (startingPoint === "known" && destination) {
       const { id, slug, city, country } = destination;
-      return {
-        startingPoint: "known",
-        destination: { id, slug, city, country },
-        startDate: range.start,
-        endDate: range.end,
-      };
+      return { ...common, startingPoint: "known", destination: { id, slug, city, country } };
     }
     if (startingPoint === "suggest" && tripType) {
-      return { startingPoint: "suggest", tripType, startDate: range.start, endDate: range.end };
+      return { ...common, startingPoint: "suggest", tripType };
     }
     return null;
   }
 
-  const headingIds: Record<StepId, string> = {
-    start: "plan-step-start",
-    destination: "plan-step-destination",
-    type: "plan-step-type",
-    dates: "plan-step-dates",
-    review: "plan-step-review",
-  };
+  const headingIds = HEADING_IDS;
+  const stepOf = (id: StepId) => steps.indexOf(id);
 
   return (
     <Container className="py-10 sm:py-14">
@@ -338,6 +375,32 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
                 </StepFrame>
               )}
 
+              {step === "travelers" && (
+                <StepFrame
+                  headingId={headingIds.travelers}
+                  heading="Who is travelling?"
+                  hint="Voyage paces the days and picks places that suit your group."
+                >
+                  <TravelersStep value={travelers} onChange={setTravelers} />
+                </StepFrame>
+              )}
+
+              {step === "budget" && (
+                <StepFrame
+                  headingId={headingIds.budget}
+                  heading="What is your budget?"
+                  hint="Choose what each person expects to spend a day on places to stay, food, local transport and entrance fees, without flights. You can still change the plan once your itinerary is ready."
+                >
+                  <BudgetStep
+                    value={budget}
+                    onChange={setBudget}
+                    labelledBy={headingIds.budget}
+                    travelerCount={travelers.count}
+                    suggested={suggestedBudget}
+                  />
+                </StepFrame>
+              )}
+
               {step === "dates" && (
                 <StepFrame
                   headingId={headingIds.dates}
@@ -346,7 +409,7 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
                       ? `When are you going to ${destination.city}?`
                       : "When are you travelling?"
                   }
-                  hint={`Choose your first and last day. Trips can last from 1 to ${MAX_TRIP_DAYS} days.`}
+                  hint={`Choose your first and last day. Trips can last up to ${MAX_TRIP_DAYS} days.`}
                 >
                   <DateRangeCalendar
                     value={range}
@@ -389,8 +452,42 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
                         </ReviewRow>
                       )
                     )}
+                    <ReviewRow
+                      term="Travelers"
+                      onChange={() => goTo(stepOf("travelers"))}
+                      changeLabel="Change travelers"
+                    >
+                      {describeTravelers(travelers)}
+                    </ReviewRow>
+                    {budget && (
+                      <ReviewRow
+                        term="Budget"
+                        onChange={() => goTo(stepOf("budget"))}
+                        changeLabel="Change budget"
+                      >
+                        {budgetTier(budget).label}, {formatTierRange(budget)} per person a day
+                        {range.start && range.end && (
+                          <span className="text-ink/70 block text-sm font-normal">
+                            {sentenceCase(
+                              formatEstimate(
+                                estimateTotal(
+                                  budget,
+                                  inclusiveDayCount(range.start, range.end),
+                                  travelers.count,
+                                ),
+                              ),
+                            )}{" "}
+                            in total for the whole trip
+                          </span>
+                        )}
+                      </ReviewRow>
+                    )}
                     {range.start && range.end && (
-                      <ReviewRow term="Dates" onChange={() => goTo(2)} changeLabel="Change dates">
+                      <ReviewRow
+                        term="Dates"
+                        onChange={() => goTo(stepOf("dates"))}
+                        changeLabel="Change dates"
+                      >
                         {formatDateRange(range.start, range.end)}
                         <span className="text-ink/70 block text-sm font-normal">
                           {formatTripLength(inclusiveDayCount(range.start, range.end))}
@@ -421,6 +518,8 @@ export function PlanTripWizard({ initialDestinationSlug = null, today }: PlanTri
     </Container>
   );
 }
+
+const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** The steps, in order. Steps already passed are buttons that return to them. */
 function StepList({
@@ -548,7 +647,9 @@ function Confirmation({
     >
       <StatusMessage tone="success" label="Confirmed">
         {where}, {formatDateRange(request.startDate, request.endDate)} (
-        {formatTripLength(inclusiveDayCount(request.startDate, request.endDate))}).
+        {formatTripLength(inclusiveDayCount(request.startDate, request.endDate))}).{" "}
+        {describeTravelers(request.travelers)},{" "}
+        {budgetTier(request.budget.tier).label.toLowerCase()} budget.
       </StatusMessage>
       <TripDayStrip start={request.startDate} end={request.endDate} />
       <div className="flex flex-wrap gap-3">

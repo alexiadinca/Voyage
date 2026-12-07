@@ -89,7 +89,40 @@ beforeEach(() => {
 
 const TODAY = "2027-03-10";
 
-async function chooseDates(user: ReturnType<typeof userEvent.setup>) {
+type User = ReturnType<typeof userEvent.setup>;
+
+const continueButton = () => screen.getByRole("button", { name: "Continue" });
+
+/** A family of four with one child, on a comfortable budget. */
+async function chooseTravelersAndBudget(user: User) {
+  expect(screen.getByRole("heading", { name: "Who is travelling?" })).toHaveFocus();
+  expect(continueButton()).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "One traveler more" }));
+  await user.click(screen.getByRole("button", { name: "One traveler more" }));
+  await user.click(screen.getByRole("radio", { name: /Family/ }));
+  expect(continueButton()).toBeDisabled();
+  await user.click(screen.getByRole("radio", { name: "Yes" }));
+  expect(screen.getByRole("group", { name: "How many of the 4 are children?" })).toHaveTextContent(
+    "1child",
+  );
+  await user.click(continueButton());
+
+  expect(screen.getByRole("heading", { name: "What is your budget?" })).toHaveFocus();
+  expect(continueButton()).toBeDisabled();
+  await user.click(screen.getByRole("radio", { name: /Comfortable/ }));
+  expect(screen.getByText(/about €320–600 a day for the group/)).toBeInTheDocument();
+  await user.click(continueButton());
+}
+
+const FAMILY_OF_FOUR = { count: 4, group: "family", withChildren: true, children: 1 };
+// €115 a day (middle of €80–150) × 3 days × 4 people.
+const COMFORTABLE_3_DAYS = {
+  tier: "comfortable",
+  perPersonPerDay: { min: 80, max: 150 },
+  totalEur: 1380,
+};
+
+async function chooseDates(user: User) {
   await user.click(screen.getByRole("button", { name: /^Friday 12 March 2027/ }));
   await user.click(screen.getByRole("button", { name: /^Sunday 14 March 2027/ }));
 }
@@ -112,6 +145,7 @@ describe("PlanTripWizard", () => {
     await user.click(screen.getByRole("radio", { name: /Kraków/ }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
+    await chooseTravelersAndBudget(user);
     expect(screen.getByRole("heading", { name: "When are you going to Kraków?" })).toBeVisible();
     await chooseDates(user);
     expect(screen.getByRole("list", { name: "Your trip, day by day" }).children).toHaveLength(3);
@@ -119,11 +153,15 @@ describe("PlanTripWizard", () => {
 
     expect(screen.getByText("Kraków, Poland")).toBeInTheDocument();
     expect(screen.getByText("Fri 12 Mar – Sun 14 Mar 2027")).toBeInTheDocument();
+    expect(screen.getByText("4 travelers: family, 1 child")).toBeInTheDocument();
+    expect(screen.getByText(/About €960–1,800 in total for the whole trip/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Create itinerary" }));
 
     expect(mocks.rememberTripPlan).toHaveBeenCalledWith({
       startingPoint: "known",
       destination: { id: "d4", slug: "kraków", city: "Kraków", country: "Poland" },
+      travelers: FAMILY_OF_FOUR,
+      budget: COMFORTABLE_3_DAYS,
       startDate: "2027-03-12",
       endDate: "2027-03-14",
     });
@@ -143,6 +181,7 @@ describe("PlanTripWizard", () => {
     await user.click(screen.getByRole("radio", { name: /Mountain/ }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
+    await chooseTravelersAndBudget(user);
     await chooseDates(user);
     await user.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByText("Mountain")).toBeInTheDocument();
@@ -151,6 +190,8 @@ describe("PlanTripWizard", () => {
     expect(mocks.rememberTripPlan).toHaveBeenCalledWith({
       startingPoint: "suggest",
       tripType: "mountain_ski",
+      travelers: FAMILY_OF_FOUR,
+      budget: COMFORTABLE_3_DAYS,
       startDate: "2027-03-12",
       endDate: "2027-03-14",
     });
@@ -160,15 +201,49 @@ describe("PlanTripWizard", () => {
     const user = userEvent.setup();
     render(<PlanTripWizard today={TODAY} initialDestinationSlug="split" />);
 
-    // Arriving from a city's page, the planner opens on the dates.
-    expect(
-      await screen.findByRole("heading", { name: "When are you going to Split?" }),
-    ).toBeInTheDocument();
-    await chooseDates(user);
+    // Arriving from a city's page, the planner opens on the travelers.
+    expect(await screen.findByRole("heading", { name: "Who is travelling?" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "One traveler fewer" }));
+    expect(screen.queryByRole("radiogroup", { name: "Who is going?" })).not.toBeInTheDocument();
+    await user.click(continueButton());
+    await user.click(screen.getByRole("radio", { name: /Premium/ }));
+    await user.click(continueButton());
+    // Trips longer than a week are fine.
+    await user.click(screen.getByRole("button", { name: /^Friday 12 March 2027/ }));
+    await user.click(screen.getByRole("button", { name: /^Tuesday 23 March 2027/ }));
+    expect(screen.getByRole("list", { name: "Your trip, day by day" }).children).toHaveLength(12);
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
+    expect(screen.getByText("Just you")).toBeInTheDocument();
+    expect(screen.getByText("12 days, 11 nights")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Change city" }));
     expect(screen.getByRole("radio", { name: /Split/ })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("marks the budget that matches the traveler's comfort preference", async () => {
+    const user = userEvent.setup();
+    mocks.fetchUserProfile.mockResolvedValue({
+      ...READY_PROFILE,
+      travel_preferences: {
+        travel_pace: "balanced",
+        climate_preference: "mild",
+        crowd_tolerance: "medium",
+        comfort_preference: "premium",
+      },
+    });
+    render(<PlanTripWizard today={TODAY} initialDestinationSlug="split" />);
+
+    await screen.findByRole("heading", { name: "Who is travelling?" });
+    await user.click(screen.getByRole("radio", { name: /A couple/ }));
+    expect(screen.queryByText("Are any children coming?")).not.toBeInTheDocument();
+    await user.click(continueButton());
+
+    expect(screen.getByRole("radio", { name: /Premium/ })).toHaveTextContent(
+      "Matches your profile",
+    );
+    // The budget is required: nothing is chosen for the traveler.
+    expect(screen.getByRole("radio", { name: /Premium/ })).toHaveAttribute("aria-checked", "false");
+    expect(continueButton()).toBeDisabled();
   });
 
   it("sends travelers without a profile to the questionnaire first", async () => {

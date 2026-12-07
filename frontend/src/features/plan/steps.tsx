@@ -13,16 +13,16 @@ import { TRIP_TYPES, type StartingPoint, type TripType } from "./trip-plan";
 
 /* ----------------------------------------------------------------- shared */
 
-const choiceBase =
+export const choiceBase =
   "rounded-control text-ink focus-visible:outline-ink border text-left transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none";
 
-const choiceState = (selected: boolean) =>
+export const choiceState = (selected: boolean) =>
   selected
     ? "border-lagoon bg-sky/35"
     : "border-ink/18 bg-ivory hover:border-lagoon/60 hover:bg-sky/15";
 
 /** The round marker the onboarding questions use, so a choice looks the same everywhere. */
-function RadioDot({ selected }: { selected: boolean }) {
+export function RadioDot({ selected }: { selected: boolean }) {
   return (
     <span
       aria-hidden="true"
@@ -40,7 +40,11 @@ function RadioDot({ selected }: { selected: boolean }) {
  * Arrow keys move the choice between the options of a radio group, as in a native one.
  * Each option is a button with role="radio"; only the chosen one (or the first) is tabbable.
  */
-function useRadioKeys<T extends string>(ids: T[], value: T | null, onChange: (id: T) => void) {
+export function useRadioKeys<T extends string>(
+  ids: T[],
+  value: T | null,
+  onChange: (id: T) => void,
+) {
   return (event: React.KeyboardEvent<HTMLElement>) => {
     const keys: Record<string, number> = {
       ArrowDown: 1,
