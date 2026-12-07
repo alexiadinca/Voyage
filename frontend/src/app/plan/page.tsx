@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { Container } from "@/components/layout/Container";
 import { PlanTripWizard } from "@/features/plan/PlanTripWizard";
 
 export const metadata: Metadata = {
@@ -11,9 +12,25 @@ export const metadata: Metadata = {
 
 export default function PlanPage({ searchParams }: PageProps<"/plan">) {
   return (
-    <Suspense fallback={<PlanTripWizard />}>
+    <Suspense fallback={<PlannerLoading />}>
       <PlanWithParams searchParams={searchParams} />
     </Suspense>
+  );
+}
+
+/**
+ * The static shell while the search params arrive. The planner itself cannot be prerendered:
+ * its calendar starts from today's date, which is only known when the page is requested.
+ */
+function PlannerLoading() {
+  return (
+    <Container className="py-12 sm:py-16">
+      <div className="rounded-card border-ink/12 bg-ivory shadow-soft mx-auto max-w-3xl border p-8">
+        <p role="status" className="text-ink/75 text-base">
+          Loading the trip planner…
+        </p>
+      </div>
+    </Container>
   );
 }
 

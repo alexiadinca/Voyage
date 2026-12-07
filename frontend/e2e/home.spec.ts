@@ -6,7 +6,8 @@ const introAttribute = (page: Page) =>
 const hero = (page: Page) =>
   page.getByRole("region", { name: "Where will your curiosity take you?" });
 
-const heroPhoto = (page: Page) => hero(page).getByRole("img", { name: /Vernazza/ });
+// The photo in the hero's figure, whichever place it shows, so a new photo does not break this.
+const heroPhoto = (page: Page) => hero(page).getByRole("figure").getByRole("img");
 
 const getStarted = (page: Page) => hero(page).getByRole("link", { name: "Let’s get started" });
 
