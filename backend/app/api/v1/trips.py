@@ -1,12 +1,14 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser
 from app.api.v1.profile import ProfileRepo
+from app.api.v1.weather import WeatherRepo, WeatherSvc
 from app.core.database import get_db
+from app.core.rate_limit import limiter, weather_refresh_limiter
 from app.repositories.shortlist_repository import ShortlistRepository, SQLAlchemyShortlistRepository
 from app.repositories.trip_repository import SQLAlchemyTripRepository, TripRepository
 from app.repositories.trip_save_repository import SQLAlchemyTripSaveRepository, TripSaveRepository
@@ -30,6 +32,7 @@ from app.schemas.trip_save import (
     SavedTripDetailResponse,
     TripSaveRequest,
 )
+from app.schemas.weather import TripWeatherResponse
 from app.services.trip_draft import (
     TripProfileIncompleteError,
     TripValidationError,
@@ -672,3 +675,57 @@ def patch_saved_itinerary_item(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
+
+
+@router.get(
+    "/{trip_id}/weather",
+    response_model=TripWeatherResponse,
+    tags=["weather"],
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Get day-by-day weather, outdoor risk flags, and indoor swap suggestions for a trip",
+)
+@limiter.limit("60/minute")
+async def read_trip_weather(
+    request: Request,
+    trip_id: UUID,
+    user: CurrentUser,
+    trip_save_repo: TripSaveRepo,
+    weather_repo: WeatherRepo,
+    weather_service: WeatherSvc,
+    include_alternatives: Annotated[
+        bool,
+        Query(description="Include nearby indoor POI alternatives for flagged outdoor items."),
+    ] = True,
+    refresh: Annotated[
+        bool,
+        Query(description="Bypass fresh cache if cached payload is older than 15 minutes."),
+    ] = False,
+) -> TripWeatherResponse:
+    """Return owner-scoped forecast/historical weather and activity risk breakdown for a trip."""
+    del request
+    detail = trip_save_repo.get_saved_trip_detail(trip_id, user.id)
+    if detail is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Trip not found.",
+        )
+    if detail.destination_id is None or detail.destination is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Associate a destination with this trip before requesting weather.",
+        )
+    if refresh:
+        weather_refresh_limiter.check(str(user.id))
+
+    return await weather_service.get_trip_weather(
+        weather_repo,
+        detail,
+        include_alternatives=include_alternatives,
+        refresh=refresh,
+    )
