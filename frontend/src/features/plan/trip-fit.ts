@@ -1,4 +1,5 @@
 import type { Destination } from "@/types/destination";
+import type { DestinationRecommendationItem } from "@/types/recommendation";
 import type { WeatherTripPreviewItem } from "@/types/weather";
 
 import { type Taste, tasteScores } from "./destination-match";
@@ -40,7 +41,44 @@ export type Suggestion = {
   budget: BudgetFit | null;
   weather: WeatherTripPreviewItem | null;
   climateSuits: boolean;
+  /** Model-generated reasons when ranked by POST /api/v1/recommendations/destinations. */
+  reasons?: string[];
+  /** Backend comfort-tier total trip cost estimate in EUR (excludes flights). */
+  estimatedCostEur?: number;
 };
+
+/** Maps backend ML recommendation items into Suggestion cards while keeping the server's order. */
+export function suggestionsFromRecommendations({
+  items,
+  destinations,
+  weatherById,
+}: {
+  items: DestinationRecommendationItem[];
+  destinations: Destination[];
+  weatherById: Record<string, WeatherTripPreviewItem | undefined>;
+}): Suggestion[] {
+  const byId = new Map(destinations.map((d) => [d.id, d]));
+  const bySlug = new Map(destinations.map((d) => [d.slug, d]));
+
+  return items.flatMap((item) => {
+    const destination = byId.get(item.destination_id) ?? bySlug.get(item.slug);
+    if (!destination) return [];
+    const weather = weatherById[destination.id] ?? null;
+    const fitScore = Math.round(Math.max(0, Math.min(100, item.compatibility_score)));
+    return [
+      {
+        destination,
+        score: item.compatibility_score / 100,
+        fitScore,
+        budget: item.budget_fit,
+        weather,
+        climateSuits: weather?.suits_preference ?? false,
+        reasons: item.recommendation_reasons,
+        estimatedCostEur: item.estimated_cost_eur,
+      },
+    ];
+  });
+}
 
 const WEIGHTS = { profile: 0.55, budget: 0.25, climate: 0.2 };
 

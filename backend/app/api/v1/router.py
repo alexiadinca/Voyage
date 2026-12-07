@@ -8,6 +8,7 @@ from app.api.v1 import (
     destination_ratings,
     destinations,
     profile,
+    recommendations,
     trips,
     weather,
 )
@@ -22,6 +23,7 @@ api_router.include_router(destination_ratings.router)
 api_router.include_router(destination_ratings.picks_router)
 api_router.include_router(destinations.router)
 api_router.include_router(profile.router)
+api_router.include_router(recommendations.router)
 api_router.include_router(trips.router)
 api_router.include_router(weather.router)
 

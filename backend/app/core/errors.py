@@ -15,6 +15,7 @@ from app.services.destination_ratings import (
     DestinationRatingsValidationError,
     RatedDestinationNotFoundError,
 )
+from app.services.destination_recommender import RecommenderProfileIncompleteError
 from app.services.place_tags import PlaceTagsProfileIncompleteError, PlaceTagsValidationError
 from app.services.questionnaire import QuestionnaireValidationError
 from app.services.trip_draft import TripValidationError
@@ -201,6 +202,17 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def destination_ratings_profile_incomplete_handler(
         _request: Request,
         exc: DestinationRatingsProfileIncompleteError,
+    ) -> JSONResponse:
+        payload = ErrorResponse(error="conflict", message=str(exc))
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content=payload.model_dump(),
+        )
+
+    @app.exception_handler(RecommenderProfileIncompleteError)
+    async def recommender_profile_incomplete_handler(
+        _request: Request,
+        exc: RecommenderProfileIncompleteError,
     ) -> JSONResponse:
         payload = ErrorResponse(error="conflict", message=str(exc))
         return JSONResponse(
