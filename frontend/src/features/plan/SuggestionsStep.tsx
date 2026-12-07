@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 
+import { WeatherIcon } from "@/components/weather/WeatherIcon";
 import { cn } from "@/lib/cn";
 import { CheckIcon } from "@/features/home/icons";
 
 import { choiceBase, choiceState, RadioDot, useRadioKeys } from "./steps";
-import { dailyCost, describeClimate, type Suggestion } from "./trip-fit";
+import { dailyCost, type Suggestion } from "./trip-fit";
+import { formatMarineChips, formatSnowChips, weatherCoverageMeta } from "./WeatherPreviewCard";
 
 /** How many suggestions show before "Show more". */
 const FIRST_PAGE = 5;
@@ -20,6 +22,7 @@ type SuggestionsStepProps = {
   matchIds: string[];
   days?: number | null;
   travelerCount?: number;
+  weatherLoading?: boolean;
 };
 
 /** The cities of the chosen trip type, best fit first, each with the reasons it fits. */
@@ -31,6 +34,7 @@ export function SuggestionsStep({
   matchIds,
   days,
   travelerCount,
+  weatherLoading = false,
 }: SuggestionsStepProps) {
   const [showAll, setShowAll] = useState(false);
   const selectedIndex = suggestions.findIndex((s) => s.destination.id === value);
@@ -59,11 +63,21 @@ export function SuggestionsStep({
         onKeyDown={onKeyDown}
         className="flex flex-col gap-3"
       >
-        {shown.map(({ destination, fitScore, budget, climate, climateSuits }, i) => {
+        {shown.map(({ destination, fitScore, budget, weather, climateSuits }, i) => {
           const selected = destination.id === value;
           const cost = dailyCost(destination);
           const groupTotal =
             cost !== null && days && travelerCount ? Math.round(cost * days * travelerCount) : null;
+          const meta = weather ? weatherCoverageMeta(weather.coverage) : null;
+          const conditionChips = weather
+            ? [...formatMarineChips(weather.marine), ...formatSnowChips(weather.snow)]
+            : [];
+          const weatherChips =
+            conditionChips.length > 0
+              ? conditionChips
+              : weather?.highlights[0]
+                ? [weather.highlights[0]]
+                : [];
           return (
             <button
               key={destination.id}
@@ -102,8 +116,42 @@ export function SuggestionsStep({
                   {budget === "above" && <Reason tone="warn">Above your budget</Reason>}
                   {climateSuits && <Reason tone="good">Weather you like</Reason>}
                 </span>
-                <span className="text-ink/75 flex flex-col gap-0.5 text-sm">
-                  {climate && <span>{describeClimate(climate)}.</span>}
+                <span className="text-ink/75 flex flex-col gap-1 text-sm">
+                  {weather && meta ? (
+                    <span className="flex flex-col gap-1">
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        <WeatherIcon
+                          condition={weather.dominant_condition}
+                          className="text-lagoon size-4 shrink-0"
+                        />
+                        <span
+                          className={cn(
+                            "border-ink/15 inline-flex items-center rounded-full border px-2 py-0.5 text-[0.7rem] leading-none font-semibold",
+                            meta.badgeClass,
+                          )}
+                        >
+                          {meta.compactBadge}
+                        </span>
+                        <span>{weather.summary_text}</span>
+                      </span>
+                      {weatherChips.length > 0 && (
+                        <span className="flex flex-wrap gap-1.5">
+                          {weatherChips.map((chip) => (
+                            <span
+                              key={chip}
+                              className="border-ink/15 bg-aqua/25 text-ink rounded-full border px-2 py-0.5 text-xs font-medium"
+                            >
+                              {chip}
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    weatherLoading && (
+                      <span className="text-ink/60">Checking weather for your dates…</span>
+                    )
+                  )}
                   {cost !== null && (
                     <span>
                       Affordability: about €{Math.round(cost)}/day per person
