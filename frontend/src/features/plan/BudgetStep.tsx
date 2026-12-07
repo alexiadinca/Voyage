@@ -19,6 +19,8 @@ type BudgetStepProps = {
   travelerCount: number;
   /** The tier that matches the comfort level in the traveler's profile, if known. */
   suggested: BudgetTier | null;
+  /** The tier a typical day in the chosen city falls in, when the city is known. */
+  typical?: { tier: BudgetTier; city: string } | null;
 };
 
 /** One answer, like a quiz question. The axis below shows where the chosen range sits. */
@@ -28,6 +30,7 @@ export function BudgetStep({
   labelledBy,
   travelerCount,
   suggested,
+  typical = null,
 }: BudgetStepProps) {
   const onKeyDown = useRadioKeys(
     BUDGET_TIERS.map((t) => t.id),
@@ -71,6 +74,11 @@ export function BudgetStep({
                     {formatTierRange(id)}
                     <span className="text-ink/70 font-normal"> per person a day</span>
                   </span>
+                  {typical?.tier === id && (
+                    <span className="border-ink/15 bg-sky/60 text-ink inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold">
+                      Typical for {typical.city}
+                    </span>
+                  )}
                   {suggested === id && (
                     <span className="border-ink/15 bg-sage text-ink inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold">
                       Matches your profile

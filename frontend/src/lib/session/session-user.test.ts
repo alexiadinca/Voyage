@@ -33,7 +33,7 @@ describe("toSessionUser", () => {
 describe("flowHref", () => {
   it("sends the quiz to onboarding until the profile is complete", () => {
     expect(flowHref("discover", false)).toBe("/onboarding");
-    expect(flowHref("discover", true)).toBe("/discover");
+    expect(flowHref("discover", true)).toBe("/plan?start=suggest");
   });
 
   it("always sends planners to /plan", () => {

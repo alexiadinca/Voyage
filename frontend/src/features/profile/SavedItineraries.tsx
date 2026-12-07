@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { cn } from "@/lib/cn";
-import { fetchSavedItineraries, USE_SAMPLE_ITINERARIES } from "@/lib/itineraries/api";
+import { fetchSavedItineraries } from "@/lib/itineraries/api";
 import { getAccessToken } from "@/lib/profile/api";
 import type { SavedItinerary } from "@/types/itinerary";
 
@@ -83,17 +84,17 @@ export function SavedItineraries() {
   let summary: string;
   if (state.status === "loading") summary = "Loading your saved trips…";
   else if (state.status === "error") summary = "Your saved trips could not be loaded.";
-  else if (state.items.length === 0) summary = "No saved trips yet.";
+  else if (state.items.length === 0) summary = "No trips yet.";
   else {
     const next = trips?.upcoming[0];
-    const count = plural(state.items.length, "saved trip", "saved trips");
+    const count = plural(state.items.length, "trip", "trips");
     summary = next
-      ? `${count}. Next: ${next.destination} on ${dayMonth.format(localDate(next.start_date))}.`
+      ? `${count}. Next: ${next.destination ?? "a trip"} on ${dayMonth.format(localDate(next.start_date))}.`
       : `${count}.`;
   }
 
   return (
-    <AccountSection title="Saved itineraries" summary={summary}>
+    <AccountSection title="Your trips" summary={summary}>
       {state.status === "loading" && (
         <p role="status" className="text-ink/75 text-[0.9375rem]">
           Loading your saved trips…
@@ -119,8 +120,7 @@ export function SavedItineraries() {
       {state.status === "ready" && state.items.length === 0 && (
         <div className="flex flex-col items-start gap-4">
           <p className="text-ink/80 max-w-[var(--container-prose)] text-[0.9375rem]">
-            Trips you save from the itinerary planner appear here, with their dates and the number
-            of places to visit.
+            Trips you plan appear here, with their dates and the number of places to visit.
           </p>
           <ButtonLink href="/plan">Plan a trip</ButtonLink>
         </div>
@@ -128,11 +128,6 @@ export function SavedItineraries() {
 
       {trips && state.status === "ready" && state.items.length > 0 && (
         <div className="flex flex-col gap-4">
-          {USE_SAMPLE_ITINERARIES && (
-            <StatusMessage tone="info" label="Sample trips">
-              These trips are examples. Itineraries you save in the planner will replace them.
-            </StatusMessage>
-          )}
           <ul className="rounded-card border-ink/12 bg-ivory shadow-soft divide-ink/10 divide-y border">
             {trips.upcoming.map((trip) => (
               <TripRow key={trip.id} trip={trip} past={false} />
@@ -155,7 +150,7 @@ function TripRow({ trip, past }: { trip: SavedItinerary; past: boolean }) {
   const end = localDate(trip.end_date);
 
   return (
-    <li className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+    <li className="hover:bg-sky/10 relative flex flex-col gap-4 p-5 transition-colors duration-150 motion-reduce:transition-none sm:flex-row sm:items-center sm:gap-6 sm:p-6">
       {/* Tear-off calendar leaf with the first day of the trip. */}
       <div
         aria-hidden="true"
@@ -180,8 +175,19 @@ function TripRow({ trip, past }: { trip: SavedItinerary; past: boolean }) {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className={cn("text-lg font-semibold", past ? "text-ink/70" : "text-ink")}>
-            {trip.destination}, {trip.country}
+            {/* The whole row opens the trip; the link sits on its name. */}
+            <Link
+              href={`/trips/${trip.id}`}
+              className="focus-visible:outline-ink rounded-control underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {trip.destination ? `${trip.destination}, ${trip.country}` : "Trip in progress"}
+            </Link>
           </h3>
+          {trip.status === "draft" && (
+            <span className="rounded-control bg-sun/60 text-ink px-2 py-0.5 text-xs font-semibold">
+              Days not planned yet
+            </span>
+          )}
           {past && (
             <span className="rounded-control bg-ink/8 text-ink/70 px-2 py-0.5 text-xs font-semibold">
               Past trip
@@ -195,10 +201,14 @@ function TripRow({ trip, past }: { trip: SavedItinerary; past: boolean }) {
 
       <div className="text-ink/75 flex flex-col gap-0.5 text-sm sm:items-end sm:text-right">
         <span className="text-ink font-semibold">
-          {plural(trip.day_count, "day", "days")}, {plural(trip.stop_count, "stop", "stops")}
+          {plural(trip.day_count, "day", "days")}
+          {trip.status !== "draft" && `, ${plural(trip.stop_count, "stop", "stops")}`}
         </span>
         <span>
-          Saved <time dateTime={trip.saved_at}>{savedOn.format(new Date(trip.saved_at))}</time>
+          {trip.saved_at ? "Saved" : "Started"}{" "}
+          <time dateTime={trip.saved_at ?? trip.created_at}>
+            {savedOn.format(new Date(trip.saved_at ?? trip.created_at))}
+          </time>
         </span>
       </div>
     </li>

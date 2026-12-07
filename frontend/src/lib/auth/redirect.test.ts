@@ -45,7 +45,9 @@ describe("postAuthPath", () => {
       "/trips",
     );
     expect(postAuthPath({ onboardingCompleted: true, flow: "plan" })).toBe("/plan");
-    expect(postAuthPath({ onboardingCompleted: true, flow: "discover" })).toBe("/discover");
+    expect(postAuthPath({ onboardingCompleted: true, flow: "discover" })).toBe(
+      "/plan?start=suggest",
+    );
     expect(postAuthPath({ onboardingCompleted: true })).toBe("/dashboard");
   });
 

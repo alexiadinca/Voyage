@@ -19,8 +19,13 @@ export default function PlanPage({ searchParams }: PageProps<"/plan">) {
 
 async function PlanWithParams({ searchParams }: Pick<PageProps<"/plan">, "searchParams">) {
   const params = await searchParams;
-  const destination = Array.isArray(params.destination)
-    ? params.destination[0]
-    : params.destination;
-  return <PlanTripWizard initialDestinationSlug={destination ?? null} />;
+  const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+  const destination = first(params.destination);
+  const start = first(params.start);
+  return (
+    <PlanTripWizard
+      initialDestinationSlug={destination ?? null}
+      initialStart={start === "suggest" ? "suggest" : null}
+    />
+  );
 }

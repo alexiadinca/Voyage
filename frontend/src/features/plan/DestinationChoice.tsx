@@ -2,7 +2,8 @@
 
 import { useId, useMemo, useRef, useState } from "react";
 
-import type { MarkerColor } from "@/components/map/types";
+import { MapView } from "@/components/map/MapView";
+import type { MapMarker, MarkerColor } from "@/components/map/types";
 import { cn } from "@/lib/cn";
 import { DESTINATION_CATEGORIES } from "@/features/destinations/categories";
 import { CheckIcon } from "@/features/home/icons";
@@ -10,7 +11,7 @@ import type { Destination } from "@/types/destination";
 import type { InterestScores } from "@/types/profile";
 
 import { fitsMood, MOODS, pickRandom, profileMatches } from "./destination-match";
-import { DiceIcon, SearchIcon } from "./icons";
+import { DiceIcon, MapIcon, SearchIcon } from "./icons";
 import { choiceBase, choiceState, RadioDot, useRadioKeys } from "./steps";
 
 const swatches: Record<MarkerColor, string> = {
@@ -71,6 +72,7 @@ export function DestinationChoice({
   const [query, setQuery] = useState("");
   const [mood, setMood] = useState<string>(ALL);
   const [surprise, setSurprise] = useState<string | null>(null);
+  const [showMap, setShowMap] = useState(false);
 
   const matchIds = useMemo(
     () => profileMatches(destinations, profileInterests),
@@ -123,6 +125,15 @@ export function DestinationChoice({
     option?.scrollIntoView({ block: "nearest" });
     option?.focus({ preventScroll: true });
   }
+
+  const markers: MapMarker[] = visible.map((d) => ({
+    id: d.id,
+    latitude: d.latitude,
+    longitude: d.longitude,
+    title: d.city,
+    subtitle: d.country,
+    category: d.primary_category,
+  }));
 
   const surprised = surprise ? destinations.find((d) => d.id === surprise) : null;
   const countText =
@@ -203,19 +214,44 @@ export function DestinationChoice({
             ? `Surprise pick: ${surprised.city}, ${surprised.country}.`
             : `${countText}${selected && !selectedVisible ? `. Selected: ${selected.city}.` : "."}`}
         </p>
-        <button
-          type="button"
-          onClick={surpriseMe}
-          disabled={visible.length === 0}
-          className={cn(
-            "rounded-control border-ink/20 text-ink hover:border-lagoon/60 hover:bg-sky/25 inline-flex min-h-11 items-center gap-2 border px-4 text-[0.9375rem] font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none",
-            focusRing,
-          )}
-        >
-          <DiceIcon className="size-5" />
-          Surprise me
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setShowMap((open) => !open)}
+            aria-expanded={showMap}
+            className={cn(
+              "rounded-control border-ink/20 text-ink hover:border-lagoon/60 hover:bg-sky/25 inline-flex min-h-11 items-center gap-2 border px-4 text-[0.9375rem] font-semibold transition-colors duration-150 motion-reduce:transition-none",
+              focusRing,
+            )}
+          >
+            <MapIcon className="size-5" />
+            {showMap ? "Hide map" : "Show on map"}
+          </button>
+          <button
+            type="button"
+            onClick={surpriseMe}
+            disabled={visible.length === 0}
+            className={cn(
+              "rounded-control border-ink/20 text-ink hover:border-lagoon/60 hover:bg-sky/25 inline-flex min-h-11 items-center gap-2 border px-4 text-[0.9375rem] font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none",
+              focusRing,
+            )}
+          >
+            <DiceIcon className="size-5" />
+            Surprise me
+          </button>
+        </div>
       </div>
+
+      {showMap && visible.length > 0 && (
+        <MapView
+          label="Map of the cities in the list"
+          markers={markers}
+          categories={DESTINATION_CATEGORIES}
+          selectedId={value}
+          onSelect={(id) => id && choose(id)}
+          className="h-72 sm:h-80"
+        />
+      )}
 
       {visible.length === 0 ? (
         <div className="rounded-control border-ink/15 bg-sky/15 flex flex-col items-start gap-3 border px-4 py-4">

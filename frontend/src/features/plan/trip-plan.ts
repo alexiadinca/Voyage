@@ -1,6 +1,7 @@
 import type { IsoDate } from "@/lib/dates/calendar";
 import type { Destination, DestinationCategory } from "@/types/destination";
 import type { ComfortPreference } from "@/types/profile";
+import type { TripCreatePayload } from "@/types/trip";
 
 /**
  * The longest trip the planner accepts, counting both the first and the last day. A
@@ -215,12 +216,32 @@ type TripPlanCommon = {
 };
 
 /**
- * What the planner hands on when the traveler confirms. A known trip names the destination;
- * a suggested trip names the kind of place, and the recommendations pick the city.
+ * What the planner hands on when the traveler confirms. Both paths end with a city: the
+ * traveler picks it, or picks it from the suggestions for their kind of trip.
  */
-export type TripPlanRequest =
-  | (TripPlanCommon & {
-      startingPoint: "known";
-      destination: Pick<Destination, "id" | "slug" | "city" | "country">;
-    })
-  | (TripPlanCommon & { startingPoint: "suggest"; tripType: TripType });
+export type TripPlanRequest = TripPlanCommon & {
+  startingPoint: StartingPoint;
+  /** The kind of trip, when Voyage suggested the city. */
+  tripType: TripType | null;
+  destination: Pick<Destination, "id" | "slug" | "city" | "country">;
+};
+
+/** The comfort level the trips API knows that is closest to the budget option. */
+const COMFORT_FOR_TIER: Record<BudgetTier, ComfortPreference> = {
+  budget: "economy",
+  comfortable: "standard",
+  premium: "premium",
+  luxury: "premium",
+};
+
+/** Body of `POST /api/v1/trips`. Who travels and the children stay in the planner for now. */
+export function toCreatePayload(request: TripPlanRequest): TripCreatePayload {
+  return {
+    start_date: request.startDate,
+    end_date: request.endDate,
+    total_budget_eur: request.budget.totalEur,
+    traveler_count: request.travelers.count,
+    destination_id: request.destination.id,
+    preference_overrides: { comfort_preference: COMFORT_FOR_TIER[request.budget.tier] },
+  };
+}

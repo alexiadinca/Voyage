@@ -93,3 +93,21 @@ export function DiceIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function MapIcon({ className }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      aria-hidden="true"
+      focusable="false"
+      className={className ?? "size-5"}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    >
+      <path d="M2.5 5.2 7.3 3l5.4 2.2 4.8-2.2v11.8l-4.8 2.2-5.4-2.2-4.8 2.2z" />
+      <path d="M7.3 3v11.8M12.7 5.2V17" />
+    </svg>
+  );
+}
