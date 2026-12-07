@@ -21,5 +21,6 @@ async function PlaceTagsWithParams({
   searchParams,
 }: Pick<PageProps<"/profile/place-tags">, "searchParams">) {
   const params = await searchParams;
-  return <PlaceTagsPicker next={safeNextPath(params.next)} />;
+  const rawOnboarding = Array.isArray(params.onboarding) ? params.onboarding[0] : params.onboarding;
+  return <PlaceTagsPicker next={safeNextPath(params.next)} onboarding={rawOnboarding === "1"} />;
 }

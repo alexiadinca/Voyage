@@ -49,6 +49,12 @@ const PREFERENCE_LABELS: {
 
 type CardHeading = "h2" | "h3";
 
+function formatPlaceTagLabel(tagId: string, labels?: Record<string, string>): string {
+  if (labels?.[tagId]) return labels[tagId];
+  const readable = tagId.replaceAll("_", " ").trim();
+  return readable ? readable.charAt(0).toUpperCase() + readable.slice(1) : tagId;
+}
+
 /** Card listing each interest score as a labeled bar. */
 export function InterestScoresCard({
   scores,
@@ -93,14 +99,21 @@ export function InterestScoresCard({
   );
 }
 
-/** Card listing the practical travel-style preferences. */
+/** Card listing the practical travel-style preferences and optional saved place tags. */
 export function TravelStyleCard({
   preferences,
   headingAs: Heading = "h2",
+  placeTags,
+  placeTagLabels,
 }: {
   preferences: TravelPreferences;
   headingAs?: CardHeading;
+  placeTags?: string[];
+  placeTagLabels?: Record<string, string>;
 }) {
+  const subheading = Heading === "h3" ? "h4" : "h3";
+  const Subheading = subheading;
+
   return (
     <div className="rounded-card border-ink/12 bg-ivory shadow-soft border p-6">
       <Heading className="text-ink text-lg font-semibold">Travel style preferences</Heading>
@@ -117,6 +130,25 @@ export function TravelStyleCard({
           </div>
         ))}
       </dl>
+      {placeTags !== undefined && (
+        <div className="border-ink/10 mt-6 border-t pt-5">
+          <Subheading className="text-ink text-sm font-semibold">Place tags</Subheading>
+          {placeTags.length > 0 ? (
+            <ul aria-label="Place tags" className="mt-3 flex flex-wrap gap-2">
+              {placeTags.map((tagId) => (
+                <li
+                  key={tagId}
+                  className="border-lagoon/30 bg-sky/25 text-ink rounded-full border px-3 py-1 text-sm font-medium"
+                >
+                  {formatPlaceTagLabel(tagId, placeTagLabels)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-ink/70 mt-2 text-sm">No place tags selected yet.</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -129,6 +161,7 @@ type ProfileSummaryProps = {
   primaryLabel?: string;
   onEdit?: () => void;
   editHref?: string;
+  placeTagLabels?: Record<string, string>;
   /**
    * "page" renders its own h1 title. "embedded" drops the title, for when a surrounding
    * section already names it (the account page).
@@ -153,6 +186,7 @@ export function ProfileSummary({
   primaryLabel = "Continue to dashboard",
   onEdit,
   editHref,
+  placeTagLabels,
   variant = "page",
 }: ProfileSummaryProps) {
   const scores = profile.interest_scores;
@@ -208,7 +242,12 @@ export function ProfileSummary({
 
       <div className="grid gap-6 lg:grid-cols-2">
         <InterestScoresCard scores={scores} headingAs={cardHeading} />
-        <TravelStyleCard preferences={prefs} headingAs={cardHeading} />
+        <TravelStyleCard
+          preferences={prefs}
+          headingAs={cardHeading}
+          placeTags={profile.place_tags ?? []}
+          placeTagLabels={placeTagLabels}
+        />
       </div>
 
       <p className="text-ink/70 text-sm">

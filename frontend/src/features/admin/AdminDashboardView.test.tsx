@@ -70,7 +70,7 @@ describe("AdminDashboardView", () => {
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/dashboard"));
   });
 
-  it("renders Admin dashboard heading and a single link to /admin/users for admins", async () => {
+  it("renders Admin dashboard heading and links to /admin/users and /admin/destinations for admins", async () => {
     mockApi.fetchUserProfile.mockResolvedValueOnce({
       onboarding_completed: true,
       is_admin: true,
@@ -85,8 +85,10 @@ describe("AdminDashboardView", () => {
 
     expect(await screen.findByRole("heading", { name: "Admin dashboard" })).toBeInTheDocument();
     const links = screen.getAllByRole("link");
-    expect(links).toHaveLength(1);
+    expect(links).toHaveLength(2);
     expect(links[0]).toHaveAccessibleName(/Manage user roles and see answers/i);
     expect(links[0]).toHaveAttribute("href", "/admin/users");
+    expect(links[1]).toHaveAccessibleName(/Destination scores & cost review/i);
+    expect(links[1]).toHaveAttribute("href", "/admin/destinations");
   });
 });

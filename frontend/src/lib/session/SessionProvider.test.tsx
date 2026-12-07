@@ -249,7 +249,7 @@ describe("session restoration and isolation", () => {
     expect(requestWelcomeEmail).toHaveBeenNthCalledWith(2, "u2", "token-2");
   });
 
-  it("shows the Admin link in SiteHeader only when the profile reports is_admin=true", async () => {
+  it("reports isAdmin=true only when the profile reports is_admin=true", async () => {
     fetchUserProfile.mockResolvedValueOnce({
       onboarding_completed: true,
       is_admin: true,
@@ -260,11 +260,24 @@ describe("session restoration and isolation", () => {
       travel_preferences: null,
     });
 
-    renderSignedIn();
+    function AdminFlag() {
+      const { isAdmin } = useSession();
+      return <span data-testid="admin-flag">{String(isAdmin)}</span>;
+    }
+
+    window.history.replaceState(null, "", "/");
+    render(
+      <SessionProvider>
+        <SiteHeader />
+        <AdminFlag />
+      </SessionProvider>,
+    );
+    act(() => emit("INITIAL_SESSION", session));
 
     await waitFor(() => {
-      expect(screen.getAllByRole("link", { name: "Admin" })[0]).toHaveAttribute("href", "/admin");
+      expect(screen.getByTestId("admin-flag")).toHaveTextContent("true");
     });
+    expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
 
     const nonAdminSession = {
       access_token: "token-2",
@@ -274,7 +287,7 @@ describe("session restoration and isolation", () => {
     act(() => emit("SIGNED_IN", nonAdminSession));
 
     await waitFor(() => {
-      expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+      expect(screen.getByTestId("admin-flag")).toHaveTextContent("false");
     });
   });
 });

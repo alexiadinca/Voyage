@@ -1,6 +1,8 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { PlaceTags } from "@/types/place-tags";
 import type { UserProfile } from "@/types/profile";
 
 import { ProfileView } from "./ProfileView";
@@ -20,6 +22,7 @@ let session: {
 const mockApi = {
   getAccessToken: vi.fn<() => Promise<string | null>>(),
   fetchUserProfile: vi.fn<(token: string) => Promise<UserProfile>>(),
+  fetchPlaceTags: vi.fn<(token: string) => Promise<PlaceTags>>(),
 };
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -34,6 +37,10 @@ vi.mock("@/lib/profile/api", () => ({
   },
   getAccessToken: () => mockApi.getAccessToken(),
   fetchUserProfile: (token: string) => mockApi.fetchUserProfile(token),
+}));
+vi.mock("@/lib/profile/place-tags", () => ({
+  PLACE_TAGS_PATH: "/profile/place-tags",
+  fetchPlaceTags: (token: string) => mockApi.fetchPlaceTags(token),
 }));
 
 const INCOMPLETE_PROFILE: UserProfile = {
@@ -82,6 +89,23 @@ beforeEach(() => {
   };
   mockApi.getAccessToken.mockResolvedValue("token-1");
   mockApi.fetchUserProfile.mockResolvedValue(COMPLETED_PROFILE);
+  mockApi.fetchPlaceTags.mockResolvedValue({
+    version: 1,
+    limits: { max_per_group: 3, max_total: 12, min_total: 3 },
+    groups: [
+      {
+        id: "culture",
+        label: "Culture",
+        tags: [
+          { id: "history", label: "History & heritage", hint: "" },
+          { id: "hiking", label: "Hiking trails", hint: "" },
+          { id: "seafood", label: "Seafood", hint: "" },
+        ],
+      },
+    ],
+    selected: [],
+    onboarding_completed: true,
+  });
 });
 
 describe("ProfileView", () => {
@@ -98,49 +122,88 @@ describe("ProfileView", () => {
     render(<ProfileView />);
 
     expect(await screen.findByText("Locked until you take the travel quiz")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add places tags" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Modify preferences" }));
+    expect(screen.getByRole("link", { name: "Retake questionnaire" })).toHaveAttribute(
+      "href",
+      "/onboarding?next=%2Fprofile",
+    );
+    expect(screen.getByRole("button", { name: "Add place tags" })).toBeDisabled();
     expect(screen.getByText("Take the travel quiz first to add place tags.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Rate destinations" })).toBeDisabled();
     expect(screen.getByText("Take the travel quiz first to rate destinations.")).toBeVisible();
     expect(router.replace).not.toHaveBeenCalled();
   });
 
-  it("renders signed-in account details and profile summary when completed", async () => {
-    render(<ProfileView />);
-
-    expect(await screen.findByText("ana@example.com")).toBeInTheDocument();
-    expect(screen.getByText("Profile saved")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to dashboard" })).toHaveAttribute(
-      "href",
-      "/dashboard",
-    );
-    expect(
-      screen
-        .getAllByRole("link")
-        .find((link) => link.getAttribute("href") === "/onboarding?mode=edit&next=%2Fprofile"),
-    ).toBeDefined();
-  });
-
-  it("links to the place tag picker and shows how many tags are saved", async () => {
+  it("starts Your travel profile collapsed, expands it, and shows place tags in the rightmost card", async () => {
     mockApi.fetchUserProfile.mockResolvedValue({
       ...COMPLETED_PROFILE,
       place_tags: ["history", "hiking", "seafood"],
     });
     render(<ProfileView />);
 
-    expect(await screen.findByRole("link", { name: "Add places tags" })).toHaveAttribute(
+    expect(await screen.findByText("ana@example.com")).toBeInTheDocument();
+    const profileToggle = screen.getByRole("button", { name: "Your travel profile" });
+    expect(profileToggle).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(profileToggle);
+    expect(profileToggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Profile saved")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to dashboard" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
+    expect(screen.queryByRole("link", { name: "Edit preferences" })).not.toBeInTheDocument();
+
+    const tagsList = screen.getByRole("list", { name: "Place tags" });
+    expect(within(tagsList).getByText("History & heritage")).toBeVisible();
+    expect(within(tagsList).getByText("Hiking trails")).toBeVisible();
+    expect(within(tagsList).getByText("Seafood")).toBeVisible();
+  });
+
+  it("renders Modify preferences dropdown with Retake questionnaire, Edit place tags, and Rate destinations", async () => {
+    mockApi.fetchUserProfile.mockResolvedValue({
+      ...COMPLETED_PROFILE,
+      place_tags: ["history", "hiking", "seafood"],
+      destination_picks_completed: false,
+    });
+    render(<ProfileView />);
+
+    const modifyToggle = await screen.findByRole("button", { name: "Modify preferences" });
+    expect(modifyToggle).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(modifyToggle);
+    expect(modifyToggle).toHaveAttribute("aria-expanded", "true");
+
+    expect(screen.getByRole("link", { name: "Retake questionnaire" })).toHaveAttribute(
+      "href",
+      "/onboarding?mode=edit&next=%2Fprofile",
+    );
+    expect(screen.getByRole("link", { name: "Edit place tags" })).toHaveAttribute(
       "href",
       "/profile/place-tags",
     );
     expect(screen.getByText("3 tags saved")).toBeVisible();
-  });
-
-  it("opens the destination picks for editing when the quiz is completed", async () => {
-    render(<ProfileView />);
-
-    expect(await screen.findByRole("link", { name: "Rate destinations" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Rate destinations" })).toHaveAttribute(
       "href",
       "/onboarding/destinations?mode=edit",
+    );
+  });
+
+  it("shows See and re-rate destinations and Add place tags according to saved state", async () => {
+    mockApi.fetchUserProfile.mockResolvedValue({
+      ...COMPLETED_PROFILE,
+      place_tags: [],
+      destination_picks_completed: true,
+    });
+    render(<ProfileView />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Modify preferences" }));
+    expect(screen.getByRole("link", { name: "See and re-rate destinations" })).toHaveAttribute(
+      "href",
+      "/onboarding/destinations?mode=edit",
+    );
+    expect(screen.getByRole("link", { name: "Add place tags" })).toHaveAttribute(
+      "href",
+      "/profile/place-tags",
     );
   });
 

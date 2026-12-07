@@ -13,14 +13,17 @@ import {
   fetchPlaceTags,
   PLACE_TAGS_PATH,
   placeTagsHref,
+  placeTagsOnboardingHref,
   savePlaceTags,
 } from "@/lib/profile/place-tags";
 import { useSession } from "@/lib/session/SessionProvider";
 import type { PlaceTagGroup, PlaceTags } from "@/types/place-tags";
 
 type PlaceTagsPickerProps = {
-  /** Safe same-site path to continue to. Defaults to the account page. */
+  /** Safe same-site path to continue to. Defaults to the account page (or city map during onboarding). */
   next: string | null;
+  /** True when visited as the final step of initial onboarding. */
+  onboarding?: boolean;
 };
 
 type LoadState =
@@ -29,7 +32,7 @@ type LoadState =
   | { status: "ready"; tagSet: PlaceTags };
 
 /** Page where the traveler picks the kinds of places they enjoy. */
-export function PlaceTagsPicker({ next }: PlaceTagsPickerProps) {
+export function PlaceTagsPicker({ next, onboarding = false }: PlaceTagsPickerProps) {
   const router = useRouter();
   const session = useSession();
 
@@ -42,7 +45,13 @@ export function PlaceTagsPicker({ next }: PlaceTagsPickerProps) {
   const savingRef = useRef(false);
   const visitRef = useRef(0);
 
-  const loginHref = withNext("/login", next ? placeTagsHref(next) : PLACE_TAGS_PATH);
+  const exitHref = next ?? (onboarding ? "/destinations" : "/profile");
+  const returnPath = onboarding
+    ? placeTagsOnboardingHref(exitHref)
+    : next
+      ? placeTagsHref(next)
+      : PLACE_TAGS_PATH;
+  const loginHref = withNext("/login", returnPath);
 
   // Next.js keeps this page's state after navigating away: every visit starts from the saved tags.
   useLayoutEffect(() => {
@@ -126,6 +135,10 @@ export function PlaceTagsPicker({ next }: PlaceTagsPickerProps) {
       if (visit !== visitRef.current) return;
       setSelected(tagSet.selected);
       setLoadState({ status: "ready", tagSet });
+      if (onboarding) {
+        router.push(exitHref);
+        return;
+      }
       setSaved(true);
     } catch (err) {
       if (visit !== visitRef.current) return;
@@ -228,8 +241,12 @@ export function PlaceTagsPicker({ next }: PlaceTagsPickerProps) {
                   )}
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  <ButtonLink href={next ?? "/profile"} variant="secondary" size="lg">
-                    {next && next !== "/profile" ? "Continue" : "Back to your account"}
+                  <ButtonLink href={exitHref} variant="secondary" size="lg">
+                    {onboarding
+                      ? "Skip to city map"
+                      : next && next !== "/profile"
+                        ? "Continue"
+                        : "Back to your account"}
                   </ButtonLink>
                   <Button
                     size="lg"

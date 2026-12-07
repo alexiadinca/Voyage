@@ -342,4 +342,25 @@ describe("DestinationPicksView", () => {
     );
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login?next=/picks"));
   });
+
+  it("renders a skip button when onSkip is provided and calls it on click", async () => {
+    const user = userEvent.setup();
+    const onSkip = vi.fn();
+    mockApi.fetchPicks.mockResolvedValue(NO_PICKS);
+    render(
+      <DestinationPicksView
+        loginHref="/login"
+        questionnaireHref="/onboarding"
+        kicker="Kicker"
+        continueLabel="Continue"
+        onContinue={onContinue}
+        onSkip={onSkip}
+        skipLabel="Skip to place tags"
+      />,
+    );
+
+    const skipButton = await screen.findByRole("button", { name: "Skip to place tags" });
+    await user.click(skipButton);
+    expect(onSkip).toHaveBeenCalledTimes(1);
+  });
 });

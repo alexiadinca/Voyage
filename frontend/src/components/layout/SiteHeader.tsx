@@ -26,21 +26,21 @@ export function SiteHeader({ user: userProp, onLogout }: SiteHeaderProps) {
   const controlled = userProp !== undefined;
   const user = controlled ? userProp : session.user;
   const status = controlled ? (userProp ? "signed-in" : "signed-out") : session.status;
-  const isAdmin = controlled ? userProp?.isAdmin === true : session.isAdmin;
   const logout = onLogout ?? session.signOut;
 
   return (
     <header className="glass-lagoon text-ivory sticky top-0 z-40">
       <Container className="relative flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
         <Logo />
-        {/* Narrow screens have no room for it here: see the account menu and the footer. */}
-        <nav aria-label="Explore" className="mr-auto hidden items-center gap-1 sm:flex">
-          <ButtonLink href="/plan" variant="ghost" surface="dark">
-            Plan a trip
+        <nav aria-label="Primary" className="mr-auto hidden items-center gap-1 sm:flex">
+          <ButtonLink href="/" variant="ghost" surface="dark">
+            Home
           </ButtonLink>
-          <ButtonLink href="/destinations" variant="ghost" surface="dark">
-            City map
-          </ButtonLink>
+          {status === "signed-in" && user && (
+            <ButtonLink href="/dashboard" variant="ghost" surface="dark">
+              Dashboard
+            </ButtonLink>
+          )}
         </nav>
         <nav aria-label="Account" className="flex items-center">
           {status === "loading" && (
@@ -49,7 +49,7 @@ export function SiteHeader({ user: userProp, onLogout }: SiteHeaderProps) {
           )}
           {status === "signed-out" && <SignedOutActions />}
           {status === "signed-in" && user && (
-            <SignedInActions firstName={user.firstName} isAdmin={isAdmin} onLogout={logout} />
+            <SignedInActions firstName={user.firstName} onLogout={logout} />
           )}
         </nav>
       </Container>
@@ -89,11 +89,9 @@ function useLogout(onLogout: () => void | Promise<void>) {
 
 function SignedInActions({
   firstName,
-  isAdmin,
   onLogout,
 }: {
   firstName: string | null;
-  isAdmin: boolean;
   onLogout: () => void | Promise<void>;
 }) {
   const { pending, run } = useLogout(onLogout);
@@ -107,37 +105,22 @@ function SignedInActions({
         >
           {greeting(firstName)}
         </p>
-        {isAdmin && (
-          <ButtonLink href="/admin" variant="ghost" surface="dark">
-            Admin
-          </ButtonLink>
-        )}
-        <ButtonLink href="/profile" variant="ghost" surface="dark">
-          Account
-        </ButtonLink>
         <Button variant="outline" surface="dark" onClick={run} disabled={pending}>
           {pending ? "Logging out…" : "Logout"}
         </Button>
       </div>
-      <CompactAccountMenu
-        firstName={firstName}
-        isAdmin={isAdmin}
-        pending={pending}
-        onLogout={run}
-      />
+      <CompactAccountMenu firstName={firstName} pending={pending} onLogout={run} />
     </>
   );
 }
 
-/** On narrow screens the greeting, Account and Logout share one disclosure menu. */
+/** On narrow screens the greeting, navigation links and Logout share one disclosure menu. */
 function CompactAccountMenu({
   firstName,
-  isAdmin,
   pending,
   onLogout,
 }: {
   firstName: string | null;
-  isAdmin: boolean;
   pending: boolean;
   onLogout: () => void;
 }) {
@@ -193,19 +176,11 @@ function CompactAccountMenu({
         className="rounded-card border-ivory/15 bg-lagoon absolute inset-x-4 top-full mt-2 border p-2 shadow-[0_12px_32px_-12px_rgb(22_54_68/0.5)]"
       >
         <p className="text-ivory truncate px-4 pt-3 pb-2 text-[0.9375rem]">{greeting(firstName)}</p>
-        <Link href="/plan" className={itemStyles} onClick={() => setOpen(false)}>
-          Plan a trip
+        <Link href="/" className={itemStyles} onClick={() => setOpen(false)}>
+          Home
         </Link>
-        <Link href="/destinations" className={itemStyles} onClick={() => setOpen(false)}>
-          City map
-        </Link>
-        {isAdmin && (
-          <Link href="/admin" className={itemStyles} onClick={() => setOpen(false)}>
-            Admin
-          </Link>
-        )}
-        <Link href="/profile" className={itemStyles} onClick={() => setOpen(false)}>
-          Account
+        <Link href="/dashboard" className={itemStyles} onClick={() => setOpen(false)}>
+          Dashboard
         </Link>
         <button type="button" className={itemStyles} onClick={onLogout} disabled={pending}>
           {pending ? "Logging out…" : "Logout"}

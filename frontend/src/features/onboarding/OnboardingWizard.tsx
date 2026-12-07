@@ -106,16 +106,6 @@ export function OnboardingWizard({
 
         setQuestionnaire(qData);
 
-        // A finished questionnaire without destination picks continues with the picks (VOY-145).
-        if (
-          profileData.onboarding_completed &&
-          !editMode &&
-          !profileData.destination_picks_completed
-        ) {
-          router.replace(destinationPicksHref(continueTarget));
-          return;
-        }
-
         if (profileData.onboarding_completed && !editMode) {
           setSavedProfile(profileData);
           setIsEditing(false);
@@ -215,9 +205,9 @@ export function OnboardingWizard({
         // The authoritative completion state is already saved in PostgreSQL.
       }
 
-      if (!updatedProfile.destination_picks_completed) {
+      if (!editMode) {
         setLeaving(true);
-        router.push(destinationPicksHref(continueTarget));
+        router.push(destinationPicksHref("/destinations"));
         return;
       }
       setSavedProfile(updatedProfile);

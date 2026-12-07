@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Container } from "@/components/layout/Container";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -9,7 +9,7 @@ import { StatusMessage } from "@/components/ui/StatusMessage";
 import { withNext } from "@/lib/auth/redirect";
 import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
 import { EDIT_DESTINATION_PICKS_HREF } from "@/lib/profile/destination-picks";
-import { PLACE_TAGS_PATH } from "@/lib/profile/place-tags";
+import { fetchPlaceTags, PLACE_TAGS_PATH } from "@/lib/profile/place-tags";
 import { useSession } from "@/lib/session/SessionProvider";
 import type { InterestScores, TravelPreferences, UserProfile } from "@/types/profile";
 
@@ -37,6 +37,7 @@ export function ProfileView() {
   const session = useSession();
 
   const [profileState, setProfileState] = useState<ProfileState>({ status: "loading" });
+  const [placeTagLabels, setPlaceTagLabels] = useState<Record<string, string>>({});
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -57,8 +58,21 @@ export function ProfileView() {
           router.replace(withNext("/login", "/profile"));
           return;
         }
-        const profile = await fetchUserProfile(token);
-        if (!cancelled) setProfileState({ status: "ready", profile });
+        const [profile, tagSet] = await Promise.all([
+          fetchUserProfile(token),
+          fetchPlaceTags(token).catch(() => null),
+        ]);
+        if (cancelled) return;
+        if (tagSet?.groups) {
+          const labels: Record<string, string> = {};
+          for (const group of tagSet.groups) {
+            for (const tag of group.tags) {
+              labels[tag.id] = tag.label;
+            }
+          }
+          setPlaceTagLabels(labels);
+        }
+        setProfileState({ status: "ready", profile });
       } catch (err) {
         if (cancelled) return;
         if (err instanceof ProfileApiError && err.status === 401) {
@@ -111,14 +125,16 @@ export function ProfileView() {
               Signed in as <span className="text-ink font-semibold">{user.email}</span>
             </p>
           )}
-          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
-            <PlaceTagsAction state={profileState} />
-            <RateDestinationsAction state={profileState} />
-          </div>
         </header>
 
         <div className="border-ink/12 border-y">
-          <TravelProfileSection state={profileState} onRetry={handleRetry} />
+          <TravelProfileSection
+            state={profileState}
+            placeTagLabels={placeTagLabels}
+            onRetry={handleRetry}
+          />
+
+          <ModifyPreferencesSection state={profileState} />
 
           {quizCompleted && <SavedItineraries />}
 
@@ -131,10 +147,73 @@ export function ProfileView() {
   );
 }
 
+function PreferenceRow({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="grid items-center gap-4 p-6 sm:p-8 md:grid-cols-[15rem_1fr] md:gap-10">
+      <div className="flex flex-col gap-1">
+        <h3 className="text-ink text-lg font-semibold">{title}</h3>
+        <p className="text-ink/75 text-sm">{description}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">{children}</div>
+    </div>
+  );
+}
+
+function ModifyPreferencesSection({ state }: { state: ProfileState }) {
+  const profile = state.status === "ready" ? state.profile : null;
+  const quizCompleted = Boolean(profile?.onboarding_completed);
+
+  return (
+    <AccountSection
+      title="Modify preferences"
+      summary="Retake questionnaire, rate destinations and manage place tags"
+    >
+      <div className="rounded-card border-ink/12 bg-ivory shadow-soft divide-ink/10 divide-y border">
+        <PreferenceRow
+          title="Travel questionnaire"
+          description="Update your answers to recalculate your interest scores and travel style."
+        >
+          <ButtonLink
+            href={
+              quizCompleted
+                ? "/onboarding?mode=edit&next=%2Fprofile"
+                : "/onboarding?next=%2Fprofile"
+            }
+            variant="secondary"
+          >
+            Retake questionnaire
+          </ButtonLink>
+        </PreferenceRow>
+        <PreferenceRow
+          title="Destination ratings"
+          description="Pick your favourite destinations and the ones that appeal to you least."
+        >
+          <RateDestinationsAction state={state} />
+        </PreferenceRow>
+        <PreferenceRow
+          title="Place tags"
+          description="Choose the types of venues, cuisines and sights you enjoy most."
+        >
+          <PlaceTagsAction state={state} />
+        </PreferenceRow>
+      </div>
+    </AccountSection>
+  );
+}
+
 /** Opens the place tag picker. Stays disabled until the quiz is saved. */
 function PlaceTagsAction({ state }: { state: ProfileState }) {
   const profile = state.status === "ready" ? state.profile : null;
   const count = profile?.place_tags?.length ?? 0;
+  const label = count > 0 ? "Edit place tags" : "Add place tags";
 
   if (!profile?.onboarding_completed) {
     return (
@@ -144,7 +223,7 @@ function PlaceTagsAction({ state }: { state: ProfileState }) {
           disabled
           aria-describedby={profile ? "place-tags-hint" : undefined}
         >
-          Add places tags
+          {label}
         </Button>
         {profile && (
           <p id="place-tags-hint" className="text-ink/75 text-sm">
@@ -158,7 +237,7 @@ function PlaceTagsAction({ state }: { state: ProfileState }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <ButtonLink href={PLACE_TAGS_PATH} variant="secondary">
-        Add places tags
+        {label}
       </ButtonLink>
       {count > 0 && (
         <p className="text-ink/75 text-sm">
@@ -172,12 +251,15 @@ function PlaceTagsAction({ state }: { state: ProfileState }) {
 /** Opens the destination rating page. Stays disabled until the quiz is saved. */
 function RateDestinationsAction({ state }: { state: ProfileState }) {
   const profile = state.status === "ready" ? state.profile : null;
+  const label = profile?.destination_picks_completed
+    ? "See and re-rate destinations"
+    : "Rate destinations";
 
   if (profile?.onboarding_completed) {
     return (
       <div>
         <ButtonLink href={EDIT_DESTINATION_PICKS_HREF} variant="secondary">
-          Rate destinations
+          {label}
         </ButtonLink>
       </div>
     );
@@ -190,7 +272,7 @@ function RateDestinationsAction({ state }: { state: ProfileState }) {
         disabled
         aria-describedby={profile ? "rate-destinations-hint" : undefined}
       >
-        Rate destinations
+        {label}
       </Button>
       {profile && (
         <p id="rate-destinations-hint" className="text-ink/75 text-sm">
@@ -201,13 +283,22 @@ function RateDestinationsAction({ state }: { state: ProfileState }) {
   );
 }
 
-function TravelProfileSection({ state, onRetry }: { state: ProfileState; onRetry: () => void }) {
+function TravelProfileSection({
+  state,
+  placeTagLabels,
+  onRetry,
+}: {
+  state: ProfileState;
+  placeTagLabels: Record<string, string>;
+  onRetry: () => void;
+}) {
   if (state.status === "ready" && state.profile.onboarding_completed) {
     const strongest = state.profile.interest_scores
       ? strongestInterests(state.profile.interest_scores)
       : [];
     return (
       <AccountSection
+        key="ready"
         title="Your travel profile"
         summary={
           strongest.length > 0
@@ -217,10 +308,10 @@ function TravelProfileSection({ state, onRetry }: { state: ProfileState; onRetry
       >
         <ProfileSummary
           profile={state.profile}
+          placeTagLabels={placeTagLabels}
           variant="embedded"
           primaryHref="/dashboard"
           primaryLabel="Back to dashboard"
-          editHref="/onboarding?mode=edit&next=%2Fprofile"
         />
       </AccountSection>
     );
@@ -229,6 +320,7 @@ function TravelProfileSection({ state, onRetry }: { state: ProfileState; onRetry
   // Until the quiz is saved there is nothing to expand: the locked preview stays in view.
   return (
     <AccountSection
+      key="locked"
       title="Your travel profile"
       collapsible={false}
       summary={state.status === "ready" ? "Locked until you take the travel quiz" : undefined}

@@ -104,20 +104,32 @@ describe("DashboardView", () => {
     });
   });
 
-  it("sends a finished questionnaire without destination picks to the picks once", async () => {
+  it("allows users with completed onboarding and skipped destination picks into /dashboard", async () => {
     mockApi.fetchUserProfile.mockResolvedValue({
       ...COMPLETED_PROFILE,
       destination_picks_completed: false,
+      place_tags: [],
     });
     render(<DashboardView />);
 
-    await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith("/onboarding/destinations?next=%2Fdashboard");
-    });
-    expect(screen.queryByRole("heading", { name: "Welcome back, Ana" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Welcome back, Ana" })).toBeInTheDocument();
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(screen.getByRole("link", { name: "Rate destinations" })).toHaveAttribute(
+      "href",
+      "/onboarding/destinations?mode=edit",
+    );
+    expect(screen.getByRole("link", { name: "Add place tags" })).toHaveAttribute(
+      "href",
+      "/profile/place-tags",
+    );
   });
 
-  it("renders dashboard summary and top 3 interests when onboarding is completed", async () => {
+  it("renders dashboard hub with city map, top 3 interests, preference actions, and admin link for admins", async () => {
+    mockApi.fetchUserProfile.mockResolvedValue({
+      ...COMPLETED_PROFILE,
+      is_admin: true,
+      place_tags: ["history", "hiking"],
+    });
     render(<DashboardView />);
 
     expect(await screen.findByRole("heading", { name: "Welcome back, Ana" })).toBeInTheDocument();
@@ -125,16 +137,39 @@ describe("DashboardView", () => {
     expect(screen.getByText("Gastronomy · 100%")).toBeInTheDocument();
     expect(screen.getByText("Beach · 92%")).toBeInTheDocument();
     expect(screen.getByText("Relaxation · 83%")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Plan a trip" })).toHaveAttribute("href", "/plan");
+    expect(screen.getByRole("link", { name: "Explore city map" })).toHaveAttribute(
+      "href",
+      "/destinations",
+    );
     expect(screen.getByRole("link", { name: "View full profile" })).toHaveAttribute(
       "href",
       "/profile",
     );
-    expect(screen.getByRole("link", { name: "Update preferences" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "See and re-rate destinations" })).toHaveAttribute(
+      "href",
+      "/onboarding/destinations?mode=edit",
+    );
+    expect(screen.getByRole("link", { name: "Edit place tags" })).toHaveAttribute(
+      "href",
+      "/profile/place-tags",
+    );
+    expect(screen.getByRole("link", { name: "Retake questionnaire" })).toHaveAttribute(
       "href",
       "/onboarding?mode=edit&next=%2Fdashboard",
     );
-    // Saved picks open the dashboard normally.
+    expect(screen.getByRole("link", { name: "Open admin dashboard" })).toHaveAttribute(
+      "href",
+      "/admin",
+    );
     expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it("hides the admin panel card for non-admin users", async () => {
+    render(<DashboardView />);
+
+    expect(await screen.findByRole("heading", { name: "Welcome back, Ana" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Open admin dashboard" })).not.toBeInTheDocument();
   });
 
   it("redirects to Log in when the access token is missing or rejected with 401", async () => {

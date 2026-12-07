@@ -528,10 +528,7 @@ export function DestinationScoresReviewView() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <ButtonLink href="/admin" variant="secondary" size="md">
-            Admin dashboard
-          </ButtonLink>
-          <ButtonLink href="/admin/users" variant="secondary" size="md">
-            Back to users
+            Back
           </ButtonLink>
         </div>
       </header>
