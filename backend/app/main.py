@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.errors import register_exception_handlers
+from app.core.rate_limit import limiter
 from app.schemas.common import ErrorResponse
 from app.services.place_tags import load_place_tags
 
@@ -68,4 +69,5 @@ app.add_middleware(
 )
 
 register_exception_handlers(app)
+app.state.limiter = limiter
 app.include_router(api_router, prefix="/api/v1")

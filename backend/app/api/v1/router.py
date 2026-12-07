@@ -9,6 +9,7 @@ from app.api.v1 import (
     destinations,
     profile,
     trips,
+    weather,
 )
 from app.core.database import check_db_connection
 from app.schemas.health import DatabaseHealthResponse, HealthResponse
@@ -22,6 +23,7 @@ api_router.include_router(destination_ratings.picks_router)
 api_router.include_router(destinations.router)
 api_router.include_router(profile.router)
 api_router.include_router(trips.router)
+api_router.include_router(weather.router)
 
 
 @api_router.get(

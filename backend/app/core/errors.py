@@ -3,6 +3,7 @@ import logging
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from slowapi.errors import RateLimitExceeded
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.database import DatabaseNotConfiguredError
@@ -17,6 +18,7 @@ from app.services.destination_ratings import (
 from app.services.place_tags import PlaceTagsProfileIncompleteError, PlaceTagsValidationError
 from app.services.questionnaire import QuestionnaireValidationError
 from app.services.trip_draft import TripValidationError
+from app.services.weather.service import WeatherValidationError
 
 logger = logging.getLogger(__name__)
 
@@ -150,6 +152,21 @@ def register_exception_handlers(app: FastAPI) -> None:
             content=payload.model_dump(),
         )
 
+    @app.exception_handler(WeatherValidationError)
+    async def weather_validation_handler(
+        _request: Request,
+        exc: WeatherValidationError,
+    ) -> JSONResponse:
+        payload = ErrorResponse(
+            error="validation_error",
+            message=exc.message,
+            details=exc.details,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=payload.model_dump(),
+        )
+
     @app.exception_handler(AdminDestinationValidationError)
     async def admin_destination_validation_handler(
         _request: Request,
@@ -199,6 +216,20 @@ def register_exception_handlers(app: FastAPI) -> None:
         payload = ErrorResponse(error="not_found", message=str(exc))
         return JSONResponse(
             status_code=status.HTTP_404_NOT_FOUND,
+            content=payload.model_dump(),
+        )
+
+    @app.exception_handler(RateLimitExceeded)
+    async def rate_limit_exceeded_handler(
+        _request: Request,
+        _exc: RateLimitExceeded,
+    ) -> JSONResponse:
+        payload = ErrorResponse(
+            error="rate_limited",
+            message="Too many requests. Please try again shortly.",
+        )
+        return JSONResponse(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             content=payload.model_dump(),
         )
 

@@ -35,8 +35,16 @@ class Settings(BaseSettings):
 
     # External data services
     open_meteo_base_url: str = "https://api.open-meteo.com/v1"
+    open_meteo_marine_base_url: str = "https://marine-api.open-meteo.com/v1"
     overpass_api_url: str = "https://overpass-api.de/api/interpreter"
+    weather_http_timeout_seconds: float = 5.0
+    weather_cache_ttl_seconds: int = 7200
+    weather_stale_cache_ttl_seconds: int = 86400
+    weather_refresh_min_age_seconds: int = 900
+    weather_forecast_horizon_days: int = 16
     weather_rain_threshold: int = 60
+    weather_rain_threshold_family: int = 45
+    met_norway_user_agent: str = ""
 
     # ML
     model_artifact_path: str = "../ml/artifacts/destination_ranker.joblib"
