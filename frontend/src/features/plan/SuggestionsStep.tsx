@@ -18,6 +18,8 @@ type SuggestionsStepProps = {
   labelledBy: string;
   /** Cities closest to the traveler profile, as on the city step. */
   matchIds: string[];
+  days?: number | null;
+  travelerCount?: number;
 };
 
 /** The cities of the chosen trip type, best fit first, each with the reasons it fits. */
@@ -27,6 +29,8 @@ export function SuggestionsStep({
   onChange,
   labelledBy,
   matchIds,
+  days,
+  travelerCount,
 }: SuggestionsStepProps) {
   const [showAll, setShowAll] = useState(false);
   const selectedIndex = suggestions.findIndex((s) => s.destination.id === value);
@@ -55,9 +59,11 @@ export function SuggestionsStep({
         onKeyDown={onKeyDown}
         className="flex flex-col gap-3"
       >
-        {shown.map(({ destination, budget, climate, climateSuits }, i) => {
+        {shown.map(({ destination, fitScore, budget, climate, climateSuits }, i) => {
           const selected = destination.id === value;
           const cost = dailyCost(destination);
+          const groupTotal =
+            cost !== null && days && travelerCount ? Math.round(cost * days * travelerCount) : null;
           return (
             <button
               key={destination.id}
@@ -74,10 +80,14 @@ export function SuggestionsStep({
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-2">
                 <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <span className="text-lagoon text-sm font-bold tabular-nums">#{i + 1}</span>
                   <span className={cn("text-lg leading-snug", selected && "font-semibold")}>
                     {destination.city}
                   </span>
                   <span className="text-ink/70 text-sm">{destination.country}</span>
+                  <span className="border-ink/15 bg-sky/30 text-ink rounded-full border px-2.5 py-0.5 text-xs font-semibold tabular-nums">
+                    {fitScore}/100 fit
+                  </span>
                   {i === 0 && (
                     <span className="bg-lagoon text-ivory rounded-full px-2.5 py-0.5 text-xs font-semibold">
                       Best fit
@@ -95,7 +105,14 @@ export function SuggestionsStep({
                 <span className="text-ink/75 flex flex-col gap-0.5 text-sm">
                   {climate && <span>{describeClimate(climate)}.</span>}
                   {cost !== null && (
-                    <span>About €{Math.round(cost)} a day for one person in a typical stay.</span>
+                    <span>
+                      Affordability: about €{Math.round(cost)}/day per person
+                      {groupTotal !== null &&
+                        ` (~€${groupTotal.toLocaleString("en-GB")} for ${travelerCount} ${
+                          travelerCount === 1 ? "traveler" : "travelers"
+                        } over ${days} ${days === 1 ? "day" : "days"})`}
+                      .
+                    </span>
                   )}
                 </span>
               </span>

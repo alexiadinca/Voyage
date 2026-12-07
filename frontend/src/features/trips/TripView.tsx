@@ -59,6 +59,24 @@ function categoryLabel(category: string) {
   return POI_CATEGORIES[category as POICategory]?.label ?? category;
 }
 
+function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (hours === 0) return `${mins} min`;
+  return mins === 0 ? `${hours}h` : `${hours}h ${mins}m`;
+}
+
+function openingHoursAlert(item: ItineraryItem): string | null {
+  if (item.opening_hours_warning) return item.opening_hours_warning;
+  if (item.opening_hours_status === "unknown") {
+    return "Opening hours are not known. Check before you go.";
+  }
+  if (item.opening_hours_status === "unverified") {
+    return "Opening hours could not be verified. Check before you go.";
+  }
+  return null;
+}
+
 /** One trip: its details, and its itinerary day by day with a map of each day. */
 export function TripView({ tripId }: { tripId: string }) {
   const router = useRouter();
@@ -69,6 +87,7 @@ export function TripView({ tripId }: { tripId: string }) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
   useEffect(() => {
     if (session.status === "signed-out") router.replace(withNext("/login", selfPath));
@@ -179,6 +198,9 @@ export function TripView({ tripId }: { tripId: string }) {
   const hasItinerary = trip.itinerary_items.length > 0;
   const day = selectedDay && days.includes(selectedDay) ? selectedDay : days[0];
   const dayItems = itemsByDay.get(day) ?? [];
+  const activeItemId = dayItems.some((item) => item.id === selectedItemId) ? selectedItemId : null;
+  const orderByItemId = new Map(dayItems.map((item, index) => [item.id, index + 1]));
+  const usedSlots = new Set(dayItems.map((item) => item.time_slot)).size;
   const city = trip.destination?.city ?? "Your trip";
   const travelersText = describeTravelers(travelersFromTrip(trip));
 
@@ -253,7 +275,10 @@ export function TripView({ tripId }: { tripId: string }) {
                     key={date}
                     type="button"
                     aria-pressed={pressed}
-                    onClick={() => setSelectedDay(date)}
+                    onClick={() => {
+                      setSelectedDay(date);
+                      setSelectedItemId(null);
+                    }}
                     className={cn(
                       "rounded-control focus-visible:outline-ink flex min-w-[5.5rem] shrink-0 flex-col items-center border px-3 py-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none",
                       pressed
@@ -287,25 +312,43 @@ export function TripView({ tripId }: { tripId: string }) {
                           <h3 className="text-lagoon text-sm font-semibold">{label}</h3>
                           <ol className="flex flex-col gap-3">
                             {items.map((item) => (
-                              <Stop key={item.id} item={item} />
+                              <Stop
+                                key={item.id}
+                                item={item}
+                                order={orderByItemId.get(item.id) ?? item.position}
+                                selected={item.id === activeItemId}
+                                onSelect={(idToSelect) =>
+                                  setSelectedItemId((prev) =>
+                                    prev === idToSelect ? null : idToSelect,
+                                  )
+                                }
+                              />
                             ))}
                           </ol>
                         </div>
                       );
                     })}
+                    {usedSlots < SLOTS.length && (
+                      <p className="text-ink/70 text-sm">Free time left in the rest of the day.</p>
+                    )}
                   </div>
                 )}
               </div>
               {dayItems.length > 0 && (
                 <MapView
                   label={`Map of day ${days.indexOf(day) + 1}`}
-                  markers={dayItems.map((item): MapMarker => ({
+                  mode="itinerary"
+                  selectedId={activeItemId}
+                  selectedZoom={14}
+                  onSelect={setSelectedItemId}
+                  markers={dayItems.map((item, index): MapMarker => ({
                     id: item.id,
                     latitude: item.latitude,
                     longitude: item.longitude,
                     title: item.name,
                     subtitle: `${clock(item.start_time)}–${clock(item.end_time)}`,
                     category: item.category in POI_CATEGORIES ? item.category : "other",
+                    order: index + 1,
                   }))}
                   categories={POI_CATEGORIES}
                   className="rounded-card h-80 overflow-hidden lg:sticky lg:top-24 lg:h-[28rem]"
@@ -315,7 +358,13 @@ export function TripView({ tripId }: { tripId: string }) {
           </section>
         )}
 
-        {trip.cost_estimate && <CostSummary estimate={trip.cost_estimate} />}
+        {trip.cost_estimate && (
+          <CostSummary
+            estimate={trip.cost_estimate}
+            tripDays={trip.trip_days}
+            travelerCount={trip.traveler_count}
+          />
+        )}
       </div>
     </Container>
   );
@@ -330,59 +379,150 @@ function Fact({ term, children }: { term: string; children: React.ReactNode }) {
   );
 }
 
-function Stop({ item }: { item: ItineraryItem }) {
+function Stop({
+  item,
+  order,
+  selected,
+  onSelect,
+}: {
+  item: ItineraryItem;
+  order: number;
+  selected: boolean;
+  onSelect: (id: string) => void;
+}) {
+  const hoursWarning = openingHoursAlert(item);
+
   return (
-    <li className="rounded-control border-ink/10 flex flex-col gap-2 border p-4 sm:flex-row sm:gap-4">
-      <span className="text-ink flex gap-1.5 text-sm font-semibold tabular-nums sm:block sm:w-[4.75rem] sm:shrink-0">
-        {clock(item.start_time)}
-        <span aria-hidden="true" className="text-ink/60 font-normal sm:hidden">
-          –
-        </span>
-        <span className="text-ink/60 font-normal sm:block">{clock(item.end_time)}</span>
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="text-ink font-semibold">{item.name}</p>
-        <p className="text-ink/70 text-sm">
-          {categoryLabel(item.category)}
-          {item.admission_cost_eur !== null &&
-            (item.admission_cost_eur === 0
-              ? ", free entry"
-              : `, entry about ${money(item.admission_cost_eur)}`)}
-        </p>
-        {item.opening_hours_warning && (
-          <StatusMessage tone="warning" label="Opening hours" className="mt-1 text-sm">
-            {item.opening_hours_warning}
-          </StatusMessage>
+    <li>
+      <button
+        type="button"
+        aria-pressed={selected}
+        onClick={() => onSelect(item.id)}
+        className={cn(
+          "rounded-control focus-visible:outline-ink flex w-full flex-col gap-2 border p-4 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none sm:flex-row sm:gap-4",
+          selected
+            ? "border-lagoon bg-sky/20 ring-lagoon ring-1"
+            : "border-ink/10 hover:border-lagoon/50 hover:bg-sky/10",
         )}
-        {item.notes && <p className="text-ink/80 text-sm">{item.notes}</p>}
-      </div>
+      >
+        <div className="flex items-center gap-2.5 sm:w-[6rem] sm:shrink-0 sm:items-start">
+          <span
+            aria-hidden="true"
+            className={cn(
+              "inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums",
+              selected ? "bg-lagoon text-ivory" : "bg-sky text-ink",
+            )}
+          >
+            {order}
+          </span>
+          <span className="text-ink flex gap-1.5 text-sm font-semibold tabular-nums sm:block">
+            {clock(item.start_time)}
+            <span aria-hidden="true" className="text-ink/60 font-normal sm:hidden">
+              –
+            </span>
+            <span className="text-ink/60 font-normal sm:block">{clock(item.end_time)}</span>
+          </span>
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <p className="text-ink font-semibold">{item.name}</p>
+          <p className="text-ink/70 text-sm">
+            {categoryLabel(item.category)} · {formatDuration(item.duration_minutes)}
+            {item.admission_cost_eur !== null
+              ? item.admission_cost_eur === 0
+                ? ", free entry"
+                : `, entry about ${money(item.admission_cost_eur)}`
+              : item.admission_fee_status === "unknown"
+                ? ", entry price unknown"
+                : ""}
+          </p>
+          {item.opening_hours && <p className="text-ink/70 text-xs">Hours: {item.opening_hours}</p>}
+          {hoursWarning && (
+            <StatusMessage tone="warning" label="Opening hours" className="mt-1 text-sm">
+              {hoursWarning}
+            </StatusMessage>
+          )}
+          {item.notes && <p className="text-ink/80 text-sm">{item.notes}</p>}
+        </div>
+      </button>
     </li>
   );
 }
 
-function CostSummary({ estimate }: { estimate: NonNullable<SavedTripDetail["cost_estimate"]> }) {
+function CostSummary({
+  estimate,
+  tripDays,
+  travelerCount,
+}: {
+  estimate: NonNullable<SavedTripDetail["cost_estimate"]>;
+  tripDays: number;
+  travelerCount: number;
+}) {
+  const estimatedTotal = Number(estimate.estimated_total_eur);
+  const groupBudget = Number(estimate.user_budget_eur);
   const remaining = Number(estimate.remaining_budget_eur);
+  const nights = Math.max(0, tripDays - 1);
+  const breakdown = estimate.cost_breakdown;
+  const exclusions =
+    estimate.exclusions.length === 0
+      ? ["Flights and intercity transportation"]
+      : estimate.exclusions.some((item) => /flight/i.test(item))
+        ? estimate.exclusions
+        : ["Flights", ...estimate.exclusions];
+
   return (
     <section
       aria-labelledby="trip-cost-heading"
-      className="rounded-card border-ink/12 bg-ivory shadow-soft flex flex-col gap-4 border p-6 sm:p-8"
+      className="rounded-card border-ink/12 bg-ivory shadow-soft flex flex-col gap-5 border p-6 sm:p-8"
     >
-      <h2 id="trip-cost-heading" className="text-ink text-xl font-semibold">
-        Estimated cost
-      </h2>
+      <div className="flex flex-col gap-1">
+        <h2 id="trip-cost-heading" className="text-ink text-xl font-semibold">
+          Estimated group cost
+        </h2>
+        <p className="text-ink/70 text-sm">
+          {travelerCount} {travelerCount === 1 ? "traveler" : "travelers"} · {tripDays}{" "}
+          {tripDays === 1 ? "day" : "days"}, {nights} {nights === 1 ? "night" : "nights"}
+          {estimate.is_indicative ? " · Indicative estimate" : ""}
+        </p>
+      </div>
       <dl className="grid gap-4 sm:grid-cols-3">
-        <Fact term="Estimated total">{money(estimate.estimated_total_eur)}</Fact>
-        <Fact term="Your budget">{money(estimate.user_budget_eur)}</Fact>
-        <Fact term={remaining >= 0 ? "Left over" : "Over budget"}>
+        <Fact term="Estimated total">
+          <span>{money(estimatedTotal)}</span>
+          {travelerCount > 1 && (
+            <span className="text-ink/70 block text-xs font-normal">
+              About {money(estimatedTotal / travelerCount)} per person
+            </span>
+          )}
+        </Fact>
+        <Fact term="Group budget">{money(groupBudget)}</Fact>
+        <Fact term={remaining >= 0 ? "Remaining budget" : "Over budget"}>
           {money(Math.abs(remaining))}
         </Fact>
       </dl>
+      {breakdown && (
+        <dl
+          aria-label="Cost breakdown by category"
+          className="border-ink/10 grid gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          <Fact term={`Accommodation (${nights} ${nights === 1 ? "night" : "nights"})`}>
+            {money(breakdown.accommodation_eur)}
+          </Fact>
+          <Fact term="Food">{money(breakdown.food_eur)}</Fact>
+          <Fact term="Local transport">{money(breakdown.local_transport_eur)}</Fact>
+          <Fact term="Attractions & admissions">{money(breakdown.attractions_eur)}</Fact>
+        </dl>
+      )}
+      {breakdown && breakdown.unknown_admission_count > 0 && (
+        <StatusMessage tone="warning" label="Unknown prices">
+          {breakdown.unknown_admission_count} scheduled{" "}
+          {breakdown.unknown_admission_count === 1 ? "visit has" : "visits have"} unknown admission
+          prices and {breakdown.unknown_admission_count === 1 ? "is" : "are"} excluded from the
+          attractions subtotal.
+        </StatusMessage>
+      )}
       {estimate.warnings.length > 0 && (
         <StatusMessage tone="warning">{estimate.warnings.join(" ")}</StatusMessage>
       )}
-      {estimate.exclusions.length > 0 && (
-        <p className="text-ink/70 text-sm">Not included: {estimate.exclusions.join(", ")}.</p>
-      )}
+      <p className="text-ink/70 text-sm">Not included: {exclusions.join(", ")}.</p>
     </section>
   );
 }

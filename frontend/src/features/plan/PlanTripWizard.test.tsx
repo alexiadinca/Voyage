@@ -6,7 +6,7 @@ import type { PlanDraft } from "@/lib/itineraries/trip-plan-storage";
 import type { Destination, MonthlyClimate } from "@/types/destination";
 import type { DestinationPicks } from "@/types/destination-picks";
 import type { UserProfile } from "@/types/profile";
-import type { TripCreatePayload } from "@/types/trip";
+import type { TripCreatePayload, TripDraft } from "@/types/trip";
 
 import { PlanTripWizard } from "./PlanTripWizard";
 import { resetClimateCache } from "./useMonthlyClimate";
@@ -21,6 +21,8 @@ const mocks = {
   fetchDestinationBySlug: vi.fn<(slug: string) => Promise<Destination>>(),
   fetchDestinationPicks: vi.fn<(token: string) => Promise<DestinationPicks>>(),
   createTrip: vi.fn<(token: string, payload: TripCreatePayload) => Promise<{ id: string }>>(),
+  fetchTrip: vi.fn<(token: string, id: string) => Promise<TripDraft>>(),
+  assignTripDestination: vi.fn<(token: string, id: string, destId: string) => Promise<TripDraft>>(),
   rememberTripPlan: vi.fn(),
   readPlanDraft: vi.fn<(userId: string) => PlanDraft | null>(),
   writePlanDraft: vi.fn(),
@@ -56,6 +58,9 @@ vi.mock("@/lib/destinations/api", () => ({
 }));
 vi.mock("@/lib/trips/api", () => ({
   createTrip: (token: string, payload: TripCreatePayload) => mocks.createTrip(token, payload),
+  fetchTrip: (token: string, id: string) => mocks.fetchTrip(token, id),
+  assignTripDestination: (token: string, id: string, destId: string) =>
+    mocks.assignTripDestination(token, id, destId),
 }));
 vi.mock("@/lib/itineraries/trip-plan-storage", () => ({
   rememberTripPlan: (...args: unknown[]) => mocks.rememberTripPlan(...args),
@@ -421,9 +426,12 @@ describe("PlanTripWizard", () => {
     });
     // Bansko fits the budget and the weather; Chamonix costs more than the budget allows.
     expect(options[0]).toHaveTextContent("Bansko");
+    expect(options[0]).toHaveTextContent("#1");
+    expect(options[0]).toHaveTextContent("/100 fit");
     expect(options[0]).toHaveTextContent("Best fit");
     expect(options[0]).toHaveTextContent("Fits your budget");
     expect(options[0]).toHaveTextContent("Weather you like");
+    expect(options[0]).toHaveTextContent("Affordability: about €70/day per person");
     expect(options[1]).toHaveTextContent("Chamonix");
     expect(options[1]).toHaveTextContent("Above your budget");
 
@@ -431,6 +439,10 @@ describe("PlanTripWizard", () => {
     await user.click(continueButton());
     expect(screen.getByText("Mountain")).toBeInTheDocument();
     expect(screen.getByText("Bansko, Bulgaria")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Explore places in Bansko" })).toHaveAttribute(
+      "href",
+      "/destinations/bansko",
+    );
 
     await user.click(screen.getByRole("button", { name: "Create itinerary" }));
     expect(mocks.createTrip).toHaveBeenCalledWith(
@@ -507,5 +519,68 @@ describe("PlanTripWizard", () => {
     expect(
       await screen.findByRole("heading", { name: "Do you already know where you want to go?" }),
     ).toBeInTheDocument();
+  });
+
+  it("shows top 5 suggestions with Show more expansion and wires a selection to an existing draft", async () => {
+    const user = userEvent.setup();
+    const extraCities = [
+      destination("d6", "Zermatt", "Switzerland", "mountain_ski", 280),
+      destination("d7", "Cortina", "Italy", "mountain_ski", 210),
+      destination("d8", "Zakopane", "Poland", "mountain_ski", 75),
+      destination("d9", "Innsbruck", "Austria", "mountain_ski", 145),
+    ];
+    mocks.fetchDestinations.mockResolvedValue([...DESTINATIONS, ...extraCities]);
+    const existingDraft: TripDraft = {
+      id: "draft-99",
+      status: "draft",
+      destination_id: null,
+      destination: null,
+      start_date: "2027-03-12",
+      end_date: "2027-03-14",
+      trip_days: 3,
+      total_budget_eur: "1380.00",
+      traveler_count: 4,
+      travel_group: "family",
+      children_count: 1,
+      budget_per_person_eur: "345.00",
+    };
+    mocks.fetchTrip.mockResolvedValue(existingDraft);
+    mocks.assignTripDestination.mockResolvedValue({
+      ...existingDraft,
+      destination_id: "d5",
+      destination: {
+        id: "d5",
+        slug: "bansko",
+        city: "Bansko",
+        country: "Bulgaria",
+        latitude: 0,
+        longitude: 0,
+      },
+    });
+
+    render(<PlanTripWizard today={TODAY} initialTripId="draft-99" />);
+
+    expect(
+      await screen.findByRole("heading", { name: "What kind of trip do you want?" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: /Mountain/ }));
+    await user.click(continueButton());
+    // Travelers, budget, and dates are prefilled from the draft: continue through to suggestions.
+    await user.click(continueButton());
+    await user.click(continueButton());
+    await user.click(continueButton());
+
+    await screen.findByRole("heading", { name: "Mountain cities that fit you" });
+    expect(screen.getAllByRole("radio")).toHaveLength(5);
+    await user.click(screen.getByRole("button", { name: "Show 1 more city" }));
+    expect(screen.getAllByRole("radio")).toHaveLength(6);
+
+    await user.click(screen.getByRole("radio", { name: /Bansko/ }));
+    await user.click(continueButton());
+    await user.click(screen.getByRole("button", { name: "Create itinerary" }));
+
+    expect(mocks.assignTripDestination).toHaveBeenCalledWith("token", "draft-99", "d5");
+    expect(mocks.createTrip).not.toHaveBeenCalled();
+    expect(router.push).toHaveBeenCalledWith("/trips/draft-99");
   });
 });

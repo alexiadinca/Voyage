@@ -87,6 +87,9 @@ describe("suggestions", () => {
     });
     expect(ranked.map((s) => s.destination.id)).toEqual(["close", "pricey", "far"]);
     expect(ranked[1].budget).toBe("above");
+    expect(ranked[0].fitScore).toBeGreaterThanOrEqual(0);
+    expect(ranked[0].fitScore).toBeLessThanOrEqual(100);
+    expect(ranked[0].fitScore).toBeGreaterThan(ranked[2].fitScore);
   });
 
   it("puts the traveler's least favorites last, whatever else fits", () => {
@@ -101,5 +104,6 @@ describe("suggestions", () => {
       end: "2027-05-03",
     });
     expect(ranked.map((s) => s.destination.id)).toEqual(["other", "far", "close"]);
+    expect(ranked[2].fitScore).toBeLessThanOrEqual(40);
   });
 });

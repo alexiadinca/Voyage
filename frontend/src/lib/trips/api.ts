@@ -15,10 +15,33 @@ export function createTrip(accessToken: string, payload: TripCreatePayload): Pro
   });
 }
 
-/** The traveler's trips, saved and in progress. */
-export async function fetchTrips(accessToken: string): Promise<TripListItem[]> {
-  const data = await requestJson<TripListResponse>("/trips?status=all&limit=100", accessToken);
+/** The traveler's trips, filtered by lifecycle status (`all` by default). */
+export async function fetchTrips(
+  accessToken: string,
+  status: "saved" | "draft" | "all" = "all",
+): Promise<TripListItem[]> {
+  const data = await requestJson<TripListResponse>(
+    `/trips?status=${encodeURIComponent(status)}&limit=100`,
+    accessToken,
+  );
   return data.items;
+}
+
+/** Loads a single owner-scoped trip draft by ID. */
+export function fetchTrip(accessToken: string, tripId: string): Promise<TripDraft> {
+  return requestJson<TripDraft>(`/trips/${encodeURIComponent(tripId)}`, accessToken);
+}
+
+/** Attaches an eligible destination to an existing owner-scoped trip draft. */
+export function assignTripDestination(
+  accessToken: string,
+  tripId: string,
+  destinationId: string,
+): Promise<TripDraft> {
+  return requestJson<TripDraft>(`/trips/${encodeURIComponent(tripId)}/destination`, accessToken, {
+    method: "PUT",
+    body: JSON.stringify({ destination_id: destinationId }),
+  });
 }
 
 /** A trip with its day-by-day itinerary. A draft has no itinerary items yet. */

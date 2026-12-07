@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -7,11 +8,14 @@ import { Container } from "@/components/layout/Container";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { withNext } from "@/lib/auth/redirect";
+import { formatDateRange } from "@/lib/dates/calendar";
 import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
 import { EDIT_DESTINATION_PICKS_HREF } from "@/lib/profile/destination-picks";
 import { PLACE_TAGS_PATH } from "@/lib/profile/place-tags";
 import { useSession } from "@/lib/session/SessionProvider";
+import { fetchTrips } from "@/lib/trips/api";
 import type { InterestKey, UserProfile } from "@/types/profile";
+import type { TripListItem } from "@/types/trip";
 
 const INTEREST_NAMES: Record<InterestKey, string> = {
   culture: "Culture",
@@ -24,6 +28,27 @@ const INTEREST_NAMES: Record<InterestKey, string> = {
   winter_sports: "Winter sports",
 };
 
+type TripsLoadState =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "ready"; items: TripListItem[] };
+
+function parseLocalDate(isoDate: string): Date {
+  return new Date(`${isoDate}T00:00:00`);
+}
+
+function sortSavedTrips(items: TripListItem[]) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const upcoming = items
+    .filter((trip) => parseLocalDate(trip.end_date) >= today)
+    .sort((a, b) => a.start_date.localeCompare(b.start_date));
+  const past = items
+    .filter((trip) => parseLocalDate(trip.end_date) < today)
+    .sort((a, b) => b.start_date.localeCompare(a.start_date));
+  return { upcoming, past };
+}
+
 export function DashboardView() {
   const router = useRouter();
   const session = useSession();
@@ -32,6 +57,8 @@ export function DashboardView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [tripsState, setTripsState] = useState<TripsLoadState>({ status: "loading" });
+  const [tripsReloadKey, setTripsReloadKey] = useState(0);
 
   useEffect(() => {
     if (session.status === "signed-out") {
@@ -77,10 +104,48 @@ export function DashboardView() {
     };
   }, [session.status, reloadKey, router]);
 
+  useEffect(() => {
+    if (session.status !== "signed-in" || !profile) return;
+    let cancelled = false;
+
+    async function loadTrips() {
+      try {
+        const token = await getAccessToken();
+        if (cancelled) return;
+        if (!token) {
+          router.replace(withNext("/login", "/dashboard"));
+          return;
+        }
+        const items = await fetchTrips(token, "saved");
+        if (!cancelled) setTripsState({ status: "ready", items });
+      } catch (err) {
+        if (cancelled) return;
+        if (err instanceof ProfileApiError && err.status === 401) {
+          router.replace(withNext("/login", "/dashboard"));
+          return;
+        }
+        setTripsState({
+          status: "error",
+          message: err instanceof Error ? err.message : "Could not load your saved trips.",
+        });
+      }
+    }
+
+    void loadTrips();
+    return () => {
+      cancelled = true;
+    };
+  }, [session.status, profile, tripsReloadKey, router]);
+
   function handleRetry() {
     setLoading(true);
     setError(null);
     setReloadKey((prev) => prev + 1);
+  }
+
+  function handleRetryTrips() {
+    setTripsState({ status: "loading" });
+    setTripsReloadKey((prev) => prev + 1);
   }
 
   if (session.status === "loading" || (session.status === "signed-in" && loading)) {
@@ -153,6 +218,8 @@ export function DashboardView() {
             </ButtonLink>
           </div>
         </section>
+
+        <SavedTripsSection state={tripsState} onRetry={handleRetryTrips} />
 
         <div className="grid gap-6 md:grid-cols-2">
           <section className="rounded-card border-ink/12 bg-ivory shadow-soft flex flex-col justify-between border p-6">
@@ -241,5 +308,94 @@ export function DashboardView() {
         )}
       </div>
     </Container>
+  );
+}
+
+function SavedTripsSection({ state, onRetry }: { state: TripsLoadState; onRetry: () => void }) {
+  const sorted = state.status === "ready" ? sortSavedTrips(state.items) : null;
+
+  return (
+    <section
+      aria-labelledby="dashboard-trips-heading"
+      className="rounded-card border-ink/12 bg-ivory shadow-soft flex flex-col gap-5 border p-6 sm:p-8"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="dashboard-trips-heading" className="text-ink font-serif text-2xl">
+          Your saved trips
+        </h2>
+        {state.status === "ready" && state.items.length > 0 && (
+          <p className="text-ink/70 text-sm">
+            {state.items.length} {state.items.length === 1 ? "saved trip" : "saved trips"}
+          </p>
+        )}
+      </div>
+
+      {state.status === "loading" && (
+        <p role="status" className="text-ink/75 text-sm">
+          Loading your saved trips…
+        </p>
+      )}
+
+      {state.status === "error" && (
+        <div className="flex flex-col items-start gap-4">
+          <StatusMessage tone="error" className="w-full">
+            {state.message}
+          </StatusMessage>
+          <Button variant="secondary" size="md" onClick={onRetry}>
+            Try again
+          </Button>
+        </div>
+      )}
+
+      {state.status === "ready" && state.items.length === 0 && (
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-ink/80 max-w-[var(--container-prose)] text-[0.9375rem]">
+            You have no saved trips yet. Plan your first itinerary to see it here.
+          </p>
+          <ButtonLink href="/plan" variant="primary" size="md">
+            Start planning
+          </ButtonLink>
+        </div>
+      )}
+
+      {sorted && state.status === "ready" && state.items.length > 0 && (
+        <ul className="divide-ink/10 border-ink/10 rounded-control divide-y border">
+          {[...sorted.upcoming, ...sorted.past].map((trip, index) => {
+            const isPast = index >= sorted.upcoming.length;
+            return (
+              <li
+                key={trip.id}
+                className="hover:bg-sky/10 relative flex flex-col justify-between gap-2 p-4 transition-colors duration-150 sm:flex-row sm:items-center"
+              >
+                <div className="flex flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/trips/${trip.id}`}
+                      className="text-ink focus-visible:outline-ink rounded-control font-semibold underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    >
+                      {trip.destination
+                        ? `${trip.destination}${trip.country ? `, ${trip.country}` : ""}`
+                        : "Saved trip"}
+                    </Link>
+                    {isPast && (
+                      <span className="rounded-control bg-ink/8 text-ink/70 px-2 py-0.5 text-xs font-semibold">
+                        Past trip
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-ink/75 text-sm">
+                    {formatDateRange(trip.start_date, trip.end_date)}
+                  </p>
+                </div>
+                <p className="text-ink/75 text-sm font-medium">
+                  {trip.day_count} {trip.day_count === 1 ? "day" : "days"}, {trip.stop_count}{" "}
+                  {trip.stop_count === 1 ? "stop" : "stops"}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
