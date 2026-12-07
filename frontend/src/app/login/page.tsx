@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <AuthLayout
-      title="Welcome back"
-      description="Log in to pick up your travel profile and saved trips."
+      title="Welcome to Voyage"
+      description="Log in to access your travel profile and saved trips, or create an account below."
     >
       {/* The card is prerendered; the form reads ?next= and ?error= at request time. */}
       <Suspense fallback={<LoginForm next={null} linkError={null} />}>
