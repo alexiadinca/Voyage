@@ -120,7 +120,7 @@ export function DashboardView() {
         <header className="flex flex-col gap-2">
           <p className="text-lagoon text-sm font-semibold">Voyage dashboard</p>
           <h1 className="text-ink font-serif text-[2rem] leading-tight sm:text-[2.5rem]">
-            {session.user?.firstName ? `Welcome back, ${session.user.firstName}` : "Welcome back"}
+            {session.user?.firstName ? `Welcome, ${session.user.firstName}` : "Welcome"}
           </h1>
           <p className="text-ink/80 max-w-[var(--container-prose)] text-base">
             Your travel preferences are saved and ready for personalized destination discovery and

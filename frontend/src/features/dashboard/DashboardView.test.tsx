@@ -108,7 +108,7 @@ describe("DashboardView", () => {
   it("renders dashboard summary and top 3 interests when onboarding is completed", async () => {
     render(<DashboardView />);
 
-    expect(await screen.findByRole("heading", { name: "Welcome back, Ana" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Welcome, Ana" })).toBeInTheDocument();
     expect(screen.getByText("Questionnaire v1 · Revision 2")).toBeInTheDocument();
     expect(screen.getByText("Gastronomy · 100%")).toBeInTheDocument();
     expect(screen.getByText("Beach · 92%")).toBeInTheDocument();
@@ -147,6 +147,6 @@ describe("DashboardView", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Service unavailable");
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
-    expect(await screen.findByRole("heading", { name: "Welcome back, Ana" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Welcome, Ana" })).toBeInTheDocument();
   });
 });
