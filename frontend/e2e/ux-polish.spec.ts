@@ -91,4 +91,24 @@ test.describe("auth and navigation UX polish (VOY-148)", () => {
       expect(y).toBeLessThanOrEqual(maxIndex);
     }
   });
+
+  test("footer has no broken /plan 404 link and every footer link loads", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    const footer = page.getByRole("contentinfo");
+    const links = footer.getByRole("link");
+    const hrefs = await links.evaluateAll((els) =>
+      els.map((el) => el.getAttribute("href")).filter((href): href is string => Boolean(href)),
+    );
+
+    expect(hrefs.length).toBeGreaterThan(0);
+    expect(hrefs).not.toContain("/plan");
+
+    for (const href of hrefs) {
+      const response = await request.get(href);
+      expect(response.status(), `Footer link ${href} should not 404`).toBeLessThan(400);
+    }
+  });
 });
