@@ -9,6 +9,11 @@ from app.schemas.destination import (
     MonthlyClimateRecord,
 )
 from app.schemas.health import DatabaseHealthResponse, HealthResponse
+from app.schemas.itinerary import (
+    GeneratedCostEstimate,
+    TripItineraryGenerateRequest,
+    TripItineraryGenerateResponse,
+)
 from app.schemas.place_tags import (
     PlaceTag,
     PlaceTagGroup,
@@ -72,6 +77,7 @@ __all__ = [
     "EffectiveTripPreferences",
     "ErrorDetail",
     "ErrorResponse",
+    "GeneratedCostEstimate",
     "HealthResponse",
     "InterestScoreOverrides",
     "InterestScores",
@@ -103,6 +109,8 @@ __all__ = [
     "TripDraftCreateRequest",
     "TripDraftResponse",
     "TripDraftUpdateRequest",
+    "TripItineraryGenerateRequest",
+    "TripItineraryGenerateResponse",
     "TripListFilter",
     "TripListItem",
     "TripListResponse",

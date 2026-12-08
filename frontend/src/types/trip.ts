@@ -114,9 +114,144 @@ export type TripCostEstimate = {
   calculated_at?: string | null;
 };
 
+export type TripShortlistItemInput = {
+  poi_id: string;
+  selected_by_user: boolean;
+  pinned: boolean;
+};
+
+export type TripShortlistItem = {
+  poi_id: string;
+  selected_by_user: boolean;
+  pinned: boolean;
+  name: string;
+  category: string;
+  latitude: number;
+  longitude: number;
+  visit_duration_minutes: number;
+  admission_cost_eur: number | null;
+  admission_fee_status: string;
+  opening_hours: string | null;
+  indoor_outdoor: string;
+  website: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TripShortlistResponse = {
+  trip_id: string;
+  destination_id: string | null;
+  items: TripShortlistItem[];
+  total: number;
+  pinned_count: number;
+  selected_count: number;
+};
+
+export type CandidatePriorityTier = "pinned" | "selected" | "recommended";
+
+export type InfeasibilityReasonCode =
+  | "closed_during_trip_dates"
+  | "outside_scheduling_windows"
+  | "exceeds_max_window_duration"
+  | "insufficient_time_capacity"
+  | "duplicate_unrequested_repeat";
+
+export type InfeasibleSelection = {
+  poi_id: string;
+  name: string;
+  category: string;
+  priority_tier: CandidatePriorityTier;
+  pinned: boolean;
+  selected_by_user: boolean;
+  reason_code: InfeasibilityReasonCode;
+  explanation: string;
+};
+
+export type ScheduledItineraryItem = {
+  poi_id: string;
+  name: string;
+  category: string;
+  latitude: number;
+  longitude: number;
+  scheduled_date: string;
+  time_slot: TimeSlot;
+  start_time: string;
+  end_time: string;
+  duration_minutes: number;
+  position: number;
+  priority_tier: CandidatePriorityTier;
+  pinned: boolean;
+  selected_by_user: boolean;
+  opening_hours: string | null;
+  opening_hours_status: "known" | "unknown" | "unverified";
+  opening_hours_warning: string | null;
+  admission_cost_eur: number | null;
+  admission_fee_status: string;
+  indoor_outdoor: string;
+  website: string | null;
+};
+
+export type ItineraryDay = {
+  day_index: number;
+  scheduled_date: string;
+  items: ScheduledItineraryItem[];
+  total_scheduled_minutes: number;
+  free_minutes: number;
+};
+
+export type TripItineraryGenerateRequest = {
+  max_candidates?: number;
+  include_recommended_fillers?: boolean;
+  allow_repeat_poi_ids?: string[];
+  shortlist_override?: TripShortlistItemInput[] | null;
+};
+
+export type TripItineraryGenerateResponse = {
+  trip_id: string;
+  destination_slug: string;
+  timezone: string;
+  start_date: string;
+  end_date: string;
+  day_count: number;
+  days: ItineraryDay[];
+  infeasible_selections: InfeasibleSelection[];
+  warnings: string[];
+  cost_estimate: TripCostEstimate;
+  scorer_version: string;
+};
+
+export type ItineraryItemInput = {
+  poi_id: string;
+  scheduled_date: string;
+  start_time: string;
+  end_time: string;
+  time_slot?: TimeSlot | null;
+  position?: number | null;
+  opening_hours_status?: "known" | "unknown" | "unverified";
+  opening_hours_warning?: string | null;
+  notes?: string | null;
+};
+
+export type TripSavePayload = {
+  items: ItineraryItemInput[];
+  shortlist?: TripShortlistItemInput[] | null;
+};
+
+export type ItineraryItemPatchPayload = {
+  poi_id?: string;
+  scheduled_date?: string;
+  start_time?: string;
+  end_time?: string;
+  time_slot?: TimeSlot;
+  opening_hours_status?: "known" | "unknown" | "unverified";
+  opening_hours_warning?: string | null;
+  notes?: string | null;
+};
+
 /** `GET /api/v1/trips/{id}/itinerary`. */
 export type SavedTripDetail = TripDraft & {
   saved_at: string | null;
+  shortlist?: TripShortlistItem[];
   itinerary_items: ItineraryItem[];
   cost_estimate: TripCostEstimate | null;
 };
