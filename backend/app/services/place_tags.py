@@ -187,8 +187,8 @@ def validate_selection(version: int, tag_ids: list[str]) -> list[str]:
     total = len(tag_ids)
     if total > definition.max_total:
         reject(f"Pick at most {definition.max_total} tags in total.", "too_many_tags")
-    elif 0 < total < definition.min_total:
-        reject(f"Pick at least {definition.min_total} tags, or none.", "too_few_tags")
+    elif total < definition.min_total:
+        reject(f"Pick at least {definition.min_total} tags.", "too_few_tags")
 
     per_group = Counter(
         definition.tags_by_id[tag_id].group
