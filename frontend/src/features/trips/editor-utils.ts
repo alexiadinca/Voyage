@@ -1,5 +1,6 @@
 import { ProfileApiError } from "@/lib/profile/api";
 import type {
+  InfeasibleSelection,
   ItineraryItem,
   ItineraryItemInput,
   TimeSlot,
@@ -9,6 +10,18 @@ import type {
 } from "@/types/trip";
 
 export type EditableStop = ItineraryItem & { isUnsaved?: boolean };
+
+/**
+ * Places the traveler pinned or selected that did not make it into the itinerary.
+ * Suggestions the generator considered but did not need are left out, and so are repeat
+ * visits of a place that is already scheduled.
+ */
+export function unscheduledUserPicks(selections: InfeasibleSelection[]): InfeasibleSelection[] {
+  return selections.filter(
+    (item) =>
+      (item.pinned || item.selected_by_user) && item.reason_code !== "duplicate_unrequested_repeat",
+  );
+}
 
 const DAY_START_MINUTES = 9 * 60; // 09:00
 const DAY_END_MINUTES = 22 * 60; // 22:00
