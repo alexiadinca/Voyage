@@ -2,6 +2,7 @@
 
 import { type ComponentType, type ReactNode } from "react";
 
+import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { CheckIcon, PinIcon, SparkIcon } from "@/features/home/icons";
 
@@ -109,16 +110,19 @@ export function StartingPointChoice({
   value,
   onChange,
   labelledBy,
+  suggestDisabled = false,
+  placeTagsHref = "/profile/place-tags?next=%2Fplan",
 }: {
   value: StartingPoint | null;
   onChange: (value: StartingPoint) => void;
   labelledBy: string;
+  suggestDisabled?: boolean;
+  placeTagsHref?: string;
 }) {
-  const onKeyDown = useRadioKeys(
-    STARTING_POINTS.map((p) => p.id),
-    value,
-    onChange,
+  const enabledIds = STARTING_POINTS.filter((p) => !(p.id === "suggest" && suggestDisabled)).map(
+    (p) => p.id,
   );
+  const onKeyDown = useRadioKeys(enabledIds, value, onChange);
 
   return (
     <div
@@ -128,7 +132,48 @@ export function StartingPointChoice({
       className="grid gap-4 sm:grid-cols-2"
     >
       {STARTING_POINTS.map(({ id, title, body, icon: Icon, tone }, i) => {
-        const selected = value === id;
+        const disabled = id === "suggest" && suggestDisabled;
+        const selected = !disabled && value === id;
+
+        if (disabled) {
+          return (
+            <div
+              key={id}
+              data-option={id}
+              aria-disabled="true"
+              className="rounded-control border-ink/15 bg-ink/[0.03] text-ink/70 flex flex-col justify-between gap-4 border border-dashed p-5 text-left sm:p-6"
+            >
+              <div className="flex flex-col gap-4">
+                <span className="flex w-full items-start justify-between gap-3">
+                  <span
+                    className={cn(
+                      "text-lagoon/60 flex size-12 shrink-0 items-center justify-center rounded-full opacity-75",
+                      tone,
+                    )}
+                  >
+                    <Icon className="size-6" />
+                  </span>
+                  <span className="bg-sun/55 text-ink rounded-full px-2.5 py-1 text-xs font-semibold">
+                    Place tags required
+                  </span>
+                </span>
+                <span className="flex flex-col gap-1.5">
+                  <span className="text-ink/75 text-lg leading-snug font-semibold">{title}</span>
+                  <span className="text-ink/70 text-[0.9375rem] leading-relaxed">
+                    Complete your place tags (at least 3) so Voyage can personalize recommendations
+                    and help you choose.
+                  </span>
+                </span>
+              </div>
+              <div className="pt-1">
+                <ButtonLink href={placeTagsHref} size="md" variant="primary">
+                  Complete place tags
+                </ButtonLink>
+              </div>
+            </div>
+          );
+        }
+
         return (
           <button
             key={id}

@@ -135,7 +135,7 @@ export function PlaceTagsPicker({ next, onboarding = false }: PlaceTagsPickerPro
       if (visit !== visitRef.current) return;
       setSelected(tagSet.selected);
       setLoadState({ status: "ready", tagSet });
-      if (onboarding) {
+      if (onboarding || (next && next !== "/profile")) {
         router.push(exitHref);
         return;
       }
@@ -182,7 +182,7 @@ export function PlaceTagsPicker({ next, onboarding = false }: PlaceTagsPickerPro
   const { limits } = tagSet;
   const total = selected.length;
   const totalFull = total >= limits.max_total;
-  const tooFew = total > 0 && total < limits.min_total;
+  const tooFew = total < limits.min_total;
 
   return (
     <Container className="py-12 sm:py-16">
@@ -233,7 +233,7 @@ export function PlaceTagsPicker({ next, onboarding = false }: PlaceTagsPickerPro
                   </p>
                   {tooFew && (
                     <p id="place-tags-minimum" className="text-ink/80 text-sm">
-                      Pick at least {limits.min_total} tags, or clear them all, to save.
+                      Pick at least {limits.min_total} tags to save.
                     </p>
                   )}
                   {totalFull && (

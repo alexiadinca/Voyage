@@ -101,14 +101,14 @@ describe("PlaceTagsPicker", () => {
     expect(chip("d2")).toBeEnabled();
   });
 
-  it("explains why 1 or 2 tags cannot be saved and allows 0 and 3", async () => {
+  it("requires at least 3 tags to save and blocks 0, 1, or 2 tags", async () => {
     const user = userEvent.setup();
     await renderPicker();
 
-    expect(saveButton()).toBeEnabled();
+    expect(saveButton()).toBeDisabled();
+    expect(screen.getByText(/Pick at least 3 tags to save/)).toBeVisible();
     await user.click(chip("a1"));
     expect(saveButton()).toBeDisabled();
-    expect(screen.getByText(/Pick at least 3 tags, or clear them all/)).toBeVisible();
     await user.click(chip("b1"));
     expect(saveButton()).toBeDisabled();
     await user.click(chip("c1"));
@@ -221,5 +221,15 @@ describe("PlaceTagsPicker", () => {
 
     await user.click(saveButton());
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/destinations"));
+  });
+
+  it("navigates back to the planner after saving when opened with next=/plan", async () => {
+    const user = userEvent.setup();
+    mockApi.fetchPlaceTags.mockResolvedValue({ ...TAG_SET, selected: ["a1", "b1", "c1"] });
+    render(<PlaceTagsPicker next="/plan" />);
+
+    await screen.findByRole("heading", { name: "Which places do you enjoy?" });
+    await user.click(saveButton());
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/plan"));
   });
 });

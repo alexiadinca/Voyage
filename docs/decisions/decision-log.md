@@ -10,8 +10,8 @@ This log records approved architectural, product, and data baseline decisions fo
 | D-02 | Onboarding content | Confirmed | 2026-12-07 | VOY-15, VOY-141 (FR-06) | 20-question single-choice questionnaire (`travel_preferences_v2.json`) producing 8 independent interest scores and 4 categorical travel preferences |
 | D-03 | ML supervision | Confirmed | 2026-12-07 | VOY-27 (T05 · Spec §5.3–5.4) | Real Supabase ratings (`9` users, `172` rows) augmented with `25` hand-curated synthetic archetypes (`536` rows), explicitly tagged by `data_origin` |
 | D-04 | Destination ranking algorithm | Confirmed | 2026-12-07 | VOY-28 (T06 · Spec §5.5–5.7) | `RidgeCV` (`StandardScaler` + L2 regression) on 14 engineered User × Destination interaction features (`destination_ranker_ridge_v1`) |
-| D-05 | POI sourcing | Proposed | — | Spec §6.1, §23 | OSM/Overpass offline import |
-| D-06 | POI recommendation | Proposed | — | Spec §7.2, §23 | Deterministic scoring with diversity-aware Top 15 |
+| D-05 | POI sourcing | Confirmed | 2026-12-06 | VOY-18 (Spec §6.1, §23) | Dual-source curated catalog (`<= 200` POIs/city): OSM+Wikidata sights + Google Maps food/nightlife, 29 canonical tags, hosted WebP photos |
+| D-06 | POI recommendation | Confirmed | 2026-12-08 | VOY-21 (Spec §7.2, §23) | `HistGradientBoostingRegressor` (`poi_ranker_hgb_v1`) on 14 User × Curated POI features + diversity-aware Top 15 (`curated_heuristic_v1` fallback) |
 | D-07 | Budget scope | Proposed | — | Spec §10.2–10.3, §23 | Accommodation, food, local transport and attractions; flights excluded |
 | D-08 | Weather | Proposed | — | Spec §11, §23 | Open-Meteo forecast + historical climate characteristics |
 | D-09 | Itinerary planning | Proposed | — | Spec §9, §23 | Deterministic, constraint-aware scheduler |
@@ -144,4 +144,34 @@ With only `9` real raters currently in Supabase (`< 15`, mostly similar city-bre
 | **`RidgeCV` (14 interaction features)** | **0.8973** | **3.09 / 5** | **18.14** | **22.38** |
 
 `RidgeCV` requires the fewest data points (~14 learned weights with L2 regularization), supports `sample_weight` and seasonal climate mismatch natively, generalizes cleanly to cold-start users, and produces smooth, interpretable, deterministic `[0, 100]` scores. As more real users rate destinations, `ml/data/export_real_examples.py` and `ml/training/train_destination_model.py` can be re-run to refresh `v2`.
+
+---
+
+## D-06: Personalized POI Ranking Dataset (`v1`) and `HistGradientBoostingRegressor` Model (Model 2)
+
+- **Status:** Confirmed
+- **Date:** December 8, 2026
+- **Jira Reference:** VOY-21 (`FR-11`, `FR-13`)
+- **Supersedes:** Fixed 50/20/15/15 rule-based POI weights in Section 7.2 of `Voyage_Technical_Specification_v1.0.md`
+- **Artifacts:**
+  - Curated POI snapshot & dataset: `ml/data/curated_poi_sample_v1.csv`, `ml/data/synthetic_poi_examples_v1.csv`, `ml/data/poi_dataset_note_v1.md`
+  - Shared features: `backend/app/ml/poi_features.py` (`FEATURE_SCHEMA_VERSION = 1`)
+  - Training & evaluation: `ml/training/train_poi_model.py`, `ml/notebooks/model2_poi_ranking_evaluation.ipynb`, `ml/evaluation/poi_model_v1_report.md`, `ml/evaluation/poi_model_v1_metrics.json`
+  - Versioned model artifact: `ml/artifacts/poi_ranker_v1.joblib` (`poi_ranker_hgb_v1`, ~87 KB)
+
+### Decision
+
+1. **Dataset (`v1`):** Pair `1,365` real curated POIs exported from Supabase across `8` diverse destinations covering all `4` tourism categories (`bucharest`, `rome`, `paris`, `tokyo`, `palma-de-mallorca`, `santorini`, `interlaken`, `bansko`) with `28` contrasting synthetic traveler archetypes (`24` covering all `29/29` canonical `place_tags`, plus `4` cold-start empty-tag archetypes) into `4,032` labeled `(traveler, poi)` rows (`data_origin = synthetic_curated`), explicitly disclosed in `ml/data/poi_dataset_note_v1.md`.
+2. **Algorithm (`poi_ranker_hgb_v1`):** Adopt `scikit-learn`'s regularized shallow `HistGradientBoostingRegressor` (`max_iter=150`, `max_depth=4`, `learning_rate=0.06`, `min_samples_leaf=20`, `l2_regularization=2.0`) trained on `14` leak-free User × Curated POI interaction features (`tag_exact_hit`, `tag_poi_precision`, `tag_multi_match`, `tag_group_match`, `tag_group_mismatch`, `interest_primary_align`, `interest_max_align`, `interest_cosine`, `popularity_score`, `crowd_popularity_fit`, `hidden_gem_crowd_align`, `comfort_style_fit`, `quality_rating_norm`, `metadata_completeness`), with zero `poi_id` / city-slug shortcuts and `curated_heuristic_v1` preserved as logged runtime fallback.
+
+### Rationale & Evidence
+
+Because curated Google Maps food/nightlife venues carry ratings (mean `4.67★`) while OSM/Wikidata sights have `NULL` ratings, `poi_features.py` centers Bayesian rating normalization at `4.65★ -> 0.50` (strictly neutral vs. OSM sights). Across all three offline generalization splits, `HistGradientBoostingRegressor` beats `curated_heuristic_v1`, `RidgeCV`, and `RandomForestRegressor` on every metric — especially on cold-start empty-`place_tags` profiles where non-linear tree splits learn the regime shift from tag overlap to questionnaire interest alignment:
+
+| Split | `curated_heuristic_v1` (NDCG@15 / MAE) | `RidgeCV` (NDCG@15 / MAE) | `RandomForest` (NDCG@15 / MAE) | **`HistGradientBoosting` (NDCG@15 / MAE)** |
+|---|---:|---:|---:|---:|
+| Leave-One-Archetype-Out (`28` personas) | `0.9580` / `8.47` | `0.9865` / `5.75` | `0.9818` / `5.68` | **`0.9876` / `4.15`** |
+| Unseen Cities (`tokyo`, `interlaken`) | `0.9572` / `8.30` | `0.9853` / `5.49` | `0.9839` / `4.99` | **`0.9872` / `3.69`** |
+| Cold-Start Empty `place_tags` (`4` personas) | `0.9662` / `7.14` | `0.9833` / `12.66` | `0.9792` / `10.65` | **`0.9847` / `6.72`** |
+
 

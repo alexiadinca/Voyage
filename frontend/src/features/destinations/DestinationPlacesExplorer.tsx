@@ -13,8 +13,12 @@ import {
   fetchDestinationBySlug,
   fetchDestinationPois,
 } from "@/lib/destinations/api";
+import { getAccessToken } from "@/lib/profile/api";
+import { fetchPoiRecommendations } from "@/lib/recommendations/api";
+import { useSession } from "@/lib/session/SessionProvider";
 import type { Destination } from "@/types/destination";
 import type { DestinationPOIsResponse, POICategory, POIItem } from "@/types/poi";
+import type { POIRecommendationItem } from "@/types/recommendation";
 
 import { formatPlaceTag, POI_CATEGORIES, POI_CATEGORY_ORDER } from "./poi-categories";
 
@@ -71,8 +75,13 @@ function formatReviewCount(count: number): string {
   return String(count);
 }
 
-function toMarker(poi: POIItem): MapMarker {
+function toMarker(poi: POIItem, rec?: POIRecommendationItem): MapMarker {
   const parts: string[] = [];
+  if (rec?.is_top_pick && rec.top_pick_rank !== null) {
+    parts.push(`Top #${rec.top_pick_rank} for you · ${Math.round(rec.compatibility_score)}%`);
+  } else if (rec) {
+    parts.push(`${Math.round(rec.compatibility_score)}% match`);
+  }
   if (poi.rating !== null) {
     parts.push(
       poi.review_count !== null
@@ -89,18 +98,26 @@ function toMarker(poi: POIItem): MapMarker {
     title: poi.name,
     category: poi.category,
     subtitle: parts.length > 0 ? parts.join(" · ") : undefined,
-    description: poi.opening_hours ?? poi.description ?? undefined,
+    description:
+      rec?.recommendation_reasons[0] ?? poi.opening_hours ?? poi.description ?? undefined,
   };
 }
 
 /** Curated places for a single destination: split map and searchable card list. */
 export function DestinationPlacesExplorer({ slug }: { slug: string }) {
+  const session = useSession();
   const [state, setState] = useState<ExplorerState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [search, setSearch] = useState("");
   const [hiddenGemsOnly, setHiddenGemsOnly] = useState(false);
+  const [topPicksOnly, setTopPicksOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [recsState, setRecsState] = useState<{
+    slug: string;
+    modelVersion: string;
+    items: POIRecommendationItem[];
+  } | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -125,13 +142,77 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
     return () => controller.abort();
   }, [slug, attempt]);
 
+  useEffect(() => {
+    if (session.status !== "signed-in" || state.status !== "ready") return;
+    const controller = new AbortController();
+    let cancelled = false;
+
+    async function loadRecommendations() {
+      try {
+        const token = await getAccessToken();
+        if (cancelled || !token) return;
+        const response = await fetchPoiRecommendations(
+          token,
+          { destination_slug: slug, top_k: 15, include_all: true },
+          controller.signal,
+        );
+        if (!cancelled) {
+          setRecsState({
+            slug,
+            modelVersion: response.model_version,
+            items: response.items,
+          });
+        }
+      } catch {
+        // Explorer remains fully functional in unranked public mode if ranking fails or onboarding is incomplete.
+      }
+    }
+
+    void loadRecommendations();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [session.status, state.status, slug]);
+
   const allItems = useMemo(() => (state.status === "ready" ? state.catalog.items : []), [state]);
+
+  const recsByPoiId = useMemo(() => {
+    const map = new Map<string, POIRecommendationItem>();
+    if (recsState?.slug === slug) {
+      for (const item of recsState.items) {
+        map.set(item.poi_id, item);
+      }
+    }
+    return map;
+  }, [recsState, slug]);
+
+  const recOrderByPoiId = useMemo(() => {
+    const map = new Map<string, number>();
+    if (recsState?.slug === slug) {
+      recsState.items.forEach((item, index) => {
+        map.set(item.poi_id, index);
+      });
+    }
+    return map;
+  }, [recsState, slug]);
+
+  const topPickCount = useMemo(() => {
+    let count = 0;
+    for (const poi of allItems) {
+      if (recsByPoiId.get(poi.id)?.is_top_pick) count += 1;
+    }
+    return count;
+  }, [allItems, recsByPoiId]);
+
+  const activeModelVersion = recsState?.slug === slug ? recsState.modelVersion : null;
 
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return allItems.filter((poi) => {
+    const matched = allItems.filter((poi) => {
       if (category !== "all" && poi.category !== category) return false;
       if (hiddenGemsOnly && !poi.is_hidden_gem) return false;
+      if (topPicksOnly && !recsByPoiId.get(poi.id)?.is_top_pick) return false;
       if (query.length > 0) {
         const haystack = [
           poi.name,
@@ -145,7 +226,15 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
       }
       return true;
     });
-  }, [allItems, category, hiddenGemsOnly, search]);
+
+    if (recOrderByPoiId.size === 0) return matched;
+
+    return [...matched].sort((a, b) => {
+      const orderA = recOrderByPoiId.get(a.id) ?? Number.MAX_SAFE_INTEGER;
+      const orderB = recOrderByPoiId.get(b.id) ?? Number.MAX_SAFE_INTEGER;
+      return orderA - orderB;
+    });
+  }, [allItems, category, hiddenGemsOnly, topPicksOnly, recsByPoiId, recOrderByPoiId, search]);
 
   const activeSelectedId = useMemo(() => {
     if (selectedId && visible.some((poi) => poi.id === selectedId)) return selectedId;
@@ -157,7 +246,10 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
     [visible, activeSelectedId],
   );
 
-  const markers = useMemo(() => visible.map(toMarker), [visible]);
+  const markers = useMemo(
+    () => visible.map((poi) => toMarker(poi, recsByPoiId.get(poi.id))),
+    [visible, recsByPoiId],
+  );
 
   const categoryEntries = useMemo(() => {
     if (state.status !== "ready") return [];
@@ -187,6 +279,7 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
     setCategory("all");
     setSearch("");
     setHiddenGemsOnly(false);
+    setTopPicksOnly(false);
   }
 
   function chooseFromList(id: string) {
@@ -317,6 +410,23 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
                 />
               </div>
 
+              {topPickCount > 0 && (
+                <button
+                  type="button"
+                  aria-pressed={topPicksOnly}
+                  onClick={() => setTopPicksOnly((current) => !current)}
+                  className={cn(
+                    "rounded-control flex min-h-11 items-center gap-2 border px-3.5 text-sm font-semibold",
+                    topPicksOnly
+                      ? "border-lagoon bg-lagoon text-ivory"
+                      : "border-lagoon/40 bg-sky/25 text-ink hover:bg-sky/40",
+                    focusStyles,
+                  )}
+                >
+                  Top {topPickCount} for you
+                </button>
+              )}
+
               <button
                 type="button"
                 aria-pressed={hiddenGemsOnly}
@@ -354,11 +464,14 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
                 onSelect={setSelectedId}
                 className="h-[52dvh] min-h-80 lg:h-[30rem]"
               />
-              {selectedPoi && <SelectedPlaceCard poi={selectedPoi} />}
+              {selectedPoi && (
+                <SelectedPlaceCard poi={selectedPoi} rec={recsByPoiId.get(selectedPoi.id)} />
+              )}
             </div>
 
             <PlacesList
               pois={visible}
+              recsByPoiId={recsByPoiId}
               selectedId={activeSelectedId}
               onSelect={chooseFromList}
               onResetFilters={resetFilters}
@@ -367,7 +480,11 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
 
           <footer className="border-ink/10 text-ink/70 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs">
             <span>{catalog.source_attribution}</span>
-            <span>Sorted by curated popularity</span>
+            <span>
+              {activeModelVersion
+                ? `Personalized match (${activeModelVersion})`
+                : "Sorted by curated popularity"}
+            </span>
           </footer>
         </>
       )}
@@ -377,11 +494,13 @@ export function DestinationPlacesExplorer({ slug }: { slug: string }) {
 
 function PlacesList({
   pois,
+  recsByPoiId,
   selectedId,
   onSelect,
   onResetFilters,
 }: {
   pois: POIItem[];
+  recsByPoiId: Map<string, POIRecommendationItem>;
   selectedId: string | null;
   onSelect: (id: string) => void;
   onResetFilters: () => void;
@@ -420,6 +539,7 @@ function PlacesList({
       {pois.map((poi) => {
         const meta = POI_CATEGORIES[poi.category];
         const selected = poi.id === selectedId;
+        const rec = recsByPoiId.get(poi.id);
 
         return (
           <li key={poi.id}>
@@ -431,7 +551,9 @@ function PlacesList({
                 "rounded-control flex w-full gap-3 border p-2.5 text-left transition-colors",
                 selected
                   ? "bg-sky/45 border-lagoon/40"
-                  : "bg-ivory hover:bg-sky/20 border-transparent",
+                  : rec?.is_top_pick
+                    ? "bg-sky/12 border-lagoon/25 hover:bg-sky/25"
+                    : "bg-ivory hover:bg-sky/20 border-transparent",
                 focusStyles,
               )}
             >
@@ -442,11 +564,22 @@ function PlacesList({
                     <span className="line-clamp-2 text-sm leading-snug font-semibold">
                       {poi.name}
                     </span>
-                    {poi.is_hidden_gem && (
-                      <span className="bg-sun text-ink shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold">
-                        Gem
-                      </span>
-                    )}
+                    <span className="flex shrink-0 items-center gap-1">
+                      {rec?.is_top_pick && rec.top_pick_rank !== null ? (
+                        <span className="bg-lagoon text-ivory rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums">
+                          Top #{rec.top_pick_rank} · {Math.round(rec.compatibility_score)}%
+                        </span>
+                      ) : rec ? (
+                        <span className="bg-sky/45 text-ink rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums">
+                          {Math.round(rec.compatibility_score)}%
+                        </span>
+                      ) : null}
+                      {poi.is_hidden_gem && (
+                        <span className="bg-sun text-ink rounded-full px-2 py-0.5 text-xs font-semibold">
+                          Gem
+                        </span>
+                      )}
+                    </span>
                   </span>
 
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
@@ -484,6 +617,12 @@ function PlacesList({
                   </span>
                 </span>
 
+                {rec && rec.recommendation_reasons.length > 0 && (
+                  <span className="text-lagoon line-clamp-1 text-xs font-medium">
+                    {rec.recommendation_reasons[0]}
+                  </span>
+                )}
+
                 <span className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
                   <span className="flex flex-wrap gap-1">
                     {poi.interest_tags.slice(0, 2).map((tag) => (
@@ -508,7 +647,7 @@ function PlacesList({
   );
 }
 
-function SelectedPlaceCard({ poi }: { poi: POIItem }) {
+function SelectedPlaceCard({ poi, rec }: { poi: POIItem; rec?: POIRecommendationItem }) {
   const meta = POI_CATEGORIES[poi.category];
 
   return (
@@ -530,6 +669,15 @@ function SelectedPlaceCard({ poi }: { poi: POIItem }) {
               >
                 {meta.label}
               </span>
+              {rec?.is_top_pick && rec.top_pick_rank !== null ? (
+                <span className="bg-lagoon text-ivory rounded-full px-2.5 py-0.5 font-semibold tabular-nums">
+                  Top #{rec.top_pick_rank} for you · {Math.round(rec.compatibility_score)}%
+                </span>
+              ) : rec ? (
+                <span className="bg-sky/45 text-ink rounded-full px-2.5 py-0.5 font-semibold tabular-nums">
+                  {Math.round(rec.compatibility_score)}% match
+                </span>
+              ) : null}
               {poi.is_hidden_gem && (
                 <span className="bg-sun text-ink rounded-full px-2.5 py-0.5 font-semibold">
                   Hidden gem
@@ -550,6 +698,17 @@ function SelectedPlaceCard({ poi }: { poi: POIItem }) {
 
             <h2 className="text-ink text-lg leading-snug font-semibold">{poi.name}</h2>
           </div>
+
+          {rec && rec.recommendation_reasons.length > 0 && (
+            <ul
+              aria-label="Why this place fits you"
+              className="text-lagoon flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium"
+            >
+              {rec.recommendation_reasons.map((reason) => (
+                <li key={reason}>• {reason}</li>
+              ))}
+            </ul>
+          )}
 
           {poi.description && <p className="text-ink/80 text-sm">{poi.description}</p>}
 

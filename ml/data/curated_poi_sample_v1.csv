@@ -1,0 +1,1366 @@
+poi_id,destination_slug,name,category,poi_interest_tags,poi_popularity_score,poi_is_hidden_gem,poi_rating,poi_review_count,poi_admission_fee_status,poi_admission_cost_eur,poi_has_opening_hours,poi_has_image,source
+1d3f93b1-cf46-48ed-b734-f0c3dec55d04,bansko,Amigo Pub,nightlife,rooftop_views,1.0,False,4.4,1614,unknown,,False,True,google_maps
+18d68e85-8f6c-47c1-be5a-3b8e0a2a2632,bansko,Ginger Bar & Dinner,restaurant,seafood,1.0,False,4.1,4390,unknown,,True,True,google_maps
+60b18c03-68ae-4b3b-b293-5ddb0c5eb904,bansko,la petite crêperie,cafe,brunch,1.0,False,4.9,1680,unknown,,True,True,google_maps
+9b624ee6-f74f-4bc9-877b-233eb63a8a35,bansko,Yulen Reserve,nature,hiking,1.0,False,,,unknown,,False,True,openstreetmap_overpass
+20477479-d578-4ebb-b10c-8f0fe70fe940,bansko,The House,restaurant,local_cuisine,0.9855,False,4.7,4119,unknown,,True,True,google_maps
+8fa06cb9-f27d-40af-8693-0bb19e6ff305,bansko,Restaurant Victoria Bansko,restaurant,seafood,0.971,False,4.3,3479,unknown,,True,True,google_maps
+29414393-4a93-4c3e-a6c0-10ff0a04a6c3,bansko,Black Honey Specialty Coffee Shop,cafe,specialty_coffee,0.963,False,4.9,909,unknown,,True,True,google_maps
+63b3db9f-ee51-49f3-9759-4bcc0a32c7e1,bansko,Chevermeto Tavern,restaurant,local_cuisine,0.9565,False,4.5,3067,unknown,,True,True,google_maps
+34339cdf-25ae-498a-8a58-87c28866887a,bansko,Obetsanova mehana,restaurant,local_cuisine|live_music,0.942,False,4.3,2428,unknown,,True,True,google_maps
+4b64720c-c113-494f-93b5-7f333c2abe27,bansko,Pirin 75,nightlife,rooftop_views,0.9412,False,4.5,1394,unknown,,True,True,google_maps
+162cbbe2-d8eb-465b-9083-1d972a9fa466,bansko,Restaurant Iazovir Krinetz,restaurant,seafood,0.9275,False,4.4,2336,unknown,,True,True,google_maps
+f497c00f-f88b-4e7c-b7d0-eed691b8e43a,bansko,Baikushev's Pine,landmark,,0.9167,False,,,unknown,,False,True,openstreetmap_overpass
+827dcde5-4d07-4d66-bd65-6ef54d3aa4f6,bansko,Mehana Bai Kotse,restaurant,local_cuisine,0.913,False,4.5,2270,unknown,,True,True,google_maps
+1e96c329-d0ac-4ba9-b305-2010d94bfbd6,bansko,Cafe Bar And Street Food Eliz,cafe,specialty_coffee,0.9074,False,4.3,908,unknown,,True,True,google_maps
+802a0af8-c235-46cd-ae3a-da70f57ce4a2,bansko,Emar,cafe,specialty_coffee,0.9074,False,4.2,908,unknown,,True,True,google_maps
+b513c2f5-f39e-47b5-8213-0aeba1e3985b,bansko,Kasapinova Mehana,restaurant,local_cuisine,0.8986,False,4.8,2241,unknown,,True,True,google_maps
+a50ef2e8-8a3e-46fd-9185-d6575034e3f4,bansko,Queen's Pub Bansko / Куинс пъб Банско,restaurant,rooftop_views,0.8841,False,4.4,1985,unknown,,False,True,google_maps
+0820771a-d967-4cc0-9a9c-701e20285c12,bansko,Happy End,nightlife,rooftop_views,0.8824,False,4.1,945,unknown,,False,True,google_maps
+4b4d7052-8139-4db1-a0ba-a9c246283ac9,bansko,Bar 180°,restaurant,rooftop_views,0.8696,False,4.3,1684,unknown,,False,True,google_maps
+c8a2ee19-ee4a-4df5-bb7f-b3f185cfd089,bansko,"""Five M"" Restaurant & Good Bar",restaurant,brunch,0.8551,False,4.6,1621,unknown,,True,True,google_maps
+f1f30ee5-9efe-4e6f-af1d-ec5aaf307bb8,bansko,New Coffee World Bansko,cafe,brunch,0.8519,False,4.9,870,unknown,,True,True,google_maps
+f27eadff-c580-4b4f-a14e-ae524540904f,bansko,Euphoria Bar & Grill Bansko,restaurant,seafood,0.8406,False,4.3,1562,unknown,,True,True,google_maps
+89fd2d1a-f953-40a4-b889-cc829e357870,bansko,Holy Trinity Church,landmark,religious_sites,0.8333,False,,,unknown,,False,True,openstreetmap_overpass
+fd6450b0-b32a-427b-add2-1bb1c1cecdb3,bansko,Casa di Papi,restaurant,seafood,0.8261,False,4.4,1535,unknown,,True,True,google_maps
+a5b4c9c2-5299-421c-90da-83c9af6b8ce3,bansko,Lion's pub,nightlife,rooftop_views,0.8235,False,4.3,622,unknown,,False,True,google_maps
+bbfa9729-106f-47a5-9a56-2db28afc2339,bansko,Lubanitza,cafe,vegan_vegetarian|brunch|bakery_dessert,0.8148,False,4.5,633,unknown,,True,True,google_maps
+d03b8c5a-100c-41bc-9374-bae1fd6ef09d,bansko,Molerite Wine & Dine,restaurant,seafood,0.8116,False,4.6,1533,unknown,,False,True,google_maps
+542fa4cb-8356-4d58-9b99-042115c3ac6d,bansko,Motikata - restaurant,restaurant,seafood,0.7971,False,4.2,1526,unknown,,True,True,google_maps
+08c7baf4-a584-4c6b-8355-f277c837c946,bansko,Banski Han Traditional Restaurant,restaurant,local_cuisine,0.7826,False,4.5,1457,unknown,,True,True,google_maps
+d3e288c4-499b-4602-831c-28c1f3ab9e67,bansko,Franco,cafe,specialty_coffee,0.7778,False,4.5,615,unknown,,True,True,google_maps
+3dd1e801-7b29-4303-9ab1-45f3ba8f52a0,bansko,Station Bansko by Tsakiris,restaurant,vegan_vegetarian|bakery_dessert,0.7681,False,4.8,1445,unknown,,True,True,google_maps
+123e55fd-806a-470e-87d2-45fc32d8fc83,bansko,Jack’s House Nightclub Bansko,nightlife,electronic_clubs,0.7647,False,4.0,453,unknown,,False,True,google_maps
+89255061-9af1-4626-b228-498e74e3a6f7,bansko,Bunare Ethno Restaurant,restaurant,local_cuisine,0.7536,False,4.3,1404,unknown,,True,True,google_maps
+a3f3aa3a-6129-4789-b4be-f6da35f84aea,bansko,Kutelo,nature,hiking,0.75,False,,,unknown,,False,True,openstreetmap_overpass
+41f3caba-f92b-4dd8-b044-e4046cf7904b,bansko,Banski Samun Artisan Bakery І Майстор пекар І Пекарна І Домашен хляб с квас,cafe,bakery_dessert,0.7407,False,4.7,542,unknown,,True,True,google_maps
+add00f67-af7f-4ad7-b4b3-9a9621503219,bansko,Fish restaurant Izvoro,restaurant,seafood,0.7391,False,4.7,1335,unknown,,True,True,google_maps
+dba91e76-d101-4834-ba3a-a62cef12a187,bansko,Vodenitsata Traditional Restaurant,restaurant,local_cuisine,0.7246,False,4.4,1253,unknown,,True,True,google_maps
+d675f59c-8968-4707-8bf2-56519b353aec,bansko,Италиански ресторант Леонардо,restaurant,seafood,0.7101,False,4.7,1246,unknown,,True,True,google_maps
+5bd9d82e-8b32-4271-b5a7-857fe28e5bdb,bansko,PENGUINS Bar & Dinner,nightlife,rooftop_views,0.7059,False,4.6,398,unknown,,False,True,google_maps
+32901f77-31db-4965-9b97-51e9ff0bf218,bansko,Sapid Cafe,cafe,brunch,0.7037,False,4.5,511,unknown,,True,True,google_maps
+d4f0a99e-3421-4a95-a6b2-81d0eef0cc07,bansko,Red Hot STEAK HOUSE,restaurant,seafood,0.6957,False,4.3,1238,unknown,,True,True,google_maps
+89edd006-a207-4dd9-b28c-dfe14d2e4dd6,bansko,The Log House Bansko,restaurant,brunch,0.6812,False,4.4,1226,unknown,,True,True,google_maps
+f00b2b0c-f3f9-43db-87c9-5b136936c53e,bansko,Forest Cup Bansko,cafe,specialty_coffee,0.6667,False,4.8,491,unknown,,False,True,google_maps
+835c425e-e35b-4173-b1d9-dfd6552a5f16,bansko,Snezhnika,nature,hiking,0.6667,False,,,unknown,,False,True,openstreetmap_overpass
+cdca90b7-abdd-4a2d-a826-bda770bfef92,bansko,Zehtindjieva Kashta,restaurant,local_cuisine,0.6667,False,4.6,1217,unknown,,True,True,google_maps
+a92a3ed5-a54e-48e0-9b98-324a8f0bcf0e,bansko,Bansko Tavern,restaurant,rooftop_views,0.6522,False,4.8,1154,unknown,,False,True,google_maps
+ad82d2af-f156-4891-a13f-73e1f3e1c331,bansko,Nova Bar,nightlife,rooftop_views,0.6471,False,4.4,353,unknown,,True,True,google_maps
+19e26e84-31db-4633-b832-b48260f3c345,bansko,Dedo Tase Traditional Restaurant,restaurant,local_cuisine,0.6377,False,4.6,1112,unknown,,True,True,google_maps
+1c6c81da-8dd5-4def-920f-cb652381074b,bansko,Vanilla coffee shop & bar - Bansko,cafe,specialty_coffee,0.6296,False,4.8,401,unknown,,True,True,google_maps
+9cd511ce-25c2-4f3c-8910-079d0f478dcd,bansko,Castello Restaurant,restaurant,seafood,0.6232,False,4.6,1058,unknown,,True,True,google_maps
+c7c5e2e0-6c78-40d9-b73b-86ed39c582c9,bansko,The Voivodes,restaurant,local_cuisine,0.6087,False,4.4,935,unknown,,True,True,google_maps
+9a6bfd61-7b2a-44f4-b6df-91dd7dc489a2,bansko,Street food 33 Bansko,restaurant,,0.5942,False,4.9,892,unknown,,True,True,google_maps
+bfbe057b-3de2-4a30-b159-d2e1aa9f1c08,bansko,Coconut coffee & smoothies,cafe,specialty_coffee,0.5926,False,4.6,368,unknown,,False,True,google_maps
+bf747efd-be6d-4c2e-898e-eb61de0f49fe,bansko,Tipsy 360 Apres Ski Bar,nightlife,rooftop_views,0.5882,False,5.0,229,unknown,,True,True,google_maps
+43e732ec-d206-4dfa-8d3c-95e409d3f833,bansko,KOLIBATA BAR&GRILL,restaurant,cocktail_bars,0.5797,False,4.5,835,unknown,,True,True,google_maps
+c0f0a8da-c2f7-4059-8678-c86458fa32cc,bansko,Veranda BBQ & Wine,restaurant,seafood,0.5652,False,4.2,817,unknown,,True,True,google_maps
+473c79c3-e977-4e37-9dc6-2fc10d228df1,bansko,COTTON CANDY BAR BANSKO,cafe,street_food|specialty_coffee|bakery_dessert,0.5556,False,5.0,340,unknown,,True,True,google_maps
+2bc802a2-557f-40e4-813c-d70e7b0d0c32,bansko,Baryakova Tavern,restaurant,local_cuisine,0.5507,False,4.7,808,unknown,,True,True,google_maps
+eeadfe5f-7884-4b12-a3df-45ddebf08c77,bansko,La Skara,restaurant,seafood,0.5362,False,4.3,758,unknown,,True,True,google_maps
+c1f283d7-2344-4d84-ac1e-2142f27bcba8,bansko,OSCAR Wine Bar & Gastro,nightlife,wine_bars,0.5294,False,4.7,220,unknown,,False,True,google_maps
+6bf427d0-cb06-46ec-9627-03f8bb83bd58,bansko,Steak house Bansko-HOT GRI,restaurant,,0.5217,False,4.8,738,unknown,,True,True,google_maps
+26836212-3938-4ec2-990b-c833f689db7f,bansko,Le Golosie - Icecream and coffee shop,cafe,bakery_dessert,0.5185,False,4.8,272,unknown,,True,True,google_maps
+33d7f434-7ab6-4090-963f-879f423afd18,bansko,Етно Ресторант Метоха,restaurant,local_cuisine,0.5072,False,4.4,715,unknown,,True,True,google_maps
+9bbf76d9-cc17-4c6a-b078-5ea3f4d977b3,bansko,Neofit Rilski,museum,,0.5,False,,,unknown,,True,True,openstreetmap_overpass
+9e93e16d-1edb-4ba2-86fa-baa908bb4cdb,bansko,Nikola Vaptsarov,museum,,0.5,False,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+62b618d2-1a6e-437a-b5f9-f5d4c342577f,bansko,Velyanov House,museum,,0.5,False,,,unknown,,True,True,openstreetmap_overpass
+d65dab27-9b4b-4133-89fa-0999973179f8,bansko,Cafe Temenuga,cafe,specialty_coffee,0.4815,True,4.8,252,unknown,,True,True,google_maps
+d5ba0b8d-4525-43bf-b759-502102a1f246,bansko,Le Petit Nicolas,restaurant,brunch|bakery_dessert,0.4783,True,4.8,661,unknown,,True,True,google_maps
+8891dba2-0865-4214-8395-9f682deb93c2,bansko,Pivoteka Craft Beer Mountain Base,nightlife,craft_beer,0.4706,True,5.0,209,unknown,,True,True,google_maps
+db585079-e6bd-4ceb-b294-edabcbba064c,bansko,Cherry Berry Coffee Smoothies & Juice Bar,cafe,specialty_coffee,0.4444,True,5.0,223,unknown,,True,True,google_maps
+04f49e3e-9ad7-45b5-83c1-9b65c89279a5,bansko,75’s Tasty,restaurant,,0.442,True,4.8,602,unknown,,True,True,google_maps
+a4c6acad-f8e9-48b2-9cee-225e90d97084,bansko,Mehana Bardareva,restaurant,local_cuisine,0.4203,False,4.3,601,unknown,,True,True,google_maps
+7ba64464-cbb7-4dbc-b0db-6bc91390e658,bansko,The Hub,nightlife,rooftop_views,0.4118,True,4.9,204,unknown,,False,True,google_maps
+195a6ce5-0ad4-4779-9eca-614b40e66261,bansko,Lembas Bakery,cafe,brunch|bakery_dessert,0.4074,True,4.9,218,unknown,,True,True,google_maps
+1943aa54-c12a-40ed-a5ab-3da2c5d312d1,bansko,Uncle George's Tavern,restaurant,local_cuisine,0.4058,False,4.2,588,unknown,,True,True,google_maps
+cada6caa-a9df-4f12-b960-e5f22fdb2098,bansko,George & Mary Family Restaurant,restaurant,brunch,0.3913,True,4.7,552,unknown,,True,True,google_maps
+af533841-c67d-4c99-a8de-1ef868c9ba69,bansko,Skabrin RestoBar,restaurant,local_cuisine,0.3768,True,4.8,509,unknown,,True,True,google_maps
+eb56184d-6dea-4e9d-ad5e-9b638748f580,bansko,"D'Elliecious Cake Shop Bansko, Сладкарница delicious Банско",cafe,bakery_dessert,0.3704,True,5.0,213,unknown,,True,True,google_maps
+92956aa5-35d5-46bd-a982-b06b2c532ccd,bansko,DiVino Bansko Wine Bar,nightlife,wine_bars,0.3529,True,4.7,175,unknown,,True,True,google_maps
+57eab098-0ab0-4184-a27a-89362b5b8de9,bansko,CHALET YANITZA,restaurant,local_cuisine,0.3333,True,4.8,430,unknown,,True,True,google_maps
+4f9366b7-bf40-4dfa-8586-3cc0ec8e976b,bansko,Sweet House Хъни,cafe,bakery_dessert,0.3333,True,4.8,212,unknown,,True,True,google_maps
+fccd6e68-87cb-448d-9f30-7d92c80e7a04,bansko,SPACE ZONE Sushi & Pizza & Borsch,restaurant,seafood,0.3188,True,4.7,414,unknown,,True,True,google_maps
+d5ead2ed-8340-4aa1-ae5d-61281e9bb620,bansko,Wake UP coffee & juice bar,cafe,bakery_dessert,0.2963,True,4.7,181,unknown,,True,True,google_maps
+a9f70680-6ae0-4317-9f78-03de26ac76d3,bansko,MORRIS BAR,nightlife,rooftop_views,0.2941,False,4.3,170,unknown,,False,True,google_maps
+c37359b2-69c9-43a5-84ba-6aaa27dbcec4,bansko,Focaccia / Фокача,restaurant,bakery_dessert,0.2899,True,4.9,303,unknown,,True,True,google_maps
+3a106600-1128-45dc-bc0b-fe761d25c7ec,bansko,Mehana Tanne,restaurant,local_cuisine,0.2754,False,4.3,282,unknown,,True,True,google_maps
+a0f457e2-e29d-45b7-8e55-94845d4ebfc2,bansko,DABOV Specialty Coffee Bansko,cafe,specialty_coffee,0.2593,True,4.7,159,unknown,,True,True,google_maps
+0af678d3-3489-4596-ae7c-78f49ffdf68f,bansko,Valevitsata Tavern,restaurant,local_cuisine,0.2464,True,4.7,255,unknown,,True,True,google_maps
+4f5f27bf-9cec-4594-a0af-6cb6f9ca44cc,bansko,Craft Beer Shop CRASH!,nightlife,craft_beer,0.2353,True,4.9,123,unknown,,True,True,google_maps
+9a3c1914-bcc4-4f60-903e-e921459bd6ad,bansko,Pizza Capella,restaurant,,0.2174,True,4.7,228,unknown,,True,True,google_maps
+8df5a9f2-5780-49e1-8cb7-be5d634bccee,bansko,At Home,restaurant,rooftop_views,0.2029,False,4.3,220,unknown,,False,True,google_maps
+4988e63d-2f0d-4fbf-8739-1ec49c0e29fa,bansko,The Farmers' Market & Kitchen / Фермерски Пазар,restaurant,local_cuisine|bakery_dessert|wine_bars,0.1884,True,4.9,200,unknown,,False,True,google_maps
+4aa0e9e2-a67d-41ba-85d9-4bae03feb166,bansko,Баничарница Вихрен,cafe,bakery_dessert,0.1852,False,4.3,103,unknown,,True,True,google_maps
+4d1828e2-a5d4-48bc-b597-3df9efee5ebc,bansko,"The BOTTLE, the wine shop",nightlife,cocktail_bars|wine_bars,0.1765,True,5.0,108,unknown,,True,True,google_maps
+71eff8cc-a623-462e-8eec-d1037e63c11c,bansko,Restaurant Stefanos,restaurant,seafood,0.1739,True,4.9,181,unknown,,True,True,google_maps
+149bd2bd-cb5e-4e9f-9f6e-7aa332cd2592,bansko,Ethnic and historical complex Radonova house,museum,,0.1667,False,,,unknown,,False,False,openstreetmap_overpass
+d9609404-070c-461e-b0e7-39324fe04bd0,bansko,Дуниното куче,nature,hiking,0.1667,False,,,unknown,,False,False,openstreetmap_overpass
+39d17d9f-6324-4c90-8c36-d6cfc4452eb0,bansko,Конарево,nature,hiking,0.1667,False,,,unknown,,False,True,openstreetmap_overpass
+02e5ffee-ad9c-4c5c-892f-0c37da4e0550,bansko,Паисий Хилендарски,landmark,history,0.1667,False,,,unknown,,False,False,openstreetmap_overpass
+ac8de518-cfc8-4f8a-b032-07bea56d3a17,bansko,Св. Георги,landmark,religious_sites,0.1667,False,,,unknown,,False,False,openstreetmap_overpass
+b407ee8a-49b0-4614-8b9c-7a72f7a92fcb,bansko,"Resto Bar & Music Show ""OR ROUGE""",restaurant,vegan_vegetarian,0.1594,False,4.0,174,unknown,,True,True,google_maps
+6ee4241f-6519-4633-aa0f-14f02687b2f4,bansko,The Drunken Egg,restaurant,vegan_vegetarian|brunch,0.1449,True,5.0,150,unknown,,True,True,google_maps
+fec10d94-cfc0-4d4d-b9db-bde11e44142c,bansko,KADIATA Restaurant,restaurant,seafood,0.1304,True,5.0,146,unknown,,True,True,google_maps
+57510b80-9d04-40d0-ae63-3b7940b7b4f6,bansko,Canto Bar / Бар-дискотека в Банско,nightlife,rooftop_views,0.1176,True,4.6,41,unknown,,False,True,google_maps
+031768c9-c0fb-49d1-9785-320a78ef8fb0,bansko,Bistro 7,restaurant,seafood,0.1159,True,4.8,139,unknown,,True,True,google_maps
+6dde7e5a-db04-4ffc-ae9a-2920fd2291d7,bansko,Sweet Temptation,cafe,specialty_coffee,0.1111,True,4.8,84,unknown,,True,True,google_maps
+8e404f25-0459-46bb-b338-a6f40428023c,bansko,Su Casa Bistro,restaurant,seafood,0.1014,True,5.0,98,unknown,,True,True,google_maps
+4f0aae2b-99ef-4c26-a827-b15f421c1963,bansko,BBBBQ - Best Bansko,restaurant,brunch,0.0797,True,4.9,69,unknown,,True,True,google_maps
+c0866e80-5526-409c-8eb7-92ddcbcec0e7,bansko,Groshe Street Food Takeaway,restaurant,street_food,0.0797,False,4.3,69,unknown,,True,True,google_maps
+88907db9-c7f9-4340-b0c0-62ae8e535c74,bansko,Alexandra Bar,nightlife,cocktail_bars,0.0588,True,4.7,37,unknown,,True,True,google_maps
+8c8723b0-d423-46e2-9c17-4e6f1e042f99,bansko,Come Prima Restaurant,restaurant,fine_dining,0.058,False,4.3,60,unknown,,True,True,google_maps
+a74cead4-28fa-482f-9d23-cc5eb5edd54b,bansko,Trendy Cafe,cafe,bakery_dessert|wine_bars,0.037,False,4.4,34,unknown,,True,True,google_maps
+be7c396d-c772-4eb0-acbb-a9bc644b879c,bansko,Zenith,restaurant,fine_dining,0.029,True,4.6,44,unknown,,True,True,google_maps
+c1a53dcd-9a37-43cf-9106-122ab0a061ec,bansko,Angels Tabacco,cafe,specialty_coffee,0.0,True,5.0,23,unknown,,True,True,google_maps
+4d5417d1-542e-4f51-a354-3591011771fb,bansko,Restaurant Boletos,restaurant,vegan_vegetarian,0.0,True,5.0,34,unknown,,True,True,google_maps
+c63f2450-0d7a-4e07-99e7-afb51f570d3e,bansko,sCHEERS Bar&Coffee,nightlife,rooftop_views,0.0,True,4.9,25,unknown,,True,True,google_maps
+55c1b190-10e3-412f-a5ea-01dd96618044,bucharest,Caru' cu bere,restaurant,local_cuisine|brunch,1.0,False,4.6,105368,unknown,,True,True,google_maps
+37a19cd8-82ab-4ee8-860b-d42ba9b74b2a,bucharest,Hanu' Berarilor Casa Oprea Soare,nightlife,local_cuisine|craft_beer,1.0,False,4.6,23903,unknown,,True,True,google_maps
+70e78223-4037-4beb-bfc5-9da9a16d5658,bucharest,Origo,cafe,cocktail_bars,1.0,False,4.7,5116,unknown,,True,True,google_maps
+95585bb1-d0cb-4d85-8ba7-8154e417546b,bucharest,National Arena,entertainment,,0.9978,False,,,unknown,,False,True,openstreetmap_overpass
+e9f2ca4f-1cb4-4c41-8684-5a25a9fc6a34,bucharest,Palace of the Parliament,landmark,castles_palaces,0.9978,False,,,unknown,,True,True,openstreetmap_overpass
+bda28702-a01c-40a7-bc94-ea528cc2b8ef,bucharest,Hanu' lui Manuc,restaurant,brunch,0.9917,False,4.7,67679,unknown,,True,True,google_maps
+3be2689b-6e14-4ba2-b333-72d9ff58a37e,bucharest,National Cathedral,landmark,religious_sites,0.9911,False,,,unknown,,False,True,openstreetmap_overpass
+91a0ec5f-9160-4b78-aa60-4f62bc8144f3,bucharest,Hanu' Berarilor Casa Elena Lupescu,nightlife,local_cuisine|craft_beer,0.9898,False,4.7,11461,unknown,,True,True,google_maps
+d1ba427d-cff0-4daf-b82d-fe0efd1000f0,bucharest,Koksal,cafe,bakery_dessert,0.9884,False,4.4,2917,unknown,,True,True,google_maps
+94a040d9-80b2-4059-a74c-c8c9b0006e0e,bucharest,Romanian Atheneum,landmark,,0.9866,False,,,unknown,,False,True,openstreetmap_overpass
+dd331347-ffb5-47a8-9f91-d8dd0884cb70,bucharest,Linea | Closer To The Moon,restaurant,cocktail_bars|wine_bars|rooftop_views,0.9835,False,4.6,17420,unknown,,True,True,google_maps
+840711c4-6bec-4f1b-b585-a26e069a4ede,bucharest,Triumphal Arch,landmark,history,0.9821,False,,,unknown,,False,True,openstreetmap_overpass
+8ee37dc5-391f-4ac0-a55b-12eb49e4b44f,bucharest,Quantic Pub,nightlife,live_music,0.9796,False,4.6,8464,unknown,,True,True,google_maps
+3f229035-9113-4552-9b34-79830f42324e,bucharest,National Museum of Art of Romania,museum,art_galleries,0.9777,False,,,paid_unknown_amount,,True,False,openstreetmap_overpass
+6fd4acb5-ad71-4684-853e-e3a3285591c3,bucharest,Alice Dessert Shop,cafe,bakery_dessert,0.9767,False,4.6,2904,unknown,,True,True,google_maps
+f639349b-81e2-4a6a-9529-0f93f490ff09,bucharest,Hard Rock Cafe Bucharest,restaurant,live_music,0.9752,False,4.7,16748,unknown,,True,True,google_maps
+b409026b-10c0-4ffb-b4b7-0115634fe8be,bucharest,Parcul Regele Mihai I Al României (Herăstrău),park,parks_gardens,0.9732,False,,,unknown,,False,True,openstreetmap_overpass
+ae4941aa-79e9-4fee-a17d-542d62112404,bucharest,Freddo Bar& Lounge,nightlife,mainstream_clubs,0.9694,False,4.1,6947,unknown,,True,True,google_maps
+387048a5-1c0b-4eeb-8b05-0304d6044447,bucharest,"Catedrala Patriarhală ""Sfinții Împărați Constantin și Elena""",landmark,religious_sites,0.9688,False,,,unknown,,False,True,openstreetmap_overpass
+12cc7712-9f34-45d3-8ec8-f5e54859446b,bucharest,Restaurant Pescăruș,restaurant,seafood,0.9669,False,4.6,15598,unknown,,True,True,google_maps
+0b787fa0-34f6-4c2a-83f5-1c334ec6bfa6,bucharest,FRUDISIAC,cafe,brunch,0.9651,False,4.5,2881,unknown,,True,True,google_maps
+cbab4a87-a259-4f52-ba52-d36818dba461,bucharest,National Museum of the Romanian Peasant,museum,,0.9643,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+50f62cb5-b5aa-4084-b821-579a07a8d641,bucharest,Shift,nightlife,craft_beer,0.9592,False,4.5,5300,unknown,,True,True,google_maps
+c45f2bd8-d4a9-48a4-9dc0-5ed8c888a2b5,bucharest,AveForchetta,restaurant,seafood,0.9587,False,4.9,14988,unknown,,True,True,google_maps
+efa7d477-3a21-43d5-bcf1-64077e3e0a96,bucharest,National History Museum,museum,history,0.9554,False,,,unknown,,True,True,openstreetmap_overpass
+b7354212-44d3-4091-9573-7fd46959cb2d,bucharest,Palatul Cotroceni,landmark,history|castles_palaces,0.9554,False,,,unknown,,False,True,openstreetmap_overpass
+843d066e-967d-4d5a-9f3c-348b2b817d5f,bucharest,The Old Court Princely Palace,landmark,ancient_archaeology,0.9554,False,,,unknown,,True,True,openstreetmap_overpass
+1426c76d-5c49-4354-9cb7-0bf2e8784aba,bucharest,Camera din Față,cafe,,0.9535,False,4.8,2770,unknown,,True,True,google_maps
+2ac41fa7-e7a2-475b-9230-8a25d2010bf3,bucharest,Taverna Racilor Herăstrău,restaurant,seafood,0.9504,False,4.2,13609,unknown,,True,True,google_maps
+0a611e56-6c50-4082-9d92-3fd6ca2e47ce,bucharest,Control Club,nightlife,live_music|mainstream_clubs,0.949,False,4.1,4394,unknown,,True,True,google_maps
+5a74626b-af0d-438d-bc83-647057e79911,bucharest,Grand Café Van Gogh,restaurant,brunch,0.9421,False,4.2,13527,unknown,,True,True,google_maps
+9f810bc7-cb3d-45d6-be10-a52ec58035a1,bucharest,Zoomserie,cafe,brunch|bakery_dessert,0.9419,False,4.6,2563,unknown,,True,True,google_maps
+b0bf7c60-2c7a-4dc0-a821-233dc281ffd9,bucharest,"Biserica Mănăstirii ""Stavropoleos""",landmark,religious_sites,0.9397,False,,,unknown,,False,True,openstreetmap_overpass
+39196ab7-8e27-4f1d-a3e3-7484334fed46,bucharest,Dimitrie Gusti National Village Museum,museum,,0.9397,False,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+fd4b59ce-f5c2-456d-9a5a-01ae20a7e815,bucharest,National Opera,entertainment,,0.9397,False,,,unknown,,False,True,openstreetmap_overpass
+a1914579-2d5f-45a6-b7a8-e2282d0c77cb,bucharest,University Square,landmark,,0.9397,False,,,unknown,,False,True,openstreetmap_overpass
+8b06ff7b-d608-4cff-9029-8618988b2d71,bucharest,Fire Club,nightlife,craft_beer,0.9388,False,4.3,4350,unknown,,True,True,google_maps
+b8bdaf8b-bce5-49be-a325-51f895c7c9f5,bucharest,City Grill Covaci,restaurant,street_food,0.9339,False,4.7,12501,unknown,,True,True,google_maps
+015371ce-691b-48bf-b3d7-9eb9e97f8d3d,bucharest,Coftale Specialty Coffee Shop,cafe,brunch,0.9302,False,4.7,2214,unknown,,True,True,google_maps
+2d8b96f3-c662-49ed-bc6a-4396ea5e1b74,bucharest,The PUB Trocadero,nightlife,live_music,0.9286,False,4.4,4288,unknown,,True,True,google_maps
+0afe081d-deee-48e5-82fa-99c7dff15453,bucharest,Stadio Atrium,restaurant,street_food,0.9256,False,4.9,10662,unknown,,True,True,google_maps
+cb3bbd31-4782-4c21-83cf-abc16120fbf6,bucharest,House of Free Press,landmark,,0.9241,False,,,unknown,,False,True,openstreetmap_overpass
+f4f626c9-881e-4252-abf3-2254613447a0,bucharest,National Theatre of Bucharest,entertainment,,0.9241,False,,,unknown,,False,True,openstreetmap_overpass
+3bbe7199-0056-4f8a-b7dc-2b3b79d63cc0,bucharest,Stadionul Dinamo,entertainment,,0.9241,False,,,unknown,,False,True,openstreetmap_overpass
+e6569681-1b0d-410b-852e-95aac321a00d,bucharest,BOB Coffee Lab,cafe,,0.9186,False,4.6,2194,unknown,,True,True,google_maps
+7b07ec4f-6a65-4d33-b80b-846def28b777,bucharest,Zăganu,nightlife,craft_beer,0.9184,False,4.6,3893,unknown,,True,True,google_maps
+9925c2fd-6b9b-4023-82c8-0c748d5055ce,bucharest,18Lounge,restaurant,rooftop_views,0.9174,False,4.8,10239,unknown,,True,True,google_maps
+d64b0088-4b75-4385-b002-7993df9c167d,bucharest,"BAZAAR a place to Eat, Sip, Dance & Fall in love",restaurant,cocktail_bars,0.9091,False,4.5,8024,unknown,,True,True,google_maps
+e6ff5841-e4df-4142-9079-d64b0969ec6f,bucharest,"""Dimitrie Brandza"" Botanic Garden",museum,history|parks_gardens,0.9085,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+dc8f1e01-102a-4f63-b6b6-8809fb01be28,bucharest,"Biserica Ortodoxă ""Crețulescu""",landmark,religious_sites,0.9085,False,,,unknown,,False,True,openstreetmap_overpass
+5f2744bc-9b6f-4078-8ada-d4949a877072,bucharest,Carol I Central University Library,landmark,,0.9085,False,,,unknown,,True,True,openstreetmap_overpass
+8d8f0908-c3b4-4b0e-a148-d47c83beb30b,bucharest,Cișmigiu Gardens,park,parks_gardens,0.9085,False,,,unknown,,True,True,openstreetmap_overpass
+e045ab13-0dba-43ad-abe5-c94d79e0df76,bucharest,Face Club Bucharest,nightlife,mainstream_clubs,0.9082,False,4.4,3724,unknown,,True,True,google_maps
+43ee3580-15ce-444c-bce1-2e4f97e65a97,bucharest,Saint Roastery Victoriei,cafe,specialty_coffee,0.907,False,4.8,1908,unknown,,True,True,google_maps
+dd978f2b-3e19-4333-ae16-1c322694b3a1,bucharest,Cookie Beacon Brunch Amzei,restaurant,brunch|bakery_dessert,0.9008,False,4.8,7918,unknown,,True,True,google_maps
+d8964315-60e7-4f58-9781-dea6b7f0322d,bucharest,STEAM Coffee Shop,cafe,,0.8953,False,4.6,1745,unknown,,True,True,google_maps
+d922a929-df36-4ea3-89a1-fcd72460680c,bucharest,Vacamuuu,restaurant,,0.8926,False,4.8,7428,unknown,,True,True,google_maps
+00af4f1f-f22c-4b35-bd2a-ada2fb7c97e1,bucharest,Carol Park,park,parks_gardens,0.8884,False,,,unknown,,False,True,openstreetmap_overpass
+e5687f9b-8906-484d-9bc1-b7dbd25d18a7,bucharest,Palatul Elisabeta,landmark,history|castles_palaces,0.8884,False,,,unknown,,False,True,openstreetmap_overpass
+7529c7b6-7656-47ec-a132-d840a54ec7a0,bucharest,St. Joseph's Cathedral,landmark,religious_sites,0.8884,False,,,unknown,,False,True,openstreetmap_overpass
+0d2a3280-d3f3-4bfc-96bc-51447951b04c,bucharest,Superbet Arena - Giulești,entertainment,,0.8884,False,,,unknown,,False,True,openstreetmap_overpass
+878d99a9-7131-48d6-9c6c-d4c91d3c3c13,bucharest,Templul Coral,landmark,religious_sites,0.8884,False,,,unknown,,False,True,openstreetmap_overpass
+27359ec5-9e88-45e3-87e0-552f206e7525,bucharest,Club Bound,nightlife,electronic_clubs,0.8878,False,4.2,3290,unknown,,True,True,google_maps
+f207e5fa-c4a1-4e52-87b3-3cbcc1f1395f,bucharest,Vatra,restaurant,local_cuisine,0.8843,False,4.5,7143,unknown,,True,True,google_maps
+6648d526-2a6e-4826-9150-1dc58e2dc309,bucharest,Grain Trip Bakery,cafe,bakery_dessert,0.8837,False,4.6,1500,unknown,,True,True,google_maps
+20f7db10-e53f-44eb-b760-d0fddc187f1a,bucharest,Nomad,restaurant,rooftop_views,0.876,False,4.4,6859,unknown,,True,True,google_maps
+00e02747-02ac-4417-a3e1-dcdf10b2cb36,bucharest,Great Synagogue,landmark,religious_sites,0.8728,False,,,unknown,,False,True,openstreetmap_overpass
+692ed464-88d6-4de0-bd3a-f4139280508a,bucharest,Royal Palace,landmark,history|castles_palaces,0.8728,False,,,unknown,,True,False,openstreetmap_overpass
+5e2af8df-9e03-41f2-af31-7845146d3ec1,bucharest,"""Seneca Anticafe""",cafe,,0.8721,False,4.8,1442,unknown,,True,True,google_maps
+f7442460-5680-406b-a6bb-747d26202943,bucharest,Stadio Unirii,restaurant,street_food,0.8678,False,4.6,6777,unknown,,True,True,google_maps
+55a092e6-7f52-4ed9-89dc-b2a4367388b9,bucharest,Artichoke,cafe,wine_bars,0.8605,False,4.5,1333,unknown,,True,True,google_maps
+a50e794c-1cc5-4c3b-aef0-704171b68971,bucharest,Buongiorno Italian Primăverii,restaurant,seafood,0.8595,False,4.7,6683,unknown,,True,True,google_maps
+303f7e25-8e1b-4977-bf02-439c299841ea,bucharest,Constitution Square,landmark,,0.8594,False,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+27fcc486-f857-417b-bb33-6faac631ddf1,bucharest,Kretzulescu Palace,landmark,history|castles_palaces,0.8594,False,,,unknown,,False,True,openstreetmap_overpass
+a7ab0bf6-e36e-4df6-90e1-33a7211dd184,bucharest,Palace of the Patriarchate,landmark,history|castles_palaces,0.8594,False,,,unknown,,False,True,openstreetmap_overpass
+6ce87404-9f9c-4783-a85c-b153aace1c28,bucharest,Steaua Stadium,entertainment,,0.8594,False,,,unknown,,False,True,openstreetmap_overpass
+498e1b0c-542d-4925-84b4-fe81be7344f0,bucharest,Restaurant Ceaun,restaurant,local_cuisine,0.8512,False,4.8,6360,unknown,,True,True,google_maps
+2217c33d-8455-4038-93b9-bfaf2ec01c0b,bucharest,Trofic Ion Brezoianu,cafe,brunch,0.8488,False,4.7,1270,unknown,,True,True,google_maps
+0613f035-a6da-4c37-a2a4-ad6779b13411,bucharest,"""King Ferdinand I"" National Military Museum",museum,,0.8438,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+d82802a1-6970-482f-9203-81207dc9e485,bucharest,Arcum de Triumf Stadium,entertainment,,0.8438,False,,,unknown,,False,True,openstreetmap_overpass
+887dc164-3414-492f-91da-d12bbd20003e,bucharest,Cathedral of Saint Basil the Great,landmark,religious_sites,0.8438,False,,,unknown,,False,True,openstreetmap_overpass
+72358b5c-2098-42e1-9f7f-ff776eead0a2,bucharest,MAYFAIR 39 - Calea Victoriei,restaurant,brunch,0.843,False,4.7,6042,unknown,,True,True,google_maps
+0837d324-96a9-4cad-9871-cb6dec279964,bucharest,Circus Pub,restaurant,street_food,0.8347,False,4.7,5910,unknown,,True,True,google_maps
+f7744374-fd61-41c0-b3b8-f7cba79f90a8,bucharest,El Dictador,nightlife,electronic_clubs,0.8265,False,4.8,2424,unknown,,True,True,google_maps
+c07e9a28-b2df-4a4d-abe3-1ea8a2c4c89c,bucharest,Trattoria Garibaldi,restaurant,seafood,0.8264,False,4.8,5860,unknown,,True,True,google_maps
+d158c8a4-d501-4214-9e1b-2cf24844ef6f,bucharest,Hanul Manuc,landmark,,0.8237,False,,,unknown,,False,True,openstreetmap_overpass
+76a1ac1a-42c4-4197-8595-4102db20cab4,bucharest,Palace of the National Military Circle,landmark,history|castles_palaces,0.8237,False,,,unknown,,False,True,openstreetmap_overpass
+0635788b-cd4c-4fba-86bf-311cc66f0b32,bucharest,Parcul Tineretului,park,parks_gardens,0.8237,False,,,unknown,,True,True,openstreetmap_overpass
+52f092d5-7718-4413-90fe-c67fed58cb92,bucharest,Polyvalent Hall,entertainment,,0.8237,False,,,unknown,,False,True,openstreetmap_overpass
+bcc363b5-1d41-4d29-acee-2a48e8909fc3,bucharest,Spring Palace,museum,castles_palaces,0.8237,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+99ecf87a-c25a-4d8e-aaa9-e92f140dceb3,bucharest,Yeshua Tova Synagogue,landmark,religious_sites,0.8237,False,,,unknown,,False,True,openstreetmap_overpass
+ec7c3e72-afe8-494e-a9af-ab7fb452f489,bucharest,Casa Espana,restaurant,seafood,0.8182,False,4.6,5780,unknown,,True,True,google_maps
+dbc6bb5f-d110-4fc5-b382-e7c5fe0f0344,bucharest,BARTINI Rooftop,nightlife,rooftop_views,0.8163,False,4.7,2313,unknown,,True,True,google_maps
+84472a93-e4e6-4259-a2d3-e1d265d13080,bucharest,Haute Pepper,restaurant,seafood|brunch,0.8099,False,4.8,5655,unknown,,True,True,google_maps
+f8084ef7-2f9f-448c-8fc1-ca6082fef6cc,bucharest,La Copac,restaurant,local_cuisine,0.8017,False,4.3,5179,unknown,,True,True,google_maps
+7d522a4e-2f74-422e-b59d-245c1ef17e54,bucharest,"""Grigore Antipa"" Natural History National Museum",museum,history|science_nature_museums,0.7969,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+93938502-a561-4302-872c-2fd5b30b1c39,bucharest,Antim Monastery,landmark,religious_sites,0.7969,False,,,unknown,,False,True,openstreetmap_overpass
+7c6a6cb8-e7b5-415b-9bda-d94e15e60242,bucharest,Biserica Sfântul Nicolae - Ghica,landmark,religious_sites,0.7969,False,,,unknown,,False,True,openstreetmap_overpass
+5025b8e3-1750-484a-a190-88f4b388e827,bucharest,Odeon Teathre,entertainment,,0.7969,False,,,unknown,,False,True,openstreetmap_overpass
+d9a4ecea-d30c-46a1-955d-1255b984c255,bucharest,Sala Palatului,landmark,,0.7969,False,,,unknown,,False,False,openstreetmap_overpass
+946d9acb-afd8-4bb9-bfe8-21ce92e5ec9a,bucharest,Templul Unirea Sfântă,landmark,religious_sites,0.7969,False,,,unknown,,False,True,openstreetmap_overpass
+7351b89b-c216-4798-b635-dd79460066a9,bucharest,Le Bab Downtown,restaurant,brunch|cocktail_bars,0.7934,False,4.7,4860,unknown,,True,True,google_maps
+3618f370-0152-4a57-b85e-d273bfcc2527,bucharest,Boogie Bar,nightlife,live_music,0.7857,False,4.7,2203,unknown,,True,True,google_maps
+ca36c791-8375-44cb-9a81-1790ed9e0821,bucharest,Lacrimi și Sfinți,restaurant,local_cuisine,0.7851,False,4.2,4773,unknown,,True,True,google_maps
+7ab2a5c9-4a9d-4c0f-8dc6-12dbb8db82c8,bucharest,Elizabeth - Cofetarie Bucuresti,cafe,brunch|bakery_dessert,0.7791,False,4.9,1017,unknown,,True,True,google_maps
+d7799563-8d1c-4761-be30-051bbe6b2866,bucharest,Simbio,restaurant,brunch,0.7769,False,4.5,4625,unknown,,True,True,google_maps
+ebe08769-0d60-4c2f-9daa-8d8a7aa1e216,bucharest,Mănăstirea Radu Vodă,landmark,religious_sites,0.7701,False,,,unknown,,True,True,openstreetmap_overpass
+620a40b2-acd5-4ccc-9270-778a5cae859e,bucharest,National Museum of Contemporary Art,museum,art_galleries,0.7701,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+3c5499b2-4c3b-4364-b3cf-68f02deac47b,bucharest,Parcul Natural Văcărești,nature,hiking,0.7701,False,,,unknown,,False,True,openstreetmap_overpass
+b7c5e0ed-4bed-4b68-bca8-150bcb3d172d,bucharest,Stadionul Cotroceni,entertainment,,0.7701,False,,,unknown,,False,True,openstreetmap_overpass
+20647cc6-8ebf-42f8-bd2b-fabbdbf27734,bucharest,"The ""K.H. Zambaccian"" Museum",museum,art_galleries,0.7701,False,,,unknown,,True,True,openstreetmap_overpass
+f364ea89-f1f6-4d5c-8760-00bd2265c538,bucharest,Tomb of the Unknown Soldier,landmark,history,0.7701,False,,,unknown,,False,True,openstreetmap_overpass
+9af8449b-ba07-42aa-9fbd-e0679a3f3297,bucharest,Bread and Butter,restaurant,brunch|bakery_dessert,0.7686,False,4.6,4570,unknown,,True,True,google_maps
+508be1b2-0048-4400-ac05-f65de21f33fc,bucharest,Trattoria Mezzaluna,restaurant,seafood,0.7603,False,4.8,4449,unknown,,True,True,google_maps
+362af553-2e27-4ed0-9529-99de9c568e4b,bucharest,Aubergine,restaurant,vegan_vegetarian,0.7521,False,4.5,4261,unknown,,True,True,google_maps
+8485effd-6a0c-4a53-892d-ff64a4dc9ab6,bucharest,Casa Doina,restaurant,local_cuisine,0.7438,False,4.5,3808,unknown,,True,True,google_maps
+a7c02fc4-9752-4655-a8a7-6f3433cb86a1,bucharest,Osho,restaurant,fine_dining|seafood,0.7355,False,4.5,3738,unknown,,True,True,google_maps
+20332e9f-f84f-4cef-a8f1-ba62311437a2,bucharest,"""Prof. Eng. Dimitrie Leonida"" National Technological Museum",museum,science_nature_museums,0.7299,True,,,unknown,,False,True,openstreetmap_overpass
+5ef32ccd-f6c6-4b32-b036-3173b4771f1b,bucharest,Biserica „Sfânta Maria a Darurilor” - Bărăției,landmark,religious_sites,0.7299,False,,,unknown,,False,True,openstreetmap_overpass
+33e27259-2c8b-4d0d-8533-9a36ebf44b20,bucharest,"Biserica Armeană ""Sfinții Arhangheli"" București",landmark,religious_sites,0.7299,False,,,unknown,,False,True,openstreetmap_overpass
+5351fdc9-1b67-4f95-9bc6-2e3e04f82ade,bucharest,Carol I,landmark,,0.7299,False,,,unknown,,False,False,openstreetmap_overpass
+621bb5eb-4038-4051-8945-046c80539974,bucharest,Dealul Mitropoliei,nature,hiking,0.7299,False,,,unknown,,False,True,openstreetmap_overpass
+c6efcda6-d721-49fe-b72d-9b5e99046892,bucharest,Memorial of Rebirth,landmark,history,0.7299,False,,,unknown,,False,False,openstreetmap_overpass
+77a57148-5524-4439-95a3-7a16cf084390,bucharest,Teatrul Bulandra,entertainment,,0.7299,True,,,unknown,,False,True,openstreetmap_overpass
+e2bf4ca9-1b2e-47c1-8825-70c8df16108d,bucharest,The Jewish Theatre,entertainment,,0.7299,True,,,unknown,,False,True,openstreetmap_overpass
+58c47802-31ec-4d77-af4a-e5a32f58fee8,bucharest,Aria TNB,restaurant,fine_dining|cocktail_bars,0.7273,False,4.4,3300,unknown,,True,True,google_maps
+ef187412-b81b-4a4d-afc0-6efbd3526e21,bucharest,Pâine și Vin,restaurant,brunch|wine_bars,0.719,False,4.6,3276,unknown,,True,True,google_maps
+b00be690-c6a5-4e4c-945b-0cb54a9121ef,bucharest,Green Hours Jazz Cafe,restaurant,live_music,0.7107,False,4.1,3107,unknown,,True,True,google_maps
+9d459a4f-e293-4a36-9546-20e4fd638f46,bucharest,Allucinante,restaurant,local_cuisine,0.7025,False,4.8,2984,unknown,,True,True,google_maps
+c1a22617-b201-49ab-98a1-a56f8e337204,bucharest,"""Admiral Vasile Urseanu"" Bucharest City Observatory",museum,science_nature_museums,0.6763,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+cad709eb-385e-47fd-9b9b-98d854255eec,bucharest,"""Theodor Aman"" Museum",museum,,0.6763,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+72d387bb-a157-4b23-949e-912a2fa6309f,bucharest,Art Collections Museum,museum,art_galleries,0.6763,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+084636e4-0def-4b25-b20e-a48bfd4c7309,bucharest,Circul Globus,entertainment,,0.6763,True,,,unknown,,False,True,openstreetmap_overpass
+fdd383f6-7154-407a-b0f3-aaf89a3a63ce,bucharest,Grădina Icoanei,park,parks_gardens,0.6763,True,,,unknown,,False,True,openstreetmap_overpass
+217eae82-f9c4-4a1f-9480-b097267c516e,bucharest,Parcul Bordei,park,parks_gardens,0.6763,True,,,unknown,,False,True,openstreetmap_overpass
+a42a855f-d7d1-4b70-becc-ad6cb29b74f9,bucharest,Coolinart,restaurant,street_food,0.6694,False,4.8,2584,unknown,,True,True,google_maps
+ae342439-ca7b-437b-8bc7-90dbe35ad4bc,bucharest,Limoncello Club,nightlife,mainstream_clubs,0.6531,False,4.6,1132,unknown,,True,True,google_maps
+b9272188-e23b-4c4a-890e-b7a924835645,bucharest,Bucharest Municipality Museum,museum,castles_palaces,0.6228,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+699916a0-4e16-4680-a5c6-522a14cf89cd,bucharest,Izvor Park,park,parks_gardens,0.6228,True,,,unknown,,False,True,openstreetmap_overpass
+cc8d2128-c2ed-4f80-be92-d60271dde852,bucharest,National Museum of Romanian Aviation,museum,,0.6228,True,,,unknown,,True,True,openstreetmap_overpass
+8ba3cecd-2827-4b09-8919-36a14eeedd23,bucharest,Parcul Floreasca,park,parks_gardens,0.6228,True,,,unknown,,False,True,openstreetmap_overpass
+13263069-f641-4cb4-838b-1b64d967858a,bucharest,SIPPERS Bucharest Cocktail Bar,nightlife,cocktail_bars|wine_bars,0.6122,False,5.0,921,unknown,,True,True,google_maps
+a8abf66c-050c-4bd9-bf52-26670de1e6cf,bucharest,Golden Blitz Restaurant,restaurant,fine_dining,0.6033,False,4.8,1953,unknown,,True,True,google_maps
+5309a7f8-b531-4c4e-8281-0ca7f5b93bc6,bucharest,Nishani | A fi sau a nu fi,restaurant,brunch|cocktail_bars,0.5868,False,4.9,1889,unknown,,True,True,google_maps
+906223f2-d8b2-49f0-b979-8842595e7115,bucharest,Ciz Winebar & More,nightlife,wine_bars,0.5714,False,4.9,828,unknown,,True,True,google_maps
+d1245f3e-b6a3-4517-8f93-69bd69e30ef6,bucharest,Restaurant Slow,restaurant,local_cuisine,0.5372,False,4.9,1601,unknown,,True,True,google_maps
+31f41698-3b39-4d10-bbf0-beaaeab33403,bucharest,"""Theodor Pallady"" Museum",museum,,0.5246,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+a493ffa1-7c61-4794-8e0e-9fdd75bdb1fc,bucharest,Arena Centrală,entertainment,,0.5246,True,,,unknown,,False,True,openstreetmap_overpass
+f7670d50-b6f1-4bab-a7eb-4e3efaa6169d,bucharest,Muzeul Tudor Arghezi,museum,,0.5246,True,,,unknown,,False,True,openstreetmap_overpass
+2174474e-dc3e-4a77-a27b-9720a721ca06,bucharest,National Geological Museum,museum,,0.5246,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+e71c4dbe-55e9-4321-b641-a0bb07799183,bucharest,National Museum of the Romanian Literature,museum,,0.5246,True,,,unknown,,True,True,openstreetmap_overpass
+ca731866-58a3-4d39-a1d3-7b1932fb1bc8,bucharest,Nicolae Minovici Folk Art Museum,museum,art_galleries,0.5246,True,,,unknown,,True,True,openstreetmap_overpass
+7f75159b-9ea6-47c6-b34f-86cac52d46f2,bucharest,Parcul Alexandru Ioan Cuza,park,parks_gardens,0.5246,True,,,unknown,,False,True,openstreetmap_overpass
+08aa538f-27f2-421c-9404-9b8d5187684a,bucharest,Parcul Kiseleff,park,parks_gardens,0.5246,True,,,unknown,,False,True,openstreetmap_overpass
+21cbe1c2-bc6f-462b-b645-9a1afcf7df50,bucharest,MABO ONE - Specialty Coffee Shop,cafe,bakery_dessert,0.5233,False,4.9,409,unknown,,True,True,google_maps
+965c1e34-cebd-4ee3-847d-d05f0cbcc8e6,bucharest,Ginoteca,nightlife,street_food|cocktail_bars,0.5204,False,4.9,714,unknown,,True,True,google_maps
+46ba6cd7-5e13-48a2-8890-c8e3c83113b6,bucharest,level up,restaurant,vegan_vegetarian,0.5124,False,4.7,1595,unknown,,True,True,google_maps
+228ea6da-33db-4f2b-ab87-2104407428ec,bucharest,Teo's Tonics,nightlife,craft_beer,0.5102,False,4.8,712,unknown,,True,True,google_maps
+788dbe68-94da-451a-b530-3ecaef32d69f,bucharest,NOMONYM Coffee Roastery,cafe,specialty_coffee,0.5,False,4.9,362,unknown,,True,True,google_maps
+1c54e7c4-949b-48fd-9525-3570515d2132,bucharest,Reina Brasserie,restaurant,brunch,0.4959,True,4.8,1510,unknown,,True,True,google_maps
+97089cb8-1f20-47a6-a8c3-89e69fbec05f,bucharest,Mosto - Natural Wine Bar & Bistró,nightlife,wine_bars,0.4898,True,4.9,643,unknown,,True,True,google_maps
+91f56a7f-b6d0-49d1-8f89-692f4442c8af,bucharest,Chimichanga,restaurant,street_food,0.4876,True,4.8,1453,unknown,,True,True,google_maps
+d21b22d6-af8c-4295-bf12-180b9426baed,bucharest,Kopp Specialty Coffee,cafe,specialty_coffee,0.4767,True,4.9,356,unknown,,True,True,google_maps
+669d2f81-a6fb-48e8-a419-4b338e4a5802,bucharest,ARTO Restaurant,restaurant,,0.4711,True,4.8,1445,unknown,,True,True,google_maps
+55d6c579-1033-47e3-accd-da58549288ce,bucharest,Probably the Best Matcha by BULLSEYE,cafe,specialty_coffee,0.4651,True,4.9,348,unknown,,True,True,google_maps
+56449718-4a9b-4a3c-818a-1baa3df532a0,bucharest,EggsMania,restaurant,brunch,0.4545,True,4.8,1421,unknown,,True,True,google_maps
+ab59bd66-1775-4247-acf2-e515edcb9b1e,bucharest,Pepper's Coffee,cafe,specialty_coffee,0.4535,True,4.9,324,unknown,,True,True,google_maps
+e6751e66-099d-46ff-90dd-94f7715fdb32,bucharest,Tartelicious,cafe,bakery_dessert,0.4302,True,4.9,308,unknown,,True,True,google_maps
+3128d7c7-27c1-43f8-8862-276102b56bf6,bucharest,The Food House București,restaurant,,0.4132,True,4.8,1297,unknown,,True,True,google_maps
+bcc3d485-f941-4bb3-b588-83ea74bd9840,bucharest,Tap Craft Beer,nightlife,cocktail_bars|wine_bars,0.3878,True,5.0,416,unknown,,True,True,google_maps
+672dac27-4d7d-4c1e-89cd-f300dd8e6afa,bucharest,Italian Vintage Caffe & Prosecco Bar,cafe,,0.3721,True,4.9,290,unknown,,True,True,google_maps
+100ceba5-5a4e-49cf-87b8-52ce28667ffc,bucharest,Flair Angel,nightlife,cocktail_bars,0.3673,True,4.9,388,unknown,,True,True,google_maps
+fbbda4f2-57a8-4018-86d1-5258a953ed2e,bucharest,Communities Coffee Hub,cafe,,0.3605,True,4.9,286,unknown,,True,True,google_maps
+797395a8-90e2-4485-92a3-f172353131ed,bucharest,ANAGRAM BREWERY,nightlife,craft_beer,0.3571,True,4.9,374,unknown,,True,True,google_maps
+d6c3f313-0f82-4bf2-ba92-e27552c8e9b5,bucharest,Vyro (Bistro Raw Vegan),restaurant,vegan_vegetarian,0.3554,True,4.7,999,unknown,,True,True,google_maps
+fcc59dc8-26cc-4f85-a2c8-eedce3cb5265,bucharest,Echoes Haus,nightlife,live_music,0.3265,True,4.7,345,unknown,,True,True,google_maps
+efbc87d2-6e6d-4fb0-a45d-4f64f9b76941,bucharest,Sara Green,restaurant,vegan_vegetarian,0.2975,True,4.7,817,unknown,,True,True,google_maps
+f47d0b99-40dc-4a68-a659-91b98af44851,bucharest,DeSoi Sf. Ștefan,restaurant,brunch,0.2893,True,4.8,737,unknown,,True,True,google_maps
+c2876659-8263-4ebe-a5a3-3e6092f9c4e1,bucharest,Cookie Beacon Brunch Floreasca,restaurant,brunch|bakery_dessert,0.2645,True,4.9,639,unknown,,True,True,google_maps
+abe9d249-5154-4821-bcb9-074c593b3ca3,bucharest,"""George Enescu"" National Museum",museum,,0.25,True,,,unknown,,True,True,openstreetmap_overpass
+f6070c56-5dff-4a95-98c3-a23da960ba8f,bucharest,"""Maria and Dr. George Severeanu"" Collection",museum,,0.25,True,,,unknown,,True,True,openstreetmap_overpass
+56ec3e27-4768-4c2d-96aa-1732f9fd9dd6,bucharest,Moara lui Assan (1853),landmark,history|ancient_archaeology,0.25,True,,,unknown,,False,True,openstreetmap_overpass
+f5d3d253-8972-4a4b-a3fc-0648b98ddb47,bucharest,Muzeul de Artă Recentă,museum,art_galleries|modern_art,0.25,True,,,unknown,,True,True,openstreetmap_overpass
+7a8fcc6c-5cca-4720-99cc-d5e7528f9326,bucharest,George's Fisheries,restaurant,seafood,0.2479,True,4.8,603,unknown,,True,True,google_maps
+909696c6-3838-4a94-8053-7a8db22e9ec7,bucharest,Vanagon,cafe,,0.2209,True,5.0,171,unknown,,True,True,google_maps
+72b687db-ff3f-4776-9bea-c2cead5cd3f3,bucharest,Wine Mood,nightlife,wine_bars,0.2143,True,5.0,228,unknown,,True,True,google_maps
+ff3e467d-2c0f-47fa-afee-6abccaf3ee8c,bucharest,ROST CAFE,cafe,specialty_coffee,0.1977,True,5.0,163,unknown,,True,True,google_maps
+a538a450-915d-4605-a87a-1a49f6db6540,bucharest,Amsterdam Club,nightlife,electronic_clubs,0.1939,False,4.0,223,unknown,,True,True,google_maps
+90e54575-c007-430a-8c8b-acff69a94fbc,bucharest,Sing Tagma,nightlife,live_music,0.1735,True,4.8,207,unknown,,True,True,google_maps
+4b0dd19f-b81a-41d3-aa15-e0abe3b9decc,bucharest,éto,restaurant,fine_dining,0.1529,True,5.0,397,unknown,,True,True,google_maps
+97d5f89b-e8e3-4daf-9134-d271427a0652,bucharest,Ici et La,restaurant,,0.1322,True,4.8,370,unknown,,True,True,google_maps
+0821cd38-078a-48ff-a2ef-7fc391d1575d,bucharest,Good Hand Asian Food,restaurant,street_food,0.1198,True,4.8,332,unknown,,True,True,google_maps
+b346eb20-6234-4f6c-854d-f0693868bfd9,bucharest,Str33tXO,restaurant,street_food,0.0992,True,4.9,309,unknown,,True,True,google_maps
+0e492ebc-7b0b-4f2e-8365-eb855ee1f6e5,bucharest,Club XS,nightlife,mainstream_clubs,0.0816,False,4.4,123,unknown,,True,True,google_maps
+b3b76df4-a783-4070-8651-b4af66791e04,bucharest,Platforma Wolff,nightlife,mainstream_clubs,0.0612,True,4.5,110,unknown,,True,True,google_maps
+842f7fa6-674a-4333-8d31-1430dd7e19bc,bucharest,Mimosas Dorobanti,restaurant,brunch|bakery_dessert|cocktail_bars,0.0413,True,4.9,221,unknown,,True,True,google_maps
+291a77f5-3134-450f-95b9-5445285d9861,bucharest,Galeron | Bar y Tapas,restaurant,cocktail_bars|wine_bars,0.0331,True,4.9,208,unknown,,True,True,google_maps
+3f7698a9-f0eb-4b18-97bb-e53ec9ada26a,bucharest,PERL,restaurant,brunch|cocktail_bars,0.0248,True,4.9,200,unknown,,True,True,google_maps
+7dcd7c9c-aa7b-4ec3-a799-24ba87f44c9d,bucharest,AURA restaurant Herastrau,restaurant,fine_dining,0.0165,True,4.8,141,unknown,,True,True,google_maps
+a981f6c2-9be2-41eb-81d4-53bf44b9263e,bucharest,The After Five,nightlife,rooftop_views,0.0,True,4.7,50,unknown,,False,True,google_maps
+be4d5aca-699e-40e5-8d6e-cb37bd36ba17,interlaken,Gumihorn,nature,hiking,1.0,False,,,unknown,,False,True,openstreetmap_overpass
+dc8f760c-6476-40c7-b85e-3b949697b3ce,interlaken,Panorama-Restaurant Harder Kulm,restaurant,local_cuisine|rooftop_views,1.0,False,4.6,8781,unknown,,True,True,google_maps
+5c7d6500-568c-4e60-99b1-c942734d698a,interlaken,Velo Cafe,cafe,vegan_vegetarian,1.0,False,4.6,2087,unknown,,True,True,google_maps
+2989fc79-bb36-43ed-8e59-bf53c9d8767d,interlaken,Victoria-Jungfrau Grand Hotel & Spa,nightlife,rooftop_views,1.0,False,4.6,2972,unknown,,False,True,google_maps
+7220de6b-3048-43af-8cf0-81a84fd15082,interlaken,Indian Tandoori Restaurant Interlaken,restaurant,fine_dining,0.9859,False,4.9,8340,unknown,,True,True,google_maps
+9b9f6f0c-7b99-45c1-89a9-bbcacb8ba227,interlaken,Aare Korean BBQ Restaurant,restaurant,fine_dining,0.9718,False,4.7,8126,unknown,,True,True,google_maps
+8e4117be-eceb-45ce-a0da-7f1738d794b7,interlaken,Funky Chocolate Club Switzerland,cafe,bakery_dessert,0.9615,False,4.5,2022,unknown,,True,True,google_maps
+e75be84e-a301-41cb-b760-3c7e0ecc8042,interlaken,Asllani's Corner,restaurant,street_food,0.9577,False,4.6,4776,unknown,,True,True,google_maps
+428bef3b-edbf-45cf-a398-175f59f86b80,interlaken,Tandoori & Maharaja Indian Restaurant,restaurant,brunch,0.9437,False,4.6,3778,unknown,,True,True,google_maps
+b65591f1-1767-4059-b900-5e197a7122c2,interlaken,Loucherhorn,nature,hiking,0.9423,False,,,unknown,,False,True,openstreetmap_overpass
+f290e090-b237-4570-954b-e386d882540d,interlaken,St.Beatus-Höhlen,nature,hiking,0.9423,False,,,unknown,,True,True,openstreetmap_overpass
+2a0f7392-a17a-49f7-8cb8-f0978271ba02,interlaken,Spatz - espresso & wine bar,nightlife,brunch|specialty_coffee|cocktail_bars|wine_bars,0.9412,False,4.5,773,unknown,,True,True,google_maps
+8bafc8fa-7dbb-408e-a0d6-15b49b029a4c,interlaken,Hüsi Bierhaus,restaurant,rooftop_views,0.9296,False,4.5,2739,unknown,,True,True,google_maps
+874610df-1518-40d0-bc20-8960cdc932cb,interlaken,The Aarburg Hotel & Café,cafe,brunch,0.9231,False,4.8,1035,unknown,,False,True,google_maps
+9a7e38d0-a60a-4431-9781-99d3d9a6dda8,interlaken,Fondue Villa & Garden,restaurant,local_cuisine|craft_beer,0.9155,False,4.8,2534,unknown,,False,True,google_maps
+8968299a-520c-4b2b-9928-6fdf3f174944,interlaken,Luna Piccante,restaurant,vegan_vegetarian,0.9014,False,4.5,2515,unknown,,True,True,google_maps
+75d65b31-5427-42e3-996d-f2146db263d3,interlaken,Café de Paris,restaurant,local_cuisine,0.8873,False,4.3,2182,unknown,,True,True,google_maps
+882c1895-6b14-4f24-942d-79efc56c33d6,interlaken,Vanini Swiss Chocolate 1871,cafe,specialty_coffee|bakery_dessert,0.8846,False,4.2,759,unknown,,True,True,google_maps
+1a11887a-b06d-46d5-abc9-c580afbbe716,interlaken,Hotel Seiler au Lac,nightlife,rooftop_views,0.8824,False,4.7,565,unknown,,False,True,google_maps
+c6d6bb47-0c0b-4ad3-984a-68f0ba3684fb,interlaken,Pure Vegetarian Chotivala Interlaken,restaurant,vegan_vegetarian,0.8732,False,4.6,2014,unknown,,True,True,google_maps
+e4a861bc-eca0-4392-97ab-a0cf56cef73e,interlaken,Taj Palace Indian Restaurant,restaurant,vegan_vegetarian,0.8592,False,4.7,1994,unknown,,True,True,google_maps
+6a068fb2-8cf4-4534-a5c8-58c405e0d0d5,interlaken,Burgruine Ringgenberg,landmark,history|castles_palaces|religious_sites,0.8462,False,,,unknown,,False,True,openstreetmap_overpass
+f2b58ef3-4d1d-4d25-b8bb-c0aad384e229,interlaken,Burgruine Unspunnen,landmark,history|ancient_archaeology|castles_palaces,0.8462,False,,,unknown,,False,True,openstreetmap_overpass
+a8ead2dc-b41c-4374-ba83-6fd201dfb0fb,interlaken,iCoffee,cafe,specialty_coffee,0.8462,False,4.9,551,unknown,,True,True,google_maps
+3db13c42-4bb5-49f2-8c18-f3178ad0375c,interlaken,Ruine Weissenau,landmark,history|ancient_archaeology|castles_palaces,0.8462,False,,,unknown,,False,True,openstreetmap_overpass
+2632d902-edf2-450e-81d2-929bcb809968,interlaken,Kashmir,restaurant,vegan_vegetarian,0.8451,False,4.6,1790,unknown,,True,True,google_maps
+6db45a09-85d8-4266-b7eb-6adb42d4f2bc,interlaken,OX Restaurant & Grill,restaurant,local_cuisine,0.831,False,4.2,1683,unknown,,True,True,google_maps
+9d39b1e5-a035-4ea9-be3e-ba314b160acf,interlaken,Jamming Corner,nightlife,wine_bars,0.8235,False,4.8,373,unknown,,True,True,google_maps
+fccd91f9-59ce-445c-8c22-2baa346b0b1a,interlaken,Grand Café Restaurant Schuh,restaurant,local_cuisine,0.8169,False,4.0,1617,unknown,,True,True,google_maps
+f249695e-5de6-4720-8388-ac944ac32893,interlaken,Bistro Bella Ciao by Jacob,cafe,brunch|bakery_dessert,0.8077,False,4.7,379,unknown,,True,True,google_maps
+4b8e2124-0bcc-4adf-a424-002f851116f9,interlaken,Sapori Trattoria e Pizzeria,restaurant,fine_dining,0.8028,False,4.2,1507,unknown,,True,True,google_maps
+5179beba-62e8-4f6b-8af1-05034b00a63e,interlaken,Hotel Metropole Interlaken,restaurant,rooftop_views,0.7887,False,4.1,1485,unknown,,False,True,google_maps
+71beebfa-1b5a-40d1-973f-f7f47d2af5a8,interlaken,Pasta Store,restaurant,seafood,0.7746,False,4.6,1484,unknown,,True,True,google_maps
+d4bacb1d-7d74-420a-b0ee-fba68f0bd05f,interlaken,Bäckerei-Konditorei Steininger,cafe,brunch|bakery_dessert,0.7692,False,4.7,365,unknown,,True,True,google_maps
+6597f0c3-7088-49b6-a397-e0a058f52028,interlaken,Rugenbräu,nightlife,craft_beer,0.7647,False,4.6,311,unknown,,True,True,google_maps
+b63bbd92-d337-4272-b5d4-697469159fd2,interlaken,India Village Restaurant,restaurant,vegan_vegetarian,0.7606,False,4.5,1403,unknown,,True,True,google_maps
+3c2026ff-41a0-4ede-bcc6-346d0381f1d2,interlaken,Restaurant Taverne,restaurant,local_cuisine,0.7465,False,4.5,1357,unknown,,True,True,google_maps
+e550c8aa-5054-46ec-93ac-01006650e7a4,interlaken,Restaurant Bären,restaurant,local_cuisine,0.7324,False,4.6,1352,unknown,,True,True,google_maps
+f617d5c0-70c2-46b9-a2e7-613cb10a6f63,interlaken,Birchizand,nature,hiking,0.7308,False,,,unknown,,False,False,openstreetmap_overpass
+c8dfd2c9-b5b8-4a79-adfd-08730fb14952,interlaken,Giannino Cafè 1899,cafe,bakery_dessert,0.7308,False,4.4,351,unknown,,True,True,google_maps
+dbd46482-c6ca-4183-ade9-dd01768fe7bc,interlaken,Kirche Gsteig,landmark,religious_sites,0.7308,False,,,unknown,,False,True,openstreetmap_overpass
+3915a9e7-5d1a-4fb7-8a13-af1b1ab0df1a,interlaken,Oberberghorn,nature,viewpoints|hiking,0.7308,False,,,unknown,,False,False,openstreetmap_overpass
+de1987ae-6cf7-40b2-b9ba-47ff1ef82873,interlaken,Restaurant Luegibrüggli,restaurant,local_cuisine|rooftop_views,0.7183,False,4.7,1300,unknown,,False,True,google_maps
+b9f14458-641e-493b-97e2-ee917fbd31f8,interlaken,Barracuda Cafe & Bar,nightlife,seafood,0.7059,False,4.7,253,unknown,,True,True,google_maps
+5942e58e-8689-48ff-9887-077f91c14038,interlaken,Aarmühle Restaurant & Bar,restaurant,local_cuisine,0.7042,False,4.5,1239,unknown,,False,True,google_maps
+7c1a8553-1fb6-4d8c-ade9-cc990f3a526e,interlaken,Michel Beck AG,cafe,bakery_dessert,0.6923,False,4.6,288,unknown,,True,True,google_maps
+cb47f740-b6ce-46b7-b1b1-baae0317ae96,interlaken,El Azteca,restaurant,vegan_vegetarian,0.6901,False,4.5,1211,unknown,,True,True,google_maps
+09d5cea6-47c4-425a-82e4-519eb4f38987,interlaken,Restaurant Kashmir Mahal,restaurant,,0.6761,False,4.7,1061,unknown,,True,True,google_maps
+c2b70b33-f572-4f89-91ff-34a70c397e92,interlaken,Spice India Restaurant (GoldenIndia Interlaken),restaurant,local_cuisine,0.662,False,4.4,1047,unknown,,False,True,google_maps
+ec3e7abb-945c-402b-b0e4-f48d6d24fa04,interlaken,Bistro Pier One,cafe,craft_beer,0.6538,False,4.6,286,unknown,,True,True,google_maps
+09957ceb-3ef7-488f-88f6-9bf34df1a4c4,interlaken,Restaurant Laterne,restaurant,local_cuisine,0.6479,False,4.3,1012,unknown,,True,True,google_maps
+ff1c3886-8373-4d4d-a35c-ded69cd17e28,interlaken,Helvetia Sport Bar Interlaken,nightlife,cocktail_bars,0.6471,False,4.3,236,unknown,,True,True,google_maps
+b27cac68-48b4-47f4-8fa3-9ba2f6cda640,interlaken,Indian Gourmet Restaurant,restaurant,fine_dining,0.6338,False,4.7,956,unknown,,True,True,google_maps
+540f939d-ad90-431b-83c7-64669043232f,interlaken,Restaurant Gleis 3 GmbH -Swiss Cuisine,restaurant,local_cuisine,0.6197,False,4.6,929,unknown,,True,True,google_maps
+f54a44fe-b736-48d4-af5c-027bd4d67d8a,interlaken,Mohler Bäckerei Konditorei,cafe,bakery_dessert,0.6154,False,4.6,278,unknown,,True,True,google_maps
+899662a4-28ef-4ffb-a8e9-49c11cceb7bc,interlaken,Little Thai,restaurant,craft_beer,0.6056,False,4.6,928,unknown,,False,True,google_maps
+1490f8e5-debb-4bed-b4f2-fd1e39abdb6e,interlaken,Madras Jungle,restaurant,vegan_vegetarian,0.5915,False,4.7,890,unknown,,True,True,google_maps
+d5b30ca7-f200-40a4-baf9-bc61bba4818d,interlaken,Bounty Bar,nightlife,wine_bars,0.5882,False,4.9,229,unknown,,True,True,google_maps
+216dc213-f9ea-4d6f-a7b0-e0fbf2621537,interlaken,Migros Restaurant - Interlaken,restaurant,vegan_vegetarian,0.5775,False,4.2,881,unknown,,True,True,google_maps
+97095bd5-5815-4a93-9dbb-b0dc379bd934,interlaken,Roger's Bäckerei anno dazumal,cafe,bakery_dessert,0.5769,False,4.9,250,unknown,,True,True,google_maps
+8dd30885-43de-46fb-ad90-bc360a511ef8,interlaken,IL BUONGUSTAIO,restaurant,fine_dining,0.5634,False,4.6,857,unknown,,True,True,google_maps
+f45c325b-b099-4b15-9b40-eda24440d9a2,interlaken,Delhi Darbar Indian Restaurant,restaurant,vegan_vegetarian,0.5493,False,4.4,781,unknown,,True,True,google_maps
+bdf23aa3-ce26-4431-8162-1727a8ae8233,interlaken,Lindt Chocolate Shop Interlaken,cafe,bakery_dessert,0.5385,False,4.7,225,unknown,,True,True,google_maps
+f9782fb3-2e8f-494f-8deb-ca47b2352625,interlaken,Vintage Chuchichästli,restaurant,local_cuisine,0.5352,False,4.6,769,unknown,,True,True,google_maps
+d153f127-4322-4f10-9fb6-1c45798bf1ce,interlaken,Taproom Braui,nightlife,craft_beer,0.5294,False,4.9,217,unknown,,True,True,google_maps
+49411d92-c02e-4093-952b-b49e61647db9,interlaken,Brasserie 17-Happy Inn Lodge,restaurant,rooftop_views,0.5211,False,4.4,763,unknown,,False,True,google_maps
+d810d80c-9259-4c03-8094-4f3a32297c61,interlaken,Hopplá Bistro,restaurant,fine_dining,0.507,False,4.8,740,unknown,,True,True,google_maps
+54b2239a-e4f2-4e5a-bd77-a68b05f7d478,interlaken,Oakberry Interlaken,cafe,vegan_vegetarian,0.5,False,4.9,216,unknown,,True,True,google_maps
+d4a65726-4c8b-4be5-aa4e-c8a059086f21,interlaken,桃源馆China Restaurant,restaurant,seafood,0.493,True,4.6,671,unknown,,True,True,google_maps
+5b97e712-5589-49dd-8b9a-836ff51a339e,interlaken,Snack-Express,restaurant,street_food,0.4789,False,4.4,648,unknown,,True,True,google_maps
+cb04f5da-28e1-4c7d-afe2-f15e3cf85451,interlaken,"Hangar 32, Bar",nightlife,rooftop_views,0.4706,True,4.9,101,unknown,,True,True,google_maps
+4cb69762-bbe0-4006-8c22-2ceb419458f4,interlaken,sri manee Isaan Thai House,restaurant,vegan_vegetarian,0.4648,True,4.6,620,unknown,,True,True,google_maps
+60ac9235-7c2c-426f-b0cb-ebbbb0067ed9,interlaken,Café Rösterei Heer Interlaken,cafe,brunch,0.4615,True,4.9,203,unknown,,True,True,google_maps
+497241e9-6efe-4295-8181-97b2489f0167,interlaken,Des Alpes Interlaken - Restaurant & Bar,restaurant,fine_dining,0.4507,False,4.1,614,unknown,,True,True,google_maps
+7b1063a7-8ce1-43db-8c81-d970108c56b7,interlaken,Bire,nature,hiking,0.4423,False,,,unknown,,False,False,openstreetmap_overpass
+880e0744-1726-4fbc-ae82-aa6f6176e4d5,interlaken,Gross-Schiffli,nature,hiking,0.4423,False,,,unknown,,False,False,openstreetmap_overpass
+eff90bd8-92a9-4462-83a3-f58382c86a93,interlaken,Heiliggeist,landmark,religious_sites,0.4423,False,,,unknown,,False,True,openstreetmap_overpass
+53f9da99-fa07-456e-a23a-61e2a93a5397,interlaken,Japanischer Garten,park,parks_gardens,0.4423,False,,,unknown,,False,True,openstreetmap_overpass
+fe92c00a-fe8d-427e-b73c-544fe2826a95,interlaken,Kirche St. Beat,landmark,religious_sites,0.4423,False,,,unknown,,False,True,openstreetmap_overpass
+bd137630-a90b-4f34-aef4-4d474d64ac77,interlaken,Kunsthaus,landmark,art_galleries,0.4423,False,,,unknown,,False,True,openstreetmap_overpass
+d1a8eb0f-a783-4ad6-8a8b-a396c57503e2,interlaken,Roriwanghorn,nature,hiking,0.4423,False,,,unknown,,False,False,openstreetmap_overpass
+05eaa258-2907-4ed9-a82d-6e6452e030a6,interlaken,Roteflue,nature,hiking,0.4423,False,,,unknown,,False,False,openstreetmap_overpass
+5db0beb1-be5e-44ab-810d-d42473d0f80d,interlaken,Rotenegg,nature,hiking,0.4423,False,,,unknown,,False,False,openstreetmap_overpass
+e5a53e68-b26c-4ae3-abf1-b4334263f068,interlaken,Ruine Schadburg,landmark,history|ancient_archaeology|castles_palaces,0.4423,False,,,unknown,,False,True,openstreetmap_overpass
+3b291358-f5fc-4a41-a2dc-e19ee503489a,interlaken,Schloss Interlaken,landmark,history|castles_palaces,0.4423,False,,,unknown,,False,True,openstreetmap_overpass
+f4f1d73e-2cb4-461f-8b18-794a54615266,interlaken,Schloss Unterseen,landmark,history|castles_palaces,0.4423,False,,,unknown,,False,True,openstreetmap_overpass
+a79929d4-1b98-4d42-92e1-0706f0084649,interlaken,Coop Restaurant Interlaken Ost,restaurant,,0.4366,False,4.0,585,unknown,,True,True,google_maps
+3eaf87df-5012-49c0-b917-458ddee4ba00,interlaken,Tivoli Café Bar,cafe,specialty_coffee,0.4231,True,4.8,168,unknown,,True,True,google_maps
+f112837b-880a-4212-9fcf-826d5dcee8e6,interlaken,Delicias Algarve,restaurant,seafood,0.4225,True,4.6,534,unknown,,True,True,google_maps
+52346ea7-5191-4cc6-8889-6e2d2e9b5f04,interlaken,Barrel Brewing Co. at Hüsi Bierhaus,nightlife,craft_beer,0.4118,True,4.8,82,unknown,,True,True,google_maps
+38795ae4-0ed5-4cf6-9b92-edf1263f32db,interlaken,Ahoi -Nav Bharatham/Madras Kitchen - Oberland Shopping,restaurant,vegan_vegetarian,0.4085,True,4.8,515,unknown,,True,True,google_maps
+c039d379-c1d3-4387-9019-2935b8e0c612,interlaken,Per Bacco Restaurant,restaurant,fine_dining,0.3944,True,4.9,500,unknown,,True,True,google_maps
+3bab6229-adca-4e8a-bb29-dbd710d6c493,interlaken,The B’s Club,cafe,brunch,0.3846,True,4.5,166,unknown,,True,True,google_maps
+8eae815b-6eb4-4385-95f6-429b3cb06cad,interlaken,Afghan Central Restaurant,restaurant,fine_dining,0.3803,True,4.7,498,unknown,,True,True,google_maps
+da0b3f8a-935c-4164-a8df-524403bab804,interlaken,Goldener Anker,restaurant,local_cuisine,0.3662,True,4.6,477,unknown,,False,True,google_maps
+428e874c-22b1-4ed3-a14d-d414831c5256,interlaken,NaBene - Café Bar & mehr,nightlife,,0.3529,True,4.9,76,unknown,,True,True,google_maps
+7b0287dd-1df9-43fd-abc4-2020e2d9ce1e,interlaken,福记 China Restaurant Lucky Lucky,restaurant,vegan_vegetarian,0.3521,True,4.7,442,unknown,,True,True,google_maps
+be790cad-2e69-4d41-8546-8077c659f1d6,interlaken,Cocox / Swiss Chocolate,cafe,brunch,0.3462,True,4.7,164,unknown,,True,True,google_maps
+8ab72e43-9957-4d03-890f-3ad1c44a3e56,interlaken,Abi's Aroma Avenue,restaurant,vegan_vegetarian,0.338,True,4.7,406,unknown,,True,True,google_maps
+b3a1db21-8da9-4a09-ac92-4c5f4c911670,interlaken,La Terrasse Brasserie,restaurant,bakery_dessert,0.3239,False,4.4,391,unknown,,True,True,google_maps
+59a5c549-5ad3-4002-9de1-858ac1e665a0,interlaken,Confiserie Rieder,restaurant,bakery_dessert,0.3099,True,4.7,388,unknown,,True,True,google_maps
+6a0d6a51-a66b-488d-a73c-f7bea4f9af59,interlaken,Swiss Chocolate Chalet Interlaken,cafe,bakery_dessert,0.3077,True,4.6,146,unknown,,True,True,google_maps
+3256d295-526f-443a-96ca-960e82324b1b,interlaken,X-Port WEST,restaurant,,0.2958,True,4.7,365,unknown,,True,True,google_maps
+2c114094-eabf-4612-815a-dbc471bc14c1,interlaken,Haarige Kuh Brauerei,nightlife,craft_beer,0.2941,True,5.0,70,unknown,,True,True,google_maps
+558527f5-5644-4698-b52a-79434b71a4e8,interlaken,C+ Interlaken / Cplus 3800 Interlaken,cafe,specialty_coffee,0.2692,True,4.8,143,unknown,,True,True,google_maps
+3a6a8858-469e-4425-b163-05e7ed5f35ac,interlaken,Interlaken Shisha Lounge,nightlife,cocktail_bars,0.2353,False,4.4,69,unknown,,True,True,google_maps
+ae13d7c7-4386-4272-921f-208624c88e4c,interlaken,Café Treff,cafe,specialty_coffee,0.2308,True,4.7,112,unknown,,True,True,google_maps
+b2196e9a-9e90-4ace-9fb9-f389739b28ce,interlaken,Ganesha Indian Vegetarian Restaurant,restaurant,fine_dining,0.2113,True,4.9,244,unknown,,True,True,google_maps
+f6837d0c-9444-4c76-a81e-1699858be2ae,interlaken,Trattoria Da Rafmi,restaurant,seafood,0.1972,True,4.7,238,unknown,,True,True,google_maps
+e860d0c8-6400-400e-a9a5-23fdc5313e38,interlaken,Bäckerei - Konditorei Feuz,cafe,bakery_dessert,0.1923,True,4.6,100,unknown,,True,True,google_maps
+cd76bb67-36fb-43c3-8444-4adba791b0f0,interlaken,West-End,restaurant,fine_dining,0.1831,True,4.7,222,unknown,,True,True,google_maps
+ab629934-4569-4072-bfc7-5c0d6b781532,interlaken,Hangover,nightlife,rooftop_views,0.1765,False,4.1,67,unknown,,True,True,google_maps
+d8fb408a-da6e-4d45-86f0-89c3880ce9b9,interlaken,La Tapberne,restaurant,craft_beer,0.1549,True,4.7,197,unknown,,True,True,google_maps
+8d040958-dff9-448f-8ca1-fe8760d02ebd,interlaken,I ❤️ Interlaken / Toblerone Interlaken,cafe,bakery_dessert,0.1538,True,4.9,76,unknown,,True,True,google_maps
+ae86fea8-89c0-455e-b464-8e28f8b29ee4,interlaken,FoodPark,restaurant,street_food,0.1268,False,4.4,182,unknown,,True,True,google_maps
+4fbd6116-3716-4559-8fda-efe00c035c8e,interlaken,Trap Bar,nightlife,wine_bars,0.1176,True,5.0,41,unknown,,True,True,google_maps
+9905098e-c8fa-48f9-9e51-5a15cd63834b,interlaken,Restaurant Brunne,restaurant,local_cuisine,0.1127,True,4.8,180,unknown,,True,True,google_maps
+2fd424ab-7e4b-4b57-a67b-e4845bd505c6,interlaken,Radius by Stefan Beer,restaurant,fine_dining,0.0986,True,4.7,159,unknown,,True,True,google_maps
+cc24b6ed-7df5-4454-a4eb-14e92d4f5655,interlaken,Burgkirche,landmark,religious_sites,0.0962,False,,,unknown,,False,False,openstreetmap_overpass
+a77cc083-4df8-4a1f-9a96-e522ea0b7de0,interlaken,Evangelisch-Reformierte Kirche Unterseen,landmark,religious_sites,0.0962,False,,,unknown,,False,True,openstreetmap_overpass
+2a381817-831d-4c5d-833f-1d76937c3380,interlaken,Kirche Beatenberg,landmark,religious_sites,0.0962,False,,,unknown,,False,True,openstreetmap_overpass
+237d231f-4d07-4622-8b0f-8ae2abee0429,interlaken,Kirche Jesu Christi der Heiligen der Letzten Tage,landmark,religious_sites,0.0962,False,,,unknown,,False,False,openstreetmap_overpass
+2d22d863-a972-410b-9488-1729bef6ab09,interlaken,Ruine Rotenfluh,landmark,history|castles_palaces,0.0962,False,,,unknown,,False,False,openstreetmap_overpass
+6a1a750e-3606-4982-97c5-86ddecd85296,interlaken,Schlosskirche,landmark,religious_sites,0.0962,False,,,unknown,,False,True,openstreetmap_overpass
+7862f78e-3cdc-4ba9-8378-e54ee0c52d5a,interlaken,Bäckerei-Konditorei Christen,cafe,bakery_dessert,0.0769,True,4.9,62,unknown,,True,True,google_maps
+15b02f2f-10a2-490e-a84b-db8e037284c8,interlaken,Banoo,restaurant,fine_dining,0.0704,True,4.8,149,unknown,,True,True,google_maps
+e68958a9-7e82-4be5-b260-b16fa1d70146,interlaken,Buddy's Pub,nightlife,cocktail_bars,0.0588,True,4.5,35,unknown,,True,True,google_maps
+7dc0bf1f-4e75-444b-a820-23ebfabe2a8f,interlaken,Restaurant & Bar Lisi,restaurant,brunch,0.0423,False,4.4,97,unknown,,True,True,google_maps
+9e4ed8e4-4912-46bb-bea4-1773e5f78482,interlaken,Riff Raff Bar,nightlife,wine_bars,0.0,True,4.8,32,unknown,,True,True,google_maps
+b083010c-9c9e-4dd6-89d9-058f412ca681,interlaken,Waldcafé Heimwehfluh,cafe,bakery_dessert,0.0,True,4.8,26,unknown,,False,True,google_maps
+08190cca-165e-4f18-b61f-2185ca455ac4,palma-de-mallorca,Auditòrium de Palma,nightlife,live_music,1.0,False,4.4,5004,unknown,,True,True,google_maps
+f2f9cb35-8cac-4394-b453-b415fa8871b3,palma-de-mallorca,Ca'n Joan de s'Aigo,cafe,specialty_coffee|bakery_dessert,1.0,False,4.6,8210,unknown,,True,True,google_maps
+3bec16d7-ffb3-4918-8b04-af47e66f1811,palma-de-mallorca,Mercado del Olivar,restaurant,seafood,1.0,False,4.5,29929,unknown,,True,True,google_maps
+0dce6451-b7f8-4a82-a077-a3d5b0ef740a,palma-de-mallorca,Mallorca Son Moix Stadium,entertainment,,0.9944,False,,,unknown,,False,True,openstreetmap_overpass
+5efd5670-4ddc-466a-9a82-75852e8f8cc2,palma-de-mallorca,Palma Cathedral,landmark,religious_sites,0.9944,False,,,unknown,,True,True,openstreetmap_overpass
+fa9af944-b2d9-4b47-b50b-fd60a0892a76,palma-de-mallorca,"Mesón Ca´n Pedro, Génova",restaurant,local_cuisine,0.9937,False,4.5,10660,unknown,,True,True,google_maps
+5eebfac3-665f-4311-8c12-7e0e31504eee,palma-de-mallorca,Hard Rock Cafe Mallorca,restaurant,live_music,0.9874,False,4.2,10642,unknown,,True,True,google_maps
+06488b43-8ef7-4b5f-9a34-4f2444f2dd13,palma-de-mallorca,Bar Abaco,nightlife,cocktail_bars,0.9867,False,4.2,3478,unknown,,True,True,google_maps
+ce918461-0853-46fa-9bfc-b6062c3eca63,palma-de-mallorca,Panadería S'Estació,cafe,bakery_dessert,0.9836,False,4.5,2300,unknown,,True,True,google_maps
+326d46e7-a341-4594-bd08-a4232a376ab2,palma-de-mallorca,La Rosa Vermuteria & Colmado,restaurant,local_cuisine,0.9811,False,4.5,7892,unknown,,True,True,google_maps
+6737f6ec-618d-4202-947a-9fa1fad95c93,palma-de-mallorca,Bellver Castle,landmark,history|castles_palaces,0.9778,False,,,unknown,,True,True,openstreetmap_overpass
+136838f7-e353-4681-b4de-113a2e6c00d6,palma-de-mallorca,Celler de sa Premsa,restaurant,local_cuisine,0.9748,False,4.2,7418,unknown,,True,True,google_maps
+3c76d0ac-a878-4037-be67-fbec51393f9b,palma-de-mallorca,Es Gremi,nightlife,live_music,0.9733,False,4.1,2885,unknown,,False,True,google_maps
+6b7a69c3-4581-439b-9aed-609a02cc83ae,palma-de-mallorca,Restaurant Casa Julio,restaurant,local_cuisine,0.9686,False,4.3,6430,unknown,,True,True,google_maps
+92e26876-4a1b-4a1d-9bc0-b38d61e4ea45,palma-de-mallorca,Fika Farina coffee and bakery,cafe,bakery_dessert,0.9672,False,4.8,2001,unknown,,True,True,google_maps
+11c91e81-0272-42b6-91e4-60f9052541bf,palma-de-mallorca,Estadi Balear,entertainment,,0.9667,False,,,unknown,,False,False,openstreetmap_overpass
+980587ac-9aa2-4f96-a81c-de597c9c2c02,palma-de-mallorca,Bar Espanya,restaurant,local_cuisine,0.9623,False,4.6,6236,unknown,,True,True,google_maps
+9b42e88a-66cd-4854-8820-10cf820c9f53,palma-de-mallorca,Hotel Hostal Cuba,nightlife,rooftop_views,0.96,False,4.1,2720,unknown,,False,True,google_maps
+216496ef-c7aa-4f94-83b3-fb5348a37f86,palma-de-mallorca,Restaurant la Parada del Mar,restaurant,seafood,0.956,False,4.6,4732,unknown,,True,True,google_maps
+44f8fbba-a23d-44a6-84df-75e970f43cbc,palma-de-mallorca,Almudaina Palace,landmark,history|castles_palaces,0.9556,False,,,unknown,,True,True,openstreetmap_overpass
+4d514660-4765-4978-8d32-3c3dc3721dde,palma-de-mallorca,Sonnenbäckerei - Panaderia del Sol - Panaderia Aleman,cafe,brunch|bakery_dessert|craft_beer,0.9508,False,4.6,1508,unknown,,True,True,google_maps
+35f0d8d3-0782-4690-be77-f191a9e3d6d7,palma-de-mallorca,Shamrock Palma,restaurant,craft_beer,0.9497,False,4.2,4061,unknown,,True,True,google_maps
+27a9edc0-06fc-442f-aaf3-40374c85f333,palma-de-mallorca,"Hogan's Live Music, Sports Bar & Restaurant",nightlife,craft_beer,0.9467,False,4.3,2224,unknown,,True,True,google_maps
+25b78c1d-ffa5-478d-98a9-502582e97430,palma-de-mallorca,Fundació Pilar i Joan Miró a Mallorca,museum,art_galleries,0.9444,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+f9a8ff89-714c-4221-bac4-fa60e5f7a42b,palma-de-mallorca,Bar Dia,restaurant,local_cuisine,0.9434,False,4.5,3688,unknown,,True,True,google_maps
+0a4bc530-99aa-459f-9082-b3322bd3c44b,palma-de-mallorca,La Malvasia,restaurant,,0.9371,False,4.5,3664,unknown,,True,True,google_maps
+30f8bc69-090c-4fe6-9623-c7e548aeb0fa,palma-de-mallorca,Arabay Flagship Store Palma,cafe,specialty_coffee,0.9344,False,4.3,1314,unknown,,True,True,google_maps
+53b8210d-98c0-428e-a097-b2198db87991,palma-de-mallorca,Amok Nightclub | Palma,nightlife,mainstream_clubs,0.9333,False,4.1,1514,unknown,,True,True,google_maps
+3c23d9e6-a646-4031-bc88-987371ffd580,palma-de-mallorca,Platja de Palma,nature,,0.9333,False,,,free,0.0,False,True,openstreetmap_overpass
+14885bfd-7c33-44c5-89e3-997114fdb810,palma-de-mallorca,FERVOR,restaurant,local_cuisine,0.9308,False,4.6,3387,unknown,,True,True,google_maps
+75dfef44-fce3-42fb-a181-38fbadbce92b,palma-de-mallorca,El Camino,restaurant,local_cuisine,0.9245,False,4.7,3314,unknown,,True,True,google_maps
+5e3504b3-0a77-43e8-9920-86a75d3778b6,palma-de-mallorca,Three Lions,nightlife,live_music,0.92,False,4.1,1465,unknown,,False,True,google_maps
+c06bffcf-c3cd-4d3a-8fc4-8d58be3d01e3,palma-de-mallorca,La Bodeguilla,restaurant,local_cuisine|fine_dining,0.9182,False,4.4,3216,unknown,,True,True,google_maps
+50df392b-7578-44ad-899a-f4fdb7a209de,palma-de-mallorca,Fornet de la Soca,cafe,bakery_dessert,0.918,False,4.5,1276,unknown,,True,True,google_maps
+b75312a4-0fb5-4ed9-98db-1f29513e1aad,palma-de-mallorca,Cafe Ca'n Toni,restaurant,local_cuisine,0.9119,False,4.5,3056,unknown,,True,True,google_maps
+c4411dc7-3e83-4370-9474-4b1238f2f5af,palma-de-mallorca,Es Baluard Museum of Contemporary Art of Palma,museum,art_galleries,0.9111,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+980a0eb3-0267-4aec-a746-7c5f96e290c8,palma-de-mallorca,Gran Hotel CaixaForum,museum,history,0.9111,False,,,unknown,,True,True,openstreetmap_overpass
+3259f7d7-7eca-4598-b9ac-5a240cdd0655,palma-de-mallorca,Palma Aquarium,entertainment,zoos_theme_parks,0.9111,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+2afc6957-a213-433f-af32-be508020e485,palma-de-mallorca,Lennox The Pub - Palma,nightlife,craft_beer,0.9067,False,4.0,1369,unknown,,True,True,google_maps
+c05c989c-5746-46a9-9f13-991986422fd5,palma-de-mallorca,La Botana,restaurant,local_cuisine,0.9057,False,4.4,2942,unknown,,True,True,google_maps
+74bcf629-e17d-44d8-8d54-97ee5b1dc870,palma-de-mallorca,Noti Specialty Coffee Roasters,cafe,brunch|specialty_coffee,0.9016,False,4.8,1225,unknown,,True,True,google_maps
+33626d56-5652-4d2e-88f3-fa1e2233ca75,palma-de-mallorca,Brunchit Palma de Mallorca,restaurant,brunch,0.8994,False,4.6,2937,unknown,,True,True,google_maps
+f1e09560-2665-4e7f-b62f-c344dadc7f64,palma-de-mallorca,Ginbo Cocktail Bar,nightlife,cocktail_bars,0.8933,False,4.3,1283,unknown,,True,True,google_maps
+bb3525c9-47a6-40b5-9dd6-b3ba93013897,palma-de-mallorca,Ca n'Eduardo,restaurant,local_cuisine|seafood|rooftop_views,0.8931,False,4.2,2840,unknown,,True,True,google_maps
+dd3039c6-9cc0-465d-b676-5c574bb8c493,palma-de-mallorca,Moltabarra,restaurant,local_cuisine,0.8868,False,4.4,2804,unknown,,True,True,google_maps
+10edc7de-7a48-4abf-8c61-304658d7c260,palma-de-mallorca,Forn del Santo Cristo,cafe,bakery_dessert,0.8852,False,4.0,1186,unknown,,True,True,google_maps
+4853e4ae-6706-4e77-92f3-4ee2dba7caba,palma-de-mallorca,Parc de la Mar,park,parks_gardens,0.8833,False,,,unknown,,False,True,openstreetmap_overpass
+0342b9da-0d30-4427-aaf6-c1fcf28f27f7,palma-de-mallorca,Santa Eulàlia,landmark,religious_sites,0.8833,False,,,unknown,,False,True,openstreetmap_overpass
+c732896f-9d5d-418b-acff-c7505561282c,palma-de-mallorca,La nueva burguesa,restaurant,,0.8805,False,4.8,2727,unknown,,True,True,google_maps
+45b16dcc-df48-4ded-b554-adb594efdda8,palma-de-mallorca,Cerveseria Tramuntana,nightlife,local_cuisine|craft_beer,0.88,False,4.4,1277,unknown,,True,True,google_maps
+27cb4635-e1c6-47ce-ad8e-604de8fe7dd2,palma-de-mallorca,Ca n'Ela Restaurant Vegà,restaurant,vegan_vegetarian,0.8742,False,4.8,2534,unknown,,True,True,google_maps
+8f47aaad-3586-49f9-b543-a562687b798b,palma-de-mallorca,Little Brunch Playa de Palma,cafe,brunch,0.8689,False,4.7,1114,unknown,,True,True,google_maps
+1a477c2b-7ad7-4b2c-b787-56949fa9b14e,palma-de-mallorca,Andana Restaurant,restaurant,local_cuisine|vegan_vegetarian|cocktail_bars,0.8679,False,4.6,2524,unknown,,True,True,google_maps
+374fec8b-785f-4372-9d22-358873e70d4c,palma-de-mallorca,Lórien,nightlife,craft_beer,0.8667,False,4.7,1241,unknown,,True,True,google_maps
+ac2298ac-ad3c-4e72-90d4-dac4bdadd56a,palma-de-mallorca,Al Faro Beach,restaurant,fine_dining,0.8616,False,4.7,2460,unknown,,False,True,google_maps
+5a773601-34d4-4299-99bc-6f1a1cad34d3,palma-de-mallorca,Castell de Sant Carles,landmark,history|castles_palaces,0.8556,False,,,free,0.0,False,True,openstreetmap_overpass
+560ef45d-ae47-466c-b0d2-683b8d6c3731,palma-de-mallorca,Esglèsia de Sant Francesc,landmark,religious_sites,0.8556,False,,,unknown,,False,True,openstreetmap_overpass
+5badee60-680c-428e-adaa-583795ffc9c9,palma-de-mallorca,Església de Sant Miquel,landmark,religious_sites,0.8556,False,,,unknown,,False,True,openstreetmap_overpass
+16ed4f6d-5730-4e35-a51b-3b578e00b597,palma-de-mallorca,FORN de Sant Joan,restaurant,local_cuisine,0.8553,False,4.6,2362,unknown,,True,True,google_maps
+5725e95c-7144-4609-9463-8a901f0ac8d2,palma-de-mallorca,Atomic Garden,nightlife,craft_beer,0.8533,False,4.7,1088,unknown,,True,True,google_maps
+38d7014f-4694-4540-a924-13f46b62bfbf,palma-de-mallorca,Mistral Coffee House,cafe,specialty_coffee,0.8525,False,4.5,1023,unknown,,True,True,google_maps
+23f8046d-32d0-4ac9-85e4-aac79575de69,palma-de-mallorca,Nala Brunch & Coffee,restaurant,brunch|specialty_coffee,0.8491,False,4.9,2349,unknown,,True,True,google_maps
+52e09df4-a414-46a0-93ec-106889129e6a,palma-de-mallorca,Restaurant Marcelo´s,restaurant,seafood,0.8428,False,4.7,2246,unknown,,True,True,google_maps
+05888ed1-8890-43de-97aa-ae16efb33229,palma-de-mallorca,Brassclub,nightlife,cocktail_bars,0.84,False,4.7,1070,unknown,,True,True,google_maps
+b84e0b20-17c3-4477-97c7-41f1fc998e9e,palma-de-mallorca,L'Informal Tacos,restaurant,cocktail_bars,0.8365,False,4.8,2068,unknown,,True,True,google_maps
+b9213ae4-19e1-49d2-8a24-b3644893d0b2,palma-de-mallorca,Ammu Cannoli Espressi Siciliani,cafe,bakery_dessert,0.8361,False,5.0,974,unknown,,True,True,google_maps
+15f99910-b332-4bec-aad8-7581bdcc6a89,palma-de-mallorca,7 MACHOS,restaurant,,0.8302,False,4.7,1965,unknown,,True,True,google_maps
+d5209310-8e0f-4c80-89cd-ac567940c6f5,palma-de-mallorca,La Forja,nightlife,craft_beer,0.8267,False,4.6,1057,unknown,,True,True,google_maps
+01fa2ae0-81cb-45e6-9665-c6ce30e2e507,palma-de-mallorca,Krishna Curry Bar Santa Catalina,restaurant,,0.8208,False,4.9,1937,unknown,,True,True,google_maps
+007c0e63-9b5a-41a6-b34d-376b94c2d3dd,palma-de-mallorca,Restaurant El Pilón,restaurant,local_cuisine|seafood,0.8208,False,4.4,1937,unknown,,True,True,google_maps
+97c9ef3d-aa5b-43ab-b7da-5de1969d8ab0,palma-de-mallorca,Cafè Riutort,cafe,brunch,0.8197,False,4.7,947,unknown,,True,True,google_maps
+e55ef10a-3a8b-4ec9-9e3e-fbce684ac680,palma-de-mallorca,Ciutat Jardí,nature,,0.8167,False,,,unknown,,False,True,openstreetmap_overpass
+49661148-176c-4720-a6d1-f97dd348c6e5,palma-de-mallorca,Nancy,landmark,,0.8167,False,,,unknown,,False,True,openstreetmap_overpass
+c583fd12-8552-48ba-9b5d-5ce972745687,palma-de-mallorca,Poble Espanyol,landmark,,0.8167,False,,,unknown,,False,True,openstreetmap_overpass
+e7afe0d4-152c-44fd-a210-375f6fcd0c55,palma-de-mallorca,Torre de Paraires,landmark,history|castles_palaces,0.8167,False,,,unknown,,False,True,openstreetmap_overpass
+b5514960-c8a5-4519-8da2-48d2a01c4379,palma-de-mallorca,Bar Nicolás,nightlife,cocktail_bars,0.8133,False,4.4,1054,unknown,,True,True,google_maps
+672a451a-117d-4343-b408-5c93b9b70195,palma-de-mallorca,Lume&Co Restaurante en Mallorca,restaurant,fine_dining,0.8113,False,4.5,1911,unknown,,False,True,google_maps
+0de145d3-9969-4c4f-b95c-8d306efab561,palma-de-mallorca,La Paloma,restaurant,local_cuisine,0.805,False,4.4,1896,unknown,,True,True,google_maps
+07b8d6b9-e0a0-45cb-9431-ebe82ec52731,palma-de-mallorca,Batx,cafe,specialty_coffee,0.8033,False,4.7,890,unknown,,True,True,google_maps
+d6856b87-0dff-4279-8fb6-2acec018a109,palma-de-mallorca,Restaurante Asador BOLIXE Cocina Esencial,restaurant,wine_bars,0.7987,False,4.7,1816,unknown,,True,True,google_maps
+b584d8b8-d5b8-4064-8a9c-16ade0dfd12c,palma-de-mallorca,Restaurant Ola del Mar,restaurant,local_cuisine|seafood,0.7925,False,4.4,1815,unknown,,True,True,google_maps
+2d569dd3-08fb-4435-bce5-88e319752419,palma-de-mallorca,CAFÉSPHÈRE Specialty Coffee,cafe,specialty_coffee,0.7869,False,4.8,801,unknown,,True,True,google_maps
+7f29e2fa-957c-4b66-bc70-2f4bb8fad893,palma-de-mallorca,Quina Creu Tapas Restaurante,restaurant,local_cuisine|seafood,0.7862,False,4.4,1808,unknown,,True,True,google_maps
+6537bc59-a025-44a2-9eb9-acb1907ce885,palma-de-mallorca,Adrian Quetglas,restaurant,local_cuisine|fine_dining,0.7799,False,4.6,1786,unknown,,True,True,google_maps
+d6e776c1-9046-4df3-91da-f7ae5bbbeea3,palma-de-mallorca,KAIZEN Restaurant,restaurant,fine_dining,0.761,False,4.9,1737,unknown,,True,True,google_maps
+62bdd951-13fc-442f-a8f7-90bf1c98c37f,palma-de-mallorca,After Landing Cocktail Art,nightlife,cocktail_bars,0.76,False,5.0,894,unknown,,True,True,google_maps
+ddcde362-5570-4c54-9d94-4768935b1354,palma-de-mallorca,Antoni Maura,landmark,history,0.7389,False,,,unknown,,False,True,openstreetmap_overpass
+14d6c7ca-ca33-460d-bb8a-ece3f37693dd,palma-de-mallorca,Castell de Bendinat,landmark,history|castles_palaces,0.7389,False,,,unknown,,False,True,openstreetmap_overpass
+307e8ceb-7749-4e40-896b-d93a797abc8a,palma-de-mallorca,El Temple,landmark,religious_sites,0.7389,False,,,unknown,,False,True,openstreetmap_overpass
+1ecdafeb-bccf-4499-ae09-d08de830940e,palma-de-mallorca,Monument a la Dona,landmark,,0.7389,False,,,unknown,,False,True,openstreetmap_overpass
+24366427-ee17-4eee-8e7e-cc25f2240f7f,palma-de-mallorca,Museu de Mallorca,museum,,0.7389,False,,,unknown,,False,True,openstreetmap_overpass
+851451c6-e098-47ac-95df-556a527fb3b9,palma-de-mallorca,Necròpolis de Son Sunyer,landmark,ancient_archaeology,0.7389,False,,,unknown,,False,True,openstreetmap_overpass
+439247d4-6215-4643-b7b2-09628d138710,palma-de-mallorca,Parc de sa Riera,park,parks_gardens,0.7389,False,,,unknown,,False,False,openstreetmap_overpass
+4e6e8f2d-55a0-4e45-9c1f-912eaa1d0e64,palma-de-mallorca,Parc de ses Estacions,park,parks_gardens,0.7389,False,,,unknown,,False,True,openstreetmap_overpass
+22d71e3d-8753-4b0f-8276-7f101c696211,palma-de-mallorca,Platja de Cala Major,nature,,0.7389,False,,,unknown,,False,True,openstreetmap_overpass
+fb78167c-a709-4c2a-9f85-5eeb5f38927b,palma-de-mallorca,Teatre Principal,entertainment,,0.7389,False,,,unknown,,False,True,openstreetmap_overpass
+6abbf33f-3906-4124-bbef-051ab455df53,palma-de-mallorca,Surry Hills Coffee & Brunch Palma,restaurant,brunch|specialty_coffee,0.7296,False,4.8,1563,unknown,,True,True,google_maps
+d773ef0c-5654-4bb8-9b20-b13f6df46a27,palma-de-mallorca,Skybar Restaurant at Hotel Almudaina,nightlife,rooftop_views,0.6667,False,4.4,696,unknown,,False,True,google_maps
+38f0b969-a63e-49b2-b1b4-8db8188a3672,palma-de-mallorca,La Velo Brewery,nightlife,craft_beer|live_music,0.64,False,4.7,638,unknown,,True,True,google_maps
+0fb0f542-ef74-4260-8e5f-e21ac89f146c,palma-de-mallorca,PLUMO,cafe,specialty_coffee,0.6393,False,4.9,540,unknown,,True,True,google_maps
+13c78a4e-91a9-437f-86f0-f30a23b4f5d9,palma-de-mallorca,Casal Balaguer,museum,,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+f0240f85-980c-48cd-8f88-e969b28d6ada,palma-de-mallorca,Casal Solleric,entertainment,history,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+5939e04a-a803-4a81-82f3-826cd5af7c43,palma-de-mallorca,Església de Sant Nicolau,landmark,religious_sites,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+62eb824e-d590-4d71-ad2e-7054157c1d13,palma-de-mallorca,La Porciúncula,landmark,religious_sites,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+a29b7a51-fbd3-40fd-b272-803ba8fef860,palma-de-mallorca,Monumento a los Caídos del Crucero Baleares,landmark,history,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+148230ec-12ac-4427-9383-948303574af3,palma-de-mallorca,plaça de la Quartera,park,parks_gardens,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+4fabf64a-ea2b-478c-b007-761f2dffe33a,palma-de-mallorca,s'Hort del Rei,park,parks_gardens,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+8c73f41b-d028-40a9-9bdc-c18d24cad829,palma-de-mallorca,Sant Felip Neri,landmark,religious_sites,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+48c22a3f-6168-44e4-b361-3f97aec24466,palma-de-mallorca,Sant Joan de Malta,landmark,religious_sites,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+eda0a4f8-21fe-4f47-bb1d-4bcc3dabb110,palma-de-mallorca,Santa Clara,landmark,religious_sites,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+4ea7ec23-10e8-40ba-a21f-d566d83cf3a8,palma-de-mallorca,Santa Creu,landmark,religious_sites,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+fcf6c2ba-fcc4-4f97-aa80-44650c29eec8,palma-de-mallorca,Santa Margalida,landmark,religious_sites,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+9bd36819-f012-4c06-a505-a2f1dea4bbcc,palma-de-mallorca,Teatre Sans,entertainment,,0.6111,False,,,unknown,,False,True,openstreetmap_overpass
+ea48903e-a48e-4729-8902-87502b98f7ef,palma-de-mallorca,Scratch - Tapas gourmet,restaurant,local_cuisine,0.6038,False,4.9,1167,unknown,,False,True,google_maps
+9c38b5ef-7d9d-423d-975c-6994a42b0dd9,palma-de-mallorca,A GoGò Pizzabar,restaurant,vegan_vegetarian,0.5912,False,4.9,1139,unknown,,True,True,google_maps
+fd31930e-1f16-4f85-90b1-a29e38e06526,palma-de-mallorca,Fera Palma Restaurant,restaurant,fine_dining,0.5786,False,4.8,1121,unknown,,True,True,google_maps
+df95af94-4970-47af-bf40-4c1b83a8b524,palma-de-mallorca,DOOR 13,nightlife,cocktail_bars|live_music,0.56,False,4.7,483,unknown,,True,True,google_maps
+78216aed-c6bf-4d94-a0dd-c37dda0217f0,palma-de-mallorca,Breogán Cocina Gallega,restaurant,seafood,0.5597,False,4.9,1107,unknown,,True,True,google_maps
+d8f6a726-e550-4b3b-b7c0-cb4788855915,palma-de-mallorca,Orígenes Café de Especialidad,cafe,specialty_coffee,0.5574,False,4.9,394,unknown,,True,True,google_maps
+05041005-5564-4553-938e-04a68fe44b50,palma-de-mallorca,Natas D'Ouro,cafe,bakery_dessert,0.541,False,4.9,378,unknown,,True,True,google_maps
+889c90e8-7163-4d04-b1bf-577c6279f82d,palma-de-mallorca,Turpial Cocktail Bar - Santa Catalina,nightlife,local_cuisine|cocktail_bars,0.52,False,5.0,446,unknown,,True,True,google_maps
+a0f15c99-7a55-4e89-8095-a226b49f37ec,palma-de-mallorca,Amar Sushi Bar,restaurant,seafood,0.4969,True,4.9,889,unknown,,True,True,google_maps
+7921aa1d-c445-4c68-8558-fc30506754fe,palma-de-mallorca,Restaurante El Barquero,restaurant,seafood,0.4843,True,4.8,878,unknown,,True,True,google_maps
+27e801f3-39bf-41ee-9837-965777759699,palma-de-mallorca,Mi Manera Specialty Coffee,cafe,specialty_coffee,0.4754,True,4.9,320,unknown,,True,True,google_maps
+92cedbf4-29ac-412f-953d-f8475f1ec17d,palma-de-mallorca,Andres Cosmopolis,restaurant,cocktail_bars,0.4717,True,4.8,854,unknown,,True,True,google_maps
+a39a73ce-1cb7-4f47-ac04-81beac179db0,palma-de-mallorca,Pa'lante,nightlife,mainstream_clubs,0.4667,True,4.5,407,unknown,,True,True,google_maps
+76e92d0d-3a1a-48f2-8275-420f14c75c5c,palma-de-mallorca,"0es3 Wine, cocktails and Food.",restaurant,local_cuisine,0.4465,True,4.9,804,unknown,,True,True,google_maps
+7544fa84-86ac-4376-8d53-3e935aa44b00,palma-de-mallorca,Sa Panineria(Focaccia Temple),restaurant,street_food,0.434,True,5.0,776,unknown,,True,True,google_maps
+e9d81a1a-10f1-4538-bddb-50115e0edd34,palma-de-mallorca,Ca Na Sissy - Café & Brunch,restaurant,brunch|specialty_coffee,0.4277,True,5.0,774,unknown,,True,True,google_maps
+26823837-6b23-4b44-8f8a-47c0d8c4b41a,palma-de-mallorca,Bugambilia street,restaurant,street_food,0.4151,True,4.8,766,unknown,,True,True,google_maps
+382ac8ae-fa41-4eec-be08-8c7f365f7fd0,palma-de-mallorca,Gluky Gluten Free Bakery | Pastelería Artesanal Sin Gluten | Palma,cafe,bakery_dessert,0.4098,True,4.9,296,unknown,,True,True,google_maps
+c04df724-8ff4-4bbd-8fb7-adba243a6594,palma-de-mallorca,Cala Comtesa,nature,,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+4fb324d1-9f38-4a09-9f86-a9bf1ec4fbe7,palma-de-mallorca,Caló dels Macs,nature,,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+5d5fac15-8987-402c-97a0-4b6a2640bef6,palma-de-mallorca,Caló des Grells,nature,,0.4056,True,,,unknown,,False,True,openstreetmap_overpass
+3656d725-4450-4f10-8a10-c5d738c2bbbd,palma-de-mallorca,Casa Planas,entertainment,,0.4056,False,,,unknown,,False,False,openstreetmap_overpass
+3240d7c4-7a40-4a0b-99d1-17ddbb061b62,palma-de-mallorca,Central Market Olivar,landmark,markets_shopping,0.4056,False,,,unknown,,True,True,openstreetmap_overpass
+cf628875-6faa-4314-a6e4-2243d2c1552e,palma-de-mallorca,Church of Mount Zion of Palma,landmark,religious_sites,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+b69053fc-574e-4c8d-a26b-a0612d578c26,palma-de-mallorca,Convent de les Caputxines,landmark,religious_sites,0.4056,False,,,unknown,,False,False,openstreetmap_overpass
+ca429a04-6000-4800-b118-b8a52d21331b,palma-de-mallorca,Coves de Gènova,nature,hiking,0.4056,False,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+697aa499-e4b1-40a0-a916-b4159430bff7,palma-de-mallorca,Jaciment de Son Espases,landmark,ancient_archaeology,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+62b1b126-4472-44c0-91e4-837849805620,palma-de-mallorca,jardí del Bisbe,park,parks_gardens,0.4056,True,,,unknown,,False,True,openstreetmap_overpass
+be418e1b-fa6b-41ef-9431-27781984fe82,palma-de-mallorca,La Misericòrdia,entertainment,,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+e00c36ef-036c-408d-8bd4-87c14d9f31a4,palma-de-mallorca,Mar i Terra,entertainment,,0.4056,True,,,unknown,,False,True,openstreetmap_overpass
+c121d2c9-3841-44eb-879c-ca8b24f36e0a,palma-de-mallorca,Mercat de Pere Garau,landmark,markets_shopping,0.4056,False,,,unknown,,True,True,openstreetmap_overpass
+cb885a14-ec27-47ce-a0ff-bea96520c6ad,palma-de-mallorca,Mercat de Santa Catalina,landmark,markets_shopping,0.4056,True,,,unknown,,True,True,openstreetmap_overpass
+d1e8583e-d33d-4d85-a6af-81044fe672c7,palma-de-mallorca,Platja de Ca'n Pere Antoni,nature,,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+131d513a-fc0e-4c1c-acd3-a48f78248032,palma-de-mallorca,sa Capelleta,landmark,religious_sites,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+e86c79b6-4b1e-4810-bd96-2c078c7d57e8,palma-de-mallorca,Sant Antoniet,landmark,religious_sites,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+8c31f746-aea8-43ff-91bf-0ed375946c3a,palma-de-mallorca,Sant Jeroni,landmark,religious_sites,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+dfecacfc-2502-4e7e-b86a-82b225e59f07,palma-de-mallorca,Santa Fe,landmark,religious_sites,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+86a2c2a4-abb1-4508-b1ac-61f08d7ad715,palma-de-mallorca,Santa Magdalena,landmark,religious_sites,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+9ef738b9-3c01-4862-b86c-b18eb65face1,palma-de-mallorca,Santa Teresa,landmark,religious_sites,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+8727e3ce-0f10-49eb-b390-ae547c536948,palma-de-mallorca,Teatre del Mar,entertainment,,0.4056,False,,,unknown,,False,True,openstreetmap_overpass
+07983f62-c443-4e24-a50b-e43cb3b1b99a,palma-de-mallorca,Signature,restaurant,local_cuisine|brunch|cocktail_bars,0.4025,True,4.8,670,unknown,,True,True,google_maps
+75389d56-49c3-4fe8-9d20-d4af09d28702,palma-de-mallorca,The Library STFU,nightlife,cocktail_bars,0.4,True,5.0,347,unknown,,True,True,google_maps
+4e10c773-e5e8-47d7-b606-bd192aa96cf6,palma-de-mallorca,El Rinconcito del Norte,restaurant,local_cuisine,0.3962,True,4.9,662,unknown,,True,True,google_maps
+150a9edc-2c32-49e1-b271-f62c1948d715,palma-de-mallorca,OTRA,cafe,specialty_coffee,0.3934,True,4.9,294,unknown,,True,True,google_maps
+7b1e6db8-0d26-45f2-a391-a9723a0a376c,palma-de-mallorca,Full Proof Bakery,cafe,bakery_dessert,0.377,True,4.9,291,unknown,,True,True,google_maps
+30d3e6f8-62f0-4b23-8cbb-b0113f383240,palma-de-mallorca,Polka Bar,nightlife,live_music,0.36,True,4.5,322,unknown,,True,True,google_maps
+23dd1b0b-5025-437c-8c70-e5eeab63bd6e,palma-de-mallorca,Pinto Thai,restaurant,street_food,0.3522,True,4.8,519,unknown,,True,True,google_maps
+d87f2afc-9bac-4205-9af6-fc3b9addc68e,palma-de-mallorca,Restaurante I D I L I O - COCINA Y VINO,restaurant,local_cuisine|wine_bars,0.3019,True,4.9,472,unknown,,True,True,google_maps
+f4d05bc5-1532-46d8-97d3-3a3711b9425e,palma-de-mallorca,Bhukkad Boca,cafe,brunch|cocktail_bars,0.2869,True,5.0,209,unknown,,True,True,google_maps
+63ed05b9-357a-4e7e-8ed5-c3f1ab22e267,palma-de-mallorca,Nom Nom Craft Bakery,cafe,bakery_dessert,0.2869,True,5.0,209,unknown,,False,True,google_maps
+9de1d852-1beb-4ae8-82e7-d94f07a41c27,palma-de-mallorca,La Corderia - vins i cafe,cafe,specialty_coffee|wine_bars,0.2623,True,5.0,201,unknown,,True,True,google_maps
+6d0a0463-8edb-48ee-a8ca-e7d30303362c,palma-de-mallorca,"Bar Nosso | Cocina Creativa en Palma, Mallorca",restaurant,local_cuisine,0.2579,True,5.0,400,unknown,,True,True,google_maps
+0c2616d6-ce48-4582-aa2d-0cf72cc1919c,palma-de-mallorca,Pesca d'Oli Fish and chips,restaurant,seafood,0.2453,True,4.9,394,unknown,,True,True,google_maps
+ff35ffa0-b216-4173-82d3-c88d8c2492be,palma-de-mallorca,Heaven Rooftop Bar,nightlife,rooftop_views,0.24,True,4.8,180,unknown,,False,True,google_maps
+58f7d508-1453-4709-bb92-b314a6c9ca62,palma-de-mallorca,Sabor Mallorca | Comida para llevar en Palma,restaurant,vegan_vegetarian,0.2201,True,5.0,362,unknown,,True,True,google_maps
+396d4141-0f78-4fe0-9374-230df2b20152,palma-de-mallorca,La Petite Boulangerie,cafe,bakery_dessert,0.1967,True,5.0,142,unknown,,True,True,google_maps
+f765446a-cc38-4646-a3d5-436ca0481f5a,palma-de-mallorca,Daruma Olivar,restaurant,seafood,0.195,True,4.9,299,unknown,,True,True,google_maps
+b126a4c2-181d-4ca4-a3fe-85aadc19034b,palma-de-mallorca,Fria Sophia,nightlife,wine_bars,0.1867,True,4.9,170,unknown,,True,True,google_maps
+eb6191ac-8951-4379-9934-b148e3026a93,palma-de-mallorca,Bankai Palma,restaurant,fine_dining,0.1824,True,4.9,284,unknown,,True,True,google_maps
+a6ff585f-f3fc-4467-acf2-7bcb42b36de6,palma-de-mallorca,Bishop Wine Studio,nightlife,cocktail_bars|wine_bars,0.1733,True,4.9,167,unknown,,True,True,google_maps
+e95d7064-988c-4090-b26d-cf31552ea78e,palma-de-mallorca,Kraken Bestias de Mar,restaurant,local_cuisine|seafood,0.173,True,4.9,281,unknown,,True,True,google_maps
+37045e6e-74c2-461e-9002-8debb0d1a260,palma-de-mallorca,La Isolina,nightlife,wine_bars,0.1533,True,5.0,166,unknown,,True,True,google_maps
+9a3847f4-21f4-4e85-952e-0a1003d9757a,palma-de-mallorca,"SENSO PALMA / WINES, TASTING MENU & MORE",restaurant,fine_dining|wine_bars,0.1132,True,5.0,205,unknown,,True,True,google_maps
+9967c853-0a4a-43c3-bfd0-887f277a587d,palma-de-mallorca,Enoteca 1918 Club,nightlife,cocktail_bars|wine_bars|mainstream_clubs,0.1067,True,4.9,119,unknown,,True,True,google_maps
+f10a8318-a29e-4fd9-b3dc-87cb30e4b202,palma-de-mallorca,Singular Rooftop Terrace,nightlife,rooftop_views,0.08,True,4.5,92,unknown,,True,True,google_maps
+fba22f92-d55a-4273-9635-86743734519f,palma-de-mallorca,Sótano club,nightlife,mainstream_clubs,0.0,True,4.6,51,unknown,,True,True,google_maps
+7cad51d0-aa3b-4b82-88b5-9147b10de871,paris,Bouillon République,restaurant,local_cuisine,1.0,False,4.6,41969,unknown,,True,True,google_maps
+d53d0066-e120-444e-9560-b41bccd101d6,paris,L'Olympia,nightlife,live_music,1.0,False,4.5,14462,unknown,,False,True,google_maps
+53f2b7f1-3f84-48ae-a936-e5231add9dd5,paris,La Maison d'Isabelle,cafe,bakery_dessert,1.0,False,4.5,5953,unknown,,True,True,google_maps
+4747e4bd-6ba5-4362-ae57-9a095afceda4,paris,standard metre,landmark,street_art,1.0,False,,,unknown,,False,True,openstreetmap_overpass
+ceb8ddaa-d1e4-4fdb-bdbf-01f2449acea1,paris,Eiffel Tower,landmark,history,0.9995,False,,,unknown,,True,True,openstreetmap_overpass
+5fb5909c-b2ac-4bf4-abcf-14746df2ab78,paris,Louvre Museum,museum,art_galleries,0.9991,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+3d8479c0-01de-481c-a0b1-a75bf99ad734,paris,Museum of Orsay,museum,art_galleries,0.9986,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+f65c2202-16fd-4970-aa4a-5f8b7ad82ff6,paris,Cathedral of Notre Dame,landmark,religious_sites,0.9982,False,,,unknown,,True,True,openstreetmap_overpass
+94ae4522-adc1-4e64-9a02-5e8ed8a8f115,paris,Champs Élysées,landmark,,0.9977,False,,,unknown,,False,True,openstreetmap_overpass
+bb1e2d65-5844-4b6f-b430-188a587c3ae4,paris,Arc de Triomphe,landmark,history,0.9972,False,,,known_amount,12.0,True,True,openstreetmap_overpass
+89bc84c4-6ce9-485c-8fd4-820dff2bc414,paris,Ruins of Bastille,landmark,history|castles_palaces,0.9968,False,,,unknown,,False,True,openstreetmap_overpass
+24fe5385-ba85-4d1d-8a9a-1c66e8802ce1,paris,Parc des Princes,entertainment,,0.9963,False,,,unknown,,False,True,openstreetmap_overpass
+ad3d23a1-39d4-493a-8543-917155bdc1d4,paris,Père Lachaise Cemetery,landmark,,0.9959,False,,,unknown,,True,True,openstreetmap_overpass
+a154d51f-a909-4b27-8ccf-a67e60413ac2,paris,Pendule de Foucault,landmark,,0.9954,False,,,unknown,,False,True,openstreetmap_overpass
+9bd4ba88-a9a7-4975-bc9d-fa0bf785a804,paris,Élysée Palace,landmark,history|castles_palaces,0.9949,False,,,unknown,,False,True,openstreetmap_overpass
+fecde404-5bab-474a-84ba-0a66ddc633f7,paris,Under the Sea,restaurant,local_cuisine|seafood|cocktail_bars,0.9947,False,4.7,27407,unknown,,True,True,google_maps
+cc7ad08d-d0b8-47d5-966f-e1e9d17d6c6c,paris,Centre Pompidou,museum,,0.9945,False,,,unknown,,True,True,openstreetmap_overpass
+d8eaa168-9ca3-450f-9cc1-6744d3586d18,paris,Galerie de Botanique,museum,,0.9938,False,,,unknown,,False,True,openstreetmap_overpass
+3af39609-df39-4562-a62a-abe0a61db868,paris,Opéra Garnier,landmark,,0.9938,False,,,unknown,,True,True,openstreetmap_overpass
+d0d9d149-9c21-4b1a-a93d-b35a4d30a25c,paris,Concorde Square,landmark,,0.9929,False,,,unknown,,False,True,openstreetmap_overpass
+385066ab-19b5-44db-bdd2-bf015dfa19f7,paris,Pantheon,landmark,religious_sites,0.9929,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+eb85e875-6024-4797-87e8-837cc272a196,paris,Basilica of the Sacred Heart of Paris,landmark,religious_sites,0.9922,False,,,unknown,,True,True,openstreetmap_overpass
+c4923944-0d75-4f64-bc4f-e643ca6b9365,paris,National Assembly,landmark,,0.9917,False,,,unknown,,False,True,openstreetmap_overpass
+fd1560bf-eb07-4e09-973c-ae87626e447c,paris,Café Oz,nightlife,craft_beer|mainstream_clubs,0.9916,False,4.0,10635,unknown,,True,True,google_maps
+d3d069ef-c8e9-4ae7-b1a4-4381f24716b4,paris,Sainte-Chapelle,landmark,religious_sites,0.9913,False,,,known_amount,22.0,True,True,openstreetmap_overpass
+7812acaa-c02e-48b7-b1eb-1f67b55ed637,paris,Champ-de-Mars,landmark,parks_gardens,0.9906,False,,,unknown,,True,True,openstreetmap_overpass
+8f8f986a-a208-4622-a8a2-7bbf3a8cb8a8,paris,Hôtel des Invalides,landmark,,0.9906,False,,,unknown,,False,True,openstreetmap_overpass
+1f22068e-9d3f-4294-9dfd-6a6ec9439fc8,paris,Université Paris 1 Panthéon-Sorbonne - Centre Sorbonne,landmark,,0.9899,False,,,unknown,,False,True,openstreetmap_overpass
+bf17df6c-eea6-4195-85de-29bc42945d2b,paris,L’Alsace,restaurant,local_cuisine,0.9895,False,4.6,25970,unknown,,True,True,google_maps
+3c1590d4-0f60-42b7-a8cb-5e890f7426ad,paris,La Résistance de 1814,landmark,history,0.989,False,,,unknown,,False,False,openstreetmap_overpass
+396be2af-6bbf-4341-8d76-a473535b9079,paris,Moulin Rouge,entertainment,,0.989,False,,,unknown,,False,True,openstreetmap_overpass
+0f9dbb64-848d-4937-805c-b8a18ca41584,paris,Museum of Arts et Métiers,museum,science_nature_museums,0.989,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+289cc8cd-fc7d-4912-a60a-4e650705d6ed,paris,Luxembourg Palace,landmark,history|castles_palaces,0.988,False,,,unknown,,False,True,openstreetmap_overpass
+ad2924c8-e45d-43fd-8713-6893882d36cd,paris,Grande Arche de la Défense,landmark,,0.9871,False,,,unknown,,True,True,openstreetmap_overpass
+4aeb29a7-45c4-442b-876d-5c237810d7c9,paris,Great Palace,museum,,0.9871,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+6f39228a-a344-446f-b7cb-1e6843b709a8,paris,Luxembourg Garden,landmark,parks_gardens,0.9871,False,,,unknown,,True,True,openstreetmap_overpass
+6d20c941-0814-471c-8dd8-cd33d120164a,paris,Bois de Boulogne,park,parks_gardens,0.9862,False,,,unknown,,False,True,openstreetmap_overpass
+a8cadfe0-e292-4bc9-9709-33dff9a4ee4e,paris,Montparnasse Tower,landmark,,0.9851,False,,,unknown,,True,True,openstreetmap_overpass
+4c14a133-b34c-4f5f-ace4-73c2af5298bb,paris,Museum of Fine Arts of the City of Paris,museum,art_galleries,0.9851,False,,,free,0.0,True,True,openstreetmap_overpass
+c44fbd12-fbf7-45e1-b830-428eefff01c5,paris,Royal Palace,landmark,castles_palaces,0.9851,False,,,unknown,,False,True,openstreetmap_overpass
+7265941b-7ab4-475c-942a-9d78bbe5f454,paris,Tuileries Garden,park,parks_gardens,0.9851,False,,,unknown,,True,True,openstreetmap_overpass
+2a2cab58-733d-401f-a197-6b68d666a12a,paris,Besties Bakery Paris 9,cafe,bakery_dessert,0.9844,False,4.2,5306,unknown,,True,True,google_maps
+3962a811-5ac6-4bb6-b1f2-374531222254,paris,Maslow,restaurant,vegan_vegetarian|brunch,0.9842,False,4.9,21996,unknown,,True,True,google_maps
+fe5b1bf5-3e12-4e78-b8e1-6956770648df,paris,Bois de Vincennes,park,parks_gardens,0.9832,False,,,unknown,,False,True,openstreetmap_overpass
+989e9fa4-167f-415e-8980-53bab4bba7bf,paris,Catacombs of Paris,museum,,0.9832,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+fcec7ebe-5a0f-4529-8a01-ce9389c613cd,paris,Église de la Madeleine,landmark,religious_sites,0.9832,False,,,unknown,,True,True,openstreetmap_overpass
+40bd9435-c8f0-488b-be2a-2c2325558237,paris,Grand Mosque of Paris,landmark,religious_sites,0.9832,False,,,unknown,,True,True,openstreetmap_overpass
+194570d7-2422-4459-9c76-a79c776a948e,paris,Paris Philharmonic,nightlife,live_music,0.9832,False,4.7,7121,unknown,,False,True,google_maps
+44e38490-7671-4dd7-9104-236beb3ff2e5,paris,Conciergerie,museum,history|castles_palaces,0.9816,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+2b8bb4ad-f219-4f48-b3d3-e5fcf22b68f0,paris,Louvre Pyramid,landmark,,0.9816,False,,,unknown,,False,True,openstreetmap_overpass
+c7fad905-a17f-4dbc-a389-510c48b4880c,paris,Pont Neuf,landmark,,0.9816,False,,,unknown,,False,True,openstreetmap_overpass
+62e49b08-11a5-4162-97c4-550e1bd8eb9f,paris,Le Bataclan,entertainment,,0.9805,False,,,unknown,,False,True,openstreetmap_overpass
+16e40fd1-4c4d-4e46-a2b7-e9e475401c29,paris,Palais Bourbon,landmark,history|castles_palaces,0.9805,False,,,unknown,,False,True,openstreetmap_overpass
+00a3963c-c222-47f7-b2db-be96ecfa904e,paris,Opéra Bastille,entertainment,,0.9795,False,,,unknown,,False,False,openstreetmap_overpass
+04775b02-892b-440b-8035-10b739f9a220,paris,Place Vendôme,landmark,,0.9795,False,,,unknown,,False,True,openstreetmap_overpass
+143e4519-a68e-4eb9-a173-a4b8d778f73a,paris,ONYX,restaurant,local_cuisine|fine_dining,0.9789,False,4.8,20420,unknown,,True,True,google_maps
+1119936a-ab51-4c3d-ac03-04803abcfd72,paris,Château de Vincennes,landmark,history|castles_palaces,0.9786,False,,,unknown,,False,True,openstreetmap_overpass
+e6c72f47-2573-4a53-8f75-8696eefc8a23,paris,Modern Art Museum of Paris,museum,art_galleries,0.9786,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+c41484fe-e8ba-4bb4-b79f-df8cecb92224,paris,Louvre Palace,landmark,history|castles_palaces,0.9775,False,,,unknown,,False,True,openstreetmap_overpass
+74cf9b1a-41de-43e7-85be-56794c8a9f81,paris,Musée Marmottan Monet,museum,art_galleries,0.9775,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+0bc5b088-60c1-4953-bba8-48fc11199810,paris,Triumphal Arch of the Carousel,landmark,history,0.9775,False,,,unknown,,False,True,openstreetmap_overpass
+3de6e718-3f35-428d-822a-0fea59458c62,paris,Cité des Sciences et de l'Industrie,museum,science_nature_museums,0.9756,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+fb32e3f3-1442-45e9-a6a6-35457a57f38d,paris,Folies Bergère,entertainment,,0.9756,False,,,unknown,,False,True,openstreetmap_overpass
+e62448ce-4ccb-413f-a8e1-a809a61dc24c,paris,Musée national Picasso-Paris,museum,art_galleries,0.9756,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+56f1cdb3-5ea3-42a8-8f02-55b837c7dc1f,paris,Muséum national d'histoire naturelle,museum,history|science_nature_museums|parks_gardens,0.9756,False,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+9f6509ef-d5e0-445a-90cd-94c5e4cca203,paris,Rodin Museum,museum,art_galleries,0.9756,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+f6cabfb9-0e85-46e9-ae74-c7e12fae1d10,paris,La Cigale,nightlife,live_music,0.9748,False,4.4,6750,unknown,,False,True,google_maps
+f7d6fea5-6b57-458f-8339-307956a343c8,paris,Parc Monceau,park,parks_gardens,0.9743,False,,,free,0.0,True,True,openstreetmap_overpass
+bbcd6cdb-e54a-4e5f-8614-477f1abf236a,paris,Angelina,restaurant,local_cuisine|bakery_dessert,0.9737,False,4.3,18975,unknown,,True,True,google_maps
+266d0933-04e4-4714-b241-0577c5b7b9f2,paris,Église Saint-Sulpice,landmark,religious_sites,0.9731,False,,,unknown,,True,True,openstreetmap_overpass
+2e73fe6e-f630-48ca-a99d-5932e36f7b03,paris,Fondation Louis Vuitton,museum,art_galleries,0.9731,True,,,unknown,,True,True,openstreetmap_overpass
+6ccf9c18-0552-4f31-ad44-43b71c1b6974,paris,Hôtel de Ville,landmark,,0.9731,False,,,unknown,,True,True,openstreetmap_overpass
+f691d696-417e-4b29-90e2-07d56a42a3ad,paris,Quai Branly Museum,museum,art_galleries,0.9731,False,,,unknown,,True,True,openstreetmap_overpass
+aa692b22-0eb6-424d-82ec-1ecf4d095b36,paris,Musée Guimet,museum,art_galleries,0.9713,True,,,unknown,,True,True,openstreetmap_overpass
+f7299fea-b1be-40b6-82ee-c848564ec6eb,paris,Orangerie Museum,museum,art_galleries,0.9713,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+3c01a699-06aa-4cdd-8240-7da9db62f74d,paris,Accor Arena,entertainment,,0.9694,True,,,unknown,,False,True,openstreetmap_overpass
+d1af3628-6dd5-406d-bc58-a0412dab3211,paris,Palace of Tokyo,museum,,0.9694,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+165690ea-85a9-460a-816c-7f94b8fbfaf3,paris,Parc de la Villette,park,parks_gardens,0.9694,True,,,unknown,,False,True,openstreetmap_overpass
+a2747b15-87c8-4177-b126-83fd04dcb396,paris,Stohrer,cafe,bakery_dessert,0.9688,False,4.4,4753,unknown,,True,True,google_maps
+73750ece-ee8a-4693-b9e1-f047d0023e8d,paris,Bon Bouquet,restaurant,brunch,0.9684,False,4.8,18186,unknown,,True,True,google_maps
+5f1f3978-d4ec-4c88-b946-01ad1106bb38,paris,Palais des Congrès,entertainment,,0.9678,True,,,unknown,,False,True,openstreetmap_overpass
+16def935-a12d-4420-b5db-f48a1785bb9d,paris,Stade Roland-Garros,entertainment,,0.9678,True,,,unknown,,False,True,openstreetmap_overpass
+8f692aa3-c443-4a4c-b29b-87408348e67d,paris,L'Olympia,entertainment,,0.9667,True,,,unknown,,False,True,openstreetmap_overpass
+607e7d57-6e09-40cb-bd39-d70443387012,paris,Bataclan,nightlife,live_music,0.9664,False,4.5,6018,unknown,,True,True,google_maps
+e63c0650-4a43-4867-8b49-d9d961554b5c,paris,Carnavalet Museum,museum,history|art_galleries,0.9653,True,,,free,0.0,True,True,openstreetmap_overpass
+02c2c20c-22eb-42a0-9ea6-1326fff9173f,paris,Kozy,restaurant,vegan_vegetarian|brunch|specialty_coffee|bakery_dessert,0.9632,False,4.8,16308,unknown,,True,True,google_maps
+417818a5-e17a-4e6d-96f9-4ba1077b9e81,paris,Jardin d'Acclimatation,entertainment,zoos_theme_parks,0.9602,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+c66d288e-f4ef-4f81-a465-8ab4a8236c02,paris,Le Trianon,nightlife,live_music,0.958,False,4.6,5826,unknown,,False,True,google_maps
+fd34895d-7081-4dd0-831e-de035cb7a877,paris,Sphère,restaurant,local_cuisine|fine_dining,0.9579,False,4.8,15473,unknown,,True,True,google_maps
+b5099eb0-d7d4-414b-b13d-88b0b47da9d1,paris,Boulangerie Utopie,cafe,bakery_dessert,0.9531,False,4.4,4297,unknown,,True,True,google_maps
+1fcf5881-a8e6-47b1-b35f-4565a2cb37a7,paris,Kozy Bosquet,restaurant,vegan_vegetarian|brunch|specialty_coffee|bakery_dessert,0.9526,False,4.7,15331,unknown,,True,True,google_maps
+c2083341-4167-47ad-896c-934db1b1f4e7,paris,The French Flair | Pigalle,nightlife,cocktail_bars|craft_beer|mainstream_clubs,0.9496,False,4.6,4546,unknown,,True,True,google_maps
+3e82093d-cec2-4d1a-a1b4-20aaffefee2b,paris,Parc zoologique de Paris,entertainment,zoos_theme_parks,0.9494,True,,,unknown,,False,True,openstreetmap_overpass
+380775a2-c83f-44d9-a6cb-5a05c4b40bbd,paris,Kozy,restaurant,brunch,0.9474,False,4.8,15298,unknown,,True,True,google_maps
+6c46453e-7750-4d02-95ce-491d05a443f7,paris,La Petite Bleue,restaurant,vegan_vegetarian|brunch|bakery_dessert,0.9421,False,4.7,14220,unknown,,True,True,google_maps
+ec6c6043-769a-4185-84e3-ccfbb4be4ad4,paris,Badaboum,nightlife,cocktail_bars|live_music,0.9412,False,4.2,3811,unknown,,True,True,google_maps
+628975d0-d8d2-4f43-a734-1a5421ebfb43,paris,The Caféothèque of Paris,cafe,,0.9375,False,4.3,3732,unknown,,True,True,google_maps
+9cfadf2e-1b67-4567-8704-3d43aa57c64a,paris,Le Ju',restaurant,brunch,0.9368,False,4.8,13467,unknown,,True,True,google_maps
+dfc1ba47-29e4-40a0-8a8b-42c6fcbef32a,paris,La Gare - Le Gore LaGareLeGore,nightlife,live_music|mainstream_clubs,0.9328,False,4.3,3630,unknown,,True,True,google_maps
+49860c55-f162-486a-b6b1-80c74a63a8a3,paris,Happy Caffé,restaurant,brunch|bakery_dessert,0.9316,False,4.9,11845,unknown,,True,True,google_maps
+24acbf18-c276-4892-a214-229f999aea73,paris,Azur Café,restaurant,brunch,0.9263,False,4.8,11429,unknown,,True,True,google_maps
+ee9f497a-9b00-4ca4-9139-6db9c009487d,paris,Supersonic,nightlife,live_music|mainstream_clubs,0.9244,False,4.3,3595,unknown,,True,True,google_maps
+94aaaf8a-32ef-4e1e-bf95-ba8d4af0b0e6,paris,Pain Pain,cafe,bakery_dessert,0.9219,False,4.4,2521,unknown,,True,True,google_maps
+77c55537-c757-4073-b919-323106bd98fb,paris,Montagne Sainte-Geneviève,nature,hiking,0.9218,True,,,unknown,,False,True,openstreetmap_overpass
+a0b68cbf-5c88-43ae-9556-1d829c1202e1,paris,Kozy,restaurant,vegan_vegetarian|brunch|specialty_coffee|bakery_dessert,0.9211,False,4.8,11339,unknown,,True,True,google_maps
+6b78bde9-c0ca-49e5-baaa-a8ce520a20c7,paris,Le Perchoir,nightlife,local_cuisine|cocktail_bars|craft_beer,0.916,False,4.1,3409,unknown,,True,True,google_maps
+0c2b10cb-3b76-47f5-bfbb-98a8b7a6e369,paris,Loulou,restaurant,specialty_coffee,0.9158,False,4.6,11128,unknown,,True,True,google_maps
+e5d87c8a-50af-413d-96d3-48ad457b0ceb,paris,Bassin de l'Arsenal,entertainment,water_sports,0.9108,True,,,unknown,,False,True,openstreetmap_overpass
+70544292-af67-4b8b-a9b5-047276137ebb,paris,Immersion Vendôme - Brunch & Coffee,restaurant,vegan_vegetarian|brunch,0.9105,False,4.8,10865,unknown,,True,True,google_maps
+9067dc10-5b29-49eb-8138-74c77be74c29,paris,Glazart,nightlife,live_music,0.9076,False,4.2,3316,unknown,,True,True,google_maps
+d230f18d-f494-4701-a0fd-14eb65ef1a2a,paris,A. Lacroix Pâtissier,cafe,bakery_dessert,0.9062,False,4.6,2259,unknown,,True,True,google_maps
+25916e7f-be76-4873-ab6d-79a79de72e00,paris,Ballon de Paris,nature,viewpoints,0.9053,True,,,unknown,,False,True,openstreetmap_overpass
+ecef6f92-f05d-4d50-bebf-32dec296b517,paris,Immersion République - Brunch & Coffee,restaurant,vegan_vegetarian|brunch,0.9053,False,4.7,9995,unknown,,True,True,google_maps
+35b27834-7d2c-4fe1-976e-c560d3b26fad,paris,La Petite Bouclerie,restaurant,,0.9,False,4.8,9571,unknown,,True,True,google_maps
+ac1494f0-4840-4fe4-a083-20f238ee0b3f,paris,The Labo,nightlife,mainstream_clubs,0.8992,False,4.2,3090,unknown,,True,True,google_maps
+ffb3766e-41ab-457c-978f-dd1cb30cef0c,paris,Bourse de Commerce,museum,art_galleries|markets_shopping,0.8975,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+9f195b4e-1506-4c73-a41e-7c35dfef5dbd,paris,Le Carré Élysée,restaurant,local_cuisine,0.8947,False,4.8,9074,unknown,,True,True,google_maps
+895f4ca3-e017-4f94-b74c-4d37ee5188b5,paris,The French Bastards,cafe,bakery_dessert,0.8906,False,4.5,2246,unknown,,True,True,google_maps
+6877a5db-5964-4636-924a-9fbd0c4d7ca7,paris,Marvely Brunch & Coffee,restaurant,brunch|bakery_dessert,0.8895,False,4.8,9021,unknown,,True,True,google_maps
+f2b92e85-c7a8-4d23-a96b-7eec6429a282,paris,Ménagerie du Jardin des Plantes,entertainment,zoos_theme_parks,0.886,True,,,unknown,,True,True,openstreetmap_overpass
+00323edf-3711-4c50-9e53-e66cac8c97fe,paris,Le Poulbot,restaurant,local_cuisine,0.8842,False,4.7,8808,unknown,,True,True,google_maps
+acc61ecf-2a8b-406a-b16d-47369915b683,paris,Matin des Oliviers,restaurant,brunch,0.8789,False,4.8,8361,unknown,,True,True,google_maps
+d8e160f4-cea5-400a-b0c2-5c31dbae6ea1,paris,Boulangerie-Pâtisserie Le fournil des Halles,cafe,bakery_dessert,0.875,False,4.7,2023,unknown,,True,True,google_maps
+4f2a60ed-e5a7-4789-98d1-57dec3ce7388,paris,Bistrot Victoires,restaurant,local_cuisine,0.8737,False,4.4,7779,unknown,,True,True,google_maps
+91bbade9-e506-4b4c-8378-db198bb1cb2a,paris,Grande Halle de la Villette,entertainment,markets_shopping,0.8733,True,,,unknown,,False,True,openstreetmap_overpass
+3190971a-46d9-4fbc-8fc1-c1a40a997b48,paris,Kozy,restaurant,brunch|bakery_dessert,0.8684,False,4.8,7456,unknown,,True,True,google_maps
+cbe99fc8-1088-478f-a8a8-05b1616a016a,paris,Aquarium Club Paris,nightlife,mainstream_clubs,0.8655,False,4.6,2770,unknown,,True,True,google_maps
+12e9766f-4c8e-453d-bf39-eebe81e104f5,paris,Le Suffren,restaurant,local_cuisine|seafood,0.8632,False,4.4,6612,unknown,,True,True,google_maps
+a27a3fb0-bcda-48a8-820a-5cdf57ee36f1,paris,Costadoro Social Coffee,cafe,,0.8594,False,4.7,1975,unknown,,True,True,google_maps
+aaf9bb67-6a8e-4759-a5b9-a4e68807c826,paris,Vaudeville,restaurant,local_cuisine|seafood,0.8579,False,4.6,6093,unknown,,True,True,google_maps
+7a9d6597-c85c-4924-ab4f-01245ad30e09,paris,Domaine de Bellevue,nature,castles_palaces|viewpoints,0.8575,True,,,unknown,,False,True,openstreetmap_overpass
+96e1cd7b-18b2-4b4d-9361-094fea1933b8,paris,Bollynan,restaurant,vegan_vegetarian,0.8526,False,4.7,6043,unknown,,True,True,google_maps
+1d0c26c5-6970-49e2-90c8-109b76dfe80d,paris,Baguett’s Café,restaurant,brunch,0.8474,False,4.7,6037,unknown,,True,True,google_maps
+19bce739-3fdb-41d6-8e4d-df54fa1e385a,paris,Terres de Café,cafe,specialty_coffee,0.8438,False,4.6,1957,unknown,,True,True,google_maps
+d1b70b82-255b-40e4-ad83-e8a4d5496666,paris,Les Cocottes,restaurant,local_cuisine,0.8421,False,4.6,5897,unknown,,True,True,google_maps
+3a212a9a-6e1c-4e83-b833-5258d2bc273e,paris,Port du Louvre,entertainment,water_sports,0.8379,True,,,unknown,,False,True,openstreetmap_overpass
+7371f197-0c03-4bf6-8455-11714a61c1f1,paris,Faubourg Daimant,restaurant,local_cuisine|vegan_vegetarian,0.8368,False,4.7,5706,unknown,,True,True,google_maps
+588ce11d-2827-480c-9a2c-c5d54564b25d,paris,La Jacobine,restaurant,local_cuisine,0.8316,False,4.6,5545,unknown,,True,True,google_maps
+5085bad4-b6fd-428e-b32f-f6c508bc4cad,paris,Leonie,cafe,bakery_dessert,0.8281,False,4.5,1766,unknown,,True,True,google_maps
+47382c45-029c-4c06-8e61-25109bc94e27,paris,Terre d’Azur,restaurant,vegan_vegetarian|brunch|bakery_dessert,0.8263,False,4.8,5466,unknown,,True,True,google_maps
+ddf3cc35-df9a-431c-a905-39f72b3da7a9,paris,Passionné,restaurant,local_cuisine|fine_dining,0.8211,False,4.8,5132,unknown,,True,True,google_maps
+ede35baa-b053-4097-a341-569741ddaaf8,paris,Au Bourguignon du Marais,restaurant,local_cuisine,0.8158,False,4.6,4727,unknown,,True,True,google_maps
+5c4f2b7b-c9a3-4ca6-8764-23f097387904,paris,PAN,nightlife,cocktail_bars,0.8151,False,4.9,2229,unknown,,True,True,google_maps
+22fd74a6-e5a9-4f7f-ac0c-4e455a24b8e3,paris,Carreau du Temple,entertainment,markets_shopping,0.8145,True,,,unknown,,False,True,openstreetmap_overpass
+0202f56a-4f96-468e-b743-119c23329404,paris,Folie Crabe Etienne Marcel,restaurant,seafood,0.8105,False,4.7,4404,unknown,,True,True,google_maps
+23363247-705b-4f68-9f75-d2d0df996b23,paris,Wonderland brunchy Notre Dame/ Restaurant Brunch,restaurant,brunch,0.8053,False,4.7,4386,unknown,,True,True,google_maps
+8b18295e-81e8-469a-9069-45a6e8f7bfa1,paris,Crispy Soul,restaurant,bakery_dessert,0.8,False,4.7,4333,unknown,,True,True,google_maps
+3bbfb41b-822b-4640-9ec8-d5c03872537f,paris,The Beer Factory,nightlife,craft_beer,0.7899,False,4.8,1946,unknown,,True,True,google_maps
+ec0f6362-c15a-40a3-bf6d-dacba62e3ffb,paris,LIV Coffee Shop,cafe,specialty_coffee,0.7812,False,4.9,1588,unknown,,True,True,google_maps
+ac5c0414-63a9-4dae-ae15-92a7db7a3133,paris,Shukery coffee & matcha,cafe,bakery_dessert,0.7656,False,4.8,1479,unknown,,True,True,google_maps
+aa5c6acd-1416-489b-a405-23bdaaf23599,paris,Butte Montmartre,nature,hiking,0.7349,True,,,unknown,,False,True,openstreetmap_overpass
+4f939dd9-0069-436b-bef0-32e7e905827c,paris,Esplanade of Trocadero,nature,viewpoints,0.7349,True,,,unknown,,False,True,openstreetmap_overpass
+99f8c53a-a235-4b12-bd74-f1eb541bd5d7,paris,Folie Crabe St Michel,restaurant,seafood,0.6947,False,4.8,2729,unknown,,True,True,google_maps
+be4da282-4587-47dc-8c8d-36d64963ae58,paris,38Riv Jazz Club,nightlife,live_music,0.6807,False,4.7,1432,unknown,,True,True,google_maps
+45fa78d9-f302-45c3-9876-b65e913689ad,paris,Port Saint-Bernard,entertainment,water_sports,0.6428,True,,,unknown,,False,True,openstreetmap_overpass
+c8e07bab-71d6-4bec-b893-eb40864f1003,paris,Divvino Marais,nightlife,wine_bars,0.6303,False,4.9,1189,unknown,,True,True,google_maps
+7ef2f2fb-f0c2-44c1-8ead-b2cec04f2064,paris,Coeur Coffee Roasters,cafe,specialty_coffee,0.6094,False,4.9,843,unknown,,True,True,google_maps
+ea7e5446-28e1-4b02-98ba-5c3bcb959c5c,paris,BODOMA - Craft bar / Café,nightlife,specialty_coffee|craft_beer,0.605,False,4.9,1141,unknown,,True,True,google_maps
+ce2d6e0b-b423-4719-bdfa-8435d5c3d126,paris,Rannouch City,restaurant,street_food,0.5947,False,4.8,2064,unknown,,True,True,google_maps
+7b0795be-bb60-46f3-a045-a65a5a577781,paris,Arbane Cocktail Bar,nightlife,cocktail_bars,0.5882,False,4.8,1090,unknown,,True,True,google_maps
+ff101947-c7f9-4dd0-b53d-593a46b7d374,paris,Le Comptoir de Madeleine,cafe,bakery_dessert,0.5781,False,4.9,832,unknown,,True,True,google_maps
+10060933-9fcd-4b15-85f2-f654e02af849,paris,Le 975,restaurant,local_cuisine|fine_dining,0.5737,False,4.9,2009,unknown,,True,True,google_maps
+fe4839b5-4420-4652-b611-9fa745824255,paris,Crible,cafe,specialty_coffee,0.5469,False,4.9,800,unknown,,True,True,google_maps
+38131e99-459a-4b85-97a5-6637a015b274,paris,Kozy École Militaire | All-week Brunch & Coffee,restaurant,brunch,0.4947,True,4.9,1642,unknown,,True,True,google_maps
+2e5d9ebd-a457-42f7-a9f4-ab8e7bd5b511,paris,La Ruée vers l'Orge,nightlife,craft_beer,0.479,True,4.9,818,unknown,,True,True,google_maps
+2bfc3b27-5166-41ec-922d-69296a97b9a2,paris,B.Better,restaurant,vegan_vegetarian|cocktail_bars,0.4789,True,4.8,1610,unknown,,True,True,google_maps
+2388f27b-0160-47ae-b192-b172af4ab2f8,paris,Virtus,restaurant,local_cuisine|fine_dining,0.4684,True,4.8,1558,unknown,,True,True,google_maps
+b25e0e64-8a03-46fe-99e6-884e8bfc159d,paris,P1 Bouche,restaurant,brunch,0.4632,True,4.9,1522,unknown,,True,True,google_maps
+3789abf0-7f97-4461-a48c-97c135a5f406,paris,Boulangerie Pâtisserie,cafe,bakery_dessert,0.4531,True,4.8,679,unknown,,True,True,google_maps
+369627f5-8221-4f4f-aa24-85ae98bbc687,paris,Green Farmer’s,restaurant,vegan_vegetarian,0.4526,True,4.8,1460,unknown,,True,True,google_maps
+b80544e7-5fe7-4ff3-bf99-90c5ff68c7a9,paris,Les Tontons Veg,restaurant,vegan_vegetarian,0.4474,True,4.9,1436,unknown,,True,True,google_maps
+e892d66a-b8f6-4043-a0a1-12afaebca3e6,paris,Le Pinardier,nightlife,wine_bars,0.4454,True,4.9,772,unknown,,True,True,google_maps
+5dd24f54-e8f3-43c5-93f0-697c3d1c8d2e,paris,PLAN B PARIS,restaurant,,0.4421,True,4.8,1425,unknown,,True,True,google_maps
+b0435793-74f1-464b-b4ee-195af169f3e7,paris,Brasserie Casel,restaurant,local_cuisine,0.4368,True,4.9,1410,unknown,,True,True,google_maps
+67712197-a786-455c-95bd-16d16a2be942,paris,Le Plateau,entertainment,art_galleries|modern_art,0.4349,True,,,unknown,,True,True,openstreetmap_overpass
+2849cdae-fa13-47b7-830e-574874b36a76,paris,L'Annexe Montmartre,restaurant,local_cuisine,0.4263,True,4.8,1351,unknown,,True,True,google_maps
+505871d5-740b-434a-a542-2a3f22d0bf9d,paris,LuckyBastard,nightlife,wine_bars,0.4118,True,4.9,695,unknown,,True,True,google_maps
+3ae32f37-289e-4131-a351-7d0e0408d431,paris,Bel Horizon Coffee Roasters,cafe,specialty_coffee,0.4062,True,4.8,633,unknown,,True,True,google_maps
+2bf98860-3614-4cba-b8a7-707c0e2db5cd,paris,La Petite Rose des Sables,restaurant,local_cuisine,0.4,True,4.9,1235,unknown,,True,True,google_maps
+56632f20-95b4-4361-b0e9-42595353d8f8,paris,Once Cocktail Bar,nightlife,cocktail_bars,0.3361,True,4.9,450,unknown,,True,True,google_maps
+4c6ff2e3-e612-42bd-a594-fa597be3b126,paris,Le Bal Blomet,nightlife,live_music,0.3277,True,4.8,430,unknown,,True,True,google_maps
+e09cdc39-d4c5-4a2a-abeb-1bd2a2eb3918,paris,Poget & De Witte,restaurant,seafood,0.3,True,4.9,766,unknown,,True,True,google_maps
+429313bc-be70-42fa-a1af-660f4b6313ba,paris,Braun Notes,cafe,specialty_coffee,0.2969,True,4.9,386,unknown,,True,True,google_maps
+70415cb7-283c-43b4-81ba-e9600515733f,paris,AU TOUR DU VIN,nightlife,wine_bars,0.2857,True,5.0,343,unknown,,True,True,google_maps
+73e38ae5-7757-470f-a88c-9f12e21057f0,paris,Belén,cafe,bakery_dessert,0.2812,True,4.9,382,unknown,,True,True,google_maps
+541a87d4-0987-4e44-bf79-23d0373cf1c2,paris,Restaurant Biscotte,restaurant,local_cuisine,0.2079,True,4.9,596,unknown,,True,True,google_maps
+44c26833-e8d5-423d-aa9a-967761146a32,paris,Le Botaniste,nightlife,rooftop_views,0.1933,True,4.6,225,unknown,,True,True,google_maps
+16c55669-5446-4841-a282-4246d610bc0a,paris,CARDI STREET,restaurant,street_food,0.1763,True,4.9,580,unknown,,True,True,google_maps
+17e2fc15-4449-405e-b0b7-235f0036c99d,paris,Los Andes Coffee,cafe,specialty_coffee,0.1719,True,4.9,251,unknown,,True,True,google_maps
+6f2c7cb3-ab87-45e1-b4e1-2f77790163cf,paris,Le Vent d'Armor,restaurant,local_cuisine|fine_dining|seafood,0.1632,True,4.9,560,unknown,,True,True,google_maps
+2cae6223-ccee-4cae-90af-54413a299321,paris,Backstage By The Mill,nightlife,cocktail_bars|live_music|mainstream_clubs,0.1597,False,4.3,194,unknown,,True,True,google_maps
+d18dbfb4-2378-4637-a1b7-2df4f472ac7c,paris,SAMPLE CAFE,cafe,specialty_coffee,0.1562,True,4.9,238,unknown,,True,True,google_maps
+cb80f139-d1a6-4375-8767-35b1e6ebe3b8,paris,Aldehyde,restaurant,local_cuisine|fine_dining,0.1368,True,4.9,512,unknown,,True,True,google_maps
+60565cd0-9305-4fe3-9a0a-f423fc2e0f36,paris,C’est Comme À La Maison - CCALM,restaurant,local_cuisine,0.1263,True,4.9,510,unknown,,True,True,google_maps
+1d66d7f3-9cbc-4459-ac8e-e206f62e5c8a,paris,Le Street Four Libanais,restaurant,street_food,0.1105,True,4.9,450,unknown,,True,True,google_maps
+27c52d8b-dc5e-4c65-ab8f-b1308ee5c4c1,paris,Le Phin Café & Matcha Specialty,cafe,specialty_coffee,0.0938,True,4.9,185,unknown,,True,True,google_maps
+876ddc9b-5dda-491b-b519-1bab0e2015a5,paris,Le Coqui,restaurant,local_cuisine|seafood,0.0842,True,5.0,411,unknown,,True,True,google_maps
+99de5840-86bf-4806-9f4b-6f8a0b65b435,paris,Café vert,cafe,specialty_coffee,0.0469,True,4.9,164,unknown,,True,True,google_maps
+cb5f9047-14ee-4c53-b7e3-f01e43bf196f,paris,Le Rooftop de la Tour d’Argent - le Toit de la Tour,nightlife,cocktail_bars|wine_bars|rooftop_views,0.042,True,4.6,104,unknown,,True,True,google_maps
+2a617b51-a287-4949-9f95-5c89e3bbb273,paris,La Tige en l'air,nightlife,rooftop_views,0.0,True,4.8,51,unknown,,True,True,google_maps
+4949460e-d3cf-4090-ad5f-4e26ef634084,rome,Bar San Calisto,nightlife,cocktail_bars,1.0,False,4.5,5761,unknown,,True,True,google_maps
+e0f88ee1-fb6b-4e17-97d8-94cdce676849,rome,Colosseum,landmark,ancient_archaeology,1.0,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+c00819c9-a560-450a-9150-9385d4a03c70,rome,Tonnarello,restaurant,local_cuisine,1.0,False,4.7,112010,unknown,,True,True,google_maps
+df712c2b-7f93-4fa0-a734-cb171609ece8,rome,Two Sizes,cafe,bakery_dessert,1.0,False,4.7,18882,unknown,,True,True,google_maps
+2854cffb-0ac0-4ff2-9dce-33a9936f9144,rome,Saint Peter's Basilica,landmark,religious_sites,0.9989,False,,,unknown,,True,True,openstreetmap_overpass
+e887ce7f-b593-4a18-95c9-d059d06fc965,rome,Sistine Chapel,landmark,religious_sites,0.9978,False,,,unknown,,True,True,openstreetmap_overpass
+a6b8e5f3-bb0e-4b9d-a1a5-e8c908abaeed,rome,Pantheon,landmark,ancient_archaeology|religious_sites,0.9967,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+e7e604ce-6ff2-4069-a892-1e74c2c95136,rome,Roman Forum,landmark,ancient_archaeology,0.9956,False,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+c249d92d-b297-429e-ac3c-c345fe26abad,rome,La Nuova Piazzetta,restaurant,local_cuisine,0.9947,False,4.8,57030,unknown,,True,True,google_maps
+45235db7-7f3c-489a-95bb-b20e4017d7bb,rome,Trevi Fountain,landmark,,0.9945,False,,,unknown,,False,True,openstreetmap_overpass
+252ad1aa-d779-41f1-8456-1abfb9c6f85c,rome,Vatican Museums,museum,art_galleries,0.9934,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+68fbaa59-e098-4dac-ab45-59da14fe2d53,rome,Saint Peter's Square,landmark,,0.9923,False,,,unknown,,False,True,openstreetmap_overpass
+7c724dae-2d79-4317-9037-f7652a707c9e,rome,Basilica of Saint John Lateran,landmark,religious_sites,0.9906,False,,,unknown,,True,True,openstreetmap_overpass
+f593c4de-0232-4734-8322-a8622ff64a04,rome,Palatine Hill,landmark,ancient_archaeology,0.9906,False,,,unknown,,True,True,openstreetmap_overpass
+fd27465d-b959-4d65-808f-c2df05a0494e,rome,Ristoro Della Salute,restaurant,local_cuisine,0.9893,False,4.8,34582,unknown,,True,True,google_maps
+b985d3a8-5872-43d7-b5f5-55c508f976a5,rome,Apostolic Palace,landmark,castles_palaces,0.989,False,,,unknown,,False,True,openstreetmap_overpass
+0a46fef2-2b31-434f-91c5-9916ef41b5bb,rome,Vinile,nightlife,cocktail_bars|live_music|mainstream_clubs,0.9885,False,4.0,4705,unknown,,True,True,google_maps
+09eab4cb-3dd8-49af-866a-74ff775b7067,rome,Castle of the Holy Angel,landmark,history|ancient_archaeology|castles_palaces,0.9873,False,,,known_amount,16.0,True,True,openstreetmap_overpass
+5c343f21-973e-45cf-9f4f-d9fca92f96f5,rome,Pietà,landmark,,0.9873,False,,,unknown,,False,True,openstreetmap_overpass
+1988b655-b219-46f0-8664-e8bed8303d4c,rome,Basilica of Saint Paul Outside the Walls,landmark,religious_sites,0.9857,False,,,unknown,,True,True,openstreetmap_overpass
+aca73d7c-e0c0-4a5d-b029-2174d1dbbb70,rome,Basilica of Saint Mary Major,landmark,religious_sites,0.984,False,,,unknown,,True,True,openstreetmap_overpass
+d47dacff-fa02-4315-9b7d-e7121d2376b2,rome,RoYaL Art Cafè,restaurant,,0.984,False,4.7,26465,unknown,,True,True,google_maps
+4a14ac27-2e0c-4ec0-b1c3-58727670388c,rome,Trajan's Column,landmark,history|ancient_archaeology,0.984,False,,,unknown,,False,True,openstreetmap_overpass
+af1cef06-e112-490f-a1b4-0b398a5d46b6,rome,Sant' Eustachio Caffè,cafe,specialty_coffee,0.9828,False,4.1,13493,unknown,,True,True,google_maps
+e06f24ff-b3d3-4a9a-8e41-9ae190796631,rome,Aventine Hill,nature,hiking,0.9812,False,,,unknown,,False,True,openstreetmap_overpass
+7bc1dbbe-094b-44aa-8a05-6f45cc3158cc,rome,Circus Maximus,landmark,ancient_archaeology|parks_gardens,0.9812,False,,,unknown,,False,True,openstreetmap_overpass
+7c24535f-5024-49d1-8ca1-ebe39638684d,rome,Quirinal Palace,landmark,castles_palaces,0.9812,False,,,unknown,,True,True,openstreetmap_overpass
+bf817b9d-dfaa-4b0a-b1c2-d6f813fc8a8b,rome,Arch of Constantine,landmark,history|ancient_archaeology,0.979,False,,,unknown,,False,True,openstreetmap_overpass
+14569730-d96c-4edd-85db-2bc8bf6809b2,rome,Achille Al Pantheon di Habana,restaurant,local_cuisine,0.9786,False,4.8,20934,unknown,,True,True,google_maps
+b4942386-285f-4c91-8233-9dbec53039a6,rome,Ma Che Siete Venuti A Fà,nightlife,craft_beer,0.977,False,4.6,3880,unknown,,True,True,google_maps
+8ea5c302-b9b0-4042-b248-0cc873094fa0,rome,Capitoline Museums,museum,art_galleries,0.9768,False,,,unknown,,True,True,openstreetmap_overpass
+4139de10-058b-4559-ac6f-9420d58e695e,rome,Galleria Borghese,museum,art_galleries,0.9768,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+31f27576-f1cd-4dd9-b853-c798def9ec15,rome,Piazza Navona,landmark,,0.9768,False,,,unknown,,False,True,openstreetmap_overpass
+f3b242de-9599-4c77-bc98-4e9e9410aff0,rome,Caelian Hill,nature,hiking,0.9741,False,,,unknown,,False,True,openstreetmap_overpass
+f01e1a31-bd3a-477d-b76e-d506bcba265a,rome,Forum of Trajan,landmark,ancient_archaeology,0.9741,False,,,unknown,,True,True,openstreetmap_overpass
+19e1a6d3-2dd5-4dd1-a5a9-6f29633318cf,rome,Caffè Delle Commari,restaurant,cocktail_bars,0.9733,False,4.8,18422,unknown,,True,True,google_maps
+46fec13a-d506-4580-a342-86d7e99b7ddb,rome,Lupoaica,landmark,,0.9724,False,,,unknown,,False,True,openstreetmap_overpass
+69fa3f3f-5034-4a77-b2fd-fd3711455dea,rome,Arch of Titus,landmark,history|ancient_archaeology,0.9708,False,,,unknown,,False,True,openstreetmap_overpass
+54218cd4-4d65-47ad-8186-e4a7ebb33fab,rome,Monument to Vittorio Emanuele II,landmark,history,0.9708,False,,,unknown,,False,True,openstreetmap_overpass
+d3560425-15fa-48ae-8817-f0924be8d5a0,rome,Baths of Caracalla,landmark,ancient_archaeology,0.968,False,,,known_amount,8.0,True,True,openstreetmap_overpass
+1e9b9c12-1448-4ae9-8243-d80e98a0f1df,rome,Chiesa del Gesù,landmark,religious_sites,0.968,False,,,unknown,,True,True,openstreetmap_overpass
+00652354-fd10-4e78-90dd-68863a39f285,rome,Saint Peter in Chains,landmark,religious_sites,0.968,False,,,unknown,,True,True,openstreetmap_overpass
+64323f8c-9f83-4501-8da4-d5a64ef81225,rome,Cantina e Cucina,restaurant,local_cuisine|wine_bars,0.9679,False,4.6,18264,unknown,,True,True,google_maps
+c1d7f9c4-8f69-43c1-959d-4e617a736337,rome,Trecaffè - Via dei due Macelli,cafe,brunch,0.9655,False,4.7,10244,unknown,,True,True,google_maps
+f8436b5d-74fd-48ac-a316-6f60b7faa745,rome,Yellow Bar,nightlife,electronic_clubs,0.9655,False,4.2,3402,unknown,,True,True,google_maps
+eecd2712-a187-491d-82c8-763bb86c4087,rome,Ara Pacis Augustae,landmark,ancient_archaeology|religious_sites,0.9652,False,,,unknown,,False,True,openstreetmap_overpass
+8883c0ee-e2d5-47a9-80c6-0d6157936b30,rome,Spanish Steps,landmark,,0.9652,False,,,unknown,,False,True,openstreetmap_overpass
+fba0a6ea-bca3-4654-a17a-f058eab5ee66,rome,Mercato Centrale,restaurant,street_food,0.9626,False,4.4,16796,unknown,,True,True,google_maps
+66994e89-adb9-4da1-9082-8e4b6b2cc182,rome,Lateran Palace,landmark,castles_palaces,0.9625,False,,,unknown,,False,True,openstreetmap_overpass
+5985e251-45a3-4dd2-af00-51284b723103,rome,Spanish Square,landmark,,0.9625,False,,,unknown,,False,True,openstreetmap_overpass
+205a10e4-d543-4305-9ea7-f75af5d97948,rome,Temple of Vesta,landmark,ancient_archaeology|religious_sites,0.9625,False,,,unknown,,False,True,openstreetmap_overpass
+4ec0b8c3-fdd9-456d-bd81-d84657551cf2,rome,Arch of Septimius Severus,landmark,history|ancient_archaeology,0.9592,False,,,unknown,,False,True,openstreetmap_overpass
+d868ebd8-6ea8-4881-b0a1-832c044cac31,rome,Column of Marcus Aurelius,landmark,history|ancient_archaeology,0.9592,False,,,unknown,,False,True,openstreetmap_overpass
+335d9641-5264-4d22-9162-777cddc27a89,rome,Resti di Mura Serviane,landmark,ancient_archaeology,0.9592,False,,,unknown,,False,True,openstreetmap_overpass
+1da8e87a-b8ab-4390-acee-726157fe6699,rome,Benso 215,restaurant,local_cuisine|wine_bars,0.9572,False,4.7,15230,unknown,,True,True,google_maps
+04301514-9572-4a7e-9f2a-7d2e614064ff,rome,Palazzo Farnese,landmark,history|castles_palaces,0.9553,False,,,unknown,,False,True,openstreetmap_overpass
+5fc6cf2d-7ffa-4adc-ba18-4beb969d578b,rome,Terrazza Les Étoiles,nightlife,rooftop_views,0.954,False,4.4,2815,unknown,,True,True,google_maps
+ffa984e5-74b2-454a-80f6-fff45c200c3c,rome,Trattoria Vecchia Roma,restaurant,local_cuisine,0.9519,False,4.5,15047,unknown,,True,True,google_maps
+bb84ab40-2703-4c8e-96af-a48c8518a536,rome,Vatican Hill,nature,hiking,0.9492,False,,,unknown,,False,True,openstreetmap_overpass
+b2b9ed42-dbaa-48b6-92bd-fba5215d01a0,rome,Antico Forno Roscioli,cafe,bakery_dessert,0.9483,False,4.5,8101,unknown,,True,True,google_maps
+668838b8-a7a3-43ca-9c56-5bbca9fafc60,rome,Pasqualino Al Colosseo dal 1956- Trattoria Romana,restaurant,local_cuisine,0.9465,False,4.7,12646,unknown,,True,True,google_maps
+61deaf85-4ae5-403b-ba23-656434db7698,rome,Lanificio,nightlife,cocktail_bars|live_music|mainstream_clubs|rooftop_views,0.9425,False,4.0,2791,unknown,,True,True,google_maps
+789fbe96-aa90-4aaa-8063-907fd004290e,rome,Iari The Vino,restaurant,fine_dining,0.9412,False,4.7,12065,unknown,,True,True,google_maps
+148248a5-66d5-407e-8015-137f395a1d0a,rome,Raphael Rooms,museum,,0.9387,False,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+e6bf6410-b23d-401f-9cce-15cd16c5cdd3,rome,Villa Borghese Park,park,parks_gardens,0.9387,False,,,unknown,,False,True,openstreetmap_overpass
+bef76efb-d2b2-4b71-802c-dac1a14eb555,rome,Tonnarello San Pietro,restaurant,,0.9358,False,4.8,12003,unknown,,True,True,google_maps
+6a890e41-3a48-4831-ac00-09cfa120d17b,rome,Luppolo Station,nightlife,craft_beer,0.931,False,4.4,2675,unknown,,True,True,google_maps
+8fd339ff-f09f-4c39-826a-c231a68309c0,rome,Regoli Pasticceria,cafe,bakery_dessert,0.931,False,4.5,6802,unknown,,True,True,google_maps
+adcdb792-121b-4c55-8280-602526e8b923,rome,La locanda del tempio,restaurant,local_cuisine,0.9305,False,4.6,10611,unknown,,True,True,google_maps
+d5f4ad2f-8c17-4108-a5ae-e1205b4d6ba4,rome,Trapizzino | Trastevere,restaurant,local_cuisine|wine_bars,0.9251,False,4.6,10416,unknown,,True,True,google_maps
+9782fc15-6d92-43c9-86d6-9635e85cf7c0,rome,Vattani Elegant Italian Restaurant & Cocktail Bar,restaurant,local_cuisine|seafood|cocktail_bars,0.9198,False,4.8,9790,unknown,,True,True,google_maps
+856cd35c-ce50-4be9-8036-bd3b4d0421ad,rome,Drink Kong,nightlife,cocktail_bars,0.9195,False,4.3,2436,unknown,,True,True,google_maps
+987307aa-0270-412b-b76c-adb8ec3e65e3,rome,Teatro dell'Opera,entertainment,,0.9172,False,,,unknown,,False,True,openstreetmap_overpass
+c186319c-bd98-4d4d-9034-e41d30553991,rome,Pane e Salame,restaurant,local_cuisine|wine_bars,0.9144,False,4.8,8899,unknown,,True,True,google_maps
+680c6ad7-13ae-4681-9b36-ea9c080d7b89,rome,La Casa del Caffè Tazza d'Oro,cafe,specialty_coffee,0.9138,False,4.4,6008,unknown,,True,True,google_maps
+f63ef99e-1d21-486f-b341-e759019ce72f,rome,Hostaria de' Pastini,restaurant,local_cuisine,0.9091,False,4.7,8623,unknown,,True,True,google_maps
+0ac1ac0e-0bca-4e64-bcad-e0e59750dda9,rome,Casa del Jazz,nightlife,live_music,0.908,False,4.6,2361,unknown,,True,True,google_maps
+da31d796-b6f1-4186-96b4-7fb3ac23e234,rome,ANTICA ENOTECA RISTORANTE -WINE BAR,restaurant,local_cuisine|specialty_coffee|cocktail_bars|wine_bars,0.9037,False,4.6,7647,unknown,,True,True,google_maps
+90e552e9-a3f2-4e9f-98e4-a38d3fc4b8b3,rome,al42 by Pasta Chef rione Monti,restaurant,local_cuisine,0.8984,False,4.7,7397,unknown,,True,True,google_maps
+68c9deb4-057e-4f11-a7d1-57e350604c28,rome,La Licata,cafe,local_cuisine|brunch|specialty_coffee,0.8966,False,4.5,5833,unknown,,True,True,google_maps
+276aa606-1a0f-45f6-9944-f04c066282fb,rome,The Race Club,nightlife,cocktail_bars,0.8966,False,4.6,2294,unknown,,True,True,google_maps
+2bf5ba0a-0f5c-417e-811a-f31234db6d12,rome,National Gallery of Ancient Art,museum,art_galleries,0.8951,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+d6e18ad1-a6e8-4f61-ab1c-7bd0a856dcde,rome,National Gallery of Modern Art,museum,art_galleries|modern_art,0.8951,False,,,unknown,,True,True,openstreetmap_overpass
+1babb20a-7f24-423b-8b30-bc9904d6aa37,rome,Tarpeian Rock,nature,,0.8951,False,,,unknown,,False,True,openstreetmap_overpass
+8db82009-80c7-439a-b808-c69e337b30d8,rome,Mama Eat Roma,restaurant,local_cuisine,0.893,False,4.4,7153,unknown,,True,True,google_maps
+24fe8a9d-7c10-4728-94f2-5eee83dc9f0e,rome,Ce Stamo a Pensà,restaurant,local_cuisine,0.8877,False,4.7,7138,unknown,,True,True,google_maps
+25db471d-1035-4efa-8d96-3787a16707dc,rome,Wine Bar De' Penitenzieri,nightlife,wine_bars,0.8851,False,4.5,2194,unknown,,True,True,google_maps
+7660d3f0-88e1-4334-ba5d-e1e1eda7884a,rome,Pincio,park,parks_gardens,0.8836,False,,,unknown,,False,True,openstreetmap_overpass
+fda11a2c-7f05-4a64-b7d3-6d45a326db77,rome,Teatro Argentina,entertainment,,0.8836,False,,,unknown,,False,True,openstreetmap_overpass
+8734a1c4-1a07-4ee3-b0f6-027d71b373d7,rome,Rifugio Romano,restaurant,vegan_vegetarian,0.8824,False,4.5,6754,unknown,,True,True,google_maps
+3581cc36-486f-448d-99f5-d50d3743b6c6,rome,Barnum Roma,cafe,brunch,0.8793,False,4.6,5016,unknown,,True,True,google_maps
+08325f21-53a4-4d4c-a1af-42e1e043a4b3,rome,Pinsitaly Trevi,restaurant,local_cuisine|vegan_vegetarian,0.877,False,4.8,6326,unknown,,True,True,google_maps
+a4cb06e8-68b6-4ee0-b9c2-3b351c1d39e5,rome,Palazzo Doria Pamphilj,museum,art_galleries,0.8753,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+6b0b3019-6fed-40d3-9586-b28a17fdb309,rome,L’Oasi della Birra,nightlife,local_cuisine|wine_bars,0.8736,False,4.4,2018,unknown,,True,True,google_maps
+6e5e3c42-a26e-4c95-8bae-74d8849dfc8d,rome,Supplì Roma i supplì di Giacomo,restaurant,,0.8717,False,4.7,6214,unknown,,True,True,google_maps
+8acfc0d2-5856-4f81-b3c4-4be46e30a3c9,rome,The Carcer Tullianum,museum,ancient_archaeology,0.8675,False,,,unknown,,True,True,openstreetmap_overpass
+dc75d67d-a338-4c27-afac-8c14f7850aec,rome,Open Baladin,restaurant,craft_beer,0.8663,False,4.5,6034,unknown,,True,True,google_maps
+d3c17af9-c7bd-4b68-9436-764b5771d243,rome,Jerry Thomas Speakeasy,nightlife,cocktail_bars,0.8621,False,4.5,1812,unknown,,True,True,google_maps
+0e73c0ae-bf91-4c2f-87a2-26e0f752efb6,rome,Sciascia Caffè 1919,cafe,bakery_dessert,0.8621,False,4.5,5006,unknown,,True,True,google_maps
+a14e67f9-a51f-4151-9d44-490dc08f311d,rome,Mimi e Coco Trast,restaurant,specialty_coffee|wine_bars,0.861,False,4.7,5890,unknown,,True,True,google_maps
+8aa0e0d1-5f30-43fe-912d-39f067c4fe29,rome,Flaminio Stadium,entertainment,,0.8587,False,,,unknown,,False,True,openstreetmap_overpass
+5dd5a9c4-f967-4074-a822-c03eb049bdaa,rome,MAXXI Museo nazionale delle arti del XXI secolo,museum,art_galleries|modern_art,0.8587,False,,,known_amount,10.0,True,False,openstreetmap_overpass
+68b83a4a-8ae6-4307-aeaf-cb35df1f5ed7,rome,Borghiciana Pastificio Artigianale,restaurant,local_cuisine,0.8556,False,4.6,5517,unknown,,True,True,google_maps
+b03a3539-773c-4e92-bab0-a844263ff61b,rome,Taverna dei migliori,restaurant,local_cuisine,0.8503,False,4.7,5434,unknown,,True,True,google_maps
+680c41cf-ac38-4c9e-be1d-39f7fe8f1585,rome,Accademia di San Luca,museum,art_galleries|modern_art,0.8477,False,,,free,0.0,True,True,openstreetmap_overpass
+46a54985-6472-46b7-b7cd-7c047fae1b8e,rome,CiPASSO,restaurant,local_cuisine,0.8449,False,4.8,5220,unknown,,True,True,google_maps
+d2362e8e-b9f4-4470-9007-1ae79ea3adad,rome,La Siciliana | Restaurant Bar,cafe,bakery_dessert,0.8448,False,4.4,4326,unknown,,True,True,google_maps
+94b23703-ac58-4548-86e7-54ff3b0257f8,rome,Ristorante e Pizzeria ''SAPORI DI ROMA'',restaurant,local_cuisine,0.8396,False,4.6,5066,unknown,,True,True,google_maps
+65975f9c-c464-482f-8968-37af0e6c6429,rome,Angelo's,restaurant,local_cuisine,0.8342,False,4.9,5042,unknown,,True,True,google_maps
+9b4f2b11-4033-4669-a8c7-e59edd4e9755,rome,National Etruscan Museum,museum,art_galleries,0.8306,False,,,known_amount,10.0,True,True,openstreetmap_overpass
+fef9f0d4-7e4b-4e31-b727-a4feb130532b,rome,Villa Medici,museum,art_galleries,0.8306,False,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+cab3ee3f-b46d-444e-8529-60396f41b713,rome,Klass Restaurant,restaurant,,0.8289,False,4.7,5030,unknown,,True,True,google_maps
+1eea4e6e-fdc5-4867-96cf-15def1f5c766,rome,L' Antico Forno Di Fontana Di Trevi,cafe,bakery_dessert,0.8276,False,4.1,3758,unknown,,True,True,google_maps
+b754a190-f948-48db-9048-671dd191227a,rome,Nerone,restaurant,local_cuisine,0.8235,False,4.7,4940,unknown,,True,True,google_maps
+c7f31ea4-7058-4087-8852-e8981726c4aa,rome,Angie’s Restaurant,restaurant,,0.8182,False,4.6,4926,unknown,,True,True,google_maps
+56bcc7c2-f8a7-41e8-8d54-901d7edbb765,rome,Galleria Colonna,museum,art_galleries,0.8168,False,,,unknown,,True,True,openstreetmap_overpass
+2aa78971-bb32-423d-8446-7fed0cff87e7,rome,Monte Mario,nature,hiking,0.8168,False,,,unknown,,False,True,openstreetmap_overpass
+698c1098-cd38-447c-9696-2974e3be039a,rome,D’Angelo Caffè & Gastronomia,cafe,brunch,0.8103,False,4.7,3235,unknown,,True,True,google_maps
+1dc6ab6f-c77e-410a-a2db-a18989e5af77,rome,Blu Mare Restaurant,restaurant,seafood,0.7968,False,4.9,4386,unknown,,True,True,google_maps
+641cb417-f35c-400a-b29a-358da0db5976,rome,Bakery Roscioli Pietro,cafe,bakery_dessert|wine_bars,0.7931,False,4.5,2616,unknown,,True,True,google_maps
+86d148bb-0c98-48fc-80df-f78a6e90bd30,rome,Stadium of Domitian,museum,ancient_archaeology,0.7908,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+bb81e280-4e27-4b8e-8a2e-1123f47355f7,rome,Parco del Colle Oppio,park,parks_gardens,0.777,True,,,unknown,,False,True,openstreetmap_overpass
+b8e50df1-bb20-40e8-95cc-42184c810759,rome,San Giovanni,museum,,0.777,False,,,free,0.0,False,True,openstreetmap_overpass
+e34a67fd-1fc6-485d-ac1a-a6f174234545,rome,Er Baretto,cafe,specialty_coffee,0.7759,False,4.5,2401,unknown,,True,True,google_maps
+32c63d24-7202-4082-a731-b018c4474521,rome,Vanity Club Roma,nightlife,mainstream_clubs,0.7701,False,4.6,1347,unknown,,False,True,google_maps
+d19f72e3-1e09-4d91-b5a1-a996e1b82db8,rome,Casa di Augusto,museum,ancient_archaeology,0.7588,True,,,unknown,,False,True,openstreetmap_overpass
+0b6c2f71-faab-45df-a10d-861cd4e2ad43,rome,Villa Doria Pamphilj,park,parks_gardens,0.7588,True,,,unknown,,True,True,openstreetmap_overpass
+50f36d13-633e-4577-9f74-53462b2baad8,rome,Forno Monteforte,cafe,bakery_dessert,0.7586,False,4.5,2345,unknown,,True,True,google_maps
+ac99baec-8d0e-4b2d-af03-b59de7f63928,rome,"THE LOFT Colazione, Brunch & Pizza Dinner vicino San Pietro",restaurant,local_cuisine|brunch,0.754,False,4.8,3787,unknown,,True,True,google_maps
+f7a87c7a-6f8f-44a7-874f-00b6f05bf334,rome,Caffè Antica Roma,cafe,specialty_coffee,0.7414,False,4.8,2277,unknown,,True,True,google_maps
+a584cef6-82dd-44e4-83bf-c70470ab1bd5,rome,Rosemary terra e sapori,restaurant,local_cuisine|vegan_vegetarian|brunch,0.738,False,4.7,3624,unknown,,True,True,google_maps
+0c4fe9df-7625-4019-9fb2-8ab8f56a3cd7,rome,MACRO - Museo d'Arte Contemporanea di Roma,museum,art_galleries|modern_art,0.7362,True,,,unknown,,True,True,openstreetmap_overpass
+d6372f6d-07d9-4086-922a-0899b9b3361f,rome,Villa Ada,park,parks_gardens,0.7362,True,,,unknown,,True,True,openstreetmap_overpass
+7d11056f-bd01-4702-b75f-464eb55f05f8,rome,Milea art & food,nightlife,cocktail_bars,0.7241,False,4.8,1022,unknown,,True,True,google_maps
+65122b31-1573-41c8-a86f-63409866b887,rome,Schietto,restaurant,local_cuisine,0.7166,False,4.9,3260,unknown,,True,True,google_maps
+7e6d9bbb-c9a2-4c5e-8801-1359a86a95e4,rome,Villa Torlonia,park,parks_gardens,0.7152,True,,,unknown,,False,True,openstreetmap_overpass
+a06bfdbe-a035-40d1-9728-281792e6f795,rome,Mùn Rooftop Cocktail Bar,nightlife,rooftop_views,0.7126,False,4.6,877,unknown,,True,True,google_maps
+f6c2dcf8-9779-4935-9873-b9f9347b9724,rome,Palazzo delle Esposizioni,museum,art_galleries,0.6992,True,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+40bd9e2e-d629-4fed-a7d1-bfb354d3ef9d,rome,Bioparco,entertainment,zoos_theme_parks,0.6749,True,,,known_amount,16.0,False,True,openstreetmap_overpass
+a4bebfdd-ea41-42f9-8145-42836d74d657,rome,Galleria Spada,museum,art_galleries,0.6749,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+64e4de87-4482-45de-8044-b718171413f0,rome,El Maíz - Roma Prati,restaurant,street_food,0.6684,False,4.8,2390,unknown,,True,True,google_maps
+87bac927-9d4a-42ea-a407-b43a36ce06cd,rome,Terrazza Nainer,nightlife,cocktail_bars,0.6552,False,4.8,813,unknown,,True,True,google_maps
+2e45e40b-c1bd-4012-af03-7186b08f4be1,rome,Auditorium Parco della Musica Ennio Morricone,entertainment,,0.644,True,,,unknown,,True,True,openstreetmap_overpass
+3409d3db-d2cf-46e8-b6b9-be27a44b66c7,rome,Parco degli Acquedotti,park,parks_gardens,0.644,True,,,unknown,,False,True,openstreetmap_overpass
+b4ad2464-74a0-4307-b9b6-50b729646be8,rome,Vatican Art Gallery,museum,,0.644,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+6493bafb-317e-4b37-86e3-78db62dc81ad,rome,JiaMo Lab,restaurant,street_food,0.6203,False,4.9,2157,unknown,,True,True,google_maps
+6e88840e-ee0f-45d9-84fe-a8b74d245e35,rome,Galleria delle Carte Geografiche,museum,art_galleries,0.6126,True,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+a8c6df2e-fce8-4dc1-b1d9-2a9bc8228bde,rome,Museo di scultura antica Giovanni Barracco,museum,art_galleries,0.6126,True,,,free,0.0,True,True,openstreetmap_overpass
+63bff622-c23d-470a-8558-806f7b0e20ee,rome,Museo Pio Clementino,museum,art_galleries,0.58,True,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+389b7c56-45fc-46e5-8260-f0aa83bc926d,rome,Teatro Valle,entertainment,,0.58,True,,,unknown,,False,True,openstreetmap_overpass
+a318dc13-3464-47a4-be1e-f58c5023cbfa,rome,Domus Vini,nightlife,wine_bars,0.5747,False,4.9,623,unknown,,True,True,google_maps
+62b21e17-c207-439d-96c3-c067bb3838ea,rome,PanDivino - Focacceria Taperia,restaurant,street_food,0.5561,False,4.9,1646,unknown,,True,True,google_maps
+b103c126-19ac-41d6-989c-df3cebe01aff,rome,Mordi Sandwichouse®,cafe,brunch|bakery_dessert,0.5517,False,4.8,1443,unknown,,True,True,google_maps
+1493a4ea-f3c7-4157-8287-3200e6b5e4c0,rome,Rooftop Jim's Bar,nightlife,rooftop_views,0.5402,False,4.6,596,unknown,,True,True,google_maps
+ca7b7b7d-a5ab-49d4-8072-96f2a3af1332,rome,Jewish Museum of Rome,museum,history|art_galleries,0.5348,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+2347f070-d696-4ecb-9935-d6244b505a08,rome,Museo Palatino,museum,,0.5348,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+72c02f9d-32f3-4c04-a9a0-c982c2dab07a,rome,Museo Storico della Liberazione,museum,history,0.5348,True,,,free,0.0,False,True,openstreetmap_overpass
+5e489180-54c0-45c2-b132-8de5ffc88dd7,rome,Polo museale ATAC Porta San Paolo,museum,,0.5348,True,,,free,0.0,True,True,openstreetmap_overpass
+0907e865-5972-48c1-9ee9-16fa4df8be54,rome,Bar Amore di Zucca Fabio,cafe,specialty_coffee,0.4828,True,4.8,1230,unknown,,True,True,google_maps
+bc5ba165-38ce-4df6-bd7b-d68aa584f0dc,rome,Vino e vinili Roma,nightlife,wine_bars,0.4828,True,4.9,555,unknown,,True,True,google_maps
+96eeb2de-11bb-4581-8145-7bf79f2096a1,rome,Boncompagni Ludovisi Decorative Art Museum,museum,art_galleries|modern_art,0.4812,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+3fc73548-4115-4b1d-9b8c-3652a9c6ef9d,rome,Casa di Goethe,museum,art_galleries,0.4812,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+ae8d9e43-2c6b-4c07-ba70-209ee6b4c1d5,rome,Nativa Ristorante,restaurant,vegan_vegetarian,0.4572,True,4.8,1056,unknown,,True,True,google_maps
+142dbc19-d5c0-4c9d-9528-3f632cce9a43,rome,Cappuccino Bar,cafe,specialty_coffee,0.4483,True,4.8,1213,unknown,,True,True,google_maps
+b6ebc57f-1207-455d-ac3b-4f6a1a465dd0,rome,Carre monti,restaurant,local_cuisine,0.4064,True,4.8,916,unknown,,True,True,google_maps
+2b6f0120-61b7-40a1-8058-d987ee5ad89d,rome,Carpaccio Beef Restaurant,restaurant,local_cuisine,0.3984,True,4.9,896,unknown,,True,True,google_maps
+d738187f-6ed0-4710-a596-c5c89aea4d75,rome,Vrindaa Restaurant and Food Studio,restaurant,vegan_vegetarian,0.3984,True,4.8,896,unknown,,True,True,google_maps
+7cf850d8-3853-4fb8-8a20-4c4945a2663f,rome,Naïs cocktails & co.,nightlife,cocktail_bars|mainstream_clubs,0.3908,True,4.8,359,unknown,,True,True,google_maps
+c5e8bc6a-4806-49d2-b831-cfbf0dbafbad,rome,Opera Lirica di Roma,nightlife,live_music,0.3793,True,4.7,352,unknown,,True,True,google_maps
+fad1eea2-6c41-4376-97ea-e5471e83c87c,rome,Bar Trani,cafe,specialty_coffee,0.3621,True,4.8,938,unknown,,True,True,google_maps
+3d46c2e7-671c-4bb1-b270-b62571123fdc,rome,Studio 26,nightlife,live_music,0.3333,True,4.8,309,unknown,,True,True,google_maps
+3a8cb701-0f80-4678-971c-4f9c5aca2e29,rome,Bacetto Bistrot,restaurant,local_cuisine|seafood,0.3316,True,4.8,717,unknown,,True,True,google_maps
+e5e45555-245d-4149-8654-26c2bf663552,rome,Caffè 67,cafe,,0.3276,True,4.9,756,unknown,,True,True,google_maps
+968f5c73-e9eb-49fc-94aa-e4bdf130015e,rome,Piro',restaurant,seafood,0.3262,True,4.8,716,unknown,,True,True,google_maps
+9c2909c8-b93e-4ebe-82ef-cd08010013a3,rome,Danesi Caffè,cafe,specialty_coffee,0.3103,True,4.9,676,unknown,,True,True,google_maps
+3db39a38-189c-4850-900e-c7e1c264eec9,rome,Johnny's Offlicense,nightlife,wine_bars|craft_beer,0.3103,True,4.9,304,unknown,,True,True,google_maps
+530819f2-a418-452e-be2d-c2f5b1b01450,rome,Museo Civico di Zoologia,museum,history|science_nature_museums,0.3057,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+99f8bdee-d4c0-421c-89b1-8c4e4fbd6457,rome,Jey,nightlife,live_music,0.2644,True,4.8,263,unknown,,True,True,google_maps
+83b72c4f-c48d-473a-b3fa-94a4b7b319b8,rome,DOGMA Ristorante,restaurant,seafood,0.246,True,4.8,568,unknown,,True,True,google_maps
+d34a1134-1a71-4bdc-872c-8f69865ffede,rome,Dome of Saint Peter,nature,viewpoints,0.2345,True,,,unknown,,True,True,openstreetmap_overpass
+20b0144a-376c-4099-90be-4c9ba839462f,rome,Johnny's Off License Campo de' Fiori,nightlife,craft_beer,0.2299,True,4.8,240,unknown,,True,True,google_maps
+f903e942-4ca2-4bde-88c1-3c25295e1924,rome,Radagast,cafe,vegan_vegetarian|bakery_dessert,0.2241,True,4.8,546,unknown,,True,True,google_maps
+5d8aaef7-8efd-4a39-baf2-ae0fbb255309,rome,Lonely Avenue - Premium Spirits Cocktail Bar in Rome,nightlife,cocktail_bars,0.2184,True,5.0,233,unknown,,True,True,google_maps
+fd45fd25-39c9-475f-91cd-5a13dff2bcae,rome,Ristorante Le Colonnette & Rooftop,restaurant,local_cuisine|rooftop_views,0.2086,True,4.8,513,unknown,,True,True,google_maps
+141f999f-3e92-4a1b-86e1-842677fb5b8f,rome,Mus Caffe,cafe,,0.2069,True,4.9,534,unknown,,True,True,google_maps
+64526026-f84d-4364-9347-83da6178634c,rome,FullMoonClub Roma,nightlife,mainstream_clubs,0.2011,True,4.8,225,unknown,,True,True,google_maps
+ac165206-f92d-4c56-8ce0-ee84f1ea7909,rome,Espresso 32,cafe,specialty_coffee,0.1897,True,4.8,489,unknown,,True,True,google_maps
+bff2ddca-cc59-438d-bcda-a5fb3e7b3baa,rome,Aqla street food medio-orientale,restaurant,street_food,0.1738,True,5.0,427,unknown,,True,True,google_maps
+c729b40f-9d00-4850-83dc-1932352ffcdc,rome,Spizzicamo,restaurant,local_cuisine,0.1738,True,4.9,427,unknown,,True,True,google_maps
+9189f2a5-1aef-4fde-930f-2a0b1fbbb376,rome,Museo di Storia della Medicina,museum,history|science_nature_museums,0.1694,True,,,free,0.0,True,True,openstreetmap_overpass
+2ca49964-14b0-46da-8579-6af0f6b6d572,rome,Trattoria Darì,restaurant,seafood,0.1658,True,4.8,422,unknown,,True,True,google_maps
+e1788f58-e082-49ff-b529-37260778eac6,rome,Taps Birra e tapas,nightlife,craft_beer,0.1609,True,4.9,190,unknown,,True,True,google_maps
+f423f1ab-3e7c-45e7-87c0-a34b26f35184,rome,Contempo,restaurant,fine_dining,0.139,True,4.8,385,unknown,,True,True,google_maps
+af2b40f7-fa71-44c2-a45b-8515d83d5ee4,rome,Zeet & Zaatar,restaurant,vegan_vegetarian,0.1176,True,4.9,348,unknown,,True,True,google_maps
+d5d7aa57-5aee-42aa-9122-85bcb4466155,rome,Pulejo ristorante,restaurant,fine_dining,0.1123,True,4.8,339,unknown,,True,True,google_maps
+be82ce03-46d9-4b9c-9f1d-5cb59cd152a1,rome,Moonrise Café,restaurant,brunch,0.0963,True,4.8,293,unknown,,True,True,google_maps
+7dbf8a85-6cae-46f1-abf5-7b88d5283529,rome,MAKO FISH Restaurant,restaurant,seafood,0.0856,True,4.9,265,unknown,,True,True,google_maps
+9e2d2230-ab86-478b-8ae4-7d83df786988,rome,Enoteca Bellini Roma,restaurant,local_cuisine|wine_bars,0.0802,True,4.9,259,unknown,,True,True,google_maps
+2d5b19b6-deab-4554-b9ac-6f9448c22151,rome,Mrgda Vegano,restaurant,vegan_vegetarian,0.0749,True,4.9,258,unknown,,True,True,google_maps
+22b4ea15-08f2-4398-bf9a-58541470f38d,rome,Tectum Bar and Rooftop Bar,nightlife,specialty_coffee|cocktail_bars|rooftop_views,0.0,True,4.7,50,unknown,,True,True,google_maps
+7f3d2760-255b-4936-9b34-de17e1cc3681,santorini,Akrotiri,landmark,ancient_archaeology,1.0,False,,,known_amount,20.0,False,True,openstreetmap_overpass
+0c5f8cb6-1eb4-4b73-bd82-53557d0d3b71,santorini,Pelican Kipos cafe and wine restaurant,nightlife,wine_bars,1.0,False,4.7,5040,unknown,,True,True,google_maps
+1ac86f22-9e6e-4d07-9824-0e7552af2e52,santorini,Tholoto Brunch & Restaurant,restaurant,fine_dining,1.0,False,4.9,7374,unknown,,False,True,google_maps
+de49afec-3940-4d28-a7ff-1a622f5c022b,santorini,TRANQUiLO... | Santorini,cafe,vegan_vegetarian|brunch,1.0,False,4.6,4491,unknown,,True,True,google_maps
+c4c7aa6e-c965-4c3f-8df3-19475d74c4a3,santorini,Metaxi Mas,restaurant,local_cuisine,0.9915,False,4.7,6945,unknown,,True,True,google_maps
+2c5bd1f2-5628-408f-9355-1d4a981eebe6,santorini,KooKoo Bar Restaurant Sunset Rooftop,restaurant,rooftop_views,0.9829,False,4.9,6559,unknown,,True,True,google_maps
+aad8f301-a773-4720-9862-606b34868e4e,santorini,Volkan on the Rocks,cafe,rooftop_views,0.9796,False,4.5,3429,unknown,,True,True,google_maps
+e1c35c0f-bc4c-4632-b5e2-67f51afdf485,santorini,Triana Tavern,restaurant,local_cuisine|seafood,0.9744,False,4.8,5970,unknown,,True,True,google_maps
+59a7a2e2-9485-400f-8213-cca408057188,santorini,Wet Stories Santorini,nightlife,cocktail_bars,0.973,False,4.2,2310,unknown,,True,True,google_maps
+75c58b0b-18a6-40c5-8d62-f52130ef3e76,santorini,Captain's Corner Taverna,restaurant,local_cuisine|seafood,0.9658,False,4.9,4734,unknown,,False,True,google_maps
+0579c150-1a19-42b7-bce7-38460d344027,santorini,Iriana,cafe,bakery_dessert,0.9592,False,4.8,3256,unknown,,False,True,google_maps
+8b2ba731-ab6c-4d38-ba32-c6c821e98d7e,santorini,Faros Akrotiriou-Oias (Thiras Thesi Kalnteras),nature,hiking,0.9583,False,,,unknown,,False,True,openstreetmap_overpass
+16809900-3571-4701-960f-03c5a5e4c228,santorini,Lucky's Souvlakis,restaurant,local_cuisine,0.9573,False,4.5,4060,unknown,,True,True,google_maps
+c31088b7-940d-4338-9e47-5d7e48dda306,santorini,Jaipur Palace,restaurant,,0.9487,False,4.7,3841,unknown,,True,True,google_maps
+6737b829-90a9-4147-9a76-75f6886f2c7d,santorini,PK Cocktail Bar,nightlife,cocktail_bars|wine_bars,0.9459,False,4.8,1568,unknown,,True,True,google_maps
+8c64545c-20fd-43f7-88df-3f111d5f2638,santorini,Parea Tavern,restaurant,local_cuisine,0.9402,False,4.7,3820,unknown,,False,True,google_maps
+c022790d-9475-4178-a940-3ee6e9fc4583,santorini,Erotokritos Cretan Bakery,cafe,bakery_dessert,0.9388,False,4.6,2227,unknown,,True,True,google_maps
+b687530b-72e7-4d5e-adc1-b070e690627e,santorini,La Scala Restaurant,restaurant,local_cuisine|seafood|wine_bars,0.9316,False,4.5,3811,unknown,,True,True,google_maps
+8cfb5def-f874-474d-ad12-4f1bd00e7df3,santorini,Fratzeskos Perissa Santorini,restaurant,seafood,0.9231,False,4.6,3732,unknown,,True,True,google_maps
+eb0b765d-be6b-42d6-a593-074df11839bd,santorini,2 Brothers Bar Santorini,nightlife,rooftop_views,0.9189,False,4.4,1478,unknown,,False,True,google_maps
+777b97a4-6cbe-4e7f-acbc-5b015bcb62c5,santorini,Grigoris Bakery Santorini,cafe,bakery_dessert,0.9184,False,4.4,1787,unknown,,True,True,google_maps
+c4e6820b-3894-4ae6-ae91-b0abee0ad576,santorini,Museum of Prehistoric Thera,museum,,0.9167,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+037d64fc-26b5-469b-87ba-129ceb9cc16a,santorini,FalafeLAND,restaurant,local_cuisine|street_food|vegan_vegetarian,0.9145,False,4.8,3465,unknown,,False,True,google_maps
+e8aa31fa-37ef-48af-a13f-bda38681c2b6,santorini,The Good Heart,restaurant,local_cuisine|seafood,0.906,False,4.6,3358,unknown,,True,True,google_maps
+2a110876-d2d9-4f70-9337-2f7245b77c43,santorini,The Family Bakery,cafe,bakery_dessert,0.898,False,4.5,1732,unknown,,True,True,google_maps
+b9293c56-f5c0-48e8-9a00-bf2addbde7bb,santorini,Seaside Santorini,restaurant,local_cuisine,0.8974,False,4.7,3322,unknown,,False,True,google_maps
+89200d29-f32f-41d1-941e-f9ee190763a7,santorini,JoJo,nightlife,cocktail_bars,0.8919,False,4.2,1311,unknown,,True,True,google_maps
+a7c8f3c3-e6ce-49ff-b932-f764bde357c5,santorini,The Cave of Nikolas,restaurant,seafood,0.8889,False,4.6,3219,unknown,,True,True,google_maps
+ac07d0ac-6608-410a-a9b7-7e304dbce7d6,santorini,Asterias (Akrotiri),restaurant,local_cuisine,0.8803,False,4.8,3007,unknown,,False,True,google_maps
+88433d17-1ae6-4ec2-9134-57d966bb5f58,santorini,LukuMum,cafe,brunch,0.8776,False,4.9,1585,unknown,,True,True,google_maps
+0ff8a7b5-729c-483b-a25d-cff739b9872a,santorini,Ancient Thera,landmark,ancient_archaeology,0.875,False,,,unknown,,True,True,openstreetmap_overpass
+9f72ba0e-73e1-437a-a67d-5d06443b6f01,santorini,Corner Food & Drinks Santorini,restaurant,brunch|bakery_dessert|cocktail_bars,0.8718,False,4.9,2881,unknown,,False,True,google_maps
+a2d0ee34-0c42-44f6-924a-4e6a7f2bbdb3,santorini,Prince,nightlife,wine_bars,0.8649,False,4.4,1227,unknown,,True,True,google_maps
+228db9cb-9ad6-47f6-acdf-7aebc2358526,santorini,Ilios Bakery,restaurant,seafood|brunch|cocktail_bars,0.8632,False,4.7,2842,unknown,,True,True,google_maps
+78a7364e-2d48-4742-9de5-980ab7a36480,santorini,Svoronos Bakery,cafe,bakery_dessert,0.8571,False,4.5,1434,unknown,,True,True,google_maps
+e886af0a-7cff-42bf-8986-13134071386f,santorini,Kokkalo,restaurant,local_cuisine,0.8547,False,4.6,2813,unknown,,True,True,google_maps
+78f6e686-a89e-41cc-ae26-611e8522ee34,santorini,Naoussa,restaurant,local_cuisine,0.8462,False,4.1,2654,unknown,,True,True,google_maps
+cfeb8f86-d847-42d0-a32a-4ce595ff3500,santorini,Ftelos Brewery Santorini - MALT Restaurant,nightlife,local_cuisine|craft_beer,0.8378,False,4.8,984,unknown,,False,True,google_maps
+a9c08656-d677-47bd-bc53-52b27e45ee44,santorini,Golden Grill House Santorini,restaurant,,0.8376,False,4.9,2616,unknown,,True,True,google_maps
+2f68b8d1-34d2-4986-9271-d6b8cf06243b,santorini,Hungry Donkey,cafe,,0.8367,False,4.5,1354,unknown,,True,True,google_maps
+62738149-71ac-4018-a485-5407c59cad42,santorini,Archaeological Museum of Thera,museum,,0.8333,False,,,unknown,,False,True,openstreetmap_overpass
+609f1743-a61d-453b-9dac-db369c11214f,santorini,Fish Tavern o Perivolos,restaurant,local_cuisine|seafood,0.8291,False,4.6,2598,unknown,,True,True,google_maps
+2c25c934-d9ac-4514-af17-c34faaee8fc4,santorini,Pyrgos Restaurant,restaurant,local_cuisine,0.8205,False,4.6,2502,unknown,,False,True,google_maps
+751f7010-0f6c-460c-82b4-fdaedfae418c,santorini,Santa Irini Bakery & Pastry -Central,cafe,bakery_dessert,0.8163,False,4.7,1104,unknown,,True,True,google_maps
+025cd478-278f-4e89-86c2-f8dfc7e175fe,santorini,Κοψίδι Σαντορίνη Εστιατόριο(kopsidi Santorini restaurant),restaurant,local_cuisine|brunch|cocktail_bars,0.812,False,4.8,2438,unknown,,False,True,google_maps
+0651ccfe-5e4b-477f-8de3-8e3d784c35d0,santorini,Kamara Beach Bar,nightlife,craft_beer,0.8108,False,4.6,959,unknown,,True,True,google_maps
+fc32e04c-1a30-41ad-b4c8-5b0cfca8113e,santorini,Ouzeri,restaurant,local_cuisine,0.8034,False,4.5,2326,unknown,,True,True,google_maps
+50b35607-7e19-499c-91fe-d340f532556e,santorini,Confetti Dessert Boutique Santorini,cafe,brunch|bakery_dessert,0.7959,False,4.8,922,unknown,,False,True,google_maps
+5a29c9a0-3dd4-48d3-a45a-32d749be44c3,santorini,Mario Restaurant,restaurant,local_cuisine,0.7949,False,4.7,2201,unknown,,True,True,google_maps
+67b7b648-4b04-470f-a0f1-1fd1a9c4a294,santorini,Cable car,adventure,,0.7917,False,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+9e4326c1-4b4f-4e58-ad52-e1fe32a18058,santorini,Volcano Blue Sea Food Restaurant,restaurant,seafood,0.7863,False,4.6,2086,unknown,,True,True,google_maps
+efa2acad-0a61-48cc-8c90-8b567078193d,santorini,Tango Champagne & Cocktail Bar,nightlife,cocktail_bars,0.7838,False,4.2,949,unknown,,False,True,google_maps
+9d76f631-2633-4656-87fd-806b11df93f3,santorini,Forty One 41,restaurant,local_cuisine,0.7778,False,4.6,2083,unknown,,True,True,google_maps
+737fab44-2839-4ff0-8700-3e9c503ae09c,santorini,Erotokritos Cretan Bakery,cafe,bakery_dessert,0.7755,False,4.7,874,unknown,,True,True,google_maps
+c340c39d-91a7-4b57-a7a5-e309e70473ea,santorini,Ta Postalia tou Aigaiou,restaurant,,0.7692,False,4.8,1892,unknown,,True,True,google_maps
+80d0b371-c887-4a4e-9aa0-659e4c56714b,santorini,Yalos,restaurant,local_cuisine,0.7607,False,4.3,1862,unknown,,False,True,google_maps
+881274f9-95a2-49ad-b7c3-cef79a033df6,santorini,V Lounge Cafe & Cocktail Bar,nightlife,cocktail_bars,0.7568,False,4.4,912,unknown,,False,True,google_maps
+b6d375f8-4d43-4763-acf9-08fdc7165e5f,santorini,Magma City Cafe,cafe,specialty_coffee,0.7551,False,4.5,863,unknown,,True,True,google_maps
+0a1614dd-971d-4bfb-b448-0b85214fcad1,santorini,Yogi - Gyro,restaurant,,0.7521,False,4.5,1831,unknown,,True,True,google_maps
+e991a78d-27b5-48e2-ae37-106bb9c3b67c,santorini,Profitis Illas,nature,hiking,0.75,False,,,unknown,,False,True,openstreetmap_overpass
+2bddb2e1-3c53-4dcd-8362-8bfbbce6985e,santorini,Almira,restaurant,local_cuisine,0.7436,False,4.7,1770,unknown,,True,True,google_maps
+8e11fd65-8a32-49bc-a0ae-10766f593e10,santorini,Gia Mas Santorini,restaurant,local_cuisine,0.735,False,4.8,1755,unknown,,True,True,google_maps
+6ba64f1c-f84f-451a-ba29-f5364be96581,santorini,graffiti MUSIC CAFE,cafe,,0.7347,False,4.5,780,unknown,,True,True,google_maps
+32da7dd2-54c6-451d-9744-439060bf039f,santorini,Tropical Bar,nightlife,rooftop_views,0.7297,False,4.6,713,unknown,,True,True,google_maps
+fb22f354-4058-477a-ae5b-a356883a9c4b,santorini,Skaramagas,restaurant,seafood,0.7265,False,4.6,1746,unknown,,True,True,google_maps
+a581d853-0fe2-4ddc-98d3-f2d456311be4,santorini,Gyros Place,restaurant,,0.7179,False,4.6,1688,unknown,,True,True,google_maps
+5153f16e-eb74-4adb-bec1-ed6094c5c086,santorini,Bakery 24 Hours,cafe,bakery_dessert,0.7143,False,4.4,746,unknown,,True,True,google_maps
+9b1a2eda-9e2e-499a-abc4-45253178a159,santorini,Theoni’s Restaurant,restaurant,local_cuisine|seafood,0.7094,False,4.7,1673,unknown,,True,True,google_maps
+0d69aa45-07eb-43a3-8129-c0d40da51152,santorini,Levante Beach Bar,nightlife,cocktail_bars,0.7027,False,4.4,710,unknown,,True,True,google_maps
+7708c138-0915-45fc-8af0-61d7c7b2d15f,santorini,Niki Restaurant,restaurant,local_cuisine|seafood,0.7009,False,4.8,1653,unknown,,True,True,google_maps
+34f5aeba-aa33-4799-b404-ee4f5a8a00a5,santorini,Zotos,cafe,bakery_dessert,0.6939,False,4.4,707,unknown,,True,True,google_maps
+0f2e7b4f-090b-4114-816a-e70af460e5de,santorini,Aeolos Tavern,restaurant,local_cuisine,0.6923,False,4.7,1618,unknown,,True,True,google_maps
+9fb86221-9f8d-456a-ac7b-c4bda447ddc2,santorini,Mesa Vouno,nature,hiking,0.6875,False,,,unknown,,False,True,openstreetmap_overpass
+1410255b-8e9b-4b10-9726-171910c84dc0,santorini,Μονή Προφήτη Ηλία,landmark,religious_sites,0.6875,False,,,unknown,,False,True,openstreetmap_overpass
+2424c697-30c0-43a9-bc5d-0e7e6eee0ece,santorini,Los Tres Amigos,restaurant,,0.6838,False,4.7,1591,unknown,,True,True,google_maps
+87acb676-b139-4608-ae05-1882fa974e43,santorini,Enigma Club Santorini,nightlife,mainstream_clubs,0.6757,False,4.2,672,unknown,,False,True,google_maps
+61fee96c-501b-4b9a-86a6-6bb1bd47311b,santorini,KATERINA'S TRADITIONAL RESTAURANT,restaurant,local_cuisine,0.6752,False,4.7,1567,unknown,,False,True,google_maps
+43ade199-e8f8-46fe-ba91-f15b1f80958f,santorini,Coffee Shop Vales,cafe,brunch,0.6735,False,4.8,705,unknown,,True,True,google_maps
+4a3975bd-d0ed-4474-b89b-9a4a820de11a,santorini,Fusionnelle,restaurant,brunch,0.6496,False,4.9,1476,unknown,,True,True,google_maps
+1958c048-6de1-4ea3-b3f5-6800b42c5dc9,santorini,Dimitris Restaurant - wedding venue - greek nights,nightlife,live_music,0.6486,False,4.6,592,unknown,,False,True,google_maps
+bb538f15-6c1d-49b8-b107-c7350052ab66,santorini,Chilli Lounge Bar,nightlife,craft_beer,0.6216,False,4.5,580,unknown,,True,True,google_maps
+a38e4a81-8d21-459f-841e-e30772009095,santorini,Meat Corner,restaurant,street_food,0.6154,False,4.8,1397,unknown,,False,True,google_maps
+9a98a396-8932-4713-9641-5368cc99f217,santorini,Kapilio Tavern Santorini(Rooftop✔️Seaview✔️),restaurant,local_cuisine|rooftop_views,0.6068,False,4.9,1396,unknown,,False,True,google_maps
+41f68b69-6127-45c3-ab84-e9b8bb9b2f1b,santorini,Albatross,nightlife,cocktail_bars|live_music,0.5946,False,4.5,575,unknown,,False,True,google_maps
+e3927187-6952-4c00-80c6-c8c8e0fcca16,santorini,Assumption of the Blessed Virgin Mary Catholic Church,landmark,religious_sites,0.5833,False,,,unknown,,False,True,openstreetmap_overpass
+dd2e4cd2-2da8-4478-8ccc-ac2cd2c659f2,santorini,Red Beach,landmark,,0.5833,False,,,unknown,,False,True,openstreetmap_overpass
+835b4754-79c8-458e-987d-13f18b6222c1,santorini,Tomato Industrial Museum,museum,,0.5833,False,,,known_amount,10.0,True,True,openstreetmap_overpass
+3f884a76-3d5c-4941-9c8e-7c6c5eedaa7e,santorini,Dolce Bar by Alismari,nightlife,craft_beer,0.5676,False,4.5,526,unknown,,True,True,google_maps
+c28cfdcb-1a1b-4259-8a23-5b0fe833da39,santorini,Boozery,nightlife,cocktail_bars,0.5405,False,4.9,522,unknown,,False,True,google_maps
+5e1629a2-b0fc-4b34-bac6-dd35df9040a6,santorini,Waves Chill Out Bar,nightlife,cocktail_bars,0.5135,False,4.3,518,unknown,,True,True,google_maps
+2aa15a9f-f37a-4308-956c-09168a2b79dc,santorini,Akrotiri Castle,landmark,history|castles_palaces,0.5,False,,,unknown,,False,True,openstreetmap_overpass
+ea331760-4747-4c3e-af97-aab0db5abfe8,santorini,The Highlander bar,nightlife,electronic_clubs,0.4865,False,4.2,493,unknown,,False,True,google_maps
+ef703d27-2d1f-4b90-b3a1-69edf81e55e7,santorini,Ab Fab,cafe,wine_bars,0.4694,True,4.8,288,unknown,,True,True,google_maps
+e7055028-3497-4bcf-828e-fcb64b6ee2e4,santorini,Black Stone,restaurant,local_cuisine,0.4615,True,4.8,898,unknown,,True,True,google_maps
+62325d29-e00e-4576-a4f5-a394b76bc320,santorini,Bar To Navagio,nightlife,cocktail_bars,0.4595,True,4.7,417,unknown,,False,True,google_maps
+4c3ca27e-b106-4664-8b2f-083968883509,santorini,Veganissimo | Vegan restaurant Santorini | Vegan εστιατόριο Σαντορίνη,restaurant,vegan_vegetarian,0.453,True,4.8,882,unknown,,False,True,google_maps
+afd0ac26-ec7e-45b2-9c28-ecf01e32626a,santorini,Kanzen Santorini,restaurant,,0.4444,True,4.9,813,unknown,,False,True,google_maps
+f1bca9fe-5723-43a0-a976-7a1a69ccd23f,santorini,Alisachni Lounge,restaurant,cocktail_bars|wine_bars,0.4359,True,4.8,808,unknown,,False,True,google_maps
+a27c8621-493d-47c7-82a0-b6a191789ff0,santorini,Jimmys Souvlaki Santorini Imerovigli,restaurant,local_cuisine,0.4274,True,4.8,779,unknown,,False,True,google_maps
+3e050ebf-3d12-43e2-95cc-f14369dac9b8,santorini,Vothonaki,restaurant,local_cuisine,0.4188,True,4.8,675,unknown,,True,True,google_maps
+94c261c8-34ff-4070-8dc9-7b6c73ddb7a3,santorini,Voodoo Bar Santorini,nightlife,cocktail_bars,0.4054,False,4.2,373,unknown,,True,True,google_maps
+0a29cffd-f95c-4ac4-aac8-13ed3916142e,santorini,Blu Restaurant Santorini,restaurant,fine_dining,0.4017,True,4.8,623,unknown,,False,True,google_maps
+a26d2ede-3694-4417-9487-7fee2dce1907,santorini,Santorini Brewing Company,nightlife,craft_beer,0.3784,True,4.7,359,unknown,,True,True,google_maps
+454a5cc6-37a2-4f18-bc1f-7d5c5f082f4e,santorini,AGELOS STEAK HOUSE παϊδοθεραπευτηριο,restaurant,,0.359,True,4.9,588,unknown,,True,True,google_maps
+d70075ac-f752-4df7-9fb0-b26ffcd0c8d3,santorini,Agios Nikolaos,landmark,religious_sites,0.3542,False,,,unknown,,False,True,openstreetmap_overpass
+c327c135-9b01-4f36-9b2b-0ecefb07800d,santorini,Citadel of Oia,landmark,history|castles_palaces,0.3542,False,,,unknown,,False,True,openstreetmap_overpass
+7fc0e44b-b6ad-4906-b7d7-515177ea1906,santorini,Kamari Beach,landmark,,0.3542,False,,,unknown,,False,False,openstreetmap_overpass
+a2a4792b-6f32-401c-a4de-50d8d0d9818a,santorini,Monolithos Beach,nature,,0.3542,False,,,unknown,,False,False,openstreetmap_overpass
+8d73b4f0-df7a-4fc4-b66f-935533465042,santorini,Perissa beach,nature,,0.3542,False,,,unknown,,False,False,openstreetmap_overpass
+c919e9d1-a399-4fb9-80c5-4a3a62f7b145,santorini,Zoodochos Pigi,landmark,religious_sites,0.3542,False,,,unknown,,False,True,openstreetmap_overpass
+d6d26f14-558f-4b13-8de8-5aa51f9b020d,santorini,SYMPOSION CULTURAL CENTER | Music - Art- Mythology,nightlife,wine_bars|live_music,0.3514,True,4.9,348,unknown,,False,True,google_maps
+35487944-d59c-4535-8442-0ee59bae989b,santorini,The Bakery of Pyrgos - Ioannis Fousteris,cafe,bakery_dessert,0.3469,True,4.8,181,unknown,,True,True,google_maps
+179296a3-501d-4d6b-8262-f06bcae09dfe,santorini,Punta Castelli Traditional Greek Kafeneion,restaurant,seafood,0.3419,True,4.9,564,unknown,,True,True,google_maps
+af8bd17f-90f6-459e-8123-7d85b9be855a,santorini,Kavatza Santorini,restaurant,street_food,0.3248,True,4.9,524,unknown,,True,True,google_maps
+4f5033b6-eb5b-4f0f-9280-24865c93fe2b,santorini,Vr Cafe Bar,nightlife,cocktail_bars,0.3243,True,4.8,310,unknown,,False,True,google_maps
+5bfb9bc5-3a50-4532-a989-235734b9e6c8,santorini,Manos Cafe-Bar Restaurant and Pool,restaurant,brunch,0.3162,True,4.9,464,unknown,,True,True,google_maps
+aea0180f-f91b-4a27-b761-d940d729af44,santorini,Grizzly Coffee Shop,cafe,specialty_coffee,0.3061,True,5.0,174,unknown,,True,True,google_maps
+b46dd400-9bdc-4c9b-9de6-7cfceb31349b,santorini,Blend All Day Bar,restaurant,cocktail_bars,0.265,True,4.9,421,unknown,,False,True,google_maps
+4690d58c-0247-40f4-a4b2-ad482306e13a,santorini,Dailys cafe,cafe,brunch,0.2449,True,4.9,160,unknown,,True,True,google_maps
+344c77ae-e55e-4192-b3b8-be06dc02b042,santorini,Boem Santorini Cocktail Bar,nightlife,cocktail_bars,0.2432,True,4.9,248,unknown,,True,True,google_maps
+db8a5ede-6047-4be0-8204-19ab12aca82e,santorini,Opa Greek Restaurant Santorini,restaurant,local_cuisine|seafood,0.2393,True,4.9,389,unknown,,True,True,google_maps
+6eca9fc5-c4e6-4609-b99c-3b575bd84189,santorini,ZUZU SANTORINI,restaurant,local_cuisine,0.2051,True,4.9,345,unknown,,False,True,google_maps
+d759dc77-1418-444c-8fa6-e6e8c9d19c81,santorini,Syneimi Santorini,cafe,specialty_coffee,0.2041,True,4.9,147,unknown,,True,True,google_maps
+e2d41547-3741-42fb-88e2-1a6447458687,santorini,Node Santorini,restaurant,brunch|bakery_dessert|wine_bars,0.1624,True,4.9,276,unknown,,True,True,google_maps
+98af393b-fc4d-4de8-8db2-b698c1be27f5,santorini,Rita Bar,restaurant,wine_bars,0.1453,True,4.9,266,unknown,,False,True,google_maps
+91086e83-3c39-4d7e-b7d7-59ffdff9be18,santorini,Lux Bar Santorini,nightlife,rooftop_views,0.1351,True,4.6,166,unknown,,True,True,google_maps
+b01e6269-67aa-44aa-bef6-e2f5ee9f6ba9,santorini,Cooking with Sousou (Cooking Classes),restaurant,fine_dining,0.1197,True,4.8,255,unknown,,True,True,google_maps
+63b7ff8c-49ef-4600-ab06-02d504b89c50,santorini,Black Rock Cafe Bar,nightlife,live_music,0.1081,True,4.8,163,unknown,,True,True,google_maps
+9269d587-8e50-4609-b3be-648dea7bbc03,santorini,Castle of Skaros,landmark,history|castles_palaces,0.1042,False,,,unknown,,False,True,openstreetmap_overpass
+8c4d194f-1134-43fc-8827-90d5061bad1f,santorini,Catholic Cathedral Church of Saint John The Baptist,landmark,religious_sites,0.1042,False,,,unknown,,False,False,openstreetmap_overpass
+65adca61-a0ca-4dd9-a52a-215c6ca3bce6,santorini,Kasteli of Pyrgos,landmark,history|castles_palaces,0.1042,False,,,unknown,,False,True,openstreetmap_overpass
+4e841b0d-a0b8-433f-b858-f1ba9ea52c4e,santorini,Lost Atlantis Experience Museum,museum,,0.1042,False,,,known_amount,12.0,True,False,openstreetmap_overpass
+c464b148-f316-4118-9eeb-a30293ea6c16,santorini,Vlychada beach,nature,,0.1042,False,,,unknown,,False,True,openstreetmap_overpass
+029fdac4-6ba4-408e-91b6-f7600cfc4df5,santorini,Άγιοι Απόστολοι,landmark,religious_sites,0.1042,False,,,unknown,,False,True,openstreetmap_overpass
+c75352eb-eaa4-4966-8d72-8d62eb06701e,santorini,Piccolo Coffee Spot,cafe,specialty_coffee,0.102,True,4.9,127,unknown,,True,True,google_maps
+ed1dd601-3a99-4696-a1bb-42bd82a0e41b,santorini,Kokonis Burger Restaurant,restaurant,street_food,0.094,True,5.0,179,unknown,,True,True,google_maps
+42d5e37f-7e90-41ce-81ee-fcbad918a816,santorini,Luma All Day Experience,cafe,brunch,0.0816,True,4.9,112,unknown,,True,True,google_maps
+302ccafe-e97a-4417-90a9-9761267dae42,santorini,Marilyn Bar Santorini,nightlife,cocktail_bars,0.0811,True,5.0,157,unknown,,False,True,google_maps
+96273dcc-8e5c-4113-8821-221be0698678,santorini,SWEETSHOP ANTHI,cafe,bakery_dessert,0.0612,True,5.0,104,unknown,,True,True,google_maps
+59fc759d-383c-4ed0-a2ef-c39f2b8636ed,santorini,Wineomine,nightlife,wine_bars,0.0541,True,4.9,97,unknown,,True,True,google_maps
+83ce8fed-3e3e-4ecc-b7fb-750f851a68a9,tokyo,GYOPAO Gyoza Roppongi,restaurant,local_cuisine,1.0,False,4.8,21372,unknown,,True,True,google_maps
+3dc1af99-45b2-4a41-b320-c13c50cfdaf1,tokyo,mipig cafe Harajuku Takeshita Street,cafe,,1.0,False,4.9,15716,unknown,,True,True,google_maps
+f54ff493-7a31-403f-9004-2e1a83fc5bab,tokyo,T2 SHINJUKU (Nightclub),nightlife,live_music|mainstream_clubs,1.0,False,4.9,9146,unknown,,True,True,google_maps
+3fe41bad-963b-4c0a-a44a-4e0763b9eeb7,tokyo,Tokyo Skytree,landmark,,1.0,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+22dff69a-c33d-4f20-bf70-b1a256c21374,tokyo,Tokyo Tower,landmark,,0.9992,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+201b544f-1f09-4e2e-9209-5dd4ea162c05,tokyo,「早稲田大学校歌」の石碑,landmark,history,0.9983,False,,,unknown,,False,True,openstreetmap_overpass
+ffd1f07e-39d4-4e38-84a2-9f97e9c3ea60,tokyo,Tokyo National Museum,museum,art_galleries,0.9975,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+03eeaa1c-875a-4448-a565-bd5dc32f69a4,tokyo,Imperial Palace,landmark,history|castles_palaces,0.9966,False,,,unknown,,False,True,openstreetmap_overpass
+661d1f16-6c8e-4682-a43e-99d70728b8a9,tokyo,MUFG Stadium,entertainment,,0.9954,False,,,unknown,,False,True,openstreetmap_overpass
+f405b614-0568-458e-b1ba-21230223f693,tokyo,Tenshudai (Donjon),landmark,history|ancient_archaeology,0.9954,False,,,unknown,,False,True,openstreetmap_overpass
+77f8d28e-cb61-4a44-88db-18835a0acade,tokyo,Ueno Zoological Gardens,park,parks_gardens,0.9941,False,,,free,0.0,True,True,openstreetmap_overpass
+bbddfa26-8aee-4a61-b417-8113b29db5c9,tokyo,Shogun Burger Shinjuku,restaurant,street_food,0.9937,False,4.7,13263,unknown,,True,True,google_maps
+b400973c-5a6a-4f08-bdc3-0f81f2f11060,tokyo,ATOM,nightlife,mainstream_clubs,0.9928,False,4.9,8180,unknown,,True,True,google_maps
+1335097d-556f-41c2-bd21-ea6bd78b195f,tokyo,Meiji Jingu Main Shrine,landmark,religious_sites,0.9928,False,,,free,0.0,True,True,openstreetmap_overpass
+25843c9b-d4c0-44f0-af97-c8620812db59,tokyo,The National Museum of Western Art,museum,art_galleries,0.9928,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+faf001ff-4c0d-4403-9c62-b9e6c7fc354c,tokyo,Tsukiji Outer Market,landmark,markets_shopping,0.9916,False,,,unknown,,False,True,openstreetmap_overpass
+82afd728-3afe-418e-b17b-71d5ec75221f,tokyo,Sensō-ji,landmark,religious_sites,0.9907,False,,,free,0.0,True,True,openstreetmap_overpass
+264f587f-bafc-4b1e-ab77-eb81fd16a278,tokyo,Tokyo Dome,entertainment,,0.9899,False,,,unknown,,False,True,openstreetmap_overpass
+ea73196d-5f46-4958-b328-68c0496b545e,tokyo,Akasaka Palace,landmark,history|castles_palaces,0.9874,False,,,unknown,,False,True,openstreetmap_overpass
+2375d790-1e62-4af7-9e4a-f4252ccd396e,tokyo,National Art Center Tokyo,museum,art_galleries,0.9874,False,,,free,0.0,True,True,openstreetmap_overpass
+74600fe5-491a-41b5-9f9c-c777fb021d02,tokyo,St. Mary's Cathedral,landmark,religious_sites,0.9874,False,,,unknown,,False,True,openstreetmap_overpass
+1ba91da6-1de7-437f-bffa-cfe168ed4b1d,tokyo,Ueno Zoological Gardens,entertainment,zoos_theme_parks,0.9874,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+beaa3da7-162e-42a5-af7c-f3fdb1e9a5b6,tokyo,YAKINIKU WASHINO SHINJUKU,restaurant,fine_dining,0.9874,False,4.9,13067,unknown,,True,True,google_maps
+d70aee29-c69c-4fbc-a6d7-b5b7159979cb,tokyo,Yoshiwara Red Light District,landmark,,0.9874,False,,,unknown,,False,True,openstreetmap_overpass
+ab67dc84-c55a-4f64-b85f-b79c0a5afd0f,tokyo,Maidreamin Akihabara Head Store,cafe,local_cuisine,0.9861,False,4.9,13654,unknown,,True,True,google_maps
+d48e6ef6-5b56-4258-8ee2-03db11d376af,tokyo,Blue Note Tokyo,nightlife,cocktail_bars|live_music,0.9856,False,4.6,4126,unknown,,True,True,google_maps
+54aa389b-3ba9-4421-abb2-cd02d3e1dad4,tokyo,Yoyogi Park,park,parks_gardens,0.9848,False,,,free,0.0,False,True,openstreetmap_overpass
+3faa72cc-2636-46ef-84a4-ff4055e5dd1e,tokyo,National Museum of Nature and Science,museum,science_nature_museums,0.984,False,,,unknown,,True,True,openstreetmap_overpass
+ae0847c5-fc96-46db-9d29-8fae7c6ac09a,tokyo,Ariake Coliseum,entertainment,,0.9832,False,,,unknown,,False,True,openstreetmap_overpass
+5f06f914-9451-434e-a951-b6a14c330154,tokyo,"National Museum of Modern Art, Tokyo",museum,art_galleries,0.9815,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+bc01c74e-f9dc-4939-8bb2-12eba95718f1,tokyo,Shinjuku Gyoen National Garden,park,parks_gardens,0.9815,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+0f33cf57-7287-433c-8198-8a952090ef60,tokyo,Toyoko Inn Shinjuku Kabukicho,entertainment,,0.9815,False,,,unknown,,False,True,openstreetmap_overpass
+1e1f9e7d-bef8-4530-9e33-6be821ca26dc,tokyo,HALAL WAGYU RAMEN SHINJUKU-TEI Tokyo Shinjuku,restaurant,local_cuisine,0.9811,False,4.8,12264,unknown,,True,True,google_maps
+e7ad097a-3070-46a5-a193-9bf912a77ed9,tokyo,Ariake Arena,entertainment,,0.979,False,,,unknown,,False,True,openstreetmap_overpass
+28c81e2a-8c42-4743-a0f3-81dc4d54f3d9,tokyo,Remnant of Sugamo Prison,landmark,history,0.979,False,,,unknown,,False,True,openstreetmap_overpass
+8993d6de-8a8c-47b4-8dd6-111469e225ff,tokyo,ママン,landmark,,0.979,False,,,unknown,,False,True,openstreetmap_overpass
+d1ca6e1d-538e-441b-a3e8-9aa3b3c5b892,tokyo,EX THEATER ROPPONGI,nightlife,live_music,0.9784,False,4.2,3793,unknown,,False,True,google_maps
+fdf6dfb4-b1fc-40c0-9105-32b1b220b529,tokyo,Hama-rikyu Gardens,park,castles_palaces|parks_gardens,0.9769,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+2fc02c7f-5fb2-45ea-a1ff-0d5a19bb016a,tokyo,Port of Tokyo,nature,,0.9769,False,,,unknown,,False,True,openstreetmap_overpass
+8bce9f71-caf0-4c79-86c6-12b0d73fa54b,tokyo,Edo Tokyo Museum,museum,history,0.9752,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+c7bea011-0548-4f2c-aea8-efc60df3a0dc,tokyo,Tokyo Metropolitan Art Museum,museum,art_galleries,0.9752,False,,,unknown,,True,True,openstreetmap_overpass
+892524ca-e5d0-474e-8b27-0a73ca39db10,tokyo,Gyopao Gyoza Shinjuku,restaurant,local_cuisine,0.9748,False,4.8,11417,unknown,,True,True,google_maps
+a88a23fb-5a02-40ea-8246-0a9621062710,tokyo,Artizon Museum,museum,art_galleries,0.9731,False,,,unknown,,True,True,openstreetmap_overpass
+6c589d23-5d7a-47af-b7a4-000e3ac0f63d,tokyo,Hibiya Park,park,parks_gardens,0.9731,False,,,unknown,,False,True,openstreetmap_overpass
+698832d1-2d67-45fa-849b-2d76e841d29f,tokyo,Kabukiza Theatre,entertainment,,0.9731,False,,,unknown,,False,True,openstreetmap_overpass
+8445f128-5704-4446-81d7-24c4c188b140,tokyo,mipig cafe Harajuku,cafe,,0.9722,False,4.8,12117,unknown,,True,True,google_maps
+16143e59-c4a0-4a54-aa68-92ae3f7760bf,tokyo,Yona Yona Beer Works (Shinjuku East),nightlife,craft_beer,0.9712,False,4.5,3394,unknown,,True,True,google_maps
+d1fd50a3-80db-4943-bb87-6b1cc7c22c9b,tokyo,Asakusa Shrine,landmark,religious_sites,0.9697,False,,,unknown,,False,True,openstreetmap_overpass
+488ae0b8-4635-489d-839c-452f0d96f0de,tokyo,Bank of Japan Currency Museum,museum,,0.9697,False,,,unknown,,True,True,openstreetmap_overpass
+bbcea21a-c323-4551-b95c-d36777191e4e,tokyo,Holy Resurrection Cathedral (Nikolai-do),landmark,religious_sites,0.9697,False,,,unknown,,True,True,openstreetmap_overpass
+2bf8bbea-0021-471b-9ec9-15af9b495035,tokyo,National Theatre,entertainment,,0.9697,False,,,unknown,,False,True,openstreetmap_overpass
+e02a1414-164d-4d57-a762-c6c18dbd0ec5,tokyo,Shiba Park,park,parks_gardens,0.9697,False,,,unknown,,False,True,openstreetmap_overpass
+7f9a8425-6895-4e56-93f5-5e6930025c76,tokyo,Gonpachi Nishi-Azabu,restaurant,local_cuisine,0.9686,False,4.3,8712,unknown,,True,True,google_maps
+afe4b832-ebc2-44a3-916c-5a5091f4468b,tokyo,Darul Arqam Masjid,landmark,religious_sites,0.9651,False,,,unknown,,False,True,openstreetmap_overpass
+66f5291e-711f-4c86-bc6a-9879a6fdbd71,tokyo,Hie Shrine,landmark,religious_sites,0.9651,False,,,unknown,,True,True,openstreetmap_overpass
+e851298f-9ff7-4773-a25d-9cee23c6cb5e,tokyo,Kitanomaru Park,park,parks_gardens,0.9651,False,,,unknown,,False,True,openstreetmap_overpass
+1e3ec050-5b9c-40c0-a386-232c66b5d4ff,tokyo,New National Theatre,entertainment,,0.9651,False,,,unknown,,False,True,openstreetmap_overpass
+2ca399d0-49e6-4e33-a7fd-712625d2ac7d,tokyo,Roppongi Hills,landmark,,0.9651,False,,,unknown,,False,True,openstreetmap_overpass
+9ca81ebf-4450-4f82-ab1e-67d12f3d984f,tokyo,Site of Ōoku,landmark,history|ancient_archaeology,0.9651,False,,,unknown,,False,True,openstreetmap_overpass
+405a2521-1851-43ef-8bcf-3dd76cb364e7,tokyo,Spring Valley Brewery Tokyo,nightlife,craft_beer,0.964,False,4.3,3242,unknown,,True,True,google_maps
+6cadda3b-5ee9-49e7-95da-f7b17ef020df,tokyo,Mo-Mo Paradise,restaurant,local_cuisine,0.9623,False,4.9,8001,unknown,,True,True,google_maps
+06bb792a-165a-48ca-898a-b4b4abb189e8,tokyo,Gokokuji Temple,landmark,religious_sites,0.9604,False,,,unknown,,False,True,openstreetmap_overpass
+a88567bc-b787-417c-ab8a-50c46e663875,tokyo,Kanda-myojin,landmark,religious_sites,0.9604,False,,,free,0.0,False,True,openstreetmap_overpass
+5a6696c1-64e2-411d-8363-10d8f7c5fd77,tokyo,Nezu Shrine,landmark,religious_sites,0.9604,False,,,free,0.0,True,True,openstreetmap_overpass
+b41f9ea3-c29e-4ff0-8c8e-6d76da132633,tokyo,Shiodome Sio-Site,landmark,,0.9604,False,,,unknown,,False,True,openstreetmap_overpass
+3add8235-d314-489f-8804-6dbc50092b67,tokyo,Zōjōji,landmark,religious_sites,0.9604,False,,,free,0.0,True,True,openstreetmap_overpass
+62d68eba-2eeb-4bed-bb10-c72968500d16,tokyo,Maidreamin Shibuya Store,cafe,local_cuisine,0.9583,False,4.9,10216,unknown,,True,True,google_maps
+24b29f94-7b31-497f-a68f-503741d0c02b,tokyo,NIGHT CLUB 「THE PINK TOKYO」,nightlife,mainstream_clubs,0.9568,False,4.8,2986,unknown,,True,True,google_maps
+e29a85ea-d5ed-4a6b-95bb-49530deae4c6,tokyo,Gyukatsu Motomura Shinjuku South Exit Branch,restaurant,local_cuisine,0.956,False,4.6,7524,unknown,,True,True,google_maps
+800f8d18-da93-46a7-a2d5-ba0e34e46454,tokyo,Koishikawa Botanical Gardens,park,parks_gardens,0.9558,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+23e3a893-e314-4e31-9bf8-331c8a50739c,tokyo,Meiji Jingu Stadium,entertainment,,0.9558,False,,,unknown,,False,True,openstreetmap_overpass
+1b601e7c-9a37-4231-af54-cd2c98c2cd3c,tokyo,Museum of Contemporary Art Tokyo,museum,art_galleries,0.9558,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+31617ff7-de45-4e9f-ac72-a2b0e1e6ab6e,tokyo,Rikugi Garden,park,parks_gardens,0.9558,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+e5571ed0-6cb3-4df1-8e0b-c451d52bdee2,tokyo,Sengakuji Temple,landmark,religious_sites,0.9558,False,,,unknown,,False,True,openstreetmap_overpass
+05c78fd0-4912-41fb-9a83-8697e4ce7657,tokyo,Ueno Toshogu,landmark,religious_sites,0.9558,False,,,unknown,,False,True,openstreetmap_overpass
+04cf590f-05fc-443d-8f13-e29b49b4547b,tokyo,Koishikawa Kōrakuen Gardens,park,parks_gardens,0.9503,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+1a9efb1c-3683-42c0-be8c-584be8cb9e1c,tokyo,Mori Art Museum,museum,art_galleries,0.9503,False,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+e6c6e3b1-cd4e-48af-b251-7c600a6a154c,tokyo,National Noh Theatre,entertainment,,0.9503,False,,,unknown,,False,True,openstreetmap_overpass
+717d16d4-7bf0-471a-92a2-5625845adde8,tokyo,Nezu Museum,museum,art_galleries,0.9503,False,,,unknown,,True,True,openstreetmap_overpass
+1ba979a7-0155-456d-9bc2-106007d4cf98,tokyo,Tōgū Palace,landmark,history|castles_palaces,0.9503,True,,,unknown,,False,True,openstreetmap_overpass
+7513dc70-c330-47fd-a6bb-2da58864e6ef,tokyo,Tokyo Metropolitan Teien Art Museum,museum,art_galleries,0.9503,False,,,paid_unknown_amount,,False,True,openstreetmap_overpass
+19129f7f-efb6-4412-bed9-754eccfd6f8c,tokyo,Tsukiji Honganji Temple,landmark,religious_sites,0.9503,True,,,free,0.0,True,True,openstreetmap_overpass
+b2fc0390-7ecc-4146-baaf-154aa7e0126d,tokyo,Halal Wagyu Yakiniku Gyumon Shibuya,restaurant,local_cuisine,0.9497,False,4.8,7395,unknown,,True,True,google_maps
+4e4bc750-e743-4abc-9288-4df58097d9ff,tokyo,Maidcafe Maidreamin Shinjuku East-exit Store,cafe,local_cuisine,0.9444,False,4.9,8264,unknown,,True,True,google_maps
+5c27e854-484c-4fbc-95e1-9b773d876e75,tokyo,Ariake Tennis Park,park,parks_gardens,0.9436,True,,,unknown,,False,True,openstreetmap_overpass
+448ccfb7-1a72-4459-ae7f-f3598dc6bbbe,tokyo,Kappabashi Kitchenware Town,landmark,,0.9436,True,,,unknown,,False,True,openstreetmap_overpass
+40aedfe1-629a-4348-816c-d0032570659d,tokyo,Kiyosumi Gardens,park,parks_gardens,0.9436,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+88d1fe52-0cb6-4333-bb03-3ca3395a5dcb,tokyo,Korakuen Hall,entertainment,,0.9436,True,,,unknown,,False,True,openstreetmap_overpass
+9e8a024c-5f2a-449f-959d-4db95c9d332b,tokyo,National Film Archive of Japan,museum,art_galleries,0.9436,True,,,unknown,,False,True,openstreetmap_overpass
+971a4f5c-df72-4bc0-8f8c-a706718f0ea3,tokyo,Ota Memorial Museum of Art,museum,art_galleries,0.9436,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+dfade338-5943-4374-a377-df214c71c3eb,tokyo,Togo-jinja Shrine,landmark,religious_sites,0.9436,True,,,free,0.0,True,True,openstreetmap_overpass
+69438187-149f-4bc1-a3db-843291762424,tokyo,Tokyo Photographic Art Museum,museum,art_galleries,0.9436,True,,,unknown,,True,True,openstreetmap_overpass
+83758bdc-6637-495f-83ee-d8884c2d47e0,tokyo,Yushima Tenmangū,landmark,religious_sites,0.9436,True,,,unknown,,True,True,openstreetmap_overpass
+0fed20c4-6eaf-4101-91ed-3ab1ba5f665b,tokyo,Tsujita Ginza,restaurant,local_cuisine,0.9434,False,4.8,7379,unknown,,True,True,google_maps
+ad5d2c75-44dd-47a5-94d6-b4cd797258d5,tokyo,Mo-Mo-Paradise Ikebukuro Sunshine 60th Street,restaurant,local_cuisine,0.9371,False,4.9,6505,unknown,,True,True,google_maps
+604d840d-a61f-4640-8f5b-f0cb307b6b79,tokyo,Hachiko Memorial Statue,landmark,,0.9343,True,,,unknown,,False,True,openstreetmap_overpass
+e7a843f9-fe21-40a8-afdd-07e08f560e84,tokyo,Mitsui Memorial Museum,museum,art_galleries,0.9343,True,,,unknown,,True,True,openstreetmap_overpass
+1d384397-10a3-4fb3-b823-dd9771ef371e,tokyo,Suntory Museum of Art,museum,art_galleries,0.9343,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+1254baea-9eef-4f7e-bbb5-3a89e26455d3,tokyo,Tokyo Dome City Hall,entertainment,,0.9343,True,,,unknown,,False,True,openstreetmap_overpass
+3a7367b6-f6be-4201-92b6-1100732c5494,tokyo,Sushi Kakida,restaurant,local_cuisine,0.9308,False,4.6,5729,unknown,,True,True,google_maps
+8405a7fd-225f-4922-afb0-a4a858f3007f,tokyo,Owl Village Cafe Harajuku,cafe,,0.9306,False,4.9,5430,unknown,,True,True,google_maps
+ea3f9b41-d57d-4cb3-ae9a-6101ca80b89f,tokyo,Shinjuku Whisky Salon,nightlife,cocktail_bars,0.9281,False,4.9,2371,unknown,,True,True,google_maps
+1b4cd879-ed54-4fe6-b07e-c6cf13379ab1,tokyo,Jikasei MENSHO,restaurant,local_cuisine|vegan_vegetarian,0.9245,False,4.8,4980,unknown,,True,True,google_maps
+78ff4c75-2e0b-4a7e-9ec7-a7ff4ea713a3,tokyo,Asakusa Hanayashiki,entertainment,zoos_theme_parks,0.9213,True,,,unknown,,True,True,openstreetmap_overpass
+9b210f3a-bf53-40f2-bace-eff6c8146599,tokyo,Tokyo Dome City Attractions,entertainment,zoos_theme_parks,0.9213,True,,,unknown,,False,True,openstreetmap_overpass
+8e2c67e0-99aa-4186-8138-fd55cbbc491e,tokyo,CÉ LA VI TOKYO,restaurant,fine_dining|craft_beer|mainstream_clubs,0.9182,False,4.4,4557,unknown,,True,True,google_maps
+194af221-8fd9-4e00-89bd-1ce304f990dd,tokyo,Fuglen Tokyo,cafe,cocktail_bars,0.9167,False,4.3,3898,unknown,,True,True,google_maps
+29a04466-294a-45e3-a0bb-a214c223a37e,tokyo,Harajuku Gyozarou,restaurant,,0.9119,False,4.0,4542,unknown,,True,True,google_maps
+b1ffac04-3c44-43ca-9563-f1da18d78870,tokyo,TK NIGHTCLUB,nightlife,electronic_clubs,0.9065,False,4.5,1867,unknown,,True,True,google_maps
+b5dd24e8-f8f0-481c-8ed1-3448da2de1a8,tokyo,Ameya-Yokocho,landmark,markets_shopping,0.9061,True,,,unknown,,False,True,openstreetmap_overpass
+a2c286a7-9c0f-4fa1-ab4b-26c4338a615e,tokyo,Zauo Shibuya,restaurant,local_cuisine|street_food|seafood,0.9057,False,4.7,3581,unknown,,True,True,google_maps
+452dcc30-58d9-4dc1-b6d0-5d9d4e835e5a,tokyo,Centre The Bakery,cafe,bakery_dessert,0.9028,False,4.2,3406,unknown,,True,True,google_maps
+a98cfc25-0b41-4a26-b132-e027e7027483,tokyo,Eggs 'n Things Harajuku Store,restaurant,brunch,0.8994,False,4.0,3484,unknown,,True,True,google_maps
+45eece6a-7d29-4c9f-9241-98190a24acd4,tokyo,nomuno Akasakahonten,nightlife,wine_bars,0.8993,False,4.7,1729,unknown,,True,True,google_maps
+c9142712-5243-4760-ae37-b1237daaead1,tokyo,Hacienda del Ciero,restaurant,rooftop_views,0.8931,False,4.2,3343,unknown,,True,True,google_maps
+29133861-7a07-4ac2-b567-fb657e7a420c,tokyo,TAP & GROWLER Shimokitazawa,nightlife,craft_beer,0.8921,False,4.9,1648,unknown,,True,True,google_maps
+c6108011-5c5c-4f10-a943-ea581a96173a,tokyo,Cafe Aaliya,cafe,,0.8889,False,4.3,2591,unknown,,True,True,google_maps
+1ced8dd3-e3d3-4455-8a6d-b718b40c3cae,tokyo,Ivy Place,restaurant,brunch,0.8868,False,4.2,3195,unknown,,True,True,google_maps
+0f6b4091-6d3b-47e0-88e1-50e7d6364274,tokyo,釣船茶屋 ざうお 新宿店,restaurant,local_cuisine|seafood,0.8805,False,4.2,3140,unknown,,True,True,google_maps
+b506c94a-e23e-4445-b6fd-24f90f872845,tokyo,GLITCH COFFEE & ROASTERS,cafe,,0.875,False,4.4,2487,unknown,,True,True,google_maps
+3d0c16b4-4263-4c5f-8b26-548fb9da88b2,tokyo,T’s Tantan,restaurant,vegan_vegetarian,0.8742,False,4.6,3096,unknown,,True,True,google_maps
+a0731214-7ea2-4b38-a2c9-a39acbd44819,tokyo,Hakubutsukan-Dōbutsuen Station,landmark,history|ancient_archaeology,0.8737,True,,,unknown,,False,True,openstreetmap_overpass
+0044b40a-17f6-40bd-9d92-bd48faeaa1b6,tokyo,Luke’s Lobster Omotesando Cat Street,restaurant,seafood,0.8679,False,4.1,3011,unknown,,True,True,google_maps
+004ef6cf-044b-453c-a922-fe80d4eec6b3,tokyo,PERFECT BEER KITCHEN SHIMBASHI(PBK),nightlife,craft_beer,0.8633,False,4.8,1435,unknown,,True,True,google_maps
+0faedb88-ca9f-4981-8af7-c0d129f1ef89,tokyo,Kan Agari,restaurant,local_cuisine,0.8616,False,4.7,2955,unknown,,True,True,google_maps
+61bfc5c4-3e8c-4d22-ace1-05411e7617c0,tokyo,CAFE REISSUE,cafe,,0.8611,False,4.7,2486,unknown,,True,True,google_maps
+3c468603-49e2-48ab-b422-fa0ea218718a,tokyo,TOKYO SUSHI ITAMAE SUSHI Shimbashi,restaurant,local_cuisine,0.8553,False,4.7,2857,unknown,,True,True,google_maps
+df466a67-98c0-4393-9d74-6ac896baacc6,tokyo,Science Museum,museum,science_nature_museums,0.8535,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+4b751d1e-dd6a-4cdc-be92-0522c1771734,tokyo,Tokyo Waterworks Historical Museum,museum,history|science_nature_museums,0.8535,True,,,unknown,,False,True,openstreetmap_overpass
+116b4359-10cf-4ed0-92a1-74a272ff5162,tokyo,Sushi Restaurant FUJIYAMA TOKYO Shinjuku East,restaurant,local_cuisine|seafood,0.8491,False,4.6,2816,unknown,,True,True,google_maps
+d2c4346a-87a8-41fd-bbbd-11a7aefbe863,tokyo,THE ROASTERY BY NOZY COFFEE,cafe,specialty_coffee,0.8472,False,4.3,2442,unknown,,True,True,google_maps
+0125fef1-fce8-4bb7-8d67-e6ef9c85f319,tokyo,Yonpachi Gyojo Shinagawa,restaurant,local_cuisine|seafood,0.8428,False,4.7,2597,unknown,,True,True,google_maps
+fc7a6b56-f493-4894-af05-4ddff1c09a43,tokyo,Shinjuku Sushi Hatsume,restaurant,local_cuisine,0.8365,False,4.9,2546,unknown,,True,True,google_maps
+49eae113-6357-4cd5-930f-d71a90f4f8c3,tokyo,Onibus Coffee,cafe,specialty_coffee,0.8333,False,4.3,2383,unknown,,True,True,google_maps
+7c087e8b-3599-41d7-b0db-c04046f9544b,tokyo,Vegan Bistro Jangara,restaurant,vegan_vegetarian,0.8302,False,4.7,2215,unknown,,True,True,google_maps
+299b2f9e-e190-4a42-927b-1ccf71962a34,tokyo,TAP & CROWLER TOKYO SHIBUYA,nightlife,craft_beer,0.8273,False,4.9,1231,unknown,,True,True,google_maps
+f7529bce-1bac-4fb1-bd66-0bfa948185ec,tokyo,KABUKI寿司 新宿歌舞伎町 本店,restaurant,local_cuisine,0.8239,False,4.7,2187,unknown,,True,True,google_maps
+65ab48a6-0845-4520-9491-8435b40f5fcf,tokyo,Turret Coffee,cafe,,0.8194,False,4.6,2298,unknown,,True,True,google_maps
+fec5cea8-21fa-40b6-b344-b67bad914b75,tokyo,Maguro Mart,restaurant,local_cuisine|seafood,0.8176,False,4.5,2159,unknown,,True,True,google_maps
+35c7d0cd-99e5-46da-9cde-fd5876dfdbf2,tokyo,We are the farm,restaurant,vegan_vegetarian,0.8113,False,4.7,2120,unknown,,True,True,google_maps
+dbfa8ff3-c313-4110-8383-ad1fa7ceb977,tokyo,TANTRA TOKYO,nightlife,mainstream_clubs,0.8058,False,4.9,1094,unknown,,True,True,google_maps
+6de88fba-389d-4609-aae1-b35d40356b29,tokyo,EDW yellow Shibuya,cafe,local_cuisine|bakery_dessert,0.8056,False,4.4,2235,unknown,,True,True,google_maps
+4b44740c-3164-41d3-b316-a1401fed883c,tokyo,Sarabeth's LUMINE 2 Shinjuku Branch,restaurant,brunch,0.805,False,4.1,2016,unknown,,True,True,google_maps
+d9a806a5-be1e-47aa-84b2-c94bb29d25e1,tokyo,Ginza Happo - Shinjuku,restaurant,local_cuisine|seafood,0.7987,False,4.6,2012,unknown,,True,True,google_maps
+df8bb21e-8ff2-4399-8665-37793826f127,tokyo,Nihonbashi Kaisen Don Tsujihan - Ark Hills Branch,restaurant,seafood,0.7925,False,4.5,1925,unknown,,True,True,google_maps
+4fa108dc-bf72-46e8-9ce3-ae59a0052f92,tokyo,365 Days,cafe,brunch|bakery_dessert,0.7917,False,4.1,2059,unknown,,True,True,google_maps
+729dfdb0-86df-4f00-9f3e-4464e70f2103,tokyo,Mamo Kebab,restaurant,street_food,0.7862,False,4.4,1903,unknown,,True,True,google_maps
+0a5d6890-7d8e-4aab-96fc-9a4d1a117319,tokyo,Atagoyama,nature,hiking,0.7698,True,,,unknown,,False,True,openstreetmap_overpass
+a4d84e8b-0b26-4c41-8357-ca004f619ca5,tokyo,Hakoneyama,nature,hiking,0.7698,True,,,unknown,,False,True,openstreetmap_overpass
+6762aead-a291-4f8a-9dce-3ffa121ddb5e,tokyo,Shibuya Sky,nature,viewpoints,0.7698,True,,,paid_unknown_amount,,True,True,openstreetmap_overpass
+b37dc757-d417-4a43-a863-33e3d4161dc1,tokyo,New York Grill,restaurant,brunch,0.761,False,4.5,1762,unknown,,True,True,google_maps
+a550730f-6a2f-48ac-b447-09d487279574,tokyo,VEGAN GYOZA,restaurant,vegan_vegetarian,0.7358,False,4.8,1581,unknown,,True,True,google_maps
+3fba9f1f-e281-455b-8b24-84710b8dd1a9,tokyo,Kanimamire Tokyo Ikebukuro store,restaurant,local_cuisine|seafood,0.7233,False,4.8,1521,unknown,,True,True,google_maps
+111bec42-da63-4a0b-b568-d442dfb3c6e0,tokyo,BAUHAUS,nightlife,live_music,0.7194,False,4.7,790,unknown,,True,True,google_maps
+2a2ec57b-b798-4eba-99ba-401d28e52040,tokyo,EDY’S BAR,nightlife,cocktail_bars,0.6835,False,4.9,606,unknown,,True,True,google_maps
+e7a1e73d-3ade-46de-9521-dc4de114592b,tokyo,HALAL WAGYU STALL,restaurant,street_food,0.6415,False,4.8,1071,unknown,,True,True,google_maps
+de9cacbc-0ae8-400c-bb67-8d4040cd2da0,tokyo,Vegan Sushi Tokyo,restaurant,vegan_vegetarian,0.6352,False,4.8,1063,unknown,,True,True,google_maps
+e9edd30c-d972-4b16-9b00-dec589cfc000,tokyo,VIRTÙ,nightlife,wine_bars,0.6115,False,4.7,519,unknown,,True,True,google_maps
+8ff6044c-6847-4330-8930-26008a7e26ab,tokyo,Tokyo Confidential,nightlife,rooftop_views,0.5683,False,4.5,474,unknown,,True,True,google_maps
+66069935-5663-4a2d-92ed-83e4caffb1df,tokyo,Bar Suzume,nightlife,cocktail_bars,0.5324,False,5.0,385,unknown,,True,True,google_maps
+8a45a9d9-37d9-488a-ade0-fb87947fb36a,tokyo,Breakfast & Brunch Jade5,restaurant,brunch,0.5283,False,4.4,796,unknown,,True,True,google_maps
+aba86fad-db8b-4fe2-bf75-b053e33e3296,tokyo,Coffee PUNKTO,cafe,specialty_coffee,0.5,False,4.9,716,unknown,,True,True,google_maps
+81e16ac1-1dca-4573-b224-d0f13dd3a3d1,tokyo,Izakaya Sanzoku,restaurant,local_cuisine,0.4906,True,4.7,669,unknown,,True,True,google_maps
+ca7cd73c-c331-41b8-854f-256a2d577c20,tokyo,The Coffee Counter Tokyo,cafe,,0.4861,True,4.9,675,unknown,,True,True,google_maps
+02d7df26-4546-415a-8f5c-4c84c5c8a084,tokyo,Jeremiah,nightlife,cocktail_bars,0.482,True,4.9,331,unknown,,True,True,google_maps
+0fb798e5-4783-4b16-82a8-be47ccb50b85,tokyo,BAR TOKYO BOURBON CLUB,nightlife,cocktail_bars,0.4676,True,4.9,302,unknown,,True,True,google_maps
+0d4214d0-7c15-47c5-8433-e47ece31a4ed,tokyo,Tokyo Beer Lab,nightlife,craft_beer,0.4604,True,4.9,300,unknown,,True,True,google_maps
+885bf94a-0f3c-4b56-a4df-b5516ce72e01,tokyo,Kebab Chefs ケバブ シェフス 渋谷,restaurant,street_food,0.4465,True,4.8,561,unknown,,True,True,google_maps
+8b72c3a1-3c9b-4124-b3de-7f188df0d8e1,tokyo,Bar as ONE Roppongi,nightlife,local_cuisine|cocktail_bars,0.446,True,4.9,298,unknown,,True,True,google_maps
+20bac75b-f7f5-468a-82de-6a3ff1f2cfb2,tokyo,Rock Bar Mother,nightlife,live_music,0.4353,True,4.8,279,unknown,,True,True,google_maps
+a1d573b1-1dd7-4c66-a944-48c041ce4ed4,tokyo,OATH,nightlife,electronic_clubs,0.4245,False,4.2,278,unknown,,True,True,google_maps
+d884ad77-c169-4b38-b94e-18de0d7d88ac,tokyo,Sushi Yuu,restaurant,local_cuisine,0.4151,True,4.8,526,unknown,,True,True,google_maps
+db8eb52d-f76f-4093-8fc7-e75f1df74409,tokyo,T nakameguro,restaurant,local_cuisine,0.4088,True,4.8,523,unknown,,True,True,google_maps
+e46a0572-a091-46fa-acfb-d2862da2f174,tokyo,Ise Sueyoshi,restaurant,local_cuisine,0.4025,True,4.9,505,unknown,,True,True,google_maps
+52f2ec4b-993a-4ed9-a674-f37377379365,tokyo,Hemp Cafe Tokyo,restaurant,vegan_vegetarian,0.3836,True,4.7,455,unknown,,True,True,google_maps
+882cbb41-3242-4c32-863a-e745b000226f,tokyo,Torahebi Coffee,cafe,,0.375,True,4.8,548,unknown,,True,True,google_maps
+f1820e62-96ac-49f7-9066-461ec401560f,tokyo,Sushi Kenshin Ebisu Tokyo,restaurant,local_cuisine,0.3711,True,4.8,427,unknown,,True,True,google_maps
+08cb02f4-6f82-49cb-9802-d81911ed3f5f,tokyo,ONE-EYED JACK,nightlife,rooftop_views,0.3453,True,5.0,225,unknown,,True,True,google_maps
+d9392441-b014-4b64-b601-f646a9666a36,tokyo,Tapas Molecular Bar,restaurant,local_cuisine,0.3396,True,4.7,395,unknown,,True,True,google_maps
+5cff0b23-0d51-47d3-8d2a-3394757d3400,tokyo,a BAR Sleeping Tales,nightlife,cocktail_bars,0.3273,True,5.0,215,unknown,,True,True,google_maps
+6b414bdd-71f1-4345-9bef-3ef349bddf13,tokyo,POP & POUR,restaurant,wine_bars,0.3208,True,4.8,358,unknown,,True,True,google_maps
+06c5794a-a5ed-4072-9773-51dcf0986922,tokyo,Cocktail Gastronomy KYU YASUI TOKYO,nightlife,cocktail_bars|wine_bars,0.3129,True,4.9,207,unknown,,True,True,google_maps
+e2fa89e7-2821-4216-a398-8c45927923c0,tokyo,te cor gentil - vegan bakes,cafe,bakery_dessert,0.2917,True,4.6,421,unknown,,True,True,google_maps
+03fe5f31-6554-453f-ba0c-465e727535f9,tokyo,TOKYO VEGAN BAKES,cafe,bakery_dessert,0.2778,True,4.7,420,unknown,,True,True,google_maps
+14ed4fe3-a1fa-47d8-874f-7ad1450994e4,tokyo,Awakening Cafe Tokyo - Shibuya,cafe,brunch,0.2639,True,4.9,411,unknown,,True,True,google_maps
+6091e5b8-c28c-4ec6-ac21-725a6c22accf,tokyo,Ushinobi Shinjuku | Wagyu & Sake,restaurant,local_cuisine,0.2327,True,5.0,257,unknown,,True,True,google_maps
+1ce9850e-9565-4498-9ea2-9d1b46edd743,tokyo,RoJean (ロジーン),restaurant,brunch,0.2264,False,4.3,254,unknown,,True,True,google_maps
+a00a6eaf-6292-4923-81bc-5c4cbc64d7ec,tokyo,sorama coffee,cafe,specialty_coffee,0.1944,True,4.8,331,unknown,,True,True,google_maps
+b0d6be9d-7306-4c1c-ac56-8b189a42ab7b,tokyo,plate tokyo,restaurant,local_cuisine|wine_bars,0.1918,True,4.8,226,unknown,,True,True,google_maps
+678d73a7-0f36-43da-b0ce-8c583c345a30,tokyo,Vegan Soba Tokyo Ayler,restaurant,local_cuisine|vegan_vegetarian,0.1918,True,4.9,226,unknown,,True,True,google_maps
+9ba8680d-5e01-4582-8d0d-8cf3e53aeba1,tokyo,SECRETO,restaurant,fine_dining,0.1761,True,4.8,211,unknown,,True,True,google_maps
+9a145475-3f85-46b7-813e-36d5ffa3c2b1,tokyo,Mark's Tokyo,restaurant,fine_dining,0.1698,True,4.9,210,unknown,,True,True,google_maps
+f908a08e-7597-4b77-a844-7d79247079e2,tokyo,Alishan Park,restaurant,vegan_vegetarian,0.1635,True,4.8,209,unknown,,True,True,google_maps
+58bb91ae-e6c6-4b6e-b4b3-a6d51cdb157f,tokyo,JULIA,restaurant,local_cuisine,0.1509,True,4.8,194,unknown,,True,True,google_maps
+4a8406b5-95fc-491a-8a6f-46040249fa3f,tokyo,Bar Bellustar - BELLUSTAR TOKYO,nightlife,rooftop_views,0.1259,True,4.6,113,unknown,,True,True,google_maps
+ff672af0-834c-4c3b-a02e-1401db6b103f,tokyo,RollSloth🦥,restaurant,street_food,0.1006,True,4.9,159,unknown,,True,True,google_maps
+dece2ed5-ce57-44e6-a0a9-463032b6329c,tokyo,II II II COFFEE,cafe,specialty_coffee,0.0972,True,4.8,235,unknown,,True,True,google_maps
+ff705ece-500d-43e4-b7d5-a7cf9ac547c2,tokyo,CREAM PAND BAKERs,cafe,bakery_dessert,0.0694,True,4.7,148,unknown,,True,True,google_maps
+987bd040-6528-4a6e-a90c-303e0ab51237,tokyo,KOARA,nightlife,electronic_clubs,0.0576,False,4.4,75,unknown,,True,True,google_maps
+578ddca9-419f-4d80-a104-ee0b53eac66f,tokyo,Nirai Roppongi | Vegan Sushi Bar,restaurant,vegan_vegetarian,0.0503,True,4.9,109,unknown,,True,True,google_maps

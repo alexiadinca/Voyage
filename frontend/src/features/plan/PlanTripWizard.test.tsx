@@ -144,6 +144,7 @@ const READY_PROFILE: UserProfile = {
     crowd_tolerance: "medium",
     comfort_preference: "standard",
   },
+  place_tags: ["local_cuisine", "history", "hiking"],
 };
 
 const interests = (culture: number, beach: number, winter_sports: number) => ({
@@ -965,5 +966,38 @@ describe("PlanTripWizard", () => {
     expect(options[1]).toHaveTextContent("Fits your budget");
     expect(options[1]).toHaveTextContent("~€740");
     expect(screen.getByText(/destination_ranker_ridge_v1/)).toBeInTheDocument();
+  });
+
+  it("disables Help me choose with an in-card link to complete place tags when fewer than 3 tags are saved", async () => {
+    const user = userEvent.setup();
+    mocks.fetchUserProfile.mockResolvedValue({ ...READY_PROFILE, place_tags: [] });
+
+    render(<PlanTripWizard today={TODAY} />);
+
+    await screen.findByRole("heading", { name: "Do you already know where you want to go?" });
+    expect(screen.queryByRole("radio", { name: /Help me choose/ })).not.toBeInTheDocument();
+    expect(screen.getByText("Help me choose")).toBeVisible();
+    expect(screen.getByText("Place tags required")).toBeVisible();
+    expect(screen.getByText(/Complete your place tags \(at least 3\)/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Complete place tags" })).toHaveAttribute(
+      "href",
+      "/profile/place-tags?next=%2Fplan",
+    );
+
+    // The known-destination path remains usable without place tags.
+    await user.click(screen.getByRole("radio", { name: /I know where I want to go/ }));
+    expect(continueButton()).toBeEnabled();
+  });
+
+  it("keeps /plan?start=suggest on the start step with the place-tags prompt when place tags are missing", async () => {
+    mocks.fetchUserProfile.mockResolvedValue({ ...READY_PROFILE, place_tags: ["history"] });
+
+    render(<PlanTripWizard today={TODAY} initialStart="suggest" />);
+
+    await screen.findByRole("heading", { name: "Do you already know where you want to go?" });
+    expect(screen.getByRole("link", { name: "Complete place tags" })).toHaveAttribute(
+      "href",
+      "/profile/place-tags?next=%2Fplan%3Fstart%3Dsuggest",
+    );
   });
 });

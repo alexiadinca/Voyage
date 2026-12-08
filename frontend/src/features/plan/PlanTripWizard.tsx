@@ -27,6 +27,7 @@ import {
 } from "@/lib/itineraries/trip-plan-storage";
 import { fetchUserProfile, getAccessToken, ProfileApiError } from "@/lib/profile/api";
 import { fetchDestinationPicks } from "@/lib/profile/destination-picks";
+import { placeTagsHref } from "@/lib/profile/place-tags";
 import { fetchDestinationRecommendations } from "@/lib/recommendations/api";
 import { useSession } from "@/lib/session/SessionProvider";
 import { assignTripDestination, createTrip, fetchTrip } from "@/lib/trips/api";
@@ -130,9 +131,17 @@ type ProfileHints = {
   picks: PickLists | null;
   climate: ClimatePreference | null;
   budget: BudgetTier | null;
+  /** True once the traveler has saved at least 3 place tags. */
+  hasPlaceTags: boolean;
 };
 
-const NO_HINTS: ProfileHints = { interests: null, picks: null, climate: null, budget: null };
+const NO_HINTS: ProfileHints = {
+  interests: null,
+  picks: null,
+  climate: null,
+  budget: null,
+  hasPlaceTags: false,
+};
 
 export function PlanTripWizard({
   initialDestinationSlug = null,
@@ -213,6 +222,7 @@ export function PlanTripWizard({
         }
 
         const comfort = profile.travel_preferences?.comfort_preference;
+        const hasPlaceTags = (profile.place_tags?.length ?? 0) >= 3;
         setHints({
           interests: profile.interest_scores,
           picks: picks?.completed
@@ -220,6 +230,7 @@ export function PlanTripWizard({
             : null,
           climate: profile.travel_preferences?.climate_preference ?? null,
           budget: comfort ? TIER_FOR_COMFORT[comfort] : null,
+          hasPlaceTags,
         });
 
         const preset = initialDestinationSlug
@@ -247,27 +258,35 @@ export function PlanTripWizard({
             setStartingPoint("known");
             setDestinationId(existingDraft.destination_id);
             setStepIndex(5);
-          } else {
+          } else if (hasPlaceTags) {
             setStartingPoint("suggest");
             setStepIndex(1);
+          } else {
+            setStartingPoint(null);
+            setStepIndex(0);
           }
         } else if (preset) {
           // Arriving from a city: that choice is made, so the planner opens on the travelers.
           setStartingPoint("known");
           setDestinationId(preset.id);
           setStepIndex(2);
-        } else if (initialStart === "suggest") {
+        } else if (initialStart === "suggest" && hasPlaceTags) {
           setStartingPoint("suggest");
           setStepIndex(1);
         } else if (draft) {
           // Back after a refresh: everything answered so far is still there.
-          setStartingPoint(draft.startingPoint);
+          const blockedSuggest = draft.startingPoint === "suggest" && !hasPlaceTags;
+          setStartingPoint(blockedSuggest ? null : draft.startingPoint);
           setDestinationId(draft.destinationId);
           setTripType(draft.tripType);
           setTravelers(draft.travelers);
           setBudget(draft.budget);
           setRange(draft.range);
-          setStepIndex(Math.min(draft.stepIndex, stepsFor(draft.startingPoint).length - 1));
+          setStepIndex(
+            blockedSuggest
+              ? 0
+              : Math.min(draft.stepIndex, stepsFor(draft.startingPoint).length - 1),
+          );
         }
         setLoad({ status: "ready", destinations });
       } catch (error) {
@@ -501,7 +520,7 @@ export function PlanTripWizard({
   const typical = destination && startingPoint === "known" ? typicalTier(destination) : null;
 
   const canContinue: Record<StepId, boolean> = {
-    start: startingPoint !== null,
+    start: startingPoint !== null && (startingPoint !== "suggest" || hints.hasPlaceTags),
     destination: destination !== null,
     type: tripType !== null,
     travelers: travelersComplete(travelers),
@@ -573,6 +592,7 @@ export function PlanTripWizard({
   }
 
   function chooseStartingPoint(value: StartingPoint) {
+    if (value === "suggest" && !hints.hasPlaceTags) return;
     if (value === startingPoint) return;
     setStartingPoint(value);
     // A city picked on the other path would not belong to the new one.
@@ -612,6 +632,8 @@ export function PlanTripWizard({
                 value={startingPoint}
                 onChange={chooseStartingPoint}
                 labelledBy={headingIds.start}
+                suggestDisabled={!hints.hasPlaceTags}
+                placeTagsHref={placeTagsHref(selfPath)}
               />
             </StepFrame>
           )}

@@ -31,6 +31,15 @@ from app.schemas.profile import (
     TravelPreferences,
     UserProfileResponse,
 )
+from app.schemas.recommendation import (
+    DestinationRecommendationItem,
+    DestinationRecommendationRequest,
+    DestinationRecommendationsResponse,
+    POIRecommendationItem,
+    POIRecommendationRequest,
+    POIRecommendationsResponse,
+    RecommendationClimateSummary,
+)
 from app.schemas.shortlist import (
     TripShortlistItem,
     TripShortlistItemInput,
@@ -73,6 +82,9 @@ __all__ = [
     "DestinationPlanningEligibility",
     "DestinationPrimaryCategory",
     "DestinationPOIsResponse",
+    "DestinationRecommendationItem",
+    "DestinationRecommendationRequest",
+    "DestinationRecommendationsResponse",
     "DestinationSummary",
     "EffectiveTripPreferences",
     "ErrorDetail",
@@ -86,6 +98,9 @@ __all__ = [
     "MonthlyClimateRecord",
     "POICategory",
     "POIItem",
+    "POIRecommendationItem",
+    "POIRecommendationRequest",
+    "POIRecommendationsResponse",
     "OpeningHoursStatus",
     "PaginatedResponse",
     "PlaceTag",
@@ -97,6 +112,7 @@ __all__ = [
     "PublicQuestion",
     "PublicQuestionOption",
     "PublicQuestionnaireResponse",
+    "RecommendationClimateSummary",
     "SavedItineraryItemResponse",
     "SavedTripDetailResponse",
     "TimeSlotName",

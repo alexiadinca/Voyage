@@ -5,8 +5,44 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapViewProps } from "@/components/map/types";
 import type { Destination } from "@/types/destination";
 import type { DestinationPOIsResponse, POIItem } from "@/types/poi";
+import type { POIRecommendationRequest, POIRecommendationsResponse } from "@/types/recommendation";
 
 import { DestinationPlacesExplorer } from "./DestinationPlacesExplorer";
+
+let mockSessionStatus: "signed-out" | "signed-in" = "signed-out";
+const mockFetchPoiRecommendations =
+  vi.fn<
+    (
+      token: string,
+      payload: POIRecommendationRequest,
+      signal?: AbortSignal,
+    ) => Promise<POIRecommendationsResponse>
+  >();
+
+vi.mock("@/lib/session/SessionProvider", () => ({
+  useSession: () => ({
+    status: mockSessionStatus,
+    user: mockSessionStatus === "signed-in" ? { id: "user-1" } : null,
+    isAdmin: false,
+    signOut: vi.fn(),
+  }),
+}));
+
+vi.mock("@/lib/profile/api", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/profile/api")>("@/lib/profile/api");
+  return {
+    ...actual,
+    getAccessToken: async () => (mockSessionStatus === "signed-in" ? "token-1" : null),
+  };
+});
+
+vi.mock("@/lib/recommendations/api", () => ({
+  fetchPoiRecommendations: (
+    token: string,
+    payload: POIRecommendationRequest,
+    signal?: AbortSignal,
+  ) => mockFetchPoiRecommendations(token, payload, signal),
+}));
 
 vi.mock("@/components/map/MapView", () => ({
   MapView: ({ markers, selectedId, selectedZoom, onSelect }: MapViewProps) => (
@@ -256,5 +292,109 @@ describe("DestinationPlacesExplorer", () => {
     expect(
       await screen.findByText(/No curated places have been imported for Bucharest yet/),
     ).toBeInTheDocument();
+  });
+
+  it("highlights Model 2 top picks and reasons when signed in", async () => {
+    mockSessionStatus = "signed-in";
+    mockFetchPoiRecommendations.mockResolvedValueOnce({
+      destination_slug: "bucharest",
+      model_version: "poi_ranker_hgb_v1",
+      is_fallback: false,
+      ranked_at: "2026-12-08T12:00:00Z",
+      top_k: 15,
+      total_candidates: 3,
+      total_returned: 3,
+      has_place_tags: true,
+      items: [
+        {
+          poi_id: slowRestaurant.id,
+          name: slowRestaurant.name,
+          category: slowRestaurant.category,
+          interest_tags: slowRestaurant.interest_tags,
+          latitude: slowRestaurant.latitude,
+          longitude: slowRestaurant.longitude,
+          compatibility_score: 94.2,
+          is_top_pick: true,
+          top_pick_rank: 1,
+          is_hidden_gem: true,
+          rating: 4.9,
+          review_count: 1601,
+          visit_duration_minutes: 75,
+          admission_cost_eur: null,
+          admission_fee_status: "unknown",
+          opening_hours: slowRestaurant.opening_hours,
+          indoor_outdoor: "indoor",
+          image_url: null,
+          recommendation_reasons: [
+            "Matches your Local cuisine tag",
+            "Hidden gem suited to your crowd preference",
+          ],
+          model_version: "poi_ranker_hgb_v1",
+        },
+        {
+          poi_id: artMuseum.id,
+          name: artMuseum.name,
+          category: artMuseum.category,
+          interest_tags: artMuseum.interest_tags,
+          latitude: artMuseum.latitude,
+          longitude: artMuseum.longitude,
+          compatibility_score: 82.0,
+          is_top_pick: false,
+          top_pick_rank: null,
+          is_hidden_gem: false,
+          rating: null,
+          review_count: null,
+          visit_duration_minutes: 90,
+          admission_cost_eur: null,
+          admission_fee_status: "unknown",
+          opening_hours: artMuseum.opening_hours,
+          indoor_outdoor: "indoor",
+          image_url: null,
+          recommendation_reasons: ["Fits your culture & history interest"],
+          model_version: "poi_ranker_hgb_v1",
+        },
+        {
+          poi_id: parliament.id,
+          name: parliament.name,
+          category: parliament.category,
+          interest_tags: parliament.interest_tags,
+          latitude: parliament.latitude,
+          longitude: parliament.longitude,
+          compatibility_score: 71.0,
+          is_top_pick: false,
+          top_pick_rank: null,
+          is_hidden_gem: false,
+          rating: null,
+          review_count: null,
+          visit_duration_minutes: 45,
+          admission_cost_eur: null,
+          admission_fee_status: "unknown",
+          opening_hours: parliament.opening_hours,
+          indoor_outdoor: "outdoor",
+          image_url: null,
+          recommendation_reasons: ["Fits your culture & history interest"],
+          model_version: "poi_ranker_hgb_v1",
+        },
+      ],
+    });
+
+    try {
+      render(<DestinationPlacesExplorer slug="bucharest" />);
+
+      expect(await screen.findByText("Top #1 · 94%")).toBeInTheDocument();
+      expect(screen.getByText(/Personalized match \(poi_ranker_hgb_v1\)/)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole("button", { name: "Top 1 for you" }));
+      const list = await placesList();
+      expect(within(list).getByRole("button", { name: /Restaurant Slow/ })).toBeInTheDocument();
+      expect(
+        within(list).queryByRole("button", { name: /Palace of the Parliament/ }),
+      ).not.toBeInTheDocument();
+
+      const detail = screen.getByRole("region", { name: /Details for Restaurant Slow/ });
+      expect(within(detail).getByText(/Matches your Local cuisine tag/)).toBeInTheDocument();
+    } finally {
+      mockSessionStatus = "signed-out";
+    }
   });
 });

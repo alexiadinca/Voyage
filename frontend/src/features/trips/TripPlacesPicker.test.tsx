@@ -4,6 +4,7 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { POIItem } from "@/types/poi";
+import type { POIRecommendationRequest, POIRecommendationsResponse } from "@/types/recommendation";
 import type { TripShortlistItemInput } from "@/types/trip";
 
 import { TripPlacesPicker } from "./TripPlacesPicker";
@@ -11,6 +12,14 @@ import { TripPlacesPicker } from "./TripPlacesPicker";
 const mocks = {
   replaceTripShortlist: vi.fn(),
   fetchDestinationPois: vi.fn(),
+  fetchPoiRecommendations:
+    vi.fn<
+      (
+        token: string,
+        payload: POIRecommendationRequest,
+        signal?: AbortSignal,
+      ) => Promise<POIRecommendationsResponse>
+    >(),
 };
 
 vi.mock("@/lib/profile/api", async () => {
@@ -29,6 +38,14 @@ vi.mock("@/lib/trips/api", () => ({
 vi.mock("@/lib/destinations/api", () => ({
   fetchDestinationPois: (slug: string, options: unknown, signal?: AbortSignal) =>
     mocks.fetchDestinationPois(slug, options, signal),
+}));
+
+vi.mock("@/lib/recommendations/api", () => ({
+  fetchPoiRecommendations: (
+    token: string,
+    payload: POIRecommendationRequest,
+    signal?: AbortSignal,
+  ) => mocks.fetchPoiRecommendations(token, payload, signal),
 }));
 
 function makePoi(index: number, overrides: Partial<POIItem> = {}): POIItem {
@@ -87,6 +104,7 @@ function PickerHarness({ initialShortlist = [] }: { initialShortlist?: TripShort
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.fetchPoiRecommendations.mockRejectedValue(new Error("unavailable"));
   mocks.replaceTripShortlist.mockResolvedValue({
     trip_id: "trip-1",
     destination_id: "d1",
@@ -160,5 +178,75 @@ describe("TripPlacesPicker", () => {
       "aria-pressed",
       "true",
     );
+  });
+
+  it("displays Model 2 top picks, scores, reasons, and Top-for-you filter when recommendations load", async () => {
+    const user = userEvent.setup();
+    mocks.fetchPoiRecommendations.mockResolvedValueOnce({
+      destination_slug: "lisbon",
+      model_version: "poi_ranker_hgb_v1",
+      is_fallback: false,
+      ranked_at: "2026-12-08T12:00:00Z",
+      top_k: 15,
+      total_candidates: 20,
+      total_returned: 2,
+      has_place_tags: true,
+      items: [
+        {
+          poi_id: "poi-18",
+          name: "Secret Tile Courtyard",
+          category: "cafe",
+          interest_tags: ["specialty_coffee"],
+          latitude: 38.7,
+          longitude: -9.1,
+          compatibility_score: 91.4,
+          is_top_pick: true,
+          top_pick_rank: 1,
+          is_hidden_gem: true,
+          rating: 4.8,
+          review_count: 250,
+          visit_duration_minutes: 60,
+          admission_cost_eur: null,
+          admission_fee_status: "unknown",
+          opening_hours: "09:00-18:00",
+          indoor_outdoor: "indoor",
+          image_url: null,
+          recommendation_reasons: ["Matches your Specialty coffee tag"],
+          model_version: "poi_ranker_hgb_v1",
+        },
+        {
+          poi_id: "poi-2",
+          name: "Place 2",
+          category: "museum",
+          interest_tags: ["history"],
+          latitude: 38.7,
+          longitude: -9.1,
+          compatibility_score: 74.0,
+          is_top_pick: false,
+          top_pick_rank: null,
+          is_hidden_gem: false,
+          rating: null,
+          review_count: null,
+          visit_duration_minutes: 60,
+          admission_cost_eur: 10,
+          admission_fee_status: "known_amount",
+          opening_hours: "09:00-18:00",
+          indoor_outdoor: "indoor",
+          image_url: null,
+          recommendation_reasons: ["Fits your culture & history interest"],
+          model_version: "poi_ranker_hgb_v1",
+        },
+      ],
+    });
+
+    render(<PickerHarness />);
+
+    expect(await screen.findByText("Top #1 · 91%")).toBeInTheDocument();
+    expect(screen.getByText("Matches your Specialty coffee tag")).toBeInTheDocument();
+    expect(screen.getByText("74% match")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Top 1 for you" }));
+    expect(screen.getByText("Secret Tile Courtyard")).toBeInTheDocument();
+    expect(screen.queryByText("Place 2")).not.toBeInTheDocument();
   });
 });

@@ -126,7 +126,7 @@ def test_get_returns_tag_set_and_empty_selection(client):  # noqa: F811
     assert body["onboarding_completed"] is False
 
 
-@pytest.mark.parametrize("tags", [[], THREE_TAGS, TEN_TAGS, TWELVE_TAGS])
+@pytest.mark.parametrize("tags", [THREE_TAGS, TEN_TAGS, TWELVE_TAGS])
 def test_allowed_selections_persist(client, user, tags):  # noqa: F811
     response = _save(client, user, tags)
     assert response.status_code == 200
@@ -138,7 +138,7 @@ def test_allowed_selections_persist(client, user, tags):  # noqa: F811
     assert profile["profile_revision"] == 1
 
 
-def test_selection_can_be_changed_and_cleared_and_survives_a_retake(client, user):  # noqa: F811
+def test_selection_can_be_changed_and_survives_a_retake(client, user):  # noqa: F811
     _save(client, user, TWELVE_TAGS)
     assert _save(client, user, THREE_TAGS).json()["selected"] == THREE_TAGS
 
@@ -152,8 +152,6 @@ def test_selection_can_be_changed_and_cleared_and_survives_a_retake(client, user
     )
     assert retake.json()["place_tags"] == THREE_TAGS
 
-    assert _save(client, user, []).json()["selected"] == []
-
 
 def test_selection_is_isolated_between_users(client, user):  # noqa: F811
     _save(client, user, THREE_TAGS)
@@ -163,6 +161,7 @@ def test_selection_is_isolated_between_users(client, user):  # noqa: F811
 @pytest.mark.parametrize(
     ("tags", "version", "error_type"),
     [
+        ([], 1, "too_few_tags"),
         (["history"], 1, "too_few_tags"),
         (["history", "hiking"], 1, "too_few_tags"),
         ([*TWELVE_TAGS, "parks_gardens"], 1, "too_many_tags"),
