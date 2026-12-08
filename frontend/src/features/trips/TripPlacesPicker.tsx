@@ -12,8 +12,10 @@ import {
 import { cn } from "@/lib/cn";
 import { fetchDestinationPois } from "@/lib/destinations/api";
 import { getAccessToken } from "@/lib/profile/api";
+import { fetchPoiRecommendations } from "@/lib/recommendations/api";
 import { replaceTripShortlist } from "@/lib/trips/api";
 import type { POICategory, POIItem } from "@/types/poi";
+import type { POIRecommendationItem } from "@/types/recommendation";
 import type { TripShortlistItemInput, TripStatus } from "@/types/trip";
 
 import { formatApiError } from "./editor-utils";
@@ -146,8 +148,47 @@ export function TripPlacesPicker({
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [hiddenGemsOnly, setHiddenGemsOnly] = useState(false);
   const [selectedOnly, setSelectedOnly] = useState(false);
+  const [topPicksOnly, setTopPicksOnly] = useState(false);
+  const [recsState, setRecsState] = useState<{
+    key: string;
+    items: POIRecommendationItem[];
+  } | null>(null);
 
   const requestCounterRef = useRef(0);
+  const recKey = `${tripId}:${destinationSlug}`;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let cancelled = false;
+
+    async function loadRecommendations() {
+      try {
+        const token = await getAccessToken();
+        if (cancelled || !token) return;
+        const response = await fetchPoiRecommendations(
+          token,
+          {
+            destination_slug: destinationSlug,
+            trip_id: tripId,
+            top_k: 15,
+            include_all: true,
+          },
+          controller.signal,
+        );
+        if (!cancelled) {
+          setRecsState({ key: recKey, items: response.items });
+        }
+      } catch {
+        // Picker stays usable even if personalized POI ranking is unavailable.
+      }
+    }
+
+    void loadRecommendations();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [destinationSlug, tripId, recKey]);
 
   useEffect(() => {
     if (externalPois !== undefined) {
@@ -213,13 +254,42 @@ export function TripPlacesPicker({
     }));
   }, [pois]);
 
+  const recsByPoiId = useMemo(() => {
+    const map = new Map<string, POIRecommendationItem>();
+    if (recsState?.key === recKey) {
+      for (const item of recsState.items) {
+        map.set(item.poi_id, item);
+      }
+    }
+    return map;
+  }, [recsState, recKey]);
+
+  const recOrderByPoiId = useMemo(() => {
+    const map = new Map<string, number>();
+    if (recsState?.key === recKey) {
+      recsState.items.forEach((item, index) => {
+        map.set(item.poi_id, index);
+      });
+    }
+    return map;
+  }, [recsState, recKey]);
+
+  const topPickCount = useMemo(() => {
+    let count = 0;
+    for (const poi of pois) {
+      if (recsByPoiId.get(poi.id)?.is_top_pick) count += 1;
+    }
+    return count;
+  }, [pois, recsByPoiId]);
+
   const filteredPois = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return pois.filter((poi) => {
+    const matched = pois.filter((poi) => {
       const entry = shortlistByPoiId.get(poi.id);
       const isSelected = Boolean(entry?.selected_by_user);
 
       if (selectedOnly && !isSelected) return false;
+      if (topPicksOnly && !recsByPoiId.get(poi.id)?.is_top_pick) return false;
       if (category !== "all" && poi.category !== category) return false;
       if (hiddenGemsOnly && !poi.is_hidden_gem) return false;
 
@@ -239,7 +309,27 @@ export function TripPlacesPicker({
 
       return true;
     });
-  }, [pois, shortlistByPoiId, selectedOnly, category, hiddenGemsOnly, search]);
+
+    if (recOrderByPoiId.size === 0) {
+      return matched;
+    }
+
+    return [...matched].sort((a, b) => {
+      const orderA = recOrderByPoiId.get(a.id) ?? Number.MAX_SAFE_INTEGER;
+      const orderB = recOrderByPoiId.get(b.id) ?? Number.MAX_SAFE_INTEGER;
+      return orderA - orderB;
+    });
+  }, [
+    pois,
+    shortlistByPoiId,
+    selectedOnly,
+    topPicksOnly,
+    recsByPoiId,
+    recOrderByPoiId,
+    category,
+    hiddenGemsOnly,
+    search,
+  ]);
 
   async function applyShortlistUpdate(next: TripShortlistItemInput[]) {
     const previous = shortlist;
@@ -342,6 +432,21 @@ export function TripPlacesPicker({
             placeholder={`Search ${cityName} places or tags…`}
             className="rounded-control border-ink/20 bg-ivory text-ink placeholder:text-ink/50 focus-visible:outline-ink min-w-[14rem] flex-1 border px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
           />
+          {topPickCount > 0 && (
+            <button
+              type="button"
+              aria-pressed={topPicksOnly}
+              onClick={() => setTopPicksOnly((prev) => !prev)}
+              className={cn(
+                "rounded-control focus-visible:outline-ink border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+                topPicksOnly
+                  ? "border-lagoon bg-lagoon text-ivory"
+                  : "border-lagoon/40 bg-sky/25 text-ink hover:bg-sky/40",
+              )}
+            >
+              Top {topPickCount} for you
+            </button>
+          )}
           <button
             type="button"
             aria-pressed={hiddenGemsOnly}
@@ -414,6 +519,7 @@ export function TripPlacesPicker({
             const isSelected = Boolean(entry?.selected_by_user);
             const isPinned = Boolean(entry?.selected_by_user && entry?.pinned);
             const catMeta = POI_CATEGORIES[poi.category] ?? POI_CATEGORIES.other;
+            const rec = recsByPoiId.get(poi.id);
 
             return (
               <li
@@ -425,7 +531,9 @@ export function TripPlacesPicker({
                     ? "border-lagoon bg-sky/15"
                     : isSelected
                       ? "border-lagoon/60 bg-sage/20"
-                      : "border-ink/12 bg-ivory",
+                      : rec?.is_top_pick
+                        ? "border-lagoon/35 bg-sky/10"
+                        : "border-ink/12 bg-ivory",
                 )}
               >
                 <div className="flex gap-3">
@@ -433,6 +541,15 @@ export function TripPlacesPicker({
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <p className="text-ink truncate text-sm font-semibold">{poi.name}</p>
+                      {rec?.is_top_pick && rec.top_pick_rank !== null ? (
+                        <span className="bg-lagoon text-ivory rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold tabular-nums">
+                          Top #{rec.top_pick_rank} · {Math.round(rec.compatibility_score)}%
+                        </span>
+                      ) : rec ? (
+                        <span className="bg-sky/45 text-ink rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold tabular-nums">
+                          {Math.round(rec.compatibility_score)}% match
+                        </span>
+                      ) : null}
                       {poi.is_hidden_gem && (
                         <span className="bg-sun/60 text-ink rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold">
                           Hidden gem
@@ -451,6 +568,11 @@ export function TripPlacesPicker({
                         </>
                       )}
                     </p>
+                    {rec && rec.recommendation_reasons.length > 0 && (
+                      <p className="text-lagoon line-clamp-1 text-xs font-medium">
+                        {rec.recommendation_reasons[0]}
+                      </p>
+                    )}
                     {poi.interest_tags.length > 0 && (
                       <div className="flex flex-wrap gap-1 pt-0.5">
                         {poi.interest_tags.slice(0, 3).map((tag) => (
