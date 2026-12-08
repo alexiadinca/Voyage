@@ -1,4 +1,4 @@
-import { requestJson } from "@/lib/profile/api";
+import { requestBlob, requestJson } from "@/lib/profile/api";
 import type {
   ItineraryItemPatchPayload,
   SavedTripDetail,
@@ -56,6 +56,25 @@ export function fetchTripItinerary(accessToken: string, tripId: string): Promise
     `/trips/${encodeURIComponent(tripId)}/itinerary`,
     accessToken,
   );
+}
+
+/** The trip's latest saved itinerary rendered as a branded PDF. */
+export function downloadTripPdf(accessToken: string, tripId: string): Promise<Blob> {
+  return requestBlob(
+    `/trips/${encodeURIComponent(tripId)}/export.pdf`,
+    accessToken,
+    "application/pdf",
+  );
+}
+
+/** Download name for a trip's PDF, matching the API: `voyage-paris-2026-07-01.pdf`. */
+export function tripPdfFilename(trip: Pick<TripListItem, "destination_slug" | "start_date">) {
+  const slug =
+    (trip.destination_slug ?? "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "trip";
+  return `voyage-${slug}-${trip.start_date}.pdf`;
 }
 
 /** Loads the owner-scoped POI shortlist for a trip. */

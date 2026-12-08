@@ -42,6 +42,8 @@ vi.mock("@/lib/profile/api", () => ({
 vi.mock("@/lib/trips/api", () => ({
   fetchTrips: (token: string, status?: "saved" | "draft" | "all") =>
     mockApi.fetchTrips(token, status),
+  downloadTripPdf: vi.fn(),
+  tripPdfFilename: () => "voyage-trip.pdf",
 }));
 
 const INCOMPLETE_PROFILE: UserProfile = {
@@ -302,5 +304,11 @@ describe("DashboardView", () => {
     expect(tripLinks[1]).toHaveTextContent("Rome, Italy");
     expect(tripLinks[1]).toHaveAttribute("href", "/trips/trip-past");
     expect(within(tripsRegion).getByText("Past trip")).toBeInTheDocument();
+    expect(
+      within(tripsRegion).getByRole("button", { name: "Download PDF for Paris, France" }),
+    ).toBeEnabled();
+    expect(
+      within(tripsRegion).getByRole("button", { name: "Download PDF for Rome, Italy" }),
+    ).toBeEnabled();
   });
 });

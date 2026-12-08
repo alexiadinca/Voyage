@@ -17,6 +17,8 @@ import { fetchTrips } from "@/lib/trips/api";
 import type { InterestKey, UserProfile } from "@/types/profile";
 import type { TripListItem } from "@/types/trip";
 
+import { TripPdfButton } from "./TripPdfButton";
+
 const INTEREST_NAMES: Record<InterestKey, string> = {
   culture: "Culture",
   nature: "Nature",
@@ -362,10 +364,13 @@ function SavedTripsSection({ state, onRetry }: { state: TripsLoadState; onRetry:
         <ul className="divide-ink/10 border-ink/10 rounded-control divide-y border">
           {[...sorted.upcoming, ...sorted.past].map((trip, index) => {
             const isPast = index >= sorted.upcoming.length;
+            const tripLabel = trip.destination
+              ? `${trip.destination}${trip.country ? `, ${trip.country}` : ""}`
+              : "Saved trip";
             return (
               <li
                 key={trip.id}
-                className="hover:bg-sky/10 relative flex flex-col justify-between gap-2 p-4 transition-colors duration-150 sm:flex-row sm:items-center"
+                className="hover:bg-sky/10 relative flex flex-col justify-between gap-3 p-4 transition-colors duration-150 sm:flex-row sm:items-center"
               >
                 <div className="flex flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -373,9 +378,7 @@ function SavedTripsSection({ state, onRetry }: { state: TripsLoadState; onRetry:
                       href={`/trips/${trip.id}`}
                       className="text-ink focus-visible:outline-ink rounded-control font-semibold underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
-                      {trip.destination
-                        ? `${trip.destination}${trip.country ? `, ${trip.country}` : ""}`
-                        : "Saved trip"}
+                      {tripLabel}
                     </Link>
                     {isPast && (
                       <span className="rounded-control bg-ink/8 text-ink/70 px-2 py-0.5 text-xs font-semibold">
@@ -385,12 +388,12 @@ function SavedTripsSection({ state, onRetry }: { state: TripsLoadState; onRetry:
                   </div>
                   <p className="text-ink/75 text-sm">
                     {formatDateRange(trip.start_date, trip.end_date)}
+                    <span aria-hidden="true"> · </span>
+                    {trip.day_count} {trip.day_count === 1 ? "day" : "days"}, {trip.stop_count}{" "}
+                    {trip.stop_count === 1 ? "stop" : "stops"}
                   </p>
                 </div>
-                <p className="text-ink/75 text-sm font-medium">
-                  {trip.day_count} {trip.day_count === 1 ? "day" : "days"}, {trip.stop_count}{" "}
-                  {trip.stop_count === 1 ? "stop" : "stops"}
-                </p>
+                {trip.stop_count > 0 && <TripPdfButton trip={trip} tripLabel={tripLabel} />}
               </li>
             );
           })}
