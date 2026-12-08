@@ -1,9 +1,13 @@
 from datetime import date, time
 from typing import Literal
+from uuid import UUID
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from app.schemas.common import APIModel
+from app.schemas.shortlist import TripShortlistItemInput
+from app.schemas.trip import EurAmount
+from app.schemas.trip_save import TripCostBreakdown
 
 CandidatePriorityTier = Literal["pinned", "selected", "recommended"]
 TimeSlotName = Literal["morning", "afternoon", "evening"]
@@ -178,3 +182,46 @@ class GeneratedItinerary(APIModel):
     unscheduled_candidates: list[ItineraryCandidate] = Field(default_factory=list)
     infeasible_selections: list[InfeasibleSelection] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+
+
+class TripItineraryGenerateRequest(APIModel):
+    """Optional options accepted by POST /api/v1/trips/{trip_id}/generate."""
+
+    model_config = ConfigDict(
+        from_attributes=True,
+        str_strip_whitespace=True,
+        extra="forbid",
+    )
+
+    max_candidates: int = Field(default=30, ge=5, le=80)
+    include_recommended_fillers: bool = True
+    allow_repeat_poi_ids: list[UUID] = Field(default_factory=list)
+    shortlist_override: list[TripShortlistItemInput] | None = None
+
+
+class GeneratedCostEstimate(APIModel):
+    """Indicative EUR cost breakdown returned with a generated itinerary preview."""
+
+    estimated_total_eur: EurAmount
+    user_budget_eur: EurAmount
+    remaining_budget_eur: EurAmount
+    cost_breakdown: TripCostBreakdown
+    warnings: list[str] = Field(default_factory=list)
+    exclusions: list[str] = Field(default_factory=list)
+    is_indicative: bool = True
+
+
+class TripItineraryGenerateResponse(APIModel):
+    """Preview itinerary response returned by POST /api/v1/trips/{trip_id}/generate."""
+
+    trip_id: UUID
+    destination_slug: str
+    timezone: str
+    start_date: date
+    end_date: date
+    day_count: int = Field(ge=1, le=7)
+    days: list[ItineraryDay]
+    infeasible_selections: list[InfeasibleSelection] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    cost_estimate: GeneratedCostEstimate
+    scorer_version: str = "curated_heuristic_v1"

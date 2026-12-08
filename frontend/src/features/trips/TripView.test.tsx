@@ -2,7 +2,14 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { SavedTripDetail } from "@/types/trip";
+import type { DestinationPOIsResponse, POIItem } from "@/types/poi";
+import type {
+  ItineraryItemPatchPayload,
+  SavedTripDetail,
+  TripItineraryGenerateResponse,
+  TripSavePayload,
+  TripShortlistItemInput,
+} from "@/types/trip";
 
 import { TripView } from "./TripView";
 
@@ -10,15 +17,39 @@ const router = { replace: vi.fn(), push: vi.fn() };
 const session = { status: "signed-in" as const, user: { id: "user-1" } };
 const mocks = {
   fetchTripItinerary: vi.fn<(token: string, id: string) => Promise<SavedTripDetail>>(),
+  generateTripItinerary:
+    vi.fn<
+      (token: string, id: string, payload?: unknown) => Promise<TripItineraryGenerateResponse>
+    >(),
+  saveTripItinerary:
+    vi.fn<(token: string, id: string, payload: TripSavePayload) => Promise<SavedTripDetail>>(),
+  patchItineraryItem:
+    vi.fn<
+      (
+        token: string,
+        tripId: string,
+        itemId: string,
+        payload: ItineraryItemPatchPayload,
+      ) => Promise<SavedTripDetail>
+    >(),
+  replaceTripShortlist:
+    vi.fn<(token: string, tripId: string, items: TripShortlistItemInput[]) => Promise<unknown>>(),
+  fetchDestinationPois: vi.fn<(slug: string) => Promise<DestinationPOIsResponse>>(),
   readTripPlan: vi.fn(),
 };
 
 const { MockApiError } = vi.hoisted(() => ({
   MockApiError: class MockApiError extends Error {
     status: number;
-    constructor(message: string, status: number) {
+    details: { field?: string | null; message: string; type?: string | null }[];
+    constructor(
+      message: string,
+      status: number,
+      details: { field?: string | null; message: string; type?: string | null }[] = [],
+    ) {
       super(message);
       this.status = status;
+      this.details = details;
     }
   },
 }));
@@ -31,6 +62,21 @@ vi.mock("@/lib/profile/api", () => ({
 }));
 vi.mock("@/lib/trips/api", () => ({
   fetchTripItinerary: (token: string, id: string) => mocks.fetchTripItinerary(token, id),
+  generateTripItinerary: (token: string, id: string, payload?: unknown) =>
+    mocks.generateTripItinerary(token, id, payload),
+  saveTripItinerary: (token: string, id: string, payload: TripSavePayload) =>
+    mocks.saveTripItinerary(token, id, payload),
+  patchItineraryItem: (
+    token: string,
+    tripId: string,
+    itemId: string,
+    payload: ItineraryItemPatchPayload,
+  ) => mocks.patchItineraryItem(token, tripId, itemId, payload),
+  replaceTripShortlist: (token: string, tripId: string, items: TripShortlistItemInput[]) =>
+    mocks.replaceTripShortlist(token, tripId, items),
+}));
+vi.mock("@/lib/destinations/api", () => ({
+  fetchDestinationPois: (slug: string) => mocks.fetchDestinationPois(slug),
 }));
 vi.mock("@/lib/itineraries/trip-plan-storage", () => ({
   readTripPlan: (id: string) => mocks.readTripPlan(id),
@@ -154,9 +200,92 @@ const TRIP: SavedTripDetail = {
   },
 };
 
+const SAMPLE_POIS: POIItem[] = [
+  {
+    id: "p1",
+    destination_slug: "lisbon",
+    source_id: "node/1",
+    osm_type: "node",
+    osm_id: 1,
+    name: "Belém Tower",
+    category: "landmark",
+    interest_tags: ["history"],
+    latitude: 38.69,
+    longitude: -9.21,
+    description: "Iconic riverside tower.",
+    admission_cost_eur: 8,
+    admission_fee_status: "known_amount",
+    opening_hours: "10:00-17:30",
+    website: null,
+    visit_duration_minutes: 90,
+    indoor_outdoor: "outdoor",
+    rating: 4.6,
+    review_count: 1200,
+    popularity_score: 0.9,
+    is_hidden_gem: false,
+    wikidata_id: null,
+    wikipedia_url: null,
+    google_maps_url: null,
+    image_url: null,
+    image_attribution: null,
+    source: "openstreetmap_overpass",
+    source_attribution: "Data © OpenStreetMap contributors (ODbL)",
+    verification_status: "auto_validated",
+  },
+  {
+    id: "p4",
+    destination_slug: "lisbon",
+    source_id: "node/4",
+    osm_type: "node",
+    osm_id: 4,
+    name: "LX Factory",
+    category: "entertainment",
+    interest_tags: ["street_art"],
+    latitude: 38.7,
+    longitude: -9.18,
+    description: "Creative market and dining hub.",
+    admission_cost_eur: 0,
+    admission_fee_status: "free",
+    opening_hours: "Mo-Su 09:00-22:00",
+    website: null,
+    visit_duration_minutes: 90,
+    indoor_outdoor: "mixed",
+    rating: 4.5,
+    review_count: 850,
+    popularity_score: 0.75,
+    is_hidden_gem: true,
+    wikidata_id: null,
+    wikipedia_url: null,
+    google_maps_url: null,
+    image_url: null,
+    image_attribution: null,
+    source: "openstreetmap_overpass",
+    source_attribution: "Data © OpenStreetMap contributors (ODbL)",
+    verification_status: "auto_validated",
+  },
+];
+
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.readTripPlan.mockReturnValue(null);
+  mocks.fetchDestinationPois.mockResolvedValue({
+    destination_slug: "lisbon",
+    items: SAMPLE_POIS,
+    total: SAMPLE_POIS.length,
+    limit: 200,
+    offset: 0,
+    available_categories: { landmark: 1, entertainment: 1 },
+    eligible_for_full_planning: true,
+    source_attribution: "Data © OpenStreetMap contributors (ODbL)",
+  });
+  mocks.replaceTripShortlist.mockResolvedValue({
+    trip_id: "trip-1",
+    destination_id: "d1",
+    items: [],
+    total: 0,
+    pinned_count: 0,
+    selected_count: 0,
+  });
 });
 
 describe("TripView", () => {
@@ -366,5 +495,239 @@ describe("TripView", () => {
     expect(
       await screen.findByRole("heading", { name: "This trip could not be found" }),
     ).toBeInTheDocument();
+  });
+
+  it("picks and pins a place on a draft trip, generates a preview with warnings, and saves it", async () => {
+    const user = userEvent.setup();
+    mocks.fetchTripItinerary.mockResolvedValue({
+      ...TRIP,
+      status: "draft",
+      saved_at: null,
+      shortlist: [],
+      itinerary_items: [],
+      cost_estimate: null,
+    });
+
+    const generated: TripItineraryGenerateResponse = {
+      trip_id: "trip-1",
+      destination_slug: "lisbon",
+      timezone: "Europe/Lisbon",
+      start_date: "2027-03-12",
+      end_date: "2027-03-13",
+      day_count: 2,
+      days: [
+        {
+          day_index: 1,
+          scheduled_date: "2027-03-12",
+          total_scheduled_minutes: 90,
+          free_minutes: 390,
+          items: [
+            {
+              poi_id: "p1",
+              name: "Belém Tower",
+              category: "landmark",
+              latitude: 38.69,
+              longitude: -9.21,
+              scheduled_date: "2027-03-12",
+              time_slot: "morning",
+              start_time: "09:00:00",
+              end_time: "10:30:00",
+              duration_minutes: 90,
+              position: 1,
+              priority_tier: "pinned",
+              pinned: true,
+              selected_by_user: true,
+              opening_hours: "10:00-17:30",
+              opening_hours_status: "known",
+              opening_hours_warning: null,
+              admission_cost_eur: 8,
+              admission_fee_status: "known_amount",
+              indoor_outdoor: "outdoor",
+              website: null,
+            },
+          ],
+        },
+        {
+          day_index: 2,
+          scheduled_date: "2027-03-13",
+          total_scheduled_minutes: 0,
+          free_minutes: 480,
+          items: [],
+        },
+      ],
+      infeasible_selections: [
+        {
+          poi_id: "p4",
+          name: "LX Factory",
+          category: "entertainment",
+          priority_tier: "selected",
+          pinned: false,
+          selected_by_user: true,
+          reason_code: "closed_during_trip_dates",
+          explanation: "LX Factory is closed on all trip dates.",
+        },
+      ],
+      warnings: ["1 selected attraction could not be scheduled."],
+      cost_estimate: {
+        estimated_total_eur: "420.00",
+        user_budget_eur: "1380.00",
+        remaining_budget_eur: "960.00",
+        cost_breakdown: {
+          accommodation_eur: "200.00",
+          food_eur: "160.00",
+          local_transport_eur: "44.00",
+          attractions_eur: "16.00",
+          unknown_admission_count: 0,
+        },
+        warnings: [],
+        exclusions: ["Flights"],
+        is_indicative: true,
+      },
+      scorer_version: "curated_heuristic_v1",
+    };
+    mocks.generateTripItinerary.mockResolvedValue(generated);
+    mocks.saveTripItinerary.mockResolvedValue({
+      ...TRIP,
+      itinerary_items: [TRIP.itinerary_items[1]],
+    });
+
+    render(<TripView tripId="trip-1" />);
+
+    expect(await screen.findByText("Pick & pin places in Lisbon")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Pin Belém Tower as must-visit" }));
+    expect(mocks.replaceTripShortlist).toHaveBeenCalledWith("token", "trip-1", [
+      { poi_id: "p1", selected_by_user: true, pinned: true },
+    ]);
+
+    await user.click(screen.getByRole("button", { name: "Generate itinerary" }));
+    expect(mocks.generateTripItinerary).toHaveBeenCalledWith("token", "trip-1", {
+      include_recommended_fillers: true,
+    });
+    expect(await screen.findByText("LX Factory is closed on all trip dates.")).toBeInTheDocument();
+    expect(screen.getByText("Belém Tower")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Save itinerary" }));
+    expect(mocks.saveTripItinerary).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText("Your itinerary has been saved.")).toBeInTheDocument();
+  });
+
+  it("edits a single saved stop via PATCH and updates stop, map, and cost summary", async () => {
+    const user = userEvent.setup();
+    mocks.fetchTripItinerary.mockResolvedValue(TRIP);
+    mocks.patchItineraryItem.mockResolvedValue({
+      ...TRIP,
+      itinerary_items: [
+        {
+          ...TRIP.itinerary_items[1],
+          start_time: "10:00:00",
+          end_time: "11:30:00",
+          notes: "Arrive early",
+        },
+        TRIP.itinerary_items[0],
+        TRIP.itinerary_items[2],
+      ],
+      cost_estimate: {
+        ...TRIP.cost_estimate!,
+        estimated_total_eur: "1520.00",
+        remaining_budget_eur: "-140.00",
+      },
+    });
+
+    render(<TripView tripId="trip-1" />);
+    await screen.findByText("Belém Tower");
+
+    await user.click(screen.getByRole("button", { name: "Edit stop 1" }));
+    const dialog = screen.getByRole("dialog");
+    const startInput = within(dialog).getByLabelText("Start time");
+    await user.clear(startInput);
+    await user.type(startInput, "10:00");
+    await user.type(within(dialog).getByLabelText("Notes"), "Arrive early");
+    await user.click(within(dialog).getByRole("button", { name: "Save stop" }));
+
+    expect(mocks.patchItineraryItem).toHaveBeenCalledWith("token", "trip-1", "i1", {
+      poi_id: "p1",
+      scheduled_date: "2027-03-12",
+      start_time: "10:00:00",
+      end_time: "11:00:00",
+      time_slot: "morning",
+      notes: "Arrive early",
+    });
+    expect(await screen.findByText("Arrive early")).toBeInTheDocument();
+    expect(screen.getByText("€140")).toBeInTheDocument();
+  });
+
+  it("adds a stop to a free day, removes a stop, guards the last stop, and saves via POST /save", async () => {
+    const user = userEvent.setup();
+    const singleStopTrip: SavedTripDetail = {
+      ...TRIP,
+      itinerary_items: [TRIP.itinerary_items[1]],
+    };
+    mocks.fetchTripItinerary.mockResolvedValue(singleStopTrip);
+    mocks.saveTripItinerary.mockResolvedValue({
+      ...TRIP,
+      itinerary_items: [
+        TRIP.itinerary_items[1],
+        {
+          ...TRIP.itinerary_items[2],
+          id: "i-new",
+          poi_id: "p4",
+          name: "LX Factory",
+          category: "entertainment",
+        },
+      ],
+    });
+
+    render(<TripView tripId="trip-1" />);
+    await screen.findByText("Belém Tower");
+
+    // Removing the only remaining stop is disabled.
+    expect(screen.getByRole("button", { name: "Remove stop 1" })).toBeDisabled();
+
+    // Switch to empty Day 2 and add a stop.
+    await user.click(screen.getByRole("button", { name: /Day 2/ }));
+    await user.click(screen.getByRole("button", { name: /\+ Add stop to/ }));
+    const dialog = screen.getByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: /LX Factory/ }));
+    await user.click(within(dialog).getByRole("button", { name: "Add to itinerary" }));
+
+    expect(await screen.findByText("LX Factory")).toBeInTheDocument();
+    // Now Day 2 has 1 stop, total 2 stops -> Save itinerary persists via POST /save.
+    await user.click(screen.getByRole("button", { name: "Save itinerary" }));
+    expect(mocks.saveTripItinerary).toHaveBeenCalledTimes(1);
+
+    // Removing a stop when 2 exist is enabled and marks itinerary dirty.
+    await user.click(screen.getByRole("button", { name: "Remove stop 1" }));
+    expect(screen.getByRole("button", { name: "Save itinerary" })).toBeInTheDocument();
+  });
+
+  it("shows inline overlap warnings and backend 422 errors without losing dialog input", async () => {
+    const user = userEvent.setup();
+    mocks.fetchTripItinerary.mockResolvedValue(TRIP);
+    mocks.patchItineraryItem.mockRejectedValue(
+      new MockApiError("Trip itinerary validation failed.", 422, [
+        {
+          field: "items.0.start_time",
+          message: "Backend overlap rejected.",
+          type: "overlapping_activity",
+        },
+      ]),
+    );
+
+    render(<TripView tripId="trip-1" />);
+    await screen.findByText("Belém Tower");
+
+    await user.click(screen.getByRole("button", { name: "Edit stop 1" }));
+    const dialog = screen.getByRole("dialog");
+    const endInput = within(dialog).getByLabelText("End time");
+    await user.clear(endInput);
+    await user.type(endInput, "13:30");
+
+    expect(within(dialog).getByText(/This time window overlaps another stop/)).toBeInTheDocument();
+
+    await user.type(within(dialog).getByLabelText("Notes"), "Keep me");
+    await user.click(within(dialog).getByRole("button", { name: "Save stop" }));
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Backend overlap rejected.");
+    expect(within(dialog).getByLabelText("Notes")).toHaveValue("Keep me");
   });
 });

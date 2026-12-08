@@ -1,18 +1,24 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser
+from app.api.v1.destinations import POIRepo
 from app.api.v1.profile import ProfileRepo
 from app.api.v1.weather import WeatherRepo, WeatherSvc
 from app.core.database import get_db
 from app.core.rate_limit import limiter, weather_refresh_limiter
+from app.repositories.poi_repository import POIRepositoryError
 from app.repositories.shortlist_repository import ShortlistRepository, SQLAlchemyShortlistRepository
 from app.repositories.trip_repository import SQLAlchemyTripRepository, TripRepository
 from app.repositories.trip_save_repository import SQLAlchemyTripSaveRepository, TripSaveRepository
 from app.schemas.common import ErrorDetail, ErrorResponse
+from app.schemas.itinerary import (
+    TripItineraryGenerateRequest,
+    TripItineraryGenerateResponse,
+)
 from app.schemas.shortlist import (
     TripShortlistItem,
     TripShortlistItemInput,
@@ -33,6 +39,7 @@ from app.schemas.trip_save import (
     TripSaveRequest,
 )
 from app.schemas.weather import TripWeatherResponse
+from app.services.itinerary_generation import generate_trip_itinerary
 from app.services.trip_draft import (
     TripProfileIncompleteError,
     TripValidationError,
@@ -523,6 +530,94 @@ def replace_trip_shortlist(
     )
     saved_items = shortlist_repo.replace_shortlist(trip_id, payload.items)
     return _build_shortlist_response(trip_id, trip.destination_id, saved_items)
+
+
+@router.post(
+    "/{trip_id}/generate",
+    response_model=TripItineraryGenerateResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Generate a deterministic day-by-day itinerary preview for a trip",
+)
+@limiter.limit("30/minute")
+def generate_trip_itinerary_route(
+    request: Request,
+    trip_id: UUID,
+    user: CurrentUser,
+    trip_repo: TripRepo,
+    shortlist_repo: ShortlistRepo,
+    trip_save_repo: TripSaveRepo,
+    profile_repo: ProfileRepo,
+    poi_repo: POIRepo,
+    payload: Annotated[TripItineraryGenerateRequest | None, Body()] = None,
+) -> TripItineraryGenerateResponse:
+    """Build a non-overlapping itinerary preview from the trip's shortlist and destination POIs."""
+    del request
+    generate_request = payload or TripItineraryGenerateRequest()
+
+    trip = trip_repo.get_trip(trip_id, user.id)
+    if trip is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Trip not found.",
+        )
+    if trip.status == "archived":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Archived trips cannot generate an itinerary.",
+        )
+    if trip.destination_id is None or trip.destination is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Associate an eligible destination with this trip before generating an itinerary."
+            ),
+        )
+
+    if generate_request.shortlist_override is not None:
+        _validate_shortlist_items(
+            items=generate_request.shortlist_override,
+            destination_id=trip.destination_id,
+            destination_slug=trip.destination.slug,
+            shortlist_repo=shortlist_repo,
+        )
+        shortlist = generate_request.shortlist_override
+    else:
+        shortlist = shortlist_repo.list_shortlist(trip_id)
+
+    try:
+        pois_response = poi_repo.get_destination_pois(
+            trip.destination.slug,
+            limit=1000,
+        )
+    except POIRepositoryError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+
+    if pois_response is None or not pois_response.items:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="No curated places are available for this destination yet.",
+        )
+
+    profile = profile_repo.get_profile(user.id)
+    affordability = trip_save_repo.get_destination_cost_reference(trip.destination_id)
+    return generate_trip_itinerary(
+        trip=trip,
+        destination_pois=pois_response.items,
+        shortlist=shortlist,
+        user_place_tags=profile.place_tags,
+        affordability=affordability,
+        request=generate_request,
+    )
 
 
 @router.post(

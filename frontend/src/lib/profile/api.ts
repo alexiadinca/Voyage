@@ -2,26 +2,49 @@ import { API_BASE_URL } from "@/lib/api";
 import { createClient } from "@/lib/supabase/client";
 import type { ProfileSubmissionPayload, PublicQuestionnaire, UserProfile } from "@/types/profile";
 
+export type ApiErrorDetail = {
+  field?: string | null;
+  message: string;
+  type?: string | null;
+};
+
 export class ProfileApiError extends Error {
   status: number;
+  details: ApiErrorDetail[];
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, details: ApiErrorDetail[] = []) {
     super(message);
     this.name = "ProfileApiError";
     this.status = status;
+    this.details = details;
   }
 }
 
-async function parseErrorMessage(response: Response): Promise<string> {
+async function parseErrorPayload(
+  response: Response,
+): Promise<{ message: string; details: ApiErrorDetail[] }> {
   try {
-    const body = (await response.json()) as { message?: unknown };
-    if (typeof body.message === "string" && body.message.trim()) {
-      return body.message;
-    }
+    const body = (await response.json()) as { message?: unknown; details?: unknown };
+    const message =
+      typeof body.message === "string" && body.message.trim()
+        ? body.message
+        : "Something went wrong while contacting Voyage. Please try again.";
+    const details = Array.isArray(body.details)
+      ? body.details.filter(
+          (item): item is ApiErrorDetail =>
+            typeof item === "object" &&
+            item !== null &&
+            typeof (item as { message?: unknown }).message === "string",
+        )
+      : [];
+    return { message, details };
   } catch {
     // Fall back to a generic message if the response body is not JSON.
   }
-  return "Something went wrong while contacting Voyage. Please try again.";
+  return {
+    message: "Something went wrong while contacting Voyage. Please try again.",
+    details: [],
+  };
 }
 
 /** Authenticated JSON request to the Voyage API. Throws `ProfileApiError` on a non-2xx status. */
@@ -41,8 +64,8 @@ export async function requestJson<T>(
   });
 
   if (!response.ok) {
-    const message = await parseErrorMessage(response);
-    throw new ProfileApiError(message, response.status);
+    const { message, details } = await parseErrorPayload(response);
+    throw new ProfileApiError(message, response.status, details);
   }
 
   return (await response.json()) as T;
