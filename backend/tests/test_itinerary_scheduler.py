@@ -6,7 +6,7 @@ from datetime import date, time
 
 import pytest
 
-from app.schemas.itinerary import ItineraryCandidate
+from app.schemas.itinerary import ItineraryCandidate, TimeWindowSpec
 from app.services.itinerary_scheduler import (
     allocate_itinerary,
     evaluate_opening_hours_for_date,
@@ -164,9 +164,7 @@ def test_flags_unknown_opening_hours_explicitly() -> None:
         destination_slug="bled",
     )
 
-    scheduled_by_id = {
-        item.poi_id: item for day in itinerary.days for item in day.items
-    }
+    scheduled_by_id = {item.poi_id: item for day in itinerary.days for item in day.items}
     assert scheduled_by_id["bled-castle"].opening_hours_status == "known"
     assert scheduled_by_id["bled-castle"].opening_hours_warning is None
 
@@ -307,3 +305,159 @@ def test_bucharest_and_paris_fixtures_produce_valid_non_overlapping_itineraries(
     _assert_no_overlaps(par)
     scheduled_paris_ids = {item.poi_id for day in par.days for item in day.items}
     assert {"par-louvre", "par-orsay"}.issubset(scheduled_paris_ids)
+
+
+def _candidate(
+    poi_id: str,
+    category: str,
+    *,
+    minutes: int = 60,
+    score: float = 50.0,
+    selected: bool = False,
+    pinned: bool = False,
+    opening_hours: str = "Mo-Su 07:00-23:00",
+) -> ItineraryCandidate:
+    # All within a few hundred metres, so they group onto the same day.
+    offset = (sum(map(ord, poi_id)) % 7) * 0.0005
+    return ItineraryCandidate(
+        poi_id=poi_id,
+        name=poi_id.replace("-", " ").title(),
+        category=category,
+        latitude=48.8566 + offset,
+        longitude=2.3522 + offset,
+        visit_duration_minutes=minutes,
+        recommendation_score=score,
+        selected_by_user=selected or pinned,
+        pinned=pinned,
+        opening_hours=opening_hours,
+    )
+
+
+def _assert_no_back_to_back_restaurants(itinerary) -> None:
+    for day in itinerary.days:
+        categories = [item.category for item in day.items]
+        for first, second in zip(categories, categories[1:], strict=False):
+            assert not (first == "restaurant" and second == "restaurant"), categories
+
+
+def _one_day(candidates, **kwargs):
+    return allocate_itinerary(
+        candidates,
+        start_date=date(2026, 7, 6),
+        end_date=date(2026, 7, 6),
+        timezone="Europe/Paris",
+        **kwargs,
+    )
+
+
+def test_restaurants_take_lunch_at_noon_and_dinner_in_the_evening() -> None:
+    itinerary = _one_day(
+        [
+            _candidate("gia", "restaurant", minutes=75, score=90, selected=True),
+            _candidate("doors", "restaurant", minutes=75, score=85, selected=True),
+            _candidate("museum", "museum", minutes=120, score=80),
+            _candidate("park", "park", minutes=60, score=70),
+        ]
+    )
+
+    _assert_no_overlaps(itinerary)
+    _assert_no_back_to_back_restaurants(itinerary)
+    items = itinerary.days[0].items
+    restaurants = [item for item in items if item.category == "restaurant"]
+    assert [r.start_time for r in restaurants] == [time(12, 0), time(18, 0)]
+    assert [r.time_slot for r in restaurants] == ["afternoon", "evening"]
+    between = [
+        item
+        for item in items
+        if restaurants[0].end_time <= item.start_time < restaurants[1].start_time
+    ]
+    assert between and all(item.category in {"museum", "park"} for item in between)
+
+
+def test_dinner_leaves_room_for_a_bar_afterwards() -> None:
+    itinerary = _one_day(
+        [
+            _candidate("dinner", "restaurant", minutes=75, score=90, selected=True),
+            _candidate("lounge", "nightlife", minutes=60, score=80, selected=True),
+            _candidate("museum", "museum", minutes=120, score=60),
+        ]
+    )
+
+    scheduled = {item.poi_id: item for item in itinerary.days[0].items}
+    assert "lounge" in scheduled
+    assert scheduled["lounge"].start_time > scheduled["dinner"].start_time
+
+
+def test_never_more_than_one_lunch_and_one_dinner_per_day() -> None:
+    candidates = [
+        _candidate(f"restaurant-{i}", "restaurant", score=90 - i, selected=True) for i in range(5)
+    ] + [_candidate(f"sight-{i}", "landmark", minutes=60, score=60) for i in range(6)]
+
+    itinerary = allocate_itinerary(
+        candidates,
+        start_date=date(2026, 7, 6),
+        end_date=date(2026, 7, 7),
+        timezone="Europe/Paris",
+    )
+
+    _assert_no_overlaps(itinerary)
+    _assert_no_back_to_back_restaurants(itinerary)
+    for day in itinerary.days:
+        assert [item.category for item in day.items].count("restaurant") <= 2
+
+
+def test_a_morning_sight_moves_between_lunch_and_dinner_instead_of_dropping_a_meal() -> None:
+    # The museum only fits the morning at first; dinner would then follow lunch directly.
+    itinerary = _one_day(
+        [
+            _candidate("lunch-spot", "restaurant", score=90, selected=True),
+            _candidate("dinner-spot", "restaurant", score=85, selected=True),
+            _candidate("museum", "museum", minutes=120, score=70, selected=True),
+        ]
+    )
+
+    _assert_no_overlaps(itinerary)
+    _assert_no_back_to_back_restaurants(itinerary)
+    order = [item.poi_id for item in itinerary.days[0].items]
+    assert order == ["lunch-spot", "museum", "dinner-spot"]
+
+
+def test_restaurant_gives_way_only_when_there_is_nothing_to_visit() -> None:
+    itinerary = _one_day(
+        [
+            _candidate("lunch-spot", "restaurant", score=90, selected=True),
+            _candidate("dinner-spot", "restaurant", score=40),
+            _candidate("coffee", "cafe", minutes=45, score=50),
+        ]
+    )
+
+    _assert_no_back_to_back_restaurants(itinerary)
+    scheduled = [item.poi_id for item in itinerary.days[0].items]
+    assert "lunch-spot" in scheduled  # the user's pick is kept
+    assert "dinner-spot" not in scheduled  # the suggestion gives way
+    dropped = next(i for i in itinerary.infeasible_selections if i.poi_id == "dinner-spot")
+    assert "one after the other" in dropped.explanation
+
+
+def test_coffee_places_are_scheduled_before_one_pm() -> None:
+    candidates = [
+        _candidate(f"coffee-{i}", "cafe", minutes=45, score=90 - i, selected=True) for i in range(3)
+    ] + [_candidate("museum", "museum", minutes=90, score=60)]
+    relaxed = (
+        TimeWindowSpec(slot="morning", start_time=time(10, 0), end_time=time(12, 0)),
+        TimeWindowSpec(slot="afternoon", start_time=time(13, 30), end_time=time(16, 30)),
+        TimeWindowSpec(slot="evening", start_time=time(18, 30), end_time=time(20, 30)),
+    )
+
+    for kwargs in ({}, {"windows": relaxed}):
+        itinerary = allocate_itinerary(
+            candidates,
+            start_date=date(2026, 7, 6),
+            end_date=date(2026, 7, 7),
+            timezone="Europe/Paris",
+            **kwargs,
+        )
+        _assert_no_overlaps(itinerary)
+        cafes = [i for day in itinerary.days for i in day.items if i.category == "cafe"]
+        assert cafes
+        assert all(item.start_time < time(13, 0) for item in cafes)

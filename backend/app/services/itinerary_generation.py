@@ -24,6 +24,8 @@ from app.schemas.trip_save import TripCostBreakdown
 from app.services.itinerary_scheduler import (
     DEFAULT_TIME_WINDOWS,
     DEFAULT_TRANSITION_MINUTES,
+    RESTAURANT_CATEGORY,
+    SIGHTSEEING_CATEGORIES,
     allocate_itinerary,
 )
 from app.services.poi_recommender import (
@@ -37,6 +39,8 @@ from app.services.trip_schedule import (
 )
 
 SCORER_VERSION = "curated_heuristic_v1"
+SIGHTSEEING_FILLERS_PER_DAY = 2
+RESTAURANT_FILLERS_PER_DAY = 2
 
 _RELAXED_TIME_WINDOWS: tuple[TimeWindowSpec, ...] = (
     TimeWindowSpec(slot="morning", start_time=time(10, 0), end_time=time(12, 0)),
@@ -120,8 +124,15 @@ def select_diverse_fillers(
     pois: Sequence[POIItem],
     scores: dict[str, float],
     limit: int,
+    min_sightseeing: int = 0,
+    min_restaurants: int = 0,
 ) -> list[POIItem]:
-    """Select top-scoring filler POIs while balancing categories across the day pool."""
+    """Select top-scoring filler POIs while balancing categories across the day pool.
+
+    The best ``min_sightseeing`` sights (museums, landmarks, parks...) and ``min_restaurants``
+    restaurants are always included, so every day can have lunch, dinner and something to
+    visit in between, whatever the traveler's interests lean towards.
+    """
     if limit <= 0 or not pois:
         return []
 
@@ -133,6 +144,19 @@ def select_diverse_fillers(
     category_counts: Counter[str] = Counter()
     selected: list[POIItem] = []
     deferred: list[POIItem] = []
+
+    sights = [poi for poi in ordered if poi.category in SIGHTSEEING_CATEGORIES]
+    restaurants = [poi for poi in ordered if poi.category == RESTAURANT_CATEGORY]
+    reserved = sights[: max(0, min_sightseeing)] + restaurants[: max(0, min_restaurants)]
+    reserved = sorted(
+        reserved,
+        key=lambda poi: (-scores.get(poi.id, 0.0), poi.name.lower(), poi.id),
+    )[:limit]
+    reserved_ids = {poi.id for poi in reserved}
+    for poi in reserved:
+        selected.append(poi)
+        category_counts[poi.category] += 1
+    ordered = [poi for poi in ordered if poi.id not in reserved_ids]
 
     for poi in ordered:
         if len(selected) >= limit:
@@ -187,6 +211,8 @@ def build_candidates(
     max_candidates: int,
     include_recommended_fillers: bool,
     allow_repeat_poi_ids: set[str],
+    min_sightseeing_fillers: int = 0,
+    min_restaurant_fillers: int = 0,
 ) -> list[ItineraryCandidate]:
     """Assemble prioritized scheduler candidates from user shortlist and scored destination POIs."""
     pois_by_id = {poi.id: poi for poi in pois}
@@ -241,7 +267,13 @@ def build_candidates(
         filler_pool = [
             poi for poi in pois if poi.id not in included_ids and poi.id not in excluded_ids
         ]
-        fillers = select_diverse_fillers(filler_pool, scores, max_candidates)
+        fillers = select_diverse_fillers(
+            filler_pool,
+            scores,
+            max_candidates,
+            min_sightseeing=min_sightseeing_fillers,
+            min_restaurants=min_restaurant_fillers,
+        )
         for poi in fillers:
             candidates.append(
                 _candidate_from_poi(
@@ -293,6 +325,9 @@ def generate_trip_itinerary(
         max_candidates=request.max_candidates,
         include_recommended_fillers=request.include_recommended_fillers,
         allow_repeat_poi_ids=allow_repeat_ids,
+        # Per day: a lunch and a dinner, plus a morning sight and one between the meals.
+        min_sightseeing_fillers=SIGHTSEEING_FILLERS_PER_DAY * trip.trip_days,
+        min_restaurant_fillers=RESTAURANT_FILLERS_PER_DAY * trip.trip_days,
     )
 
     windows, transition_minutes = scheduling_params_for_pace(

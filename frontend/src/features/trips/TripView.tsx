@@ -53,6 +53,7 @@ import {
   generatedToEditableItems,
   repositionItemsByDay,
   toSavePayload,
+  unscheduledUserPicks,
 } from "./editor-utils";
 import { StopEditorDialog, type StopEditorResult } from "./StopEditorDialog";
 import { TripPlacesPicker } from "./TripPlacesPicker";
@@ -344,7 +345,7 @@ export function TripView({ tripId }: { tripId: string }) {
       const nextItems = generatedToEditableItems(generated);
       setWorkingItems(nextItems);
       setPreviewCostEstimate(generated.cost_estimate);
-      setInfeasibleSelections(generated.infeasible_selections);
+      setInfeasibleSelections(unscheduledUserPicks(generated.infeasible_selections));
       setGenerationWarnings(generated.warnings);
       setIsDirty(true);
       setConfirmRegenerate(false);
@@ -729,7 +730,15 @@ export function TripView({ tripId }: { tripId: string }) {
 
             {infeasibleSelections.length > 0 && (
               <StatusMessage tone="warning" label="Could not schedule">
-                {infeasibleSelections.map((item) => item.explanation).join(" ")}
+                {infeasibleSelections.length === 1 ? (
+                  infeasibleSelections[0].explanation
+                ) : (
+                  <ul className="mt-1 list-disc space-y-1 pl-5">
+                    {infeasibleSelections.map((item) => (
+                      <li key={item.poi_id}>{item.explanation}</li>
+                    ))}
+                  </ul>
+                )}
               </StatusMessage>
             )}
 

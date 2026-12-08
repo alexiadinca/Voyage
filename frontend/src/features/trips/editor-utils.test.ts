@@ -9,6 +9,7 @@ import {
   findNextOpenSlot,
   generatedToEditableItems,
   toSavePayload,
+  unscheduledUserPicks,
 } from "./editor-utils";
 
 const SAMPLE_GENERATED: TripItineraryGenerateResponse = {
@@ -142,5 +143,55 @@ describe("editor-utils", () => {
     expect(overlaps.has("a")).toBe(true);
     expect(overlaps.has("b")).toBe(true);
     expect(overlaps.has("c")).toBe(false);
+  });
+});
+
+describe("unscheduledUserPicks", () => {
+  const base = {
+    category: "museum",
+    explanation: "Could not be scheduled.",
+  } as const;
+
+  it("keeps only the traveler's own picks that were not scheduled", () => {
+    const result = unscheduledUserPicks([
+      {
+        ...base,
+        poi_id: "pinned",
+        name: "Pinned",
+        priority_tier: "pinned",
+        pinned: true,
+        selected_by_user: true,
+        reason_code: "closed_during_trip_dates",
+      },
+      {
+        ...base,
+        poi_id: "selected",
+        name: "Selected",
+        priority_tier: "selected",
+        pinned: false,
+        selected_by_user: true,
+        reason_code: "insufficient_time_capacity",
+      },
+      {
+        ...base,
+        poi_id: "suggested",
+        name: "Suggested",
+        priority_tier: "recommended",
+        pinned: false,
+        selected_by_user: false,
+        reason_code: "insufficient_time_capacity",
+      },
+      {
+        ...base,
+        poi_id: "repeat",
+        name: "Repeat",
+        priority_tier: "selected",
+        pinned: false,
+        selected_by_user: true,
+        reason_code: "duplicate_unrequested_repeat",
+      },
+    ]);
+
+    expect(result.map((item) => item.poi_id)).toEqual(["pinned", "selected"]);
   });
 });
