@@ -134,9 +134,11 @@ def test_parse_tag_collection_handles_multiple_encodings() -> None:
 
 def test_osm_sights_without_rating_receive_neutral_quality_score() -> None:
     assert compute_bayesian_quality_score(None, None) == pytest.approx(NEUTRAL_QUALITY_SCORE)
-    low_rated = compute_bayesian_quality_score(4.0, 500)
-    high_rated = compute_bayesian_quality_score(4.8, 500)
-    assert 0.0 <= low_rated < high_rated <= 1.0
+    average_rated = compute_bayesian_quality_score(4.65, 500)
+    low_rated = compute_bayesian_quality_score(4.35, 500)
+    high_rated = compute_bayesian_quality_score(4.9, 500)
+    assert average_rated == pytest.approx(NEUTRAL_QUALITY_SCORE, abs=0.02)
+    assert 0.0 <= low_rated < average_rated < high_rated <= 1.0
 
 
 def test_comfort_style_fit_distinguishes_upscale_and_budget_places() -> None:

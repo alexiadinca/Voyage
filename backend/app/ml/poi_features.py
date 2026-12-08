@@ -118,11 +118,12 @@ BUDGET_PLACE_TAGS: frozenset[str] = frozenset(
     {"street_food", "parks_gardens", "viewpoints", "hiking", "street_art"}
 )
 
-# Bayesian rating smoothing prior (Google Maps food/nightlife POIs are filtered >= 4.0).
-BAYESIAN_RATING_PRIOR_MEAN = 4.35
+# Bayesian rating smoothing prior centered on the curated Google Maps mean (~4.65★) so
+# an average rated venue maps to 0.50 — strictly neutral vs unrated OSM/Wikidata sights.
+BAYESIAN_RATING_PRIOR_MEAN = 4.65
 BAYESIAN_RATING_PRIOR_WEIGHT = 50.0
-RATING_NORM_LOW = 3.6
-RATING_NORM_HIGH = 5.0
+RATING_NORM_LOW = 4.30
+RATING_NORM_HIGH = 5.00
 NEUTRAL_QUALITY_SCORE = 0.5
 
 REQUIRED_POI_EXAMPLE_COLUMNS: tuple[str, ...] = (
@@ -395,10 +396,10 @@ def compute_single_pair_features(
             any_group_overlap = any(user_group_counts.get(grp, 0) > 0 for grp in poi_groups)
             tag_group_mismatch = 1.0 if (exact_matches == 0 and not any_group_overlap) else 0.0
         else:
-            tag_group_match = 0.0
+            tag_group_match = 0.5
             tag_group_mismatch = 0.0
     else:
-        tag_group_match = 0.0
+        tag_group_match = 0.5
         tag_group_mismatch = 0.0
 
     poi_vec = poi_interest_profile(poi_category, tuple(p_tags))

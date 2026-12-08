@@ -1,0 +1,353 @@
+{
+  "model_version": "poi_ranker_hgb_v1",
+  "selected_algorithm": "HistGradientBoosting",
+  "dataset_version": "v1",
+  "feature_schema_version": 1,
+  "trained_at": "2026-12-08T11:06:22.384202+00:00",
+  "artifact_path": "ml/artifacts/poi_ranker_v1.joblib",
+  "artifact_size_bytes": 89219,
+  "extra_meta": {},
+  "splits": {
+    "louo_all_archetypes": [
+      {
+        "model_name": "curated_heuristic_v1 (baseline)",
+        "split_name": "louo_all_archetypes",
+        "n_queries": 112,
+        "n_evaluated_rows": 4032,
+        "ndcg_at_15": 0.958,
+        "top15_overlap": 11.88,
+        "mae": 8.47,
+        "rmse": 10.68
+      },
+      {
+        "model_name": "RidgeCV",
+        "split_name": "louo_all_archetypes",
+        "n_queries": 112,
+        "n_evaluated_rows": 4032,
+        "ndcg_at_15": 0.9865,
+        "top15_overlap": 13.34,
+        "mae": 5.75,
+        "rmse": 7.58
+      },
+      {
+        "model_name": "RandomForest",
+        "split_name": "louo_all_archetypes",
+        "n_queries": 112,
+        "n_evaluated_rows": 4032,
+        "ndcg_at_15": 0.9818,
+        "top15_overlap": 13.12,
+        "mae": 5.68,
+        "rmse": 7.54
+      },
+      {
+        "model_name": "HistGradientBoosting",
+        "split_name": "louo_all_archetypes",
+        "n_queries": 112,
+        "n_evaluated_rows": 4032,
+        "ndcg_at_15": 0.9876,
+        "top15_overlap": 13.5,
+        "mae": 4.15,
+        "rmse": 5.4
+      }
+    ],
+    "unseen_cities": [
+      {
+        "model_name": "curated_heuristic_v1 (baseline)",
+        "split_name": "unseen_cities",
+        "n_queries": 27,
+        "n_evaluated_rows": 972,
+        "ndcg_at_15": 0.9572,
+        "top15_overlap": 11.96,
+        "mae": 8.3,
+        "rmse": 10.45
+      },
+      {
+        "model_name": "RidgeCV",
+        "split_name": "unseen_cities",
+        "n_queries": 27,
+        "n_evaluated_rows": 972,
+        "ndcg_at_15": 0.9853,
+        "top15_overlap": 13.33,
+        "mae": 5.49,
+        "rmse": 7.18
+      },
+      {
+        "model_name": "RandomForest",
+        "split_name": "unseen_cities",
+        "n_queries": 27,
+        "n_evaluated_rows": 972,
+        "ndcg_at_15": 0.9839,
+        "top15_overlap": 13.3,
+        "mae": 4.99,
+        "rmse": 6.6
+      },
+      {
+        "model_name": "HistGradientBoosting",
+        "split_name": "unseen_cities",
+        "n_queries": 27,
+        "n_evaluated_rows": 972,
+        "ndcg_at_15": 0.9872,
+        "top15_overlap": 13.52,
+        "mae": 3.69,
+        "rmse": 4.72
+      }
+    ],
+    "louo_cold_start_no_tags": [
+      {
+        "model_name": "curated_heuristic_v1 (baseline)",
+        "split_name": "louo_cold_start_no_tags",
+        "n_queries": 16,
+        "n_evaluated_rows": 576,
+        "ndcg_at_15": 0.9662,
+        "top15_overlap": 11.81,
+        "mae": 7.14,
+        "rmse": 8.9
+      },
+      {
+        "model_name": "RidgeCV",
+        "split_name": "louo_cold_start_no_tags",
+        "n_queries": 16,
+        "n_evaluated_rows": 576,
+        "ndcg_at_15": 0.9833,
+        "top15_overlap": 12.81,
+        "mae": 12.66,
+        "rmse": 14.21
+      },
+      {
+        "model_name": "RandomForest",
+        "split_name": "louo_cold_start_no_tags",
+        "n_queries": 16,
+        "n_evaluated_rows": 576,
+        "ndcg_at_15": 0.9792,
+        "top15_overlap": 12.5,
+        "mae": 10.65,
+        "rmse": 12.94
+      },
+      {
+        "model_name": "HistGradientBoosting",
+        "split_name": "louo_cold_start_no_tags",
+        "n_queries": 16,
+        "n_evaluated_rows": 576,
+        "ndcg_at_15": 0.9847,
+        "top15_overlap": 13.12,
+        "mae": 6.72,
+        "rmse": 8.28
+      }
+    ]
+  },
+  "feature_importance": [
+    {
+      "feature": "tag_group_match",
+      "importance": 6.357,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "interest_primary_align",
+      "importance": 3.75,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "tag_exact_hit",
+      "importance": 2.388,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "crowd_popularity_fit",
+      "importance": 2.194,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "tag_poi_precision",
+      "importance": 1.376,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "quality_rating_norm",
+      "importance": 1.001,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "hidden_gem_crowd_align",
+      "importance": 0.846,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "comfort_style_fit",
+      "importance": 0.746,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "interest_max_align",
+      "importance": 0.642,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "popularity_score",
+      "importance": 0.256,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "interest_cosine",
+      "importance": 0.233,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "metadata_completeness",
+      "importance": 0.128,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "tag_multi_match",
+      "importance": 0.04,
+      "direction": "MAE impact (pts)"
+    },
+    {
+      "feature": "tag_group_mismatch",
+      "importance": 0.002,
+      "direction": "MAE impact (pts)"
+    }
+  ],
+  "sanity_checks": [
+    {
+      "title": "Quiet History & Specialty Coffee Explorer (Bucharest)",
+      "slug": "bucharest",
+      "top5": [
+        {
+          "name": "Tartelicious",
+          "category": "cafe",
+          "tags": [
+            "bakery_dessert"
+          ],
+          "score": 87.6
+        },
+        {
+          "name": "Cookie Beacon Brunch Floreasca",
+          "category": "restaurant",
+          "tags": [
+            "brunch",
+            "bakery_dessert"
+          ],
+          "score": 87.1
+        },
+        {
+          "name": "ROST CAFE",
+          "category": "cafe",
+          "tags": [
+            "specialty_coffee"
+          ],
+          "score": 86.4
+        },
+        {
+          "name": "Probably the Best Matcha by BULLSEYE",
+          "category": "cafe",
+          "tags": [
+            "specialty_coffee"
+          ],
+          "score": 85.1
+        },
+        {
+          "name": "Pepper's Coffee",
+          "category": "cafe",
+          "tags": [
+            "specialty_coffee"
+          ],
+          "score": 85.1
+        }
+      ]
+    },
+    {
+      "title": "Underground Techno & Street Food Night Owl (Bucharest)",
+      "slug": "bucharest",
+      "top5": [
+        {
+          "name": "Stadio Atrium",
+          "category": "restaurant",
+          "tags": [
+            "street_food"
+          ],
+          "score": 85.1
+        },
+        {
+          "name": "City Grill Covaci",
+          "category": "restaurant",
+          "tags": [
+            "street_food"
+          ],
+          "score": 82.7
+        },
+        {
+          "name": "El Dictador",
+          "category": "nightlife",
+          "tags": [
+            "electronic_clubs"
+          ],
+          "score": 81.7
+        },
+        {
+          "name": "Circus Pub",
+          "category": "restaurant",
+          "tags": [
+            "street_food"
+          ],
+          "score": 81.7
+        },
+        {
+          "name": "Hanu' Berarilor Casa Elena Lupescu",
+          "category": "nightlife",
+          "tags": [
+            "local_cuisine",
+            "craft_beer"
+          ],
+          "score": 80.4
+        }
+      ]
+    },
+    {
+      "title": "Alpine Hiker & Viewpoints Seeker (Interlaken \u2014 Unseen Eval City)",
+      "slug": "interlaken",
+      "top5": [
+        {
+          "name": "Oberberghorn",
+          "category": "nature",
+          "tags": [
+            "viewpoints",
+            "hiking"
+          ],
+          "score": 77.8
+        },
+        {
+          "name": "Roteflue",
+          "category": "nature",
+          "tags": [
+            "hiking"
+          ],
+          "score": 76.2
+        },
+        {
+          "name": "Gross-Schiffli",
+          "category": "nature",
+          "tags": [
+            "hiking"
+          ],
+          "score": 76.2
+        },
+        {
+          "name": "Rotenegg",
+          "category": "nature",
+          "tags": [
+            "hiking"
+          ],
+          "score": 76.2
+        },
+        {
+          "name": "Roriwanghorn",
+          "category": "nature",
+          "tags": [
+            "hiking"
+          ],
+          "score": 76.2
+        }
+      ]
+    }
+  ]
+}
