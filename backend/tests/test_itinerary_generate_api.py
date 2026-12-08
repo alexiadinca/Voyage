@@ -19,7 +19,6 @@ from app.schemas.poi import POIItem
 from app.schemas.profile import InterestScores
 from app.schemas.trip import EffectiveTripPreferences
 from app.services.itinerary_generation import (
-    SCORER_VERSION,
     score_candidate_pois,
     select_diverse_fillers,
 )
@@ -438,7 +437,7 @@ def test_generate_itinerary_prioritizes_shortlist_excludes_deselected_and_estima
     assert body["destination_slug"] == "paris"
     assert body["timezone"] == "Europe/Paris"
     assert body["day_count"] == 2
-    assert body["scorer_version"] == SCORER_VERSION
+    assert body["scorer_version"] == "poi_ranker_hgb_v1"
     assert len(body["days"]) == 2
 
     scheduled_items = [item for day in body["days"] for item in day["items"]]

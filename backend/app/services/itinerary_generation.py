@@ -26,6 +26,10 @@ from app.services.itinerary_scheduler import (
     DEFAULT_TRANSITION_MINUTES,
     allocate_itinerary,
 )
+from app.services.poi_recommender import (
+    score_pois_batch,
+    traveler_input_from_effective_preferences,
+)
 from app.services.trip_schedule import (
     DestinationCostReference,
     PoiScheduleRecord,
@@ -276,11 +280,11 @@ def generate_trip_itinerary(
     if trip.destination_id is None or trip.destination is None:
         raise ValueError("Trip must have an associated destination to generate an itinerary.")
 
-    scores = score_candidate_pois(
-        destination_pois,
+    traveler = traveler_input_from_effective_preferences(
         trip.effective_preferences,
         user_place_tags=user_place_tags,
     )
+    scores, scorer_version, _is_fallback = score_pois_batch(traveler, destination_pois)
     allow_repeat_ids = {str(poi_id) for poi_id in request.allow_repeat_poi_ids}
     candidates = build_candidates(
         pois=destination_pois,
@@ -356,5 +360,5 @@ def generate_trip_itinerary(
         infeasible_selections=generated.infeasible_selections,
         warnings=generated.warnings,
         cost_estimate=cost_estimate,
-        scorer_version=SCORER_VERSION,
+        scorer_version=scorer_version,
     )

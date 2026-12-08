@@ -48,6 +48,7 @@ class Settings(BaseSettings):
 
     # ML
     model_artifact_path: str = "../ml/artifacts/destination_ranker_v1.joblib"
+    poi_model_artifact_path: str = "../ml/artifacts/poi_ranker_v1.joblib"
 
     # Trip planning rules
     trip_max_duration_days: int = 7

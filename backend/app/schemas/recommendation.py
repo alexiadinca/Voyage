@@ -5,11 +5,12 @@ from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
-from pydantic import ConfigDict, Field, model_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 
 from app.core.config import settings
 from app.schemas.common import APIModel
 from app.schemas.destination import DestinationPrimaryCategory
+from app.schemas.poi import AdmissionFeeStatus, IndoorOutdoor, POICategory
 from app.schemas.profile import (
     ClimatePreference,
     ComfortPreference,
@@ -143,3 +144,121 @@ class DestinationRecommendationsResponse(APIModel):
     traveler_count: int = Field(ge=1)
     total: int = Field(ge=0)
     items: list[DestinationRecommendationItem]
+
+
+class POIRecommendationRequest(APIModel):
+    """Input payload for ``POST /api/v1/recommendations/pois`` (VOY-21, Model 2)."""
+
+    model_config = ConfigDict(
+        from_attributes=True,
+        str_strip_whitespace=True,
+        extra="forbid",
+    )
+
+    destination_slug: str = Field(
+        min_length=1,
+        max_length=80,
+        description="Confirmed destination slug (e.g. 'bucharest', 'paris').",
+    )
+    trip_id: UUID | None = Field(
+        default=None,
+        description=(
+            "Optional owner-scoped trip ID whose effective preferences override profile defaults."
+        ),
+    )
+    top_k: int = Field(
+        default=15,
+        ge=1,
+        le=50,
+        description="Number of diverse top picks to highlight.",
+    )
+    include_all: bool = Field(
+        default=False,
+        description=(
+            "When true, return all eligible destination POIs ordered with the diverse Top-K "
+            "first followed by remaining POIs by score."
+        ),
+    )
+    categories: list[POICategory] | None = Field(
+        default=None,
+        description="Optional subset of POI categories to restrict scoring to.",
+    )
+    crowd_tolerance: CrowdTolerance | None = Field(
+        default=None,
+        description="Optional request-only override for crowd tolerance.",
+    )
+    comfort_preference: ComfortPreference | None = Field(
+        default=None,
+        description="Optional request-only override for comfort tier.",
+    )
+    travel_pace: TravelPace | None = Field(
+        default=None,
+        description="Optional request-only override for travel pace.",
+    )
+
+    @field_validator("destination_slug", mode="before")
+    @classmethod
+    def _normalize_slug(cls, value: str) -> str:
+        return value.strip().lower() if isinstance(value, str) else value
+
+
+class POIRecommendationItem(APIModel):
+    """One ranked curated POI returned by ``POST /api/v1/recommendations/pois``."""
+
+    poi_id: str
+    name: str
+    category: POICategory
+    interest_tags: list[str] = Field(default_factory=list)
+    latitude: float
+    longitude: float
+    compatibility_score: float = Field(
+        ge=0.0,
+        le=100.0,
+        description="Predicted compatibility score in [0, 100].",
+    )
+    is_top_pick: bool = Field(
+        default=False,
+        description="True when selected into the diversity-aware Top-K highlights.",
+    )
+    top_pick_rank: int | None = Field(
+        default=None,
+        ge=1,
+        description="1-based highlight rank (1..top_k) when is_top_pick is true.",
+    )
+    is_hidden_gem: bool = False
+    rating: float | None = None
+    review_count: int | None = None
+    visit_duration_minutes: int = Field(gt=0)
+    admission_cost_eur: float | None = None
+    admission_fee_status: AdmissionFeeStatus = "unknown"
+    opening_hours: str | None = None
+    indoor_outdoor: IndoorOutdoor = "unknown"
+    image_url: str | None = None
+    recommendation_reasons: list[str] = Field(
+        default_factory=list,
+        description="Grounded human-readable reasons explaining the match.",
+    )
+    model_version: str = Field(
+        description="Version identifier of the model or fallback that scored this POI.",
+    )
+
+
+class POIRecommendationsResponse(APIModel):
+    """Complete POI ranking returned by ``POST /api/v1/recommendations/pois``."""
+
+    destination_slug: str
+    model_version: str = Field(
+        description="Version identifier of the Model 2 artifact (or logged heuristic fallback).",
+    )
+    is_fallback: bool = Field(
+        default=False,
+        description="True when the curated_heuristic_v1 fallback was used instead of Model 2.",
+    )
+    ranked_at: datetime = Field(description="UTC timestamp when the ranking was generated.")
+    top_k: int = Field(ge=1)
+    total_candidates: int = Field(ge=0)
+    total_returned: int = Field(ge=0)
+    has_place_tags: bool = Field(
+        description="True when the traveler profile had canonical place_tags available.",
+    )
+    items: list[POIRecommendationItem]
