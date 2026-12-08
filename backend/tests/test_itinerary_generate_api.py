@@ -692,3 +692,35 @@ def test_score_candidate_pois_and_diverse_fillers() -> None:
     assert len(fillers) == 5
     # Category diversity cap (ceil(5 * 0.35) = 2) ensures cafes don't crowd out museums/parks.
     assert sum(1 for item in fillers if item.category == "cafe") <= 2
+
+
+def test_fillers_always_include_sights_and_restaurants_for_every_day():
+    def _poi(poi_id: str, category: str) -> POIItem:
+        return POIItem(
+            id=poi_id,
+            destination_slug="dubai",
+            name=f"Place {poi_id}",
+            category=category,
+            interest_tags=[],
+            latitude=25.2,
+            longitude=55.27,
+            visit_duration_minutes=60,
+            source="openstreetmap_overpass",
+            source_attribution="Data © OpenStreetMap contributors (ODbL)",
+        )
+
+    bars = [_poi(f"bar{i}", "nightlife") for i in range(20)]
+    cafes = [_poi(f"cafe{i}", "cafe") for i in range(20)]
+    sights = [_poi(f"sight{i}", "landmark") for i in range(6)]
+    restaurants = [_poi(f"food{i}", "restaurant") for i in range(6)]
+    pool = [*bars, *cafes, *sights, *restaurants]
+    # Bars and cafés score highest, so without a reservation they would fill every slot.
+    scores = {poi.id: (90.0 if poi.category in {"nightlife", "cafe"} else 10.0) for poi in pool}
+
+    plain = select_diverse_fillers(pool, scores, limit=10)
+    assert not any(p.category == "landmark" for p in plain)
+
+    fillers = select_diverse_fillers(pool, scores, limit=10, min_sightseeing=4, min_restaurants=4)
+    assert len(fillers) == 10
+    assert sum(p.category == "landmark" for p in fillers) == 4
+    assert sum(p.category == "restaurant" for p in fillers) == 4
