@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser
@@ -40,6 +40,7 @@ from app.schemas.trip_save import (
 )
 from app.schemas.weather import TripWeatherResponse
 from app.services.itinerary_generation import generate_trip_itinerary
+from app.services.itinerary_pdf import itinerary_pdf_filename, render_itinerary_pdf
 from app.services.trip_draft import (
     TripProfileIncompleteError,
     TripValidationError,
@@ -728,6 +729,56 @@ def read_saved_trip_itinerary(
             detail="Trip not found.",
         )
     return detail
+
+
+@router.get(
+    "/{trip_id}/export.pdf",
+    response_class=Response,
+    responses={
+        status.HTTP_200_OK: {
+            "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}},
+            "description": "The latest saved itinerary as a downloadable PDF.",
+        },
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
+    summary="Export the latest saved itinerary of an owner-scoped trip as a PDF",
+)
+@limiter.limit("20/minute")
+def export_trip_itinerary_pdf(
+    request: Request,
+    trip_id: UUID,
+    user: CurrentUser,
+    trip_save_repo: TripSaveRepo,
+) -> Response:
+    """Render destination, dates, ordered visits with local times, and the saved cost summary."""
+    del request
+    detail = trip_save_repo.get_saved_trip_detail(trip_id, user.id)
+    if detail is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Trip not found.",
+        )
+    if not detail.itinerary_items:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Save an itinerary for this trip before exporting it as a PDF.",
+        )
+
+    pdf = render_itinerary_pdf(detail)
+    filename = itinerary_pdf_filename(detail)
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            # Every export reflects the trip as currently saved; never serve a stale copy.
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.patch(

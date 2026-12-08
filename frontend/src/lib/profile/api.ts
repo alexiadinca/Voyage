@@ -71,6 +71,24 @@ export async function requestJson<T>(
   return (await response.json()) as T;
 }
 
+/** Authenticated file download from the Voyage API. Throws `ProfileApiError` on a non-2xx status. */
+export async function requestBlob(
+  path: string,
+  accessToken: string,
+  accept: string,
+): Promise<Blob> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    headers: { Accept: accept, Authorization: `Bearer ${accessToken}` },
+  });
+
+  if (!response.ok) {
+    const { message, details } = await parseErrorPayload(response);
+    throw new ProfileApiError(message, response.status, details);
+  }
+
+  return response.blob();
+}
+
 /** Reads the current Supabase access token from the browser session. */
 export async function getAccessToken(): Promise<string | null> {
   const { data } = await createClient().auth.getSession();
